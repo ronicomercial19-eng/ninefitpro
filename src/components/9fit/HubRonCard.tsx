@@ -24,6 +24,18 @@ interface Props {
   name?: string;
 }
 
+/** "NINE" / "nine" / "Nine Silva" → "Nine" (primeiro nome, capitalização normal). */
+function friendlyFirstName(name?: string): string {
+  const first = (name ?? "").trim().split(/\s+/)[0] ?? "";
+  if (!first) return "";
+  return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
+}
+
+/** Com saudação na frente, a frase continua em minúscula: "Nine, seus registros…". */
+function lowerFirst(text: string): string {
+  return text ? text.charAt(0).toLowerCase() + text.slice(1) : text;
+}
+
 export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
   const navigate = useNavigate();
   const today = ronTodayCopy(scoreStatus, syncScore);
@@ -31,6 +43,7 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
   const { athleteId } = useAthleteId();
   const results = useRonResultCards(athleteId);
   const waterBusy = useRef(false);
+  const greeting = friendlyFirstName(name);
   async function logWater() {
     if (!athleteId || waterBusy.current) return;
     waterBusy.current = true;
@@ -58,9 +71,6 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
     }
   }
   const [index, setIndex] = useState(0),
-    [hovered, setHovered] = useState(false),
-    [focused, setFocused] = useState(false),
-    [manualPause, setManualPause] = useState(false),
     [calibration, setCalibration] = useState(false);
   useEffect(() => {
     setIndex(0);
@@ -80,14 +90,7 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
   useEffect(() => {
     setIndex((i) => Math.min(i, slides.length - 1));
   }, [slides.length]);
-  useEffect(() => {
-    if (hovered || focused || manualPause || calibration || slides.length < 2)
-      return;
-    const timer = window.setInterval(() => {
-      if (!document.hidden) setIndex((i) => (i + 1) % slides.length);
-    }, 20000);
-    return () => window.clearInterval(timer);
-  }, [hovered, focused, manualPause, calibration, slides.length]);
+  // Sem auto-play: o aluno navega no próprio ritmo (‹ ›). Nada troca sozinho.
 
   const tiltRef = useTiltCard<HTMLDivElement>({
     haloColor: `${color}1A`,
@@ -98,13 +101,6 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
   return (
     <div
       ref={tiltRef}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocusCapture={() => setFocused(true)}
-      onBlurCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node))
-          setFocused(false);
-      }}
       className="w-full text-left hub-card-interactive rounded-3xl border p-4 sm:p-5 relative overflow-hidden group border-[#EF7A45]/25 hover:border-[#EF7A45]/40 bg-[#0B0B0C] transition-all duration-300"
       style={{
         boxShadow: `0 8px 30px -12px ${color}12`,
@@ -142,11 +138,6 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
               RON IA · {today.chip}
             </span>
 
-            <span className="flex items-center gap-1 text-[10px] font-mono text-[#EF7A45]">
-              <Sparkles className="w-3 h-3 text-[#EF7A45]" />
-              RON IA
-            </span>
-
             <span className="flex items-center gap-1 text-[10px] font-mono text-neutral-400">
               <Zap className="w-3 h-3 text-[#EF7A45]" />
               {today.signal}
@@ -159,12 +150,11 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: 0.18 }}
               className="min-h-[100px]"
             >
               <p className="font-display text-base sm:text-lg font-semibold leading-snug text-white">
-                {name ? `${name}, ` : ""}
-                {selected.title}
+                {greeting ? `${greeting}, ${lowerFirst(selected.title)}` : selected.title}
               </p>
               <p className="text-sm text-neutral-400 mt-2 leading-relaxed">
                 {selected.description}
@@ -183,40 +173,32 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
               </button>
             </motion.div>
           </AnimatePresence>
-          <div
-            className="mt-3 flex items-center justify-between gap-2"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              aria-label="Resultado anterior"
-              className="p-2 text-primary"
-              onClick={() =>
-                setIndex((i) => (i - 1 + slides.length) % slides.length)
-              }
+          {slides.length > 1 && (
+            <div
+              className="mt-3 flex items-center justify-between gap-2"
+              onClick={(e) => e.stopPropagation()}
             >
-              ‹
-            </button>
-            <span className="text-xs text-neutral-400">
-              {Math.min(index, slides.length - 1) + 1}/{slides.length} · a cada
-              20s
-            </span>
-            <button
-              aria-label={
-                manualPause ? "Retomar apresentações" : "Pausar apresentações"
-              }
-              className="text-xs text-primary"
-              onClick={() => setManualPause((p) => !p)}
-            >
-              {manualPause ? "Retomar" : "Pausar"}
-            </button>
-            <button
-              aria-label="Próximo resultado"
-              className="p-2 text-primary"
-              onClick={() => setIndex((i) => (i + 1) % slides.length)}
-            >
-              ›
-            </button>
-          </div>
+              <button
+                aria-label="Resultado anterior"
+                className="p-2 text-primary"
+                onClick={() =>
+                  setIndex((i) => (i - 1 + slides.length) % slides.length)
+                }
+              >
+                ‹
+              </button>
+              <span className="text-xs text-neutral-400">
+                {Math.min(index, slides.length - 1) + 1}/{slides.length}
+              </span>
+              <button
+                aria-label="Próximo resultado"
+                className="p-2 text-primary"
+                onClick={() => setIndex((i) => (i + 1) % slides.length)}
+              >
+                ›
+              </button>
+            </div>
+          )}
           {results.failed && (
             <button
               className="text-xs text-neutral-400"
@@ -229,7 +211,7 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
             </button>
           )}
 
-          {/* Atalhos Rápidos Operacionais do Concierge */}
+          {/* Atalhos rápidos do Concierge — mesmo peso visual, nenhum "ativo" */}
           <div className="mt-3.5 pt-3 border-t border-white/10 flex flex-wrap items-center gap-1.5">
             <button
               type="button"
@@ -239,7 +221,7 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
                   new CustomEvent("9fit:open-ron-concierge")
                 );
               }}
-              className="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-primary/20 text-primary border border-primary/30 hover:bg-primary hover:text-black transition-all flex items-center gap-1"
+              className="text-[11px] font-semibold px-3 py-1.5 rounded-[14px] bg-white/5 text-neutral-300 border border-white/10 hover:bg-white/10 hover:text-white transition-all flex items-center gap-1"
             >
               <Sparkles className="w-3 h-3" />
               Concierge
@@ -258,7 +240,7 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
                   })
                 );
               }}
-              className="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-white/5 text-neutral-300 border border-white/10 hover:bg-white/10 hover:text-white transition-all flex items-center gap-1"
+              className="text-[11px] font-semibold px-3 py-1.5 rounded-[14px] bg-white/5 text-neutral-300 border border-white/10 hover:bg-white/10 hover:text-white transition-all flex items-center gap-1"
             >
               📅 Google Agenda
             </button>
@@ -269,7 +251,7 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
                 e.stopPropagation();
                 void logWater();
               }}
-              className="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-white/5 text-neutral-300 border border-white/10 hover:bg-white/10 hover:text-white transition-all flex items-center gap-1"
+              className="text-[11px] font-semibold px-3 py-1.5 rounded-[14px] bg-white/5 text-neutral-300 border border-white/10 hover:bg-white/10 hover:text-white transition-all flex items-center gap-1"
             >
               💧 +500ml Água
             </button>
