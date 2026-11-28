@@ -24,7 +24,7 @@ export function BottomNavigation() {
   if (blockedByOverlay) return null;
 
   return (
-    <nav className="fixed bottom-3 left-3 right-3 z-40 pb-safe">
+    <nav data-bottom-nav className="fixed bottom-3 left-3 right-3 z-40 pb-safe">
       <div className="mx-auto max-w-md surface-elevated rounded-full backdrop-blur-xl bg-card/90">
         <div className="flex items-center justify-around h-16 px-2">
           {navItems.filter(item => SHOW_CENTER_PRIME || !item.center).map(({ icon: Icon, label, path, center }) => {

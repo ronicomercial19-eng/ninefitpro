@@ -1,9 +1,10 @@
 /* ============================================================
-   Padrão visual Nine Pro (brandbook): cantos cortados, nunca
-   arredondados. Bordas em branco translúcido, nunca branco puro.
-   Paleta: preto #0A0B0C, ação (laranja), fogo #FF4D2E, PRIME roxo
-   sempre igual. Sem azul/ciano fora da paleta.
-   Este arquivo é só aditivo: não remove nem renomeia nada.
+   Padrão visual Nine Pro (brandbook).
+   ATUALIZADO 28/11/2026 (direção de arte): cards, painéis e botões
+   voltam a ser ARREDONDADOS, igual Início e Hub. O canto cortado
+   (chanfro) saiu do app. Bordas em branco translúcido, nunca branco
+   puro. Paleta: preto #0A0B0C, ação (laranja), fogo #FF4D2E, PRIME
+   roxo sempre igual. Sem azul/ciano fora da paleta.
    ============================================================ */
 
 /* 1) Bug de borda branca: --border é branco (usado sempre com /opacidade).
@@ -14,25 +15,34 @@
 .border-t-border { border-top-color: hsl(var(--border) / 0.12); }
 .border-b-border { border-bottom-color: hsl(var(--border) / 0.12); }
 
-/* 2) Utilitários de canto cortado (aplicáveis em qualquer elemento). */
+/* 2) Raio único do sistema. As classes antigas de chanfro (.nine-cut,
+      .nine-pro-clip, .fit-os-panel, .np-cta) continuam existindo nos
+      componentes, mas agora renderizam arredondado, sem clip-path. */
+:root {
+  --ui-radius-card: 20px;
+  --ui-radius-chip: 14px;
+  --ui-radius-pill: 999px;
+}
 .nine-cut,
-.nine-cut-lg {
-  --cut: 8px;
-  border-radius: 0;
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+.nine-cut-lg,
+.fit-os-panel,
+.nine-pro-clip {
+  clip-path: none !important;
+  border-radius: var(--ui-radius-card);
 }
-.nine-cut-lg { --cut: 14px; }
+.np-cta {
+  clip-path: none !important;
+  border-radius: var(--ui-radius-pill);
+}
 
-/* 3) Telas do app e novas telas de venda/entrada: tudo que era arredondado
-      vira canto cortado. Escopo por classe raiz (fitpro-orange já existe nas
-      telas de Treino, Perfil, Staff, Ajuste e Avaliação; nine-brand é novo). */
-:is(.fitpro-orange, .nine-brand) :is(.rounded-xl, .rounded-2xl, .rounded-3xl, .rounded-\[28px\]) {
-  --cut: 10px;
-  border-radius: 0;
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+/* 3) Telas do app: os rounded-* do Tailwind valem de novo. O bloco que
+      transformava rounded-xl/2xl/3xl em chanfro foi removido. */
+
+/* 4) Barra inferior nunca cobre conteúdo: toda tela com a nav ganha
+      espaço no fim do scroll (altura da nav + safe area do iPhone). */
+body:has(nav[data-bottom-nav]) {
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
 }
-:is(.fitpro-orange, .nine-brand) .rounded-xl { --cut: 6px; }
-:is(.fitpro-orange, .nine-brand) .rounded-3xl { --cut: 14px; }
 
 /* Controles nativos na cor da marca (checkbox/radio/range). */
 :is(.fitpro-orange, .nine-brand) input[type="checkbox"],
