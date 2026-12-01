@@ -36,6 +36,7 @@ import {
 import { TrainingAdjustmentBanner } from "@/components/9fit/TrainingAdjustmentBanner";
 import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
 import { businessDate } from "@/services/dailyContextRules";
+import { reportClientError } from '@/lib/clientErrorReport';
 
 interface TrainingAssignment {
   id: string;
@@ -435,6 +436,7 @@ export default function NineFitTrain() {
       if (!alive()) return;
       setLoadError(true);
       console.error("[Train] Error:", error);
+      reportClientError('train_load', crypto.randomUUID());
       toast.error("Erro ao carregar treinos");
     } finally {
       if (alive()) setLoading(false);

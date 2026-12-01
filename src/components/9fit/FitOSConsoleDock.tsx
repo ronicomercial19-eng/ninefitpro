@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
   Users,
   ShoppingBag,
@@ -21,7 +21,7 @@ import { Link } from "react-router-dom";
 import "./hub-service-console.css";
 import { NutritionCompactCard } from "./NutritionCompactCard";
 import { DailyProtocol } from "./DailyProtocol";
-import { WeeklyRadar3D } from "./WeeklyRadar3D";
+const WeeklyRadar3D = lazy(() => import("./WeeklyRadar3D").then(module => ({ default: module.WeeklyRadar3D })));
 import type { WeeklyCounts } from "./hubWeeklyBrief";
 import { consoleWeekLine } from "./hubWeeklyBrief";
 import type { CycleStatus } from "./cycleStatus";
@@ -54,6 +54,7 @@ export function FitOSConsoleDock({
   protocolCount,
 }: Props) {
   const [radarOpen, setRadarOpen] = useState(false);
+  const radarReady = Object.values(breakdown).every(value => value !== null);
   const weekLine = consoleWeekLine(weekly, scoreStatus);
   const plan =
     cycleStatus === "active"
@@ -195,8 +196,18 @@ export function FitOSConsoleDock({
               de saúde ou uma meta de treino.
             </DialogDescription>
           </DialogHeader>
-          <DailyProtocol />
-          <WeeklyRadar3D current={breakdown} />
+          {radarOpen && <>
+            <DailyProtocol />
+            {radarReady ? (
+              <Suspense fallback={<p className="text-sm text-muted-foreground">Carregando gráfico…</p>}>
+                <WeeklyRadar3D current={breakdown} />
+              </Suspense>
+            ) : (
+              <div className="surface-card p-4 text-center text-sm text-muted-foreground">
+                Registre treino, alimentação, sono, mobilidade e hidratação para formar o radar 3D.
+              </div>
+            )}
+          </>}
         </DialogContent>
       </Dialog>
     </div>

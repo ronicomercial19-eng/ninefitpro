@@ -3,10 +3,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { businessDate, type DailyContext } from '@/services/dailyContextRules';
-import { parseDailyContext } from '@/lib/dailyContextContract';
+import { fetchDailyContext } from '@/services/dailyContext';
 import { syncReading, SYNC_UPDATE_EVENTS } from '@/services/syncReading';
 import { withTimeout } from '@/lib/withTimeout';
 import type { HubScoreStatus } from './useAthleteScores';
+import { reportClientError } from '@/lib/clientErrorReport';
 
 /** One cached, atomic display reading for Inicio, Train and Hub. Training readiness remains independent. */
 export function useSyncScore(athleteId:string|null|undefined) {
@@ -14,17 +15,17 @@ export function useSyncScore(athleteId:string|null|undefined) {
   const [date,setDate]=useState(businessDate);
   const [online,setOnline]=useState(()=>navigator.onLine);
   const key=['sync-display',user?.id,athleteId,date];
-  const query=useQuery({queryKey:key,enabled:!!user?.id&&!!athleteId,staleTime:30_000,retry:1,refetchOnWindowFocus:'always',queryFn:async({signal})=>{
-    const [context,quick]=await withTimeout(Promise.all([
-      supabase.rpc('fn_get_daily_context' as never).abortSignal(signal),
+  const query=useQuery({queryKey:key,enabled:!!user?.id&&!!athleteId,staleTime:30_000,retry:1,refetchOnWindowFocus:false,queryFn:async({signal})=>{
+    const [current,quick]=await withTimeout(Promise.all([
+      client.fetchQuery({queryKey:['daily-context',user!.id],queryFn:fetchDailyContext,staleTime:30_000,retry:1}),
       supabase.from('master_registry').select('payload').eq('user_id',user!.id).eq('source','fitpro_hub_quick').eq('payload->>athlete_id',athleteId!).eq('payload->>date',date).abortSignal(signal),
     ]));
-    if(context.error||quick.error)throw context.error||quick.error;
+    if(quick.error)throw quick.error;
     signal.throwIfAborted();
-    const current=parseDailyContext(context.data);
     const records=(quick.data||[]).flatMap(row=>{const payload=row.payload as {category?:string}|null;return payload?.category?[payload.category]:[]});
     return {context:current,routine:syncReading(current,date,records)};
   }});
+  useEffect(()=>{if(query.isError)reportClientError('sync_display',crypto.randomUUID());},[query.isError,query.errorUpdatedAt]);
   useEffect(()=>{
     const refresh=()=>{setDate(businessDate());void client.invalidateQueries({queryKey:['sync-display',user?.id,athleteId]});};
     const connection=()=>{setOnline(navigator.onLine);if(navigator.onLine)refresh();};

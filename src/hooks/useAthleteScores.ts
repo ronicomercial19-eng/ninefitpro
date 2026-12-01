@@ -1,10 +1,10 @@
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState, useCallback, useRef } from "react";
-import type { DailyContext } from '@/services/dailyContext';
+import { normalizeDailyContext, type DailyContext } from '@/services/dailyContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
-import { parseDailyContext } from '@/lib/dailyContextContract';
 import { withTimeout } from '@/lib/withTimeout';
+import { reportClientError } from '@/lib/clientErrorReport';
 
 export type HubMetricStatus = "not_collected" | "available" | "stale" | "error" | "offline";
 export type HubScoreStatus = "loading" | "available" | "calibrating" | "stale" | "error" | "offline";
@@ -90,7 +90,7 @@ function mapPayload(raw: unknown): HubSnapshot | null {
     weight: mapMetric(value.weight),
     engagement: mapMetric(value.engagement),
     streak: count(value.streak),
-    context: value.context ? parseDailyContext(value.context) : undefined,
+    context: value.context ? normalizeDailyContext(value.context) : undefined,
     status: typeof value.status === "string" ? value.status : "calibrating",
     generated_at: typeof value.generated_at === "string" ? value.generated_at : null,
     athlete: value.athlete && typeof value.athlete === "object"
@@ -137,12 +137,14 @@ export const useAthleteScores = (athleteId: string | undefined | null) => {
   const [data, setData] = useState<HubSnapshot | null>(null);
   const [status, setStatus] = useState<HubScoreStatus>("loading");
   const [error, setError] = useState<string | null>(null);
+  const dataRef = useRef<HubSnapshot | null>(null);
   const userIdRef = useRef<string | null>(null);
   const requestRef = useRef(0);
 
   const fetchScores = useCallback(async () => {
     const request = ++requestRef.current;
     if (!athleteId) {
+      dataRef.current = null;
       setData(null);
       setStatus("calibrating");
       setError(null);
@@ -154,7 +156,7 @@ export const useAthleteScores = (athleteId: string | undefined | null) => {
       return;
     }
 
-    setStatus("loading");
+    if (!dataRef.current) setStatus("loading");
     try {
       const { data: result, error: rpcError } = await withTimeout(supabase.rpc("fn_get_hub_snapshot" as any));
       if (request !== requestRef.current) return;
@@ -162,18 +164,21 @@ export const useAthleteScores = (athleteId: string | undefined | null) => {
 
       const mapped = mapPayload(result);
       if (mapped?.context && user?.id) queryClient.setQueryData(['daily-context', user.id], mapped.context);
+      dataRef.current = mapped;
       setData(mapped);
       setStatus(scoreStatus(mapped));
       setError(null);
     } catch (err: any) {
       if (request !== requestRef.current) return;
       console.error("[useAthleteScores] error:", err);
-      setStatus("error");
+      reportClientError('hub_snapshot', crypto.randomUUID());
+      setStatus(dataRef.current ? "stale" : "error");
       setError(err?.message ?? "Não foi possível carregar o Hub.");
     }
   }, [athleteId, queryClient, user?.id]);
 
   useEffect(() => {
+    dataRef.current = null;
     setData(null);
     userIdRef.current = null;
     fetchScores();
@@ -185,9 +190,14 @@ export const useAthleteScores = (athleteId: string | undefined | null) => {
       userIdRef.current = authData.user?.id ?? null;
     });
 
-    const onOffline = () => { ++requestRef.current; setStatus("offline"); };
-    const onOnline = () => void fetchScores();
-    const onVisible = () => { if (document.visibilityState === "visible") void fetchScores(); };
+    let refreshTimer: number | undefined;
+    const scheduleFetch = () => {
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => void fetchScores(), 250);
+    };
+    const onOffline = () => { window.clearTimeout(refreshTimer); ++requestRef.current; setStatus("offline"); };
+    const onOnline = () => scheduleFetch();
+    const onVisible = () => { if (document.visibilityState === "visible") scheduleFetch(); };
     const refreshEvents = ["9fit:sync_updated", "9fit:workout-updated", "9fit:protocol_completed", "9fit:nutrition-updated", "9fit:water-updated", "9fit:vitals-updated", "9fit:hydration-updated", "9fit:user-state-invalidated", "9fit:profile-updated", "9fit:day-reviewed"];
     refreshEvents.forEach(event => window.addEventListener(event, onOnline));
     document.addEventListener("visibilitychange", onVisible);
@@ -197,33 +207,34 @@ export const useAthleteScores = (athleteId: string | undefined | null) => {
     const channelName = `hub-snapshot:${athleteId}:${Math.random().toString(36).slice(2, 8)}`;
     const channel = supabase
       .channel(channelName)
-      .on("postgres_changes", { event: "*", schema: "public", table: "daily_checkins", filter: `athlete_id=eq.${athleteId}` }, () => void fetchScores())
-      .on("postgres_changes", { event: "*", schema: "public", table: "athlete_day_reviews", filter: `athlete_id=eq.${athleteId}` }, () => void fetchScores())
-      .on("postgres_changes", { event: "*", schema: "public", table: "nutrition_logs", filter: `athlete_id=eq.${athleteId}` }, () => void fetchScores())
-      .on("postgres_changes", { event: "*", schema: "public", table: "bio_hrv_logs", filter: `user_id=eq.${user.id}` }, () => void fetchScores())
-      .on("postgres_changes", { event: "*", schema: "public", table: "bio_heart_rate_logs", filter: `user_id=eq.${user.id}` }, () => void fetchScores())
-      .on("postgres_changes", { event: "*", schema: "public", table: "hydration_logs", filter: `athlete_id=eq.${athleteId}` }, () => void fetchScores())
+      .on("postgres_changes", { event: "*", schema: "public", table: "daily_checkins", filter: `athlete_id=eq.${athleteId}` }, scheduleFetch)
+      .on("postgres_changes", { event: "*", schema: "public", table: "athlete_day_reviews", filter: `athlete_id=eq.${athleteId}` }, scheduleFetch)
+      .on("postgres_changes", { event: "*", schema: "public", table: "nutrition_logs", filter: `athlete_id=eq.${athleteId}` }, scheduleFetch)
+      .on("postgres_changes", { event: "*", schema: "public", table: "bio_hrv_logs", filter: `user_id=eq.${user.id}` }, scheduleFetch)
+      .on("postgres_changes", { event: "*", schema: "public", table: "bio_heart_rate_logs", filter: `user_id=eq.${user.id}` }, scheduleFetch)
+      .on("postgres_changes", { event: "*", schema: "public", table: "hydration_logs", filter: `athlete_id=eq.${athleteId}` }, scheduleFetch)
       .on("postgres_changes",
         { event: "UPDATE", schema: "public", table: "athletes", filter: `id=eq.${athleteId}` },
-        () => void fetchScores())
+        scheduleFetch)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "sync_score_logs", filter: `user_id=eq.${user.id}` },
         (payload: any) => {
           const userId = payload?.new?.user_id;
-          if (!userIdRef.current || userId === userIdRef.current) void fetchScores();
+          if (!userIdRef.current || userId === userIdRef.current) scheduleFetch();
         })
       .on("postgres_changes",
         { event: "*", schema: "public", table: "workout_executions", filter: `athlete_id=eq.${athleteId}` },
-        () => void fetchScores())
+        scheduleFetch)
       .on("postgres_changes",
         { event: "*", schema: "public", table: "master_registry", filter: `user_id=eq.${user.id}` },
         (payload: any) => {
           const userId = payload?.new?.user_id ?? payload?.old?.user_id;
-          if (!userIdRef.current || userId === userIdRef.current) void fetchScores();
+          if (!userIdRef.current || userId === userIdRef.current) scheduleFetch();
         })
       .subscribe();
 
     return () => {
       cancelled = true;
+      window.clearTimeout(refreshTimer);
       ++requestRef.current;
       refreshEvents.forEach(event => window.removeEventListener(event, onOnline));
       document.removeEventListener("visibilitychange", onVisible);

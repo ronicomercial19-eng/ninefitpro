@@ -1,8 +1,7 @@
 import { useSyncScore } from "@/hooks/useSyncScore";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
 import { OSDashboard } from "@/components/9fit/OSDashboard";
-import { QuickTrainModal } from "@/components/9fit/QuickTrainModal";
-import { MotivationalQuoteModal } from "@/components/9fit/MotivationalQuoteModal";
+import { lazy, Suspense } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAthleteId } from "@/hooks/useAthleteId";
 import { useAthleteScores } from "@/hooks/useAthleteScores";
@@ -10,10 +9,16 @@ import { type CycleStatus } from "@/components/9fit/cycleStatus";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { withTimeout } from "@/lib/withTimeout";
+import { useOnboardings } from '@/hooks/useOnboardings';
+import { Link } from 'react-router-dom';
+
+const QuickTrainModal = lazy(() => import("@/components/9fit/QuickTrainModal").then(module => ({ default: module.QuickTrainModal })));
+const MotivationalQuoteModal = lazy(() => import("@/components/9fit/MotivationalQuoteModal").then(module => ({ default: module.MotivationalQuoteModal })));
 
 export default function NineFitOS() {
   const { user, profile } = useAuth();
   const { athleteId, athleteName, loading: athleteLoading } = useAthleteId();
+  const onboardings = useOnboardings(!!athleteId);
   const { data: scores } = useAthleteScores(athleteId);
   const sync=useSyncScore(athleteId);
   const [cycleStatus, setCycleStatus] = useState<CycleStatus>("loading");
@@ -62,6 +67,13 @@ export default function NineFitOS() {
   }, [athleteId, athleteLoading, cycleRetry]);
   return (
     <div className="fit-os-grid min-h-screen bg-background pb-28">
+      {onboardings.data?.current === 'ativacao_rapida' && (
+        <section className="mx-4 mt-3 rounded-xl border border-primary/30 bg-primary/10 p-4" aria-label="Primeiros passos">
+          <p className="text-sm font-semibold">Prepare seu app em três respostas</p>
+          <p className="mt-1 text-xs text-muted-foreground">Objetivo, restrições e dias de treino ajudam a personalizar sua experiência.</p>
+          <Link to="/9fit/profile?onboarding=1" className="mt-2 inline-block text-sm font-semibold text-primary underline">Fazer ativação rápida</Link>
+        </section>
+      )}
       {cycleError && (
         <div className="mx-4 mt-3 rounded-xl border border-destructive/40 bg-destructive/10 p-3 flex items-center justify-between gap-3" role="alert">
           <p className="text-xs text-destructive">Não foi possível confirmar seu ciclo agora.</p>
@@ -77,8 +89,10 @@ export default function NineFitOS() {
         weekly={scores?.weekly ?? null}
         cycleStatus={cycleStatus}
       />
-      <QuickTrainModal open={showQuickTrain} onClose={() => setShowQuickTrain(false)} />
-      <MotivationalQuoteModal open={showMotivationalQuote} onClose={() => setShowMotivationalQuote(false)} />
+      <Suspense fallback={null}>
+        {showQuickTrain && <QuickTrainModal open onClose={() => setShowQuickTrain(false)} />}
+        {showMotivationalQuote && <MotivationalQuoteModal open onClose={() => setShowMotivationalQuote(false)} />}
+      </Suspense>
       <BottomNavigation />
     </div>
   );

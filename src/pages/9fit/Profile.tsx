@@ -46,6 +46,7 @@ import { useAthleteId } from "@/hooks/useAthleteId";
 import { useEngrenagem } from "@/hooks/useEngrenagem";
 import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
 import { OnboardingsCard } from "@/components/9fit/OnboardingsCard";
+import { reportClientError } from '@/lib/clientErrorReport';
 
 interface MenuItem {
   icon: LucideIcon;
@@ -156,7 +157,10 @@ export default function NineFitProfile() {
         );
         if (!cancelled) setWeightMeta((hist as any) ?? null);
       } catch {
-        if (!cancelled) setBioError(true);
+        if (!cancelled) {
+          setBioError(true);
+          reportClientError('profile_bio', crypto.randomUUID());
+        }
       } finally {
         if (!cancelled) setBioLoading(false);
       }

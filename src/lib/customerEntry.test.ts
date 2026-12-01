@@ -1,21 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setupDestination, confirmedAccess, rememberEntry, readEntry, clearEntry } from './customerEntry';
-const base = { roleHome: '/9fit/hub', firstAccessDone: false, googleIdentity: false, athleteId: 'athlete', activationDone: false, profileDone: false, intent: 'start' as const };
+const base = { roleHome: '/9fit/hub', firstAccessDone: false, googleIdentity: false, athleteId: 'athlete', intent: 'start' as const };
 test('email novo e convite preservam primeiro acesso, Google não exige senha', () => {
   assert.equal(setupDestination(base), '/9fit/first-access');
-  assert.equal(setupDestination({ ...base, googleIdentity: true }), '/9fit/ativacao');
+  assert.equal(setupDestination({ ...base, googleIdentity: true }), '/9fit/os');
 });
 test('pagamento não reinicia configuração concluída nem muda papéis', () => {
-  assert.equal(setupDestination({ ...base, intent: 'payment_return', firstAccessDone: true }), '/9fit/ativacao');
-  assert.equal(setupDestination({ ...base, firstAccessDone: true, profileDone: true }), '/9fit/os');
+  assert.equal(setupDestination({ ...base, intent: 'payment_return', firstAccessDone: true }), '/9fit/os');
+  assert.equal(setupDestination({ ...base, firstAccessDone: true }), '/9fit/os');
   assert.equal(setupDestination({ ...base, roleHome: '/app', intent: 'payment_return' }), '/app');
 });
 test('comprar antes de configurar e conta sem atleta não ficam em loop', () => {
   assert.equal(setupDestination({ ...base, intent: 'purchase' }), '/9fit/planos');
   assert.equal(setupDestination({ ...base, intent: 'purchase', access: true }), '/9fit/first-access');
-  assert.equal(setupDestination({ ...base, intent: 'purchase', access: true, firstAccessDone: true, profileDone: true }), '/9fit/os');
-  assert.equal(setupDestination({ ...base, athleteId: null }), '/9fit/hub');
+  assert.equal(setupDestination({ ...base, intent: 'purchase', access: true, firstAccessDone: true }), '/9fit/os');
+  assert.equal(setupDestination({ ...base, athleteId: null }), '/9fit/os');
 });
 test('retorno não é confirmação; vencidos, inválidos e pendentes não dão acesso', () => {
   assert.equal(confirmedAccess(null), false);

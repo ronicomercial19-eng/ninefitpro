@@ -133,7 +133,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       if (!alive()) return;
       setUserRole(role);
-      // Profile availability must not prevent staff identity from becoming ready.
+      if (isStaffRole(role)) {
+        setStudentProfile(null);
+        setRoleStatus('ready');
+        return;
+      }
       try {
         const athlete = await queryClient.fetchQuery(currentAthleteOptions(u.id));
         if (alive()) setStudentProfile(athlete);

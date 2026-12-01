@@ -1,5 +1,5 @@
 import { HomeAccessLines } from "./HomeAccessLines";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ChartNoAxesCombined,
@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { HubCommandDeck } from "./HubCommandDeck";
 import { NutritionTodaySummary } from "./NutritionTodaySummary";
-import { BehavioralHistory } from "./BehavioralHistory";
+const BehavioralHistory = lazy(() => import("./BehavioralHistory").then(module => ({ default: module.BehavioralHistory })));
 import { DailyGoalCheckins } from "./DailyGoalCheckins";
 import { QuickCheckIn } from "./QuickCheckIn";
 import { EmojiCalibrationQuiz } from "./EmojiCalibrationQuiz";
@@ -183,7 +183,9 @@ export function OSDashboard({
           {panel === "nutrition" && <NutritionTodaySummary interactive />}
           {panel === "history" && (
             <>
-              <BehavioralHistory />
+              <Suspense fallback={<p className="text-sm text-muted-foreground">Carregando histórico…</p>}>
+                <BehavioralHistory />
+              </Suspense>
               <DailyGoalCheckins />
             </>
           )}

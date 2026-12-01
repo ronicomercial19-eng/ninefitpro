@@ -8,11 +8,11 @@ export interface OnboardingStage { key: string; title: string; steps: Onboarding
 export interface Onboardings { athlete_id: string; current: string | null; stages: OnboardingStage[] }
 
 /** Estado das 3 etapas de onboarding do aluno logado (fn_my_onboardings). */
-export function useOnboardings() {
+export function useOnboardings(enabled = true) {
   const { user } = useAuth();
   return useQuery({
     queryKey: ['my-onboardings', user?.id],
-    enabled: !!user,
+    enabled: !!user && enabled,
     refetchOnWindowFocus: true,
     queryFn: async () => {
       const { data, error } = await withTimeout(supabase.rpc('fn_my_onboardings' as never));

@@ -18,5 +18,7 @@ export function reportClientError(kind: string, errorId: string) {
   const now = Date.now();
   if (now - (lastSent.get(key) || 0) < 60_000) return;
   lastSent.set(key, now);
-  void mirrorEvent('client_error', context);
+  void mirrorEvent('client_error', context).then(sent => {
+    if (!sent) console.warn('[FitPro] erro sem confirmação de telemetria', context);
+  });
 }

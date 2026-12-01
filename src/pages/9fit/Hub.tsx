@@ -4,6 +4,7 @@ import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
 import { StudentDetailGroup } from "@/components/9fit/StudentExperience";
 import { RecordMeaning } from "@/components/9fit/RecordMeaning";
 import { HubQuickRecords } from "@/components/9fit/HubQuickRecords";
+import { reportClientError } from '@/lib/clientErrorReport';
 
 import { withTimeout } from "@/lib/withTimeout";
 import { useEffect, useState, useRef } from "react";
@@ -183,7 +184,10 @@ export default function NineFitHub() {
         libraryResult.count || 0,
       );
     } catch {
-      if (request === hubRequest.current) applyRead(true, null, true, 0);
+      if (request === hubRequest.current) {
+        applyRead(true, null, true, 0);
+        reportClientError('hub_focus', crypto.randomUUID());
+      }
     } finally {
       if (request === hubRequest.current) setHubLoading(false);
     }
@@ -208,7 +212,6 @@ export default function NineFitHub() {
   useEffect(() => {
     const onComplete = () => {
       invalidate();
-      void refreshScores();
       void loadHubData();
     };
     window.addEventListener("9fit:protocol_completed", onComplete);
@@ -217,7 +220,7 @@ export default function NineFitHub() {
       window.removeEventListener("9fit:protocol_completed", onComplete);
       window.removeEventListener("9fit:sync_updated", onComplete);
     };
-  }, [invalidate, refreshScores]);
+  }, [invalidate]);
 
   const name = (
     athleteName ||

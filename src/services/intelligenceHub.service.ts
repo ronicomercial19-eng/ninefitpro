@@ -17,9 +17,9 @@ export async function mirrorEvent(
   payload: Record<string, unknown> = {},
   aluno_id?: string | null,
   aluno_email?: string | null,
-): Promise<void> {
+): Promise<boolean> {
   try {
-    await supabase.functions.invoke("intelligence-hub-sync", {
+    const { data, error } = await supabase.functions.invoke("intelligence-hub-sync", {
       body: {
         event_type,
         payload,
@@ -28,8 +28,14 @@ export async function mirrorEvent(
         occurred_at: new Date().toISOString(),
       },
     });
+    if (error || data?.ok !== true) {
+      console.debug('[IntelligenceHub] espelhamento não confirmado', error || data?.reason || data?.error || 'unknown');
+      return false;
+    }
+    return true;
   } catch (err) {
     // silencioso por design
     console.debug("[IntelligenceHub] mirror falhou:", err);
+    return false;
   }
 }

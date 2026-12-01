@@ -8,8 +8,6 @@ const student = {
   athleteId: 'athlete',
   firstAccessDone: true,
   googleIdentity: false,
-  activationDone: false,
-  profileDone: false,
   intent: 'start' as const,
 };
 
@@ -23,6 +21,7 @@ describe('student login destinations', () => {
     assert.equal(setupDestination({ ...student, googleIdentity: true }), '/9fit/os');
     assert.equal(setupDestination({ ...student, athleteId: null }), '/9fit/os');
     assert.equal(setupDestination({ ...student, intent: 'purchase', access: true }), '/9fit/os');
+    assert.equal(setupDestination({ ...student, intent: 'payment_return', access: true }), '/9fit/os');
   });
 
   it('keeps required first access and pending purchase separate from app activation', () => {

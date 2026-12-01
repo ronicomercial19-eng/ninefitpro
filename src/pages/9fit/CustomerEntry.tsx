@@ -8,11 +8,10 @@ import { paidAccessAvailable, parsePaidAccess } from '@/lib/paidAccess';
 import { AppSupport } from '@/components/9fit/AppSupport';
 import { pendingPayment } from '@/lib/paymentReturn';
 import { withTimeout } from '@/lib/withTimeout';
-import { hasConfirmedProfile } from '@/lib/activationProfile';
 import { JourneyCard, JourneyShell } from '@/components/9fit/JourneyShell';
 
 export default function CustomerEntry() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, userRole, loading: authLoading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const paymentReturn = location.pathname === PAYMENT_RETURN;
@@ -31,38 +30,31 @@ export default function CustomerEntry() {
     let active = true; setError(false); setState(null);
     void (async () => {
       try {
-        const [profile, roles, identity, accessStatus, settings, onboarding] = await withTimeout(Promise.all([
-          supabase.from('profiles').select('role,first_access_completed').eq('user_id', user.id).maybeSingle(),
-          supabase.from('user_roles').select('role').eq('user_id', user.id),
-          supabase.rpc('fn_current_athlete_id'),
-          supabase.rpc('fn_fitpro_access_status' as never),
-          supabase.from('user_context_settings').select('pdi_completed_at,declared_keys').eq('user_id', user.id).maybeSingle(),
-          supabase.from('app_onboarding' as any).select('completed_at').eq('user_id', user.id).maybeSingle(),
-        ]));
-        for (const result of [profile, roles, identity, accessStatus, settings, onboarding]) if (result.error) throw result.error;
-        const roleHome = loginDestination(profile.data?.role, roles.data?.map(r => r.role));
-        let activationDone = false;
-        let firstAccessDone = profile.data?.first_access_completed === true;
-        if (identity.data) {
-          const [activation, athlete] = await withTimeout(Promise.all([
-            supabase.from('athlete_activation').select('finished_at').eq('athlete_id', identity.data).maybeSingle(),
-            supabase.from('athletes').select('password_changed').eq('id', identity.data).single(),
-          ]));
-          if (activation.error) throw activation.error;
-          activationDone = !!activation.data?.finished_at;
-          if (athlete.error) throw athlete.error;
-          firstAccessDone ||= athlete.data.password_changed === true;
-        }
         const intent = purchase ? 'purchase' : paymentReturn ? 'payment_return' : readEntry(entryStorage()) || 'start';
-        const onboardingComplete = !!(onboarding.data as unknown as { completed_at: string | null } | null)?.completed_at;
+        const [identity, accessStatus] = await withTimeout(Promise.all([
+          supabase.from('vw_current_identity').select('profile_role,roles,first_access_completed,athlete_id').eq('user_id', user.id).maybeSingle(),
+          supabase.rpc('fn_fitpro_access_status' as never),
+        ]));
+        if (identity.error || accessStatus.error) throw identity.error || accessStatus.error;
+        const roleRows = Array.isArray(identity.data?.roles) ? identity.data.roles : [];
+        const roles = roleRows.flatMap(row => row && typeof row === 'object' && 'role' in row && typeof row.role === 'string' ? [row.role] : []);
+        const roleHome = loginDestination(identity.data?.profile_role ?? userRole, roles);
+        const athleteId = identity.data?.athlete_id ?? null;
+        let firstAccessDone = identity.data?.first_access_completed === true;
+        const googleIdentity = !!user.identities?.some(i => i.provider === 'google');
+        if (athleteId && !firstAccessDone && !googleIdentity) {
+          const athlete = await withTimeout(supabase.from('athletes').select('password_changed').eq('id', athleteId).single());
+          if (athlete.error) throw athlete.error;
+          firstAccessDone = athlete.data.password_changed === true;
+        }
         const access = parsePaidAccess(accessStatus.data);
         const registeredAccess = paidAccessAvailable(access, Date.parse(access.server_now));
-        const destination = setupDestination({ roleHome, athleteId: identity.data, firstAccessDone, googleIdentity: !!user.identities?.some(i => i.provider === 'google'), activationDone, profileDone: hasConfirmedProfile(settings.data) && (intent === 'payment_return' ? onboardingComplete : !onboarding.data || onboardingComplete), intent, access: registeredAccess });
-        if (active) setState({ destination, access: registeredAccess, missingProfile: !identity.data && roleHome !== '/app' });
+        const destination = setupDestination({ roleHome, athleteId, firstAccessDone, googleIdentity, intent, access: registeredAccess });
+        if (active) setState({ destination, access: registeredAccess, missingProfile: !athleteId && roleHome !== '/app' });
       } catch { if (active) setError(true); }
     })();
     return () => { active = false; };
-  }, [user?.id, authLoading, revision, paymentReturn, purchase]);
+  }, [user?.id, userRole, authLoading, revision, paymentReturn, purchase]);
   // Retoma o checkout escolhido antes do login; não confirma acesso nem pagamento.
   const proceed = () => { if (!state) return; const target = planDestination(state.destination, readPlan(entryStorage())); clearEntry(entryStorage()); clearPlan(entryStorage()); navigate(target, { replace: true }); };
   async function createTeamProfile() {
