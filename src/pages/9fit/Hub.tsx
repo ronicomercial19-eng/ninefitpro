@@ -80,7 +80,7 @@ export default function NineFitHub() {
   const navigate = useNavigate();
   const { invalidate } = useUserState();
   const [showDiagnosis, setShowDiagnosis] = useState(false);
-  const { data: liveScores, refresh: refreshScores } =
+  const { data: liveScores, status: snapshotStatus, refresh: refreshScores } =
     useAthleteScores(athleteId);
   const {
     routine,
@@ -226,21 +226,22 @@ export default function NineFitHub() {
     "Atleta"
   ).split(" ")[0];
   const fichaNotice = identityNotice(athleteLoading, athleteId, identityError);
+  const snapshotReadStatus = athleteLoading ? "loading" : snapshotStatus;
   const weightLabel = hubFactLabel(
     scoresKnown,
-    athleteLoading ? "loading" : scoreStatus,
+    snapshotReadStatus,
     liveScores?.weight.value == null ? null : `${liveScores.weight.value} kg`,
     "Não registrado"
   );
   const streakLabel = hubFactLabel(
     scoresKnown,
-    athleteLoading ? "loading" : scoreStatus,
+    snapshotReadStatus,
     scoresKnown ? `${liveScores?.streak ?? 0} dias` : null,
     "0 dias"
   );
   const engagementLabel = hubFactLabel(
     scoresKnown,
-    athleteLoading ? "loading" : scoreStatus,
+    snapshotReadStatus,
     liveScores?.engagement.value == null
       ? null
       : `${liveScores.engagement.value}/100`,
@@ -375,7 +376,7 @@ export default function NineFitHub() {
           >
             <FitOSConsoleDock
               weekly={weekly}
-              scoreStatus={athleteLoading ? "loading" : scoreStatus}
+              scoreStatus={snapshotReadStatus}
               liveScoresVitals={liveScores?.vitals}
               invalidateUserState={invalidate}
               performancePlanTitle={performancePlanTitle}

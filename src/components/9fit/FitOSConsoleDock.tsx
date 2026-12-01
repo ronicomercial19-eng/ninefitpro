@@ -23,10 +23,12 @@ import { NutritionCompactCard } from "./NutritionCompactCard";
 import { DailyProtocol } from "./DailyProtocol";
 import { WeeklyRadar3D } from "./WeeklyRadar3D";
 import type { WeeklyCounts } from "./hubWeeklyBrief";
+import { consoleWeekLine } from "./hubWeeklyBrief";
 import type { CycleStatus } from "./cycleStatus";
 import type { HubScoreStatus } from "@/hooks/useAthleteScores";
 interface Props {
   weekly: WeeklyCounts | null;
+  /** Status da leitura do snapshot do Hub. Não é o status do SYNC. */
   scoreStatus: HubScoreStatus;
   liveScoresVitals?: unknown;
   invalidateUserState: () => void;
@@ -52,6 +54,7 @@ export function FitOSConsoleDock({
   protocolCount,
 }: Props) {
   const [radarOpen, setRadarOpen] = useState(false);
+  const weekLine = consoleWeekLine(weekly, scoreStatus);
   const plan =
     cycleStatus === "active"
       ? performancePlanTitle || "Planejamento ativo"
@@ -85,23 +88,19 @@ export function FitOSConsoleDock({
           </span>
           <strong>{plan}</strong>
           <span className="hub-service-stats">
-            {weekly ? (
+            {weekLine.kind === "ready" ? (
               <>
                 <b>
-                  {weekly.treinos}
+                  {weekLine.treinos}
                   <small>sessões</small>
                 </b>
                 <b>
-                  {weekly.minutos}
+                  {weekLine.minutos}
                   <small>min nesta semana</small>
                 </b>
               </>
             ) : (
-              <span>
-                {scoreStatus === "loading"
-                  ? "Lendo a semana…"
-                  : "Semana não confirmada"}
-              </span>
+              <span>{weekLine.label}</span>
             )}
           </span>
           <span className="hub-service-footnote">{library}</span>

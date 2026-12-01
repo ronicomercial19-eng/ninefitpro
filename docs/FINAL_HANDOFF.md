@@ -1,7 +1,7 @@
 # Handoff final — NineFitPro
 
 A main contém os blocos 1–6 executados.
-Última correção de consistência: módulos do ecossistema, 27/11/2026. A Fase 1 está em [HANDOFF_FASE1_HUB.md](HANDOFF_FASE1_HUB.md). A Fase 2 permanece em [HANDOFF_FASE2_TRAIN.md](HANDOFF_FASE2_TRAIN.md). A Fase 3 está em [HANDOFF_FASE3_INICIO.md](HANDOFF_FASE3_INICIO.md). A Fase 4 está em [HANDOFF_FASE4_PERFIL.md](HANDOFF_FASE4_PERFIL.md). A Fase 5 está em [HANDOFF_FASE5_RON.md](HANDOFF_FASE5_RON.md). A Fase 6 está em [HANDOFF_FASE6_ECOSSISTEMA.md](HANDOFF_FASE6_ECOSSISTEMA.md).
+Última correção de consistência: Hub, 01/12/2026. A Fase 1 está em [HANDOFF_FASE1_HUB.md](HANDOFF_FASE1_HUB.md). A Fase 2 permanece em [HANDOFF_FASE2_TRAIN.md](HANDOFF_FASE2_TRAIN.md). A Fase 3 está em [HANDOFF_FASE3_INICIO.md](HANDOFF_FASE3_INICIO.md). A Fase 4 está em [HANDOFF_FASE4_PERFIL.md](HANDOFF_FASE4_PERFIL.md). A Fase 5 está em [HANDOFF_FASE5_RON.md](HANDOFF_FASE5_RON.md). A Fase 6 está em [HANDOFF_FASE6_ECOSSISTEMA.md](HANDOFF_FASE6_ECOSSISTEMA.md).
 
 ## Publicação Lovable
 1. Sincronizar a branch main.
@@ -19,6 +19,12 @@ A main contém os blocos 1–6 executados.
 13. No ritmo de 7 dias, uma semana já confirmada não pode virar "Curva indisponível" só porque o refresh falhou.
 14. No Hub, ciclo ou biblioteca já confirmados não podem sumir só porque o refresh falhou. Sem leitura anterior, falha do plano continua "CICLO NÃO CONFIRMADO" e não "SEM CICLO ATIVO".
 15. Em `/9fit/modules`, falha ao ler o catálogo não pode dizer "Catálogo em modo de reserva", "temporariamente indisponível" nem "0 destinos configurados". Uma atualização que falha não apaga o catálogo já confirmado.
+
+16. No console do Hub, sessões da semana, peso, sequência e engajamento seguem o snapshot. SYNC já lido não pode fazer a semana dizer "Semana não confirmada" nem o peso dizer "Não confirmado" enquanto o snapshot ainda está em leitura. Snapshot já confirmado, inclusive zero, não some se a atualização falha.
+
+## O que entrou em 01/12/2026 no Hub
+- `consoleWeekLine` separa a semana do snapshot do status do SYNC.
+- O console e os fatos de peso, sequência e engajamento usam `useAthleteScores`. O anel, o card do RON e o check-in continuam em `useSyncScore`.
 
 ## O que entrou em 27/11/2026 nos módulos
 - `catalogAfterRead` separa a primeira falha de uma atualização que falha.

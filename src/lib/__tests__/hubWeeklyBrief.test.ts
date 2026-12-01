@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { describeHubWeek, hubFactLabel, weekRead, weekSessionSuffix } from "../../components/9fit/hubWeeklyBrief";
+import { consoleWeekLine, describeHubWeek, hubFactLabel, weekRead, weekSessionSuffix } from "../../components/9fit/hubWeeklyBrief";
 
 describe("brief semanal do Hub", () => {
   it("não transforma leitura pendente em zero treinos ou zero refeições", () => {
@@ -67,5 +67,21 @@ describe("brief semanal do Hub", () => {
     assert.equal(weekSessionSuffix({ treinos: 0, nutri: 0, minutos: 0 }, zero.barPercent), " · 0/5 sessões");
     assert.equal(pending.barPercent, null);
     assert.equal(zero.barPercent, 0);
+  });
+
+  it("não usa o SYNC para decidir a semana do snapshot no console", () => {
+    assert.deepEqual(consoleWeekLine(null, "loading"), { kind: "pending", label: "Lendo a semana…" });
+    assert.deepEqual(consoleWeekLine(null, "available"), { kind: "pending", label: "Semana não confirmada" });
+    assert.deepEqual(consoleWeekLine(null, "error"), { kind: "pending", label: "Semana não confirmada" });
+    assert.deepEqual(consoleWeekLine({ treinos: 0, nutri: 0, minutos: 0 }, "error"), {
+      kind: "ready",
+      treinos: 0,
+      minutos: 0,
+    });
+    assert.deepEqual(consoleWeekLine({ treinos: 2, nutri: 1, minutos: 40 }, "loading"), {
+      kind: "ready",
+      treinos: 2,
+      minutos: 40,
+    });
   });
 });
