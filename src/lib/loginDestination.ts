@@ -1,4 +1,4 @@
-export const STUDENT_HOME = '/9fit/hub';
+export const STUDENT_HOME = '/9fit/os';
 export const AUTH_CALLBACK = '/auth/callback';
 export function loginDestination(profileRole: string | null | undefined, roles: string[] = []): string {
   // Canonical profile wins over legacy role rows; no email or user-editable metadata.

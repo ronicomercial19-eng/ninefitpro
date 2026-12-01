@@ -91,7 +91,7 @@ export const PrivateRoute: React.FC<PrivateRouteProps> = ({
             userRole || "",
           )
             ? "/app"
-            : "/9fit/hub"
+            : "/9fit/os"
         }
         replace
       />

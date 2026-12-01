@@ -26,7 +26,7 @@ export default defineConfig(async ({ mode, command }) => ({
         display: 'standalone',
         orientation: 'portrait',
         scope: '/',
-        start_url: '/9fit/hub',
+        start_url: '/9fit/os',
         icons: [
           {
             src: '/icons/icon-192.png',

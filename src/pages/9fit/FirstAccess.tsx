@@ -17,11 +17,13 @@ import {
   Sparkles
 } from "lucide-react";
 import { JourneyCard, JourneyShell } from '@/components/9fit/JourneyShell';
+import { useQueryClient } from '@tanstack/react-query';
 
 type Step = 'welcome' | 'password' | 'tour-training' | 'tour-diet' | 'tour-classes' | 'tour-profile' | 'complete';
 
 export default function FirstAccess() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { toast } = useToast();
   const [step, setStep] = useState<Step>('welcome');
   const [newPassword, setNewPassword] = useState("");
@@ -98,6 +100,7 @@ export default function FirstAccess() {
         rpc: () => supabase.rpc('complete_first_access'),
         refreshSession: () => supabase.auth.refreshSession(),
       }, user.id, store);
+      queryClient.setQueryData(['first-access-gate', user.id], true);
       setStep('tour-training');
     } catch {
       setFinalizeError('Sua senha foi salva. Não foi possível concluir seu acesso; tente finalizar novamente.');
@@ -341,7 +344,7 @@ export default function FirstAccess() {
             </div>
 
             <button
-              onClick={() => navigate('/9fit/ativacao', { replace: true })}
+              onClick={() => navigate('/9fit/os', { replace: true })}
               className="w-full bg-primary text-primary-foreground font-bold py-4 rounded-lg flex items-center justify-center gap-2 hover:opacity-90 transition-all animate-pulse hover:animate-none"
             >
               Ativar meu FitPro

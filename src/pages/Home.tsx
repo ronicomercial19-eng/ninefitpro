@@ -2,6 +2,7 @@ import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ArrowRight, BarChart3, Briefcase, Dumbbell, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { loginDestination } from '@/lib/loginDestination';
 import { COMMERCIAL_PLANS, OFFER_SCOPE, SUPPORT_EMAIL, commercialPlanHref } from '@/config/commercialOffer';
 import { PlansHeroBackdrop } from '@/components/9fit/PlansHero';
 import { PaywallPlans } from '@/components/9fit/PaywallPlans';
@@ -14,12 +15,14 @@ const benefits = [
 
 /** Public student offer; professional acquisition has its own route and contract. */
 export default function Home() {
-  const { user, loading } = useAuth();
+  const { user, userRole, roleStatus, loading } = useAuth();
   const location = useLocation();
   const [params] = useSearchParams();
   const authReturn = /[?&](entry|code|token_hash|error)=/.test(location.search) || /access_token|error_description/.test(location.hash);
-  if (authReturn || user) return <Navigate to={`/auth${location.search}${location.hash}`} replace />;
-  if (loading) return <div role="status" aria-label="Carregando" className="min-h-screen bg-[#070708]" />;
+  if (authReturn) return <Navigate to={`/auth${location.search}${location.hash}`} replace />;
+  if (user && roleStatus === 'ready') return <Navigate to={loginDestination(userRole)} replace />;
+  if (user && roleStatus === 'error') return <Navigate to="/auth" replace />;
+  if (loading || (user && roleStatus !== 'ready')) return <div role="status" aria-label="Carregando" className="min-h-screen bg-[#070708]" />;
 
   return (
     <main className="relative isolate min-h-screen overflow-x-hidden bg-[#070708] text-white">

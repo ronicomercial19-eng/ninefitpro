@@ -128,7 +128,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     );
   }
 
-  if (!isTrainer) return <Navigate to="/9fit/hub" replace />;
+  if (!isTrainer) return <Navigate to="/9fit/os" replace />;
 
   const getBreadcrumbs = () => {
     const paths = location.pathname.split("/").filter(Boolean);

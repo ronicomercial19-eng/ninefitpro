@@ -24,9 +24,29 @@ document.addEventListener('touchstart', () => {}, { passive: true });
 
 // Register the PWA service worker only in production-capable browsers.
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  let controlled = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (controlled && !reloading) {
+      reloading = true;
+      window.location.reload();
+    }
+    controlled = true;
+  });
+
+  const checkForUpdate = async () => {
+    try {
+      const registration = await navigator.serviceWorker.getRegistration();
+      await registration?.update();
+    } catch { /* A próxima abertura também verifica a versão. */ }
+  };
   window.addEventListener("load", () => {
     void caches.delete('supabase-cache').catch(() => {});
-    // Registration and updates are owned by vite-plugin-pwa.
+    void checkForUpdate();
+    window.setInterval(() => void checkForUpdate(), 5 * 60_000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) void checkForUpdate();
+    });
   });
 }
 
