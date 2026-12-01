@@ -1,7 +1,7 @@
 # Handoff — Fase 1 · Hub
 
 Data: 2026-10-27
-Revisão: 2026-11-25
+Revisão: 2026-12-01
 Repositório: ronicomercial19-eng/ninefitpro
 Branch: main
 
@@ -47,6 +47,7 @@ Branch: main
 - Resultados do RON: falha da nova consulta não apaga os cards já mostrados. A primeira falha, sem card anterior, continua só com "Resultados indisponíveis · tentar novamente". Troca de atleta ainda zera os slides antes da nova leitura.
 - Ritmo de 7 dias: se a semana daquele atleta e daquela data já foi confirmada, um refresh que falha mantém os gráficos e o "N/7 dias". O botão "Não foi possível atualizar" continua. Sem confirmação anterior, a falha segue "Últimos 7 dias não confirmados" e a curva não desenha zero.
 - Ciclo e biblioteca: a regra está em `src/components/9fit/hubFocusRead.ts`. A primeira falha do plano continua "CICLO NÃO CONFIRMADO", sem título e sem afirmar ausência. A primeira falha da biblioteca continua "Não foi possível confirmar seus conteúdos", sem contar zero. Se aquele atleta já tinha leitura, o refresh que falha mantém o selo, o nome do plano e a contagem. O aviso passa a ser "Não foi possível atualizar. A última leitura confirmada continua na tela." Troca de atleta não reaproveita a leitura anterior. "Carregando seus dados…" só aparece antes da primeira leitura do ciclo e da biblioteca, não por cima de um ciclo já confirmado.
+- Em 01/12/2026 o console do Hub deixou de usar o status do SYNC para decidir as sessões da semana e os fatos de peso, sequência e engajamento. Essas linhas leem o snapshot (`useAthleteScores`). Enquanto a ficha ou o snapshot ainda não voltaram, o texto é "Lendo a semana…" / "Lendo". SYNC já disponível não antecipa "Semana não confirmada" nem "Não confirmado". Snapshot já lido, inclusive zero, permanece se a atualização falha. O anel SYNC, o card do RON e o check-in continuam no status do SYNC.
 
 ## O que não foi mexido
 
@@ -68,6 +69,7 @@ Branch: main
 - Testes: `src/lib/__tests__/hubWeeklyBrief.test.ts`, `src/lib/__tests__/hubQuickCoverage.test.ts`, `src/lib/__tests__/nutritionTodayCopy.test.ts`, `src/lib/__tests__/ronTodayCopy.test.ts` e `src/lib/__tests__/hubFocusRead.test.ts`.
 - Com ciclo já confirmado, um refresh que falha não troca "CICLO EM ANDAMENTO" por "CICLO NÃO CONFIRMADO" nem por "SEM CICLO ATIVO". Sem leitura anterior, a falha continua "CICLO NÃO CONFIRMADO".
 - Biblioteca já lida não volta a "não confirmada" só porque o refresh falhou. Zero confirmado continua "0 conteúdos".
+- Console, com snapshot ainda em leitura: "Lendo a semana…", sem `0` sessões. Com snapshot vazio já lido: `0` sessões e `0` min. SYNC pronto não muda esse texto. Peso, sequência e engajamento seguem a mesma leitura do snapshot.
 
 ## Próximo passo
 

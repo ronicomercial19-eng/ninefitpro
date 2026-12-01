@@ -89,3 +89,25 @@ export function weekSessionSuffix(weekly: WeeklyCounts | null, barPercent: numbe
   if (weekly == null || barPercent == null) return "";
   return ` · ${weekly.treinos}/5 sessões`;
 }
+
+export type ConsoleWeekLine =
+  | { kind: "pending"; label: "Lendo a semana…" | "Semana não confirmada" }
+  | { kind: "ready"; treinos: number; minutos: number };
+
+/**
+ * Sessões do console vêm do snapshot do Hub, não do SYNC.
+ * Sem snapshot, loading continua "lendo". Qualquer outro status sem snapshot
+ * não vira 0 sessões. Snapshot já lido permanece, inclusive zero real.
+ */
+export function consoleWeekLine(
+  weekly: WeeklyCounts | null,
+  snapshotStatus: HubScoreStatus,
+): ConsoleWeekLine {
+  if (weekRead(weekly != null, snapshotStatus) !== "ready" || weekly == null) {
+    return {
+      kind: "pending",
+      label: snapshotStatus === "loading" ? "Lendo a semana…" : "Semana não confirmada",
+    };
+  }
+  return { kind: "ready", treinos: weekly.treinos, minutos: weekly.minutos };
+}
