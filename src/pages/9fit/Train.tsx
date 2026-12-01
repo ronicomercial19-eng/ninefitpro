@@ -449,7 +449,7 @@ export default function NineFitTrain() {
     const alive = () =>
       !controller.signal.aborted && currentAthlete.current === aid;
     try {
-      const activity = await loadActivitySummary(aid, controller.signal);
+      const activity = await withTimeout(loadActivitySummary(aid, controller.signal), 8000);
       if (!alive()) return;
       setCountAthlete(aid);
       setCompletedCount(activity.total);

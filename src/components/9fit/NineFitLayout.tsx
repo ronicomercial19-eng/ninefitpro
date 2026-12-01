@@ -9,6 +9,7 @@ import { BackButton } from "./BackButton";
 import { useDailyContext } from '@/hooks/useDailyContext';
 import { hasConfirmedProfile } from '@/lib/activationProfile';
 import { withTimeout } from "@/lib/withTimeout";
+import { clearLocalSupabaseSession, getSessionWithBootRetry, isInvalidSessionError } from "@/lib/authRecovery";
 import {PaidAccessGate} from './PaidAccessGate';
 
 
@@ -47,7 +48,7 @@ export function NineFitLayout({ children }: NineFitLayoutProps) {
       setIsLoading(true);
       setPendingFirstAccess(false);
       setPendingActivation(false);
-      const { data: { session } } = await withTimeout(supabase.auth.getSession());
+      const session = await getSessionWithBootRetry();
       if (!active) return;
 
       if (!session) {
@@ -142,14 +143,21 @@ export function NineFitLayout({ children }: NineFitLayoutProps) {
 
       if (!active) return;
       setIsAuthenticated(true);
-      setIsLoading(false);
     };
 
-    void checkAuth().catch(() => {
-      if (!active) return;
-      setGateError('Não foi possível conferir sua sessão. Tente novamente.');
-      setIsLoading(false);
-    });
+    void checkAuth()
+      .catch(async (err) => {
+        if (!active) return;
+        if (isInvalidSessionError(err)) {
+          await clearLocalSupabaseSession();
+          go("/9fit/login");
+          return;
+        }
+        setGateError('Não foi possível carregar. Verifique sua conexão.');
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
@@ -165,13 +173,27 @@ export function NineFitLayout({ children }: NineFitLayoutProps) {
   if (gateError) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-6">
-        <div className="max-w-sm text-center space-y-4">
-          <h1 className="text-lg font-semibold">Acesso não validado</h1>
+        <div className="max-w-sm text-center space-y-4" role="alert">
           <p className="text-sm text-muted-foreground">{gateError}</p>
-          <button onClick={() => setRetryKey((value) => value + 1)}
-            className="rounded-full bg-primary text-primary-foreground px-5 py-2.5 font-semibold">
-            Tentar novamente
-          </button>
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => setRetryKey((value) => value + 1)}
+              className="rounded-full bg-primary text-primary-foreground px-5 py-2.5 text-sm font-semibold"
+            >
+              Tentar de novo
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                await clearLocalSupabaseSession();
+                navigate("/9fit/login", { replace: true });
+              }}
+              className="rounded-full border border-border px-5 py-2.5 text-sm text-foreground"
+            >
+              Sair e entrar de novo
+            </button>
+          </div>
         </div>
       </div>
     );

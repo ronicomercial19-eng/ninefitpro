@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { User, Session } from '@supabase/supabase-js';
 import { currentAthleteKey, currentAthleteOptions } from '@/services/currentAthlete';
 import { withTimeout } from '@/lib/withTimeout';
+import { clearLocalSupabaseSession, getSessionWithBootRetry, isInvalidSessionError } from '@/lib/authRecovery';
 import { getUserRole } from '@/services/auth.service';
 import { AUTH_CALLBACK } from '@/lib/loginDestination';
 import { resolveRole, isStaffRole, isAdminRole } from '@/lib/authRole';
@@ -143,7 +144,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (alive()) setRoleStatus('ready');
     } catch (error) {
       console.error('[Auth] falha ao carregar identidade para usuario:', u.id, error);
-      if (alive()) setRoleStatus('error');
+      if (isInvalidSessionError(error)) {
+        await clearLocalSupabaseSession();
+        if (alive()) {
+          setUser(null); setSession(null); setProfile(null); setStudentProfile(null); setUserRole(null);
+          setRoleStatus('idle');
+        }
+      } else if (alive()) {
+        setRoleStatus('error');
+      }
     } finally {
       if (alive()) setLoading(false);
     }
@@ -181,14 +190,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       lastUserId = uid;
       apply(s);
     });
-    supabase.auth.getSession().then(({ data: { session: s }, error }) => {
-      if (error) throw error;
+    getSessionWithBootRetry().then((s) => {
       if (!gate.canApplyInitial()) return;
       const uid = s?.user?.id ?? null;
       if (uid === lastUserId) return;
       lastUserId = uid;
       apply(s);
-    }).catch(() => {
+    }).catch(async (err) => {
+      if (isInvalidSessionError(err)) {
+        await clearLocalSupabaseSession();
+        if (gate.canApplyInitial()) {
+          apply(null);
+        }
+        return;
+      }
       if (gate.canApplyInitial()) { setRoleStatus('error'); setLoading(false); }
     });
     return () => { gate.dispose(); subscription.unsubscribe(); };

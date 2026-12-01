@@ -34,8 +34,15 @@ export default function Auth() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const intent = new URLSearchParams(window.location.search).get('entry');
+    const params = new URLSearchParams(window.location.search);
+    const intent = params.get('entry');
     if (intent === 'start' || intent === 'payment_return' || intent === 'purchase') rememberEntry(entryStorage(), intent);
+    if (params.get('auth_error') === 'oauth') {
+      toast.error('Não foi possível concluir o login com Google. Tente novamente.');
+      params.delete('auth_error');
+      const clean = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
+      window.history.replaceState({}, '', clean);
+    }
   }, []);
 
   useEffect(() => {
