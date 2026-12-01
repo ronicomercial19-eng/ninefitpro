@@ -24,6 +24,7 @@ import { useWorkoutAssistance } from '@/hooks/useWorkoutAssistance';
 import { WorkoutRonAssistance } from './WorkoutRonAssistance';
 import { businessDate } from '@/services/dailyContextRules';
 import { formatWorkoutDose, estimateWorkoutMinutes } from '@/lib/workoutDose';
+import { appUpdate } from '@/lib/appUpdate';
 
 
 interface WorkoutExercise {
@@ -129,6 +130,15 @@ function injectMobileViewport(html: string): string {
 const WEEKDAY_KEYS = ["domingo", "segunda", "terca", "quarta", "quinta", "sexta", "sabado"];
 
 export function WorkoutExecution({ training, athleteId, onFinish, onBack }: WorkoutExecutionProps) {
+  const [updateReady, setUpdateReady] = useState(false);
+  useEffect(() => {
+    if (training.training_type === 'link') return;
+    const onDeferred = () => setUpdateReady(true);
+    window.addEventListener('9fit:update-deferred', onDeferred);
+    if (appUpdate.isPending()) setUpdateReady(true);
+    const release = appUpdate.hold();
+    return () => { window.removeEventListener('9fit:update-deferred', onDeferred); release(); };
+  }, [training.training_type]);
   const [resolvedDailyId,setResolvedDailyId]=useState<string|undefined>();
   const sessionWorkoutId=training.daily_workout_id||resolvedDailyId;
   const {level:assistanceLevel,setLevel:setAssistanceLevel}=useWorkoutAssistance(athleteId);
@@ -712,6 +722,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
 
   return (
     <div className="fitpro-orange min-h-screen bg-background flex flex-col">
+      {updateReady && <p role="status" className="bg-primary/10 px-4 py-2 text-center text-xs text-primary">Atualização pronta. Ela será aplicada quando você sair deste treino.</p>}
       {/* Top Bar */}
       <div className="flex flex-wrap items-center gap-3 px-4 py-3 bg-card border-b border-primary/20 flex-shrink-0">
         <button onClick={onBack} aria-label="Voltar à visão geral" className="w-10 h-10 shrink-0 rounded-xl bg-primary/10 flex items-center justify-center">

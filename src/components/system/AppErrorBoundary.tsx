@@ -1,5 +1,6 @@
 import { Component, ErrorInfo, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { reportClientError } from '@/lib/clientErrorReport';
 
 interface Props { children: ReactNode; }
 interface State { hasError: boolean; errorId: string; }
@@ -12,6 +13,7 @@ export class AppErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    reportClientError('render', this.state.errorId);
     console.error("[AppErrorBoundary]", {
       errorId: this.state.errorId,
       message: error.message,

@@ -1,0 +1,22 @@
+import { mirrorEvent } from '@/services/intelligenceHub.service';
+
+const lastSent = new Map<string, number>();
+
+export function clientErrorContext(kind: string, errorId: string) {
+  return {
+    kind,
+    error_id: errorId,
+    release: __APP_RELEASE__,
+    route: window.location.pathname,
+  };
+}
+
+export function reportClientError(kind: string, errorId: string) {
+  const context = clientErrorContext(kind, errorId);
+  console.error('[FitPro] client error', context);
+  const key = `${kind}:${context.route}`;
+  const now = Date.now();
+  if (now - (lastSent.get(key) || 0) < 60_000) return;
+  lastSent.set(key, now);
+  void mirrorEvent('client_error', context);
+}

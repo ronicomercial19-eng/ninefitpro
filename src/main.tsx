@@ -11,6 +11,7 @@ import './styles/touch-feedback.css'
 import './styles/experience-theme.css'
 import './styles/brand-nine.css'
 import { initializeCapacitor } from "./utils/capacitor";
+import { appUpdate } from "./lib/appUpdate";
 
 const removeViewportListeners = installResponsiveViewport();
 if (import.meta.hot) import.meta.hot.dispose(removeViewportListeners);
@@ -25,12 +26,8 @@ document.addEventListener('touchstart', () => {}, { passive: true });
 // Register the PWA service worker only in production-capable browsers.
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   let controlled = !!navigator.serviceWorker.controller;
-  let reloading = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (controlled && !reloading) {
-      reloading = true;
-      window.location.reload();
-    }
+    if (controlled) appUpdate.requestReload();
     controlled = true;
   });
 

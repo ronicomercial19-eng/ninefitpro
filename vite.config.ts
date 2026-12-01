@@ -5,6 +5,9 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 // https://vitejs.dev/config/
 export default defineConfig(async ({ mode, command }) => ({
+  define: {
+    __APP_RELEASE__: JSON.stringify(process.env.GITHUB_SHA || process.env.VERCEL_GIT_COMMIT_SHA || new Date().toISOString()),
+  },
   server: {
     host: "0.0.0.0",
     port: 3000,

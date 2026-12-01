@@ -12,6 +12,7 @@ import { clearLocalSupabaseSession, getSessionWithBootRetry, isInvalidSessionErr
 import {PaidAccessGate} from './PaidAccessGate';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
+import { reportClientError } from '@/lib/clientErrorReport';
 
 
 interface NineFitLayoutProps {
@@ -125,6 +126,7 @@ export function NineFitLayout({ children }: NineFitLayoutProps) {
           return;
         }
         setGateError('Não foi possível carregar. Verifique sua conexão.');
+        reportClientError('student_route_gate', crypto.randomUUID());
       })
       .finally(() => {
         if (active) setIsLoading(false);
