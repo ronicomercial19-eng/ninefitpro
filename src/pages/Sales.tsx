@@ -40,7 +40,7 @@ export default function Sales() {
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <nav aria-label="Navegação comercial" className="flex min-h-20 flex-wrap items-center justify-between gap-4 border-b border-white/10 py-4">
-          <Link to="/" className="text-xl font-black tracking-tight">NINE <span className="text-[#ff5a1f]">PRO</span></Link>
+          <Link to="/sales" className="text-xl font-black tracking-tight" aria-label="NINE CORE, início da apresentação">NINE <span className="text-[#ff5a1f]">CORE</span></Link>
           <div className="flex items-center gap-5 text-sm">
             <a href="#profissional" className="text-white/70 hover:text-white">Acesso profissional</a>
             <Link to="/login" className="rounded-lg border border-white/20 px-3 py-2 hover:bg-white/10">Entrar</Link>
@@ -54,7 +54,7 @@ export default function Sales() {
             <h1 className="font-display text-[clamp(2.6rem,6vw,5rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.05em]">Do improviso <span className="text-[#ff7848]">ao controle.</span></h1>
             <p className="max-w-xl text-lg leading-relaxed text-white/70">Planeje o ciclo no NINE CORE. Seu aluno recebe o treino no NINE PRO, e você acompanha o que ele realmente executou.</p>
             <div className="flex flex-wrap items-center gap-4">
-              <a href="#profissional" className={cta}>Acessar NINE CORE <ArrowUpRight aria-hidden="true" size={18} /></a>
+              <a href="#profissional" className={cta}>Conhecer o acesso NINE CORE <ArrowUpRight aria-hidden="true" size={18} /></a>
               <a href="#como-funciona" className="inline-flex min-h-12 items-center gap-2 text-sm underline underline-offset-4">Ver o fluxo de uma semana <ArrowDown aria-hidden="true" size={15} /></a>
             </div>
           </div>
@@ -72,10 +72,10 @@ export default function Sales() {
               </div>
             </div>
             <div className="grid grid-cols-[minmax(0,4fr)_minmax(0,1fr)] items-end gap-2 p-3 sm:gap-4 sm:p-4">
-              <img src={'/nine-pro/' + screen.file} alt={'Proposta visual do NINE CORE — ' + screen.label} width="1440" height="1000" className="h-auto w-full rounded-lg border border-white/15" />
+              <img src={'/nine-pro/' + screen.file} alt={'Tela do NINE CORE — ' + screen.label} width="1440" height="1000" className="h-auto w-full rounded-lg border border-white/15" />
               <img src="/nine-pro/aluno.png" alt="Hub NINE PRO do aluno com o indicador SYNC Score" className="aspect-[1/1.65] w-full rounded-lg border border-white/15 object-cover object-[center_13%]" />
             </div>
-            <figcaption className="px-4 pb-4 text-xs text-white/65">NINE CORE · propostas visuais / NINE PRO · app do aluno</figcaption>
+            <figcaption className="px-4 pb-4 text-xs text-white/65">NINE CORE · painel profissional / NINE PRO · app do aluno</figcaption>
           </figure>
         </section>
 
@@ -143,7 +143,7 @@ export default function Sales() {
         </aside>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 py-6 text-sm text-white/70">
-          <span>NINE PRO</span><a href={`mailto:${SUPPORT_EMAIL}`} className="underline underline-offset-4">{SUPPORT_EMAIL}</a>
+          <span>NINE CORE</span><a href={`mailto:${SUPPORT_EMAIL}`} className="underline underline-offset-4">{SUPPORT_EMAIL}</a>
         </footer>
       </div>
     </main>
