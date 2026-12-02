@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { loginDestination, STUDENT_HOME } from '../loginDestination';
+import { loginDestination, rolesFromIdentity, STUDENT_HOME } from '../loginDestination';
 import { setupDestination } from '../customerEntry';
 
 const student = {
@@ -33,5 +33,12 @@ describe('student login destinations', () => {
   it('keeps professionals in their own app', () => {
     assert.equal(loginDestination('trainer'), '/app');
     assert.equal(setupDestination({ ...student, roleHome: '/app' }), '/app');
+  });
+
+  it('reads only valid server roles and keeps a profile role authoritative', () => {
+    const roles = rolesFromIdentity([{ role: 'trainer' }, { role: 3 }, null, 'admin']);
+    assert.deepEqual(roles, ['trainer']);
+    assert.equal(loginDestination('student', roles), '/9fit/os');
+    assert.equal(loginDestination(null, roles), '/app');
   });
 });

@@ -137,7 +137,7 @@ const App = () => (
         <MissionCompleteOverlay />
         <BrowserRouter>
           <SovereignBootstrap>
-          <AppErrorBoundary><Suspense fallback={<AppBootScreen />}><Routes>
+          <AppErrorBoundary><Suspense fallback={<AppBootScreen brand={false} message="Abrindo tela…" />}><Routes>
             {/* Public Routes - "/" é a homepage (dois caminhos); o formulário de login fica em /auth e /login */}
             <Route path="/" element={<Home />} />
             <Route path="/treinar" element={<Treinar />} />

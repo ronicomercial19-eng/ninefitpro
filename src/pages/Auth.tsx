@@ -30,7 +30,11 @@ export default function Auth() {
   const [phone, setPhone] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { login, register, user } = useAuth();
+  const [formError, setFormError] = useState('');
+  const [destinationError, setDestinationError] = useState(false);
+  const [destinationRetry, setDestinationRetry] = useState(0);
+  const { login, register, user, logout } = useAuth();
+  const userId = user?.id;
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -46,35 +50,40 @@ export default function Auth() {
   }, []);
 
   useEffect(() => {
-    if (!user) return;
-    void resolveLoginDestination(user.id)
-      .then((destination) => navigate(postLoginDestination(destination), { replace: true }))
-      .catch(() => toast.error('Não foi possível carregar seu perfil. Tente entrar novamente.'));
-  }, [user, navigate]);
+    if (!userId) return;
+    let active = true;
+    setDestinationError(false);
+    void resolveLoginDestination(userId)
+      .then((destination) => { if (active) navigate(postLoginDestination(destination), { replace: true }); })
+      .catch(() => { if (active) setDestinationError(true); });
+    return () => { active = false; };
+  }, [userId, destinationRetry, navigate]);
 
   const handleLogin = async (event: FormEvent) => {
     event.preventDefault();
+    setFormError('');
     setLoading(true);
     try {
       const { error } = await login(email, password);
-      if (error) { toast.error(error); return; }
+      if (error) { setFormError(error); return; }
       // AuthContext publishes the signed-in user; the effect above resolves one destination.
     } catch (error) {
       console.error('Erro no login:', error);
-      toast.error('Erro ao fazer login');
+      setFormError('Não foi possível entrar agora. Tente novamente.');
     } finally { setLoading(false); }
   };
 
   const handleRegister = async (event: FormEvent) => {
     event.preventDefault();
-    if (!name || !email || !password) { toast.error('Preencha todos os campos'); return; }
+    setFormError('');
+    if (!name || !email || !password) { setFormError('Preencha os campos obrigatórios.'); return; }
     setLoading(true);
     try {
       const { error, needsEmailConfirmation } = await register(email, password, name);
-      if (error) toast.error(error);
+      if (error) setFormError(error);
       else if (needsEmailConfirmation) toast.success('Confirme seu e-mail para acessar a 9FIT PRO.');
       else navigate(AUTH_CALLBACK, { replace: true });
-    } catch { toast.error('Erro ao criar conta'); }
+    } catch { setFormError('Não foi possível criar a conta agora. Tente novamente.'); }
     finally { setLoading(false); }
   };
 
@@ -94,13 +103,18 @@ export default function Auth() {
       <div aria-hidden="true" className="pointer-events-none absolute right-0 top-0 h-px w-2/3 bg-gradient-to-r from-transparent via-[#f4773e]/50 to-transparent" />
 
       <div className="relative mx-auto grid min-h-[100svh] max-w-[1440px] grid-cols-1 lg:grid-cols-[minmax(0,1.08fr)_minmax(430px,0.92fr)]">
-        <section className="flex flex-col px-6 pb-6 pt-7 sm:px-10 lg:px-16 lg:py-12">
+        <section className="flex flex-col px-5 pb-4 pt-5 sm:px-10 lg:px-16 lg:py-12">
           <Link to="/" className="inline-flex w-fit items-center gap-3" aria-label="9FIT PRO — página inicial">
             <span className="grid h-11 w-11 place-items-center rounded-xl border border-[#f4773e]/45 bg-[#f4773e]/10 text-[#f4773e]"><Dumbbell className="h-5 w-5" /></span>
             <span className="font-display text-2xl font-black italic tracking-tight">9FIT<span className="ml-1 text-sm not-italic tracking-[0.18em] text-[#f4773e]">PRO</span></span>
           </Link>
 
-          <div className="mx-auto mt-10 w-full max-w-[690px] lg:my-auto lg:py-12">
+          <div className="mt-6 lg:hidden">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#ff945f]">NINE PRO · NINE CORE</p>
+            <h1 className="mt-2 font-display text-2xl font-black leading-tight">Sua jornada começa aqui.</h1>
+          </div>
+
+          <div className="mx-auto mt-10 hidden w-full max-w-[690px] lg:my-auto lg:block lg:py-12">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#f4773e]/35 bg-[#f4773e]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.25em] text-[#ff945f]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#ff945f]" /> Seu espaço de evolução
             </div>
@@ -129,15 +143,24 @@ export default function Auth() {
           <div className="hidden items-center gap-2 text-xs text-zinc-500 lg:flex"><Activity className="h-4 w-4 text-[#f4773e]" /> FIT OS · 9FIT PRO</div>
         </section>
 
-        <section className="flex items-center justify-center border-t border-white/10 bg-[#111111]/85 px-5 py-10 sm:px-10 lg:border-l lg:border-t-0 lg:px-14 lg:py-12">
+        <section className="flex items-center justify-center border-t border-white/10 bg-[#111111]/85 px-5 py-6 sm:px-10 lg:border-l lg:border-t-0 lg:px-14 lg:py-12">
           <div className="w-full max-w-[440px]">
-            <div className="mb-8">
+            <div className="mb-6 lg:mb-8">
               <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.25em] text-[#f4773e]">Acesso FitPro</p>
-              <h2 className="font-display text-3xl font-black tracking-tight sm:text-4xl">Seu próximo passo começa aqui.</h2>
+              <h2 className="font-display text-2xl font-black tracking-tight sm:text-4xl">Entre ou crie sua conta.</h2>
               <p className="mt-3 text-sm text-zinc-400">Entre na sua conta ou crie seu acesso para continuar.</p>
             </div>
 
-            <Tabs defaultValue="login" className="w-full">
+            {user ? (
+              <div className="rounded-2xl border border-white/10 bg-[#1b1b1b] p-5" role={destinationError ? 'alert' : 'status'}>
+                <p className="text-sm font-semibold">{destinationError ? 'Não foi possível abrir seu espaço.' : 'Conferindo seu acesso…'}</p>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400">{destinationError ? 'Sua sessão está ativa. Tente carregar seu destino novamente.' : 'Estamos identificando se esta conta pertence ao aluno ou ao profissional.'}</p>
+                {destinationError && <div className="mt-4 flex flex-wrap gap-3">
+                  <button type="button" onClick={() => setDestinationRetry(value => value + 1)} className="min-h-11 rounded-xl bg-[#f4773e] px-4 text-sm font-bold text-[#16100d]">Tentar novamente</button>
+                  <button type="button" onClick={() => void logout()} className="min-h-11 rounded-xl border border-white/20 px-4 text-sm text-white">Sair da conta</button>
+                </div>}
+              </div>
+            ) : <Tabs defaultValue="login" onValueChange={() => setFormError('')} className="w-full">
               <TabsList className="mb-7 grid h-12 w-full grid-cols-2 rounded-xl border border-white/10 bg-[#1b1b1b] p-1">
                 <TabsTrigger value="login" id="tab-login" className="h-10 rounded-lg text-sm font-semibold text-zinc-400 data-[state=active]:bg-[#f4773e] data-[state=active]:text-[#16100d]">Entrar</TabsTrigger>
                 <TabsTrigger value="register" id="tab-register" className="h-10 rounded-lg text-sm font-semibold text-zinc-400 data-[state=active]:bg-[#f4773e] data-[state=active]:text-[#16100d]">Criar conta</TabsTrigger>
@@ -151,6 +174,7 @@ export default function Auth() {
                     <div className="relative"><input id="login-password" type={showPassword ? 'text' : 'password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Sua senha" autoComplete="current-password" required className={`${fieldClass} pr-12`} /><button type="button" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-0 grid w-12 place-items-center text-zinc-400 hover:text-white">{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div>
                   </div>
                   <button type="submit" id="submit-login-btn" disabled={loading} className={primaryClass}>{loading ? 'Entrando…' : <>Entrar na minha conta <ArrowRight className="h-4 w-4" /></>}</button>
+                  {formError && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">{formError}</p>}
                 </form>
                 <div className="my-6 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500"><span className="h-px flex-1 bg-white/10" />ou continue com<span className="h-px flex-1 bg-white/10" /></div>
                 <button type="button" id="google-login-btn" onClick={handleGoogleLogin} className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-[#1b1b1b] text-sm font-semibold text-white transition hover:border-white/35 hover:bg-[#242424]">{googleMark} Continuar com Google</button>
@@ -163,12 +187,13 @@ export default function Auth() {
                   <div><label htmlFor="register-phone" className={labelClass}>WhatsApp <span className="font-normal normal-case tracking-normal text-zinc-500">(opcional)</span></label><div className="relative"><Phone className="absolute left-4 top-4 h-4 w-4 text-zinc-500" /><input id="register-phone" type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="(11) 99999-9999" autoComplete="tel" className={`${fieldClass} pl-11`} /></div></div>
                   <div><label htmlFor="register-password" className={labelClass}>Senha <span className="font-normal normal-case tracking-normal text-zinc-500">(mínimo 6 caracteres)</span></label><div className="relative"><input id="register-password" type={showPassword ? 'text' : 'password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Crie uma senha" autoComplete="new-password" required minLength={6} className={`${fieldClass} pr-12`} /><button type="button" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-0 grid w-12 place-items-center text-zinc-400 hover:text-white">{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div></div>
                   <button type="submit" id="submit-register-btn" disabled={loading} className={primaryClass}>{loading ? 'Criando conta…' : <>Criar minha conta <ArrowRight className="h-4 w-4" /></>}</button>
+                  {formError && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">{formError}</p>}
                 </form>
                 <div className="my-5 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500"><span className="h-px flex-1 bg-white/10" />ou cadastre com<span className="h-px flex-1 bg-white/10" /></div>
                 <button type="button" id="google-register-btn" onClick={handleGoogleLogin} className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-[#1b1b1b] text-sm font-semibold text-white transition hover:border-white/35 hover:bg-[#242424]">{googleMark} Cadastrar com Google</button>
                 <p className="mt-4 text-center text-xs text-zinc-500">Ao criar sua conta, você concorda com os termos de uso do 9FIT PRO.</p>
               </TabsContent>
-            </Tabs>
+            </Tabs>}
 
             <div className="mt-8 border-t border-white/10 pt-5 text-center text-xs text-zinc-400">Ainda não conhece o FitPro? <Link to="/treinar" className="font-semibold text-[#ff945f] hover:underline">Quero treinar</Link><span className="mx-2 text-zinc-600">·</span><Link to="/sales" className="font-semibold text-[#ff945f] hover:underline">Sou profissional</Link></div>
             <a href="https://ninelogin.lovable.app" target="_blank" rel="noopener noreferrer" className="mt-5 flex items-center justify-center gap-2 text-xs text-zinc-500 hover:text-[#ff945f]">Acesso pelo Portal 9FIT <ArrowRight className="h-3 w-3" /></a>

@@ -30,7 +30,7 @@ export function PaidAccessGate({children}:{children:ReactNode}){
   </section>;
  }
  if(isAccountRoute(pathname))return <>{children}</>;
- if(query.isPending ||(query.isFetching&&!query.allowed))return <p className="p-12 text-center" role="status">Verificando seu acesso…</p>;
+ if(query.isPending ||(query.isFetching&&!query.allowed))return <div className="mx-auto grid min-h-[40svh] max-w-md place-items-center px-5" role="status"><div className="w-full rounded-2xl border border-white/10 bg-card p-6 text-center"><div className="mx-auto mb-4 h-1 w-20 rounded-full bg-primary/70 motion-safe:animate-pulse" aria-hidden="true" /><p className="font-semibold">Conferindo seu acesso</p><p className="mt-2 text-sm text-muted-foreground">Seus dados serão exibidos assim que a conta responder.</p></div></div>;
  if(query.allowed)return <>{children}</>;
  return <section className="mx-auto max-w-lg px-6 py-20 space-y-5 text-center">
   <h1 className="text-2xl font-display">{query.isError?'Não foi possível conferir seu acesso':query.access?.reason==='expired'?'Seu período de acesso terminou':query.access?.reason==='payment_unconfirmed'?'Seu pagamento precisa de confirmação':'Ative seu acesso ao 9FIT PRO'}</h1>

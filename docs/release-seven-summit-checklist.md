@@ -46,3 +46,27 @@ Data: 2 de dezembro de 2026. Escopo: jornada web publicada a partir do repositó
 - [ ] Confirmar o próximo pacote de refinamentos em produção após o novo deploy.
 
 Este checklist distingue verificações no código de QA visual/autenticado. Nenhum dado real de aluno deve ser alterado para teste.
+
+## Revisão fina dos pontos de acesso
+
+| Persona | Entrada → primeira ação útil | Cliques após entrar | Estado alternativo |
+| --- | --- | ---: | --- |
+| Visitante | `/` → planos ou `/sales` | 1 | Login e suporte visíveis |
+| Aluno | `/9fit/os` → Train, Hub ou Perfil pela barra inferior | 1 | Acesso, contexto e ciclo mostram espera, erro ou nova tentativa |
+| Professor | `/app` → revisões do dia ou Alunos pelo menu | 1 | Carteira e contexto do aluno preservam erro e nova tentativa |
+| Admin | `/app` → grupo de ferramentas ou monetização | 2–3 | Rotas restritas devolvem a pessoa à área do papel correto |
+
+**Regra dos três cliques:** as tarefas primárias devem começar em até três ações a partir da página inicial da persona. Busca, seleção de aluno, escolha de módulo ou confirmação fazem parte da contagem; preencher formulário não é contado como navegação. A atribuição completa de uma prescrição continua exigindo validação autenticada com dados de demonstração.
+
+**Regra do splash:** a marca acompanha apenas a inicialização real. Não há espera artificial no fluxo publicado; `BrandSplash.tsx` é legado e não está montado. Navegar entre páginas usa estado de rota, e atualizar dados deve manter o conteúdo anterior quando disponível. Erro de leitura deve oferecer nova tentativa no mesmo contexto.
+
+### Achados e correções desta revisão
+
+- [x] Login móvel prioriza o formulário; a apresentação editorial completa fica no desktop.
+- [x] Falha de login ou cadastro aparece junto ao formulário, preservando os campos preenchidos.
+- [x] Sessão criada com falha ao descobrir destino apresenta nova tentativa e saída, sem repetir o formulário.
+- [x] Login e entrada de cliente leem a mesma identidade canônica e normalizam papéis com um helper.
+- [x] Botão Voltar respeita a área segura superior em dispositivos com notch.
+- [x] Verificação de acesso pago tem um estado de espera legível dentro do app.
+- [ ] Confirmar em iPhone e Android de demonstração as larguras de 320–430 px, teclado aberto, notch e barra inferior.
+- [ ] Percorrer com contas de demonstração aluno com acesso, aluno sem acesso, professor e admin, inclusive erro de rede e sessão retomada.

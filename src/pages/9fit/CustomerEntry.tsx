@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { loginDestination } from '@/lib/loginDestination';
+import { loginDestination, rolesFromIdentity } from '@/lib/loginDestination';
 import { clearEntry, clearPlan, CUSTOMER_ENTRY, entryStorage, PAYMENT_RETURN, planDestination, readEntry, readPlan, rememberEntry, setupDestination } from '@/lib/customerEntry';
 import { paidAccessAvailable, parsePaidAccess } from '@/lib/paidAccess';
 import { AppSupport } from '@/components/9fit/AppSupport';
@@ -12,6 +12,8 @@ import { JourneyCard, JourneyShell } from '@/components/9fit/JourneyShell';
 
 export default function CustomerEntry() {
   const { user, userRole, loading: authLoading } = useAuth();
+  const userId = user?.id;
+  const googleIdentity = !!user?.identities?.some(i => i.provider === 'google');
   const location = useLocation();
   const navigate = useNavigate();
   const paymentReturn = location.pathname === PAYMENT_RETURN;
@@ -25,23 +27,21 @@ export default function CustomerEntry() {
     rememberEntry(entryStorage(), paymentReturn ? 'payment_return' : purchase ? 'purchase' : readEntry(entryStorage()) || 'start');
   }, [paymentReturn, purchase]);
   useEffect(() => {
-    if (!user || authLoading) return;
+    if (!userId || authLoading) return;
     if (pendingPayment() && readEntry(entryStorage()) === 'payment_return') { navigate(PAYMENT_RETURN, { replace: true }); return; }
     let active = true; setError(false); setState(null);
     void (async () => {
       try {
         const intent = purchase ? 'purchase' : paymentReturn ? 'payment_return' : readEntry(entryStorage()) || 'start';
         const [identity, accessStatus] = await withTimeout(Promise.all([
-          supabase.from('vw_current_identity').select('profile_role,roles,first_access_completed,athlete_id').eq('user_id', user.id).maybeSingle(),
+          supabase.from('vw_current_identity').select('profile_role,roles,first_access_completed,athlete_id').eq('user_id', userId).maybeSingle(),
           supabase.rpc('fn_fitpro_access_status' as never),
         ]));
         if (identity.error || accessStatus.error) throw identity.error || accessStatus.error;
-        const roleRows = Array.isArray(identity.data?.roles) ? identity.data.roles : [];
-        const roles = roleRows.flatMap(row => row && typeof row === 'object' && 'role' in row && typeof row.role === 'string' ? [row.role] : []);
+        const roles = rolesFromIdentity(identity.data?.roles);
         const roleHome = loginDestination(identity.data?.profile_role ?? userRole, roles);
         const athleteId = identity.data?.athlete_id ?? null;
         let firstAccessDone = identity.data?.first_access_completed === true;
-        const googleIdentity = !!user.identities?.some(i => i.provider === 'google');
         if (athleteId && !firstAccessDone && !googleIdentity) {
           const athlete = await withTimeout(supabase.from('athletes').select('password_changed').eq('id', athleteId).single());
           if (athlete.error) throw athlete.error;
@@ -54,7 +54,7 @@ export default function CustomerEntry() {
       } catch { if (active) setError(true); }
     })();
     return () => { active = false; };
-  }, [user?.id, userRole, authLoading, revision, paymentReturn, purchase]);
+  }, [userId, googleIdentity, userRole, authLoading, revision, paymentReturn, purchase, navigate]);
   // Retoma o checkout escolhido antes do login; não confirma acesso nem pagamento.
   const proceed = () => { if (!state) return; const target = planDestination(state.destination, readPlan(entryStorage())); clearEntry(entryStorage()); clearPlan(entryStorage()); navigate(target, { replace: true }); };
   async function createTeamProfile() {
