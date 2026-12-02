@@ -256,6 +256,7 @@ export default function NineFitProfile() {
     <div className="fitpro-orange min-h-screen bg-background pb-32 text-foreground">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <StudentSectionHeader
+          flush
           kicker="9FIT / PERFIL"
           title="O plano começa por você."
           description="Mantenha seus dados e preferências alinhados à sua rotina."

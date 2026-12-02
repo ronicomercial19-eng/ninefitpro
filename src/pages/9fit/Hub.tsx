@@ -294,6 +294,7 @@ export default function NineFitHub() {
         className="optic-content mx-auto w-full max-w-5xl space-y-6 px-4 sm:px-6"
       >
         <StudentSectionHeader
+          flush
           kicker="9FIT / HUB"
           title="Sua rotina ganha forma."
           description="Registre o dia, explore a semana e leve o histórico para suas próximas decisões."

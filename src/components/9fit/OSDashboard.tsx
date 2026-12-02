@@ -61,6 +61,7 @@ export function OSDashboard({
   return (
     <div className="mx-auto max-w-5xl space-y-7 px-4 pb-8 sm:px-6 sm:pt-3">
       <StudentSectionHeader
+        flush
         kicker="9FIT / INÍCIO"
         title={`Bom ter você aqui, ${name}.`}
         description="Seu contexto de hoje. Uma orientação para começar."

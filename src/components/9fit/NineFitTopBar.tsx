@@ -43,30 +43,32 @@ export function NineFitTopBar() {
   );
 
   return (
-    <div className="sticky top-0 z-30 pt-safe bg-background border-b border-white/5">
-      <div className="flex items-center justify-between px-4 h-12">
+    <div className="sticky top-0 z-30 pt-safe border-b border-white/10 bg-[#0a0b0c]/95 backdrop-blur-xl">
+      <div className="flex items-center justify-between gap-1 px-3 h-14">
         <button
           onClick={() => navigate("/9fit/profile")}
-          className="w-9 h-9 -ml-2 rounded-full flex items-center justify-center text-foreground hover:text-primary transition"
+          className="w-11 h-11 rounded-xl flex items-center justify-center text-foreground hover:bg-white/5 hover:text-primary transition"
           aria-label="Abrir perfil"
         >
           <UserRound className="w-5 h-5" />
         </button>
         <button
           onClick={() => navigate("/9fit/os")}
-          className="flex items-center gap-1.5"
+          className="flex min-h-11 items-center gap-2 rounded-xl px-2"
+          aria-label="Ir para o Início 9FIT PRO"
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-primary glow-neon" />
-          <span className="text-[11px] font-display tracking-[0.4em] text-foreground uppercase">
-            Fit OS
+          <span className="h-2 w-2 rounded-full bg-primary" />
+          <span className="flex flex-col items-start leading-none">
+            <strong className="font-display text-xs tracking-[0.08em] text-foreground">9FIT PRO</strong>
+            <small className="mt-1 text-[9px] font-semibold tracking-[0.2em] text-muted-foreground">FIT OS</small>
           </span>
           {snapshot?.entitlement === "active" && <Crown className="w-3 h-3 text-primary ml-1" />}
         </button>
         <div className="flex items-center gap-1">
-          <button type="button" aria-label="Abrir RON IA" onClick={() => window.dispatchEvent(new CustomEvent('9fit:open-ron-concierge'))} className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:text-primary"><MessageSquare className="h-4 w-4" /></button>
+          <button type="button" aria-label="Abrir RON IA" onClick={() => window.dispatchEvent(new CustomEvent('9fit:open-ron-concierge'))} className="flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-white/5 hover:text-primary"><MessageSquare className="h-4 w-4" /></button>
           <button
             onClick={() => setShowCredits((value) => !value)}
-            className={`flex items-center gap-1 px-2 h-8 rounded-full border transition ${
+            className={`flex items-center gap-1 px-2 min-h-10 rounded-full border transition ${
               !creditsLoading && !creditsUnavailable && remaining <= 0
                 ? "border-primary text-primary glow-neon animate-pulse"
                 : !creditsLoading && !creditsUnavailable && remaining < 20
@@ -82,7 +84,7 @@ export function NineFitTopBar() {
           </button>
           <button
             onClick={() => navigate("/9fit/notificacoes")}
-            className="relative w-9 h-9 -mr-2 rounded-full flex items-center justify-center text-foreground hover:text-primary transition"
+            className="relative w-11 h-11 rounded-xl flex items-center justify-center text-foreground hover:bg-white/5 hover:text-primary transition"
             aria-label="Notificações"
           >
             <Bell className="w-5 h-5" />
@@ -95,7 +97,7 @@ export function NineFitTopBar() {
         </div>
       </div>
       {showCredits && (
-        <div className="absolute right-3 top-12 z-50 w-64 rounded-2xl border border-white/10 bg-card p-4 shadow-xl" role="dialog" aria-label="Saldo de fichas">
+        <div className="absolute right-3 top-14 z-50 w-64 rounded-2xl border border-white/10 bg-card p-4 shadow-xl" role="dialog" aria-label="Saldo de fichas">
           <p className="text-sm font-semibold">Fichas 9FIT</p>
           <p className="mt-1 text-sm text-muted-foreground">{creditsLoading ? "Consultando saldo…" : creditsUnavailable ? "Não foi possível consultar seu saldo." : `${remaining} disponíveis para recursos de IA.`}</p>
           {athleteId && creditsError && <button onClick={() => void refreshCredits()} className="mt-2 text-sm font-semibold text-primary underline">Tentar novamente</button>}

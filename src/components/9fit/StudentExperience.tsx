@@ -99,7 +99,7 @@ export function StudentDetailGroup({
   children: ReactNode;
 }) {
   return (
-    <details className="rounded-3xl border border-white/10 bg-[#0e1012] p-4 sm:p-5">
+    <details className="student-detail-group rounded-3xl border border-white/10 bg-[#111214] p-4 sm:p-5">
       <summary className="min-h-11 cursor-pointer text-sm font-semibold text-foreground focus-visible:outline focus-visible:outline-primary">
         {title}
         <span className="mt-1 block pl-4 text-xs font-normal leading-relaxed text-muted-foreground">

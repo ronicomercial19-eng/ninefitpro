@@ -10,6 +10,7 @@ import './styles/orange-palette.css'
 import './styles/touch-feedback.css'
 import './styles/experience-theme.css'
 import './styles/brand-nine.css'
+import './styles/student-art-direction.css'
 import { initializeCapacitor } from "./utils/capacitor";
 import { appUpdate } from "./lib/appUpdate";
 

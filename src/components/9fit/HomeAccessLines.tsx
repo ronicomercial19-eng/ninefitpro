@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Activity, Bot, ChartNoAxesCombined, Dumbbell, Utensils } from "lucide-react";
 import "./home-access-lines.css";
 
 export function HomeAccessLines({
@@ -13,7 +14,7 @@ export function HomeAccessLines({
       key: "train",
       label: "Treino",
       name: "Meu treino",
-      emoji: "🏋️",
+      icon: Dumbbell,
       to: "/9fit/train",
       hint: planLabel,
       caption: "Sua sessão",
@@ -22,7 +23,7 @@ export function HomeAccessLines({
       key: "nutrition",
       label: "Nutrição",
       name: "Alimentação e água",
-      emoji: "🥗",
+      icon: Utensils,
       action: onNutrition,
       hint: "Consultar alimentação e registrar água",
       caption: "Alimentação e água",
@@ -31,7 +32,7 @@ export function HomeAccessLines({
       key: "progress",
       label: "Evolução",
       name: "Minha evolução",
-      emoji: "📈",
+      icon: ChartNoAxesCombined,
       to: "/9fit/progresso",
       hint: "Consultar medidas, metas e histórico",
       caption: "Medidas e metas",
@@ -40,7 +41,7 @@ export function HomeAccessLines({
       key: "ron",
       label: "RON",
       name: "Conversar com RON",
-      emoji: "🧠",
+      icon: Bot,
       to: "/9fit/ron?context=hub_command",
       hint: "Conversar com o assistente",
       caption: "Seu assistente",
@@ -49,7 +50,7 @@ export function HomeAccessLines({
       key: "hub",
       label: "Hub",
       name: "Registrar no Hub",
-      emoji: "🌊",
+      icon: Activity,
       to: "/9fit/hub",
       hint: "Registrar a rotina e abrir os gráficos",
       caption: "Registros e gráficos",
@@ -58,21 +59,15 @@ export function HomeAccessLines({
   return (
     <nav className="home-access-lines" aria-label="Acessos do Início">
       {items.map((item, index) => {
+        const Icon = item.icon;
         const content = (
           <>
             <span className="home-access-code" aria-hidden="true">
               0{index + 1}
             </span>
-            <span className="home-access-line" aria-hidden="true">
-              <span />
-            </span>
-            <span className="home-access-emoji" aria-hidden="true">
-              {item.emoji}
-            </span>
+            <span className="home-access-icon" aria-hidden="true"><Icon size={22} strokeWidth={1.7} /></span>
             <span className="home-access-label">{item.label}</span>
-            <span className="home-access-caption" aria-hidden="true">
-              {item.caption}
-            </span>
+            <span className="home-access-caption">{item.caption}</span>
           </>
         );
         const props = {

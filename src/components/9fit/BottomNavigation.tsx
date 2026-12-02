@@ -24,9 +24,9 @@ export function BottomNavigation() {
   if (blockedByOverlay) return null;
 
   return (
-    <nav data-bottom-nav className="fixed bottom-3 left-3 right-3 z-40 pb-safe">
-      <div className="mx-auto max-w-md surface-elevated rounded-full backdrop-blur-xl bg-card/90">
-        <div className="flex items-center justify-around h-16 px-2">
+    <nav data-bottom-nav aria-label="Navegação do aluno" className="fixed bottom-3 left-3 right-3 z-40 pb-safe">
+      <div className="mx-auto max-w-md rounded-[22px] border border-white/10 bg-[#151618]/95 shadow-[0_18px_48px_rgba(0,0,0,.55)] backdrop-blur-xl">
+        <div className="grid grid-cols-4 items-center h-[68px] px-1">
           {navItems.filter(item => SHOW_CENTER_PRIME || !item.center).map(({ icon: Icon, label, path, center }) => {
             const premium = center;
             const isActive =
@@ -36,9 +36,12 @@ export function BottomNavigation() {
             return (
               <button
                 key={path}
+                type="button"
                 onClick={() => navigate(path)}
-                className={`flex flex-col items-center justify-center gap-0.5 px-3 h-full transition-colors relative ${
-                  isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
+                aria-current={isActive ? "page" : undefined}
+                aria-label={label === "INÍCIO" ? "Início" : label === "PERFIL" ? "Perfil" : label}
+                className={`flex flex-col items-center justify-center gap-1 min-w-0 h-full rounded-[18px] transition-colors relative ${
+                  isActive ? "text-primary bg-primary/[0.09]" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {center ? (
@@ -55,7 +58,7 @@ export function BottomNavigation() {
                     <Icon className="w-5 h-5" strokeWidth={1.8} />
                   </div>
                 ) : (
-                  <Icon className="w-5 h-5" strokeWidth={1.8} />
+                  <Icon className="w-5 h-5" strokeWidth={isActive ? 2.2 : 1.8} />
                 )}
                 <span
                   className={`text-[9px] font-semibold uppercase tracking-[0.14em] mt-0.5 ${
@@ -64,9 +67,6 @@ export function BottomNavigation() {
                 >
                   {label}
                 </span>
-                {isActive && !center && (
-                  <div className="absolute -top-1 w-1 h-1 rounded-full bg-primary" />
-                )}
               </button>
             );
           })}

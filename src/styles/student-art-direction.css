@@ -1,0 +1,41 @@
+/* Nine Pro student surface: one warm action color and quiet neutral layers. */
+html[data-ninefit-surface="student"] {
+  --primary: 19 84% 60%;
+  --ring: 19 84% 60%;
+  --background: 210 8% 4%;
+  --card: 210 7% 7%;
+  --elevated: 210 6% 11%;
+  --muted-foreground: 30 3% 67%;
+  color-scheme: dark;
+}
+html[data-ninefit-surface="student"] .fitpro-orange {
+  --primary: 19 84% 60%;
+  --ring: 19 84% 60%;
+  --border: 0 0% 100%;
+}
+html[data-ninefit-surface="student"] .fit-os-grid {
+  background-color: #0a0b0c;
+  background-image: radial-gradient(ellipse at 80% 0%, rgb(239 122 69 / .055), transparent 38%);
+}
+html[data-ninefit-surface="student"] :where(.fit-os-grid, .optic-page) :where(h1, h2, h3) {
+  text-wrap: balance;
+}
+html[data-ninefit-surface="student"] :where(.fit-os-grid, .optic-page) :where(p, span) {
+  overflow-wrap: break-word;
+}
+html[data-ninefit-surface="student"] .student-detail-group > summary {
+  list-style: none;
+}
+html[data-ninefit-surface="student"] .student-detail-group > summary::-webkit-details-marker {
+  display: none;
+}
+html[data-ninefit-surface="student"] .student-detail-group > summary::after {
+  content: "+";
+  float: right;
+  color: #ef7a45;
+  font-size: 20px;
+  line-height: 1;
+}
+html[data-ninefit-surface="student"] .student-detail-group[open] > summary::after {
+  content: "−";
+}
