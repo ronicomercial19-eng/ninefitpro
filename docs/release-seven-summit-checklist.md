@@ -8,6 +8,7 @@ Data: 2 de dezembro de 2026. Escopo: jornada web publicada a partir do repositó
 - [x] `/sales` apresenta NINE CORE, o fluxo professor → aluno e os caminhos de entrada.
 - [x] As imagens da galeria comercial existem em `public/nine-pro`.
 - [x] Os botões comerciais levam a rotas existentes ou a contatos explícitos.
+- [x] Metadados de compartilhamento apresentam as duas personas; fontes são solicitadas em uma folha única.
 - [ ] Revisar no dispositivo de apresentação as imagens, preços, textos comerciais e links externos.
 
 ## Aluno NINE PRO
@@ -17,6 +18,7 @@ Data: 2 de dezembro de 2026. Escopo: jornada web publicada a partir do repositó
 - [x] O Hub adia o gráfico 3D; Início adia modais e histórico. O bundle foi compilado em produção.
 - [x] Contexto diário compartilhado, eventos de atualização agrupados e conteúdo anterior preservado durante refresh.
 - [x] Testes de login, pagamento, sessão, prescrição e atualização durante treino passaram.
+- [x] A conferência inicial da sessão mostra uma abertura com marca e estado legível.
 - [ ] Validar visualmente no celular com uma conta de demonstração, inclusive rede lenta e sessão retomada.
 
 ## Professor NINE CORE
@@ -39,7 +41,8 @@ Data: 2 de dezembro de 2026. Escopo: jornada web publicada a partir do repositó
 - [x] Testes de integração CORE: 7/7.
 - [x] Typecheck e build de produção.
 - [x] ESLint sem erros; há 83 avisos preexistentes.
-- [ ] Publicação e confirmação do commit em produção.
-- [ ] Smoke test no endereço publicado para visitante, aluno e profissional.
+- [x] Publicação inicial confirmada pelo novo pacote NINE CORE servido em produção.
+- [x] Rotas públicas `/`, `/sales`, `/9fit/login`, `/app` e `/9fit/os` responderam HTTP 200.
+- [ ] Confirmar o próximo pacote de refinamentos em produção após o novo deploy.
 
 Este checklist distingue verificações no código de QA visual/autenticado. Nenhum dado real de aluno deve ser alterado para teste.

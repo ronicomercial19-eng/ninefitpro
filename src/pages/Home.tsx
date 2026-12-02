@@ -6,6 +6,7 @@ import { loginDestination } from '@/lib/loginDestination';
 import { COMMERCIAL_PLANS, OFFER_SCOPE, SUPPORT_EMAIL, commercialPlanHref } from '@/config/commercialOffer';
 import { PlansHeroBackdrop } from '@/components/9fit/PlansHero';
 import { PaywallPlans } from '@/components/9fit/PaywallPlans';
+import { AppBootScreen } from '@/components/system/AppBootScreen';
 
 const benefits = [
   { Icon: Dumbbell, title: 'Saiba o que treinar', text: 'Planeje a sessão e registre séries, cargas e repetições no app.' },
@@ -22,7 +23,7 @@ export default function Home() {
   if (authReturn) return <Navigate to={`/auth${location.search}${location.hash}`} replace />;
   if (user && roleStatus === 'ready') return <Navigate to={loginDestination(userRole)} replace />;
   if (user && roleStatus === 'error') return <Navigate to="/auth" replace />;
-  if (loading || (user && roleStatus !== 'ready')) return <div role="status" aria-label="Carregando" className="min-h-screen bg-[#070708]" />;
+  if (loading || (user && roleStatus !== 'ready')) return <AppBootScreen message="Conferindo seu acesso…" />;
 
   return (
     <main className="relative isolate min-h-screen overflow-x-hidden bg-[#070708] text-white">

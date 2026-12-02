@@ -17,6 +17,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppErrorBoundary } from "./components/system/AppErrorBoundary";
+import { AppBootScreen } from "./components/system/AppBootScreen";
 const AgendaPage = lazy(() => import("./pages/AgendaPage"));
 const AITrainingPage = lazy(() => import("./pages/AITrainingPage"));
 const AIChatPage = lazy(() => import("./pages/AIChatPage"));
@@ -136,7 +137,7 @@ const App = () => (
         <MissionCompleteOverlay />
         <BrowserRouter>
           <SovereignBootstrap>
-          <AppErrorBoundary><Suspense fallback={<div className="min-h-[60vh] grid place-items-center" role="status">Carregando página…</div>}><Routes>
+          <AppErrorBoundary><Suspense fallback={<AppBootScreen />}><Routes>
             {/* Public Routes - "/" é a homepage (dois caminhos); o formulário de login fica em /auth e /login */}
             <Route path="/" element={<Home />} />
             <Route path="/treinar" element={<Treinar />} />
