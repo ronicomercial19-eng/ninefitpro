@@ -23,7 +23,7 @@ import { NutritionCompactCard } from "./NutritionCompactCard";
 import { DailyProtocol } from "./DailyProtocol";
 const WeeklyRadar3D = lazy(() => import("./WeeklyRadar3D").then(module => ({ default: module.WeeklyRadar3D })));
 import type { WeeklyCounts } from "./hubWeeklyBrief";
-import { consoleWeekLine } from "./hubWeeklyBrief";
+import { consoleWeekLine, radarCoverage } from "./hubWeeklyBrief";
 import type { CycleStatus } from "./cycleStatus";
 import type { HubScoreStatus } from "@/hooks/useAthleteScores";
 interface Props {
@@ -54,7 +54,7 @@ export function FitOSConsoleDock({
   protocolCount,
 }: Props) {
   const [radarOpen, setRadarOpen] = useState(false);
-  const radarReady = Object.values(breakdown).every(value => value !== null);
+  const coverage = radarCoverage(weekly != null, scoreStatus);
   const weekLine = consoleWeekLine(weekly, scoreStatus);
   const plan =
     cycleStatus === "active"
@@ -198,13 +198,13 @@ export function FitOSConsoleDock({
           </DialogHeader>
           {radarOpen && <>
             <DailyProtocol />
-            {radarReady ? (
+            {coverage.kind === "chart" ? (
               <Suspense fallback={<p className="text-sm text-muted-foreground">Carregando gráfico…</p>}>
                 <WeeklyRadar3D current={breakdown} />
               </Suspense>
             ) : (
               <div className="surface-card p-4 text-center text-sm text-muted-foreground">
-                Registre treino, alimentação, sono, mobilidade e hidratação para formar o radar 3D.
+                {coverage.label}
               </div>
             )}
           </>}

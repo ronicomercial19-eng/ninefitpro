@@ -1,7 +1,7 @@
 # Handoff — Fase 1 · Hub
 
 Data: 2026-10-27
-Revisão: 2026-12-01
+Revisão: 2026-12-03
 Repositório: ronicomercial19-eng/ninefitpro
 Branch: main
 
@@ -48,6 +48,7 @@ Branch: main
 - Ritmo de 7 dias: se a semana daquele atleta e daquela data já foi confirmada, um refresh que falha mantém os gráficos e o "N/7 dias". O botão "Não foi possível atualizar" continua. Sem confirmação anterior, a falha segue "Últimos 7 dias não confirmados" e a curva não desenha zero.
 - Ciclo e biblioteca: a regra está em `src/components/9fit/hubFocusRead.ts`. A primeira falha do plano continua "CICLO NÃO CONFIRMADO", sem título e sem afirmar ausência. A primeira falha da biblioteca continua "Não foi possível confirmar seus conteúdos", sem contar zero. Se aquele atleta já tinha leitura, o refresh que falha mantém o selo, o nome do plano e a contagem. O aviso passa a ser "Não foi possível atualizar. A última leitura confirmada continua na tela." Troca de atleta não reaproveita a leitura anterior. "Carregando seus dados…" só aparece antes da primeira leitura do ciclo e da biblioteca, não por cima de um ciclo já confirmado.
 - Em 01/12/2026 o console do Hub deixou de usar o status do SYNC para decidir as sessões da semana e os fatos de peso, sequência e engajamento. Essas linhas leem o snapshot (`useAthleteScores`). Enquanto a ficha ou o snapshot ainda não voltaram, o texto é "Lendo a semana…" / "Lendo". SYNC já disponível não antecipa "Semana não confirmada" nem "Não confirmado". Snapshot já lido, inclusive zero, permanece se a atualização falha. O anel SYNC, o card do RON e o check-in continuam no status do SYNC.
+- Em 03/12/2026 o radar "Cobertura dos registros" deixou de tratar eixo nulo como semana vazia. Sem snapshot, o diálogo diz "Lendo a cobertura da semana" ou "Cobertura da semana não confirmada". Não pede para registrar treino, alimentação, sono, mobilidade e hidratação. Com snapshot, inclusive zero ou eixo ainda sem valor, o gráfico volta. Eixo faltante continua em — e não vira zero. A regra está em `radarCoverage`, ao lado de `consoleWeekLine`.
 
 ## O que não foi mexido
 
@@ -70,6 +71,7 @@ Branch: main
 - Com ciclo já confirmado, um refresh que falha não troca "CICLO EM ANDAMENTO" por "CICLO NÃO CONFIRMADO" nem por "SEM CICLO ATIVO". Sem leitura anterior, a falha continua "CICLO NÃO CONFIRMADO".
 - Biblioteca já lida não volta a "não confirmada" só porque o refresh falhou. Zero confirmado continua "0 conteúdos".
 - Console, com snapshot ainda em leitura: "Lendo a semana…", sem `0` sessões. Com snapshot vazio já lido: `0` sessões e `0` min. SYNC pronto não muda esse texto. Peso, sequência e engajamento seguem a mesma leitura do snapshot.
+- Radar da cobertura, antes do snapshot: "Lendo a cobertura da semana" ou "Cobertura da semana não confirmada", sem "Registre treino, alimentação…". Com snapshot já lido, o gráfico permanece mesmo se a atualização falhar. Eixo sem valor fica em —, não em 0.
 
 ## Próximo passo
 

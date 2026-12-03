@@ -237,7 +237,7 @@ export function WeeklyRadar3D({ current, previous }: Props) {
           <FallbackAxes />
         )}
       </div>
-      {!completeCurrent && <p className="mt-2 text-center text-[11px] text-muted-foreground">O radar 3D aparece quando todos os eixos tiverem registros; eixos sem dados não são tratados como zero.</p>}
+      {!completeCurrent && <p className="mt-2 text-center text-[11px] text-muted-foreground">O desenho 3D fecha quando os cinco eixos existem. Eixo sem registro fica em — e não vira zero.</p>}
       <div className="grid grid-cols-5 gap-1 mt-3">
         {AXES.map((label, i) => (
           <div key={label} className="text-center">
@@ -254,7 +254,7 @@ export function WeeklyRadar3D({ current, previous }: Props) {
 function FallbackAxes() {
   return (
     <div className="h-full w-full flex items-center justify-center px-6 text-center text-xs text-muted-foreground">
-      Registre seus dados para formar o radar 3D.
+      O desenho 3D espera os cinco eixos. Os que faltam não entram como zero.
     </div>
   );
 }

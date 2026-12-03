@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { consoleWeekLine, describeHubWeek, hubFactLabel, weekRead, weekSessionSuffix } from "../../components/9fit/hubWeeklyBrief";
+import { consoleWeekLine, describeHubWeek, hubFactLabel, radarCoverage, weekRead, weekSessionSuffix } from "../../components/9fit/hubWeeklyBrief";
 
 describe("brief semanal do Hub", () => {
   it("não transforma leitura pendente em zero treinos ou zero refeições", () => {
@@ -83,5 +83,23 @@ describe("brief semanal do Hub", () => {
       treinos: 2,
       minutos: 40,
     });
+  });
+
+  it("não pede para registrar os cinco eixos enquanto a cobertura não foi lida", () => {
+    assert.deepEqual(radarCoverage(false, "loading"), {
+      kind: "pending",
+      label: "Lendo a cobertura da semana",
+    });
+    for (const status of ["error", "offline", "calibrating", "available", "stale"] as const) {
+      const copy = radarCoverage(false, status);
+      assert.equal(copy.kind, "pending");
+      if (copy.kind === "pending") {
+        assert.equal(copy.label, "Cobertura da semana não confirmada");
+        assert.doesNotMatch(copy.label, /Registre/);
+      }
+    }
+    assert.deepEqual(radarCoverage(true, "error"), { kind: "chart" });
+    assert.deepEqual(radarCoverage(true, "stale"), { kind: "chart" });
+    assert.deepEqual(radarCoverage(true, "available"), { kind: "chart" });
   });
 });

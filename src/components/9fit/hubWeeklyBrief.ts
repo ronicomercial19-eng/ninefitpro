@@ -111,3 +111,26 @@ export function consoleWeekLine(
   }
   return { kind: "ready", treinos: weekly.treinos, minutos: weekly.minutos };
 }
+
+export type RadarCoverage =
+  | { kind: "pending"; label: "Lendo a cobertura da semana" | "Cobertura da semana não confirmada" }
+  | { kind: "chart" };
+
+/**
+ * O radar do Hub só abre o gráfico depois do snapshot.
+ * Sem snapshot, loading continua "lendo". Falha ou offline sem leitura anterior
+ * não vira pedido para registrar os cinco eixos. Snapshot já lido, inclusive
+ * com eixo ainda sem valor, permanece no gráfico: eixo vazio não é zero.
+ */
+export function radarCoverage(
+  hasSnapshot: boolean,
+  snapshotStatus: HubScoreStatus,
+): RadarCoverage {
+  if (hasSnapshot) return { kind: "chart" };
+  return {
+    kind: "pending",
+    label: snapshotStatus === "loading"
+      ? "Lendo a cobertura da semana"
+      : "Cobertura da semana não confirmada",
+  };
+}
