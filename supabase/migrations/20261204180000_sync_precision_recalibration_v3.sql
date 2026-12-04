@@ -1,9 +1,8 @@
 BEGIN;
 
--- New rule version: keep historical decisions intact and make the observation
--- window explicit. Eight days is a pause; a 7-day gap is not overinterpreted.
+-- Activate the calibrated rule version immediately; historical decisions stay intact.
 INSERT INTO public.readiness_rule_sets(version, apply_after, active)
-VALUES ('sync-v3-2026-12', now() + interval '7 days', false);
+VALUES ('sync-v3-2026-12', now(), false);
 
 INSERT INTO public.readiness_rules(rule_set_version, question, answer_value, volume_pct, rpe_delta, rest_delta_s, warmup_add_min, gate_level, reason_key, copy_variants)
 SELECT 'sync-v3-2026-12', q, a, v, r, d, w, g, q||'_'||a,
@@ -25,6 +24,9 @@ INSERT INTO public.readiness_context_modifiers(signal_key, volume_pct, flags, ru
  ('three_high_rpe_days',-5,'["three_high_rpe_days"]','sync-v3-2026-12'),
  ('inactive_eight_days',-8,'["returning_to_training"]','sync-v3-2026-12'),
  ('three_days_declining',-3,'["declining_readiness"]','sync-v3-2026-12');
+
+UPDATE public.readiness_rule_sets SET active=false WHERE active;
+UPDATE public.readiness_rule_sets SET active=true, apply_after=now() WHERE version='sync-v3-2026-12';
 
 CREATE OR REPLACE FUNCTION private.compute_readiness(p_athlete_id uuid, p_workout_id uuid DEFAULT NULL::uuid)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
