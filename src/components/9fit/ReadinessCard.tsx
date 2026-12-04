@@ -26,7 +26,8 @@ const labels: Record<string, string> = {
   motivation: "Motivação",
   pain: "Conforto corporal",
   pain_location: "Local da dor",
-  increase_authorized: "Aumento autorizado pelo professor",
+  last_completed_workout_date: "Último treino concluído",
+  days_since_last_training: "Dias desde o último treino",
   capacity_pillar: "Pilar para revisar",
   capacity_value: "Score do pilar",
   capacity_source: "Origem da avaliação",
@@ -58,10 +59,12 @@ const flags: Record<string, string> = {
   coach_review_trend:
     "Seus sinais permaneceram baixos. Converse com o professor.",
   returning_to_training: "Retorno ao treino: progressão conservadora.",
+  training_history_unavailable:
+    "Ainda não há histórico de treino concluído suficiente para calibrar a progressão.",
   pdi_not_confirmed:
     "O perfil de recuperação ainda não foi confirmado e não entra nos ajustes.",
   increase_not_authorized:
-    "Aumento de volume depende da confirmação da periodização pelo professor.",
+    "A Sync não aumentou o volume porque um critério de prontidão não foi atendido.",
 };
 
 // Estilos compartilhados (direção de arte 9FIT: chips/botões com borda laranja fina, eyebrow mono).
@@ -416,24 +419,11 @@ export function ReadinessCard({
                 </div>
               )}
               {coach && d.applied_workout_id && (
-                <label className="flex gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3 text-xs text-muted-foreground">
-                  <input
-                    type="checkbox"
-                    className="mt-0.5 accent-[#EF7A45]"
-                    disabled={busy}
-                    checked={d.inputs.increase_authorized === "true"}
-                    onChange={(e) =>
-                      void action(() =>
-                        readinessRpc("fn_allow_readiness_increase", {
-                          p_daily_workout_id: d.applied_workout_id,
-                          p_allowed: e.target.checked,
-                        })
-                      )
-                    }
-                  />
-                  Confirmo que a periodização permite até uma série adicional
-                  hoje, dentro do teto de 10%.
-                </label>
+                <p className="rounded-xl border border-white/10 bg-white/[0.02] p-3 text-xs text-muted-foreground">
+                  A Sync ajusta o volume para cima ou para baixo conforme a
+                  leitura do dia. Treinos iniciados e prescrições protegidas
+                  permanecem intactos.
+                </p>
               )}
               {original && (
                 <div className="space-y-2 rounded-2xl border border-white/10 p-3">

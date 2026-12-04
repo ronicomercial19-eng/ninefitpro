@@ -21,25 +21,25 @@
   :root {
     /* Canonical 9FIT tokens — bg #090909, accent #E8571A, fg #F2F0EC */
     --background: 0 0% 3.5%;             /* #090909 */
-    --foreground: 40 13% 93%;            /* #F2F0EC */
+    --foreground: 0 0% 98%;              /* high contrast white */
 
-    --card: 0 0% 6%;                     /* #0F0F0F */
-    --card-foreground: 40 13% 93%;
+    --card: 0 0% 11%;                    /* graphite widgets */
+    --card-foreground: 0 0% 98%;
 
-    --elevated: 0 0% 9%;                 /* #171717 */
+    --elevated: 0 0% 14%;                /* raised graphite */
 
-    --popover: 0 0% 6%;
-    --popover-foreground: 40 13% 93%;
+    --popover: 0 0% 12%;
+    --popover-foreground: 0 0% 98%;
 
     --primary: 18 100% 59%;              /* Nine Pro orange */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 11%;
-    --secondary-foreground: 40 13% 93%;
+    --secondary: 0 0% 16%;
+    --secondary-foreground: 0 0% 98%;
 
-    --muted: 0 0% 10%;
-    --muted-foreground: 0 0% 60%;
-    --subtle: 0 0% 38%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 76%;
+    --subtle: 0 0% 66%;
 
     --accent: 18 100% 59%;
     --accent-foreground: 0 0% 100%;
@@ -49,8 +49,8 @@
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 100%;
-    --input: 0 0% 11%;
+    --border: 0 0% 100% / 0.14;
+    --input: 0 0% 12%;
     --ring: 26 56% 51%;
 
     --radius: 0.25rem;                   /* Nine Pro: cantos contidos */
@@ -88,11 +88,11 @@
     --nine-pro-lime: 73 100% 61%;
     --neon-green: 153 95% 42%;
     --neon-cyan: 187 92% 50%;
-    --surface-1: 240 4% 9%;     /* card base */
-    --surface-2: 240 4% 12%;    /* elevated */
-    --surface-3: 240 4% 16%;    /* highlighted */
+    --surface-1: 0 0% 11%;      /* graphite card base */
+    --surface-2: 0 0% 14%;      /* raised graphite */
+    --surface-3: 0 0% 18%;      /* selected/highlighted */
     --text-primary: 0 0% 98%;
-    --text-muted: 240 4% 56%;
+    --text-muted: 0 0% 76%;
     --font-display: 'Bricolage Grotesque', 'Inter Black', system-ui, sans-serif;
     --font-body: 'Inter', 'SF Pro Display', system-ui, sans-serif;
 
