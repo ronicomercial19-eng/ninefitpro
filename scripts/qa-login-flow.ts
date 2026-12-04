@@ -24,7 +24,7 @@ test('all entry points use the shared resolver and replace history', () => {
   }
   const portal = source('src/middleware/SovereignBootstrap.tsx');
   assert.match(portal, /getUser\(\)/);
-  assert.match(portal, /replaceState\(\{\}, '', await resolveLoginDestination/);
+  assert.match(portal, /replaceState\(\{\}, '', await withTimeout\(resolveLoginDestination/);
 });
 test('signup without session requests email confirmation rather than entering protected home', () => {
   assert.match(source('src/contexts/AuthContext.tsx'), /needsEmailConfirmation: !data.session/);
@@ -38,10 +38,11 @@ test('OAuth and confirmation callbacks are registered and share the same destina
     assert.match(source(path), /window.location.origin\}\$\{AUTH_CALLBACK/);
   }
 });
-test('home shows pending setup while other student pages retain gates', () => {
+test('home shows pending setup and first-access routes use the current gates', () => {
   const layout = source('src/components/9fit/NineFitLayout.tsx');
   assert.match(layout, /!firstAccessDone && !onFirstAccess && !onHome/);
   assert.match(layout, /!firstAccessDone && !onFirstAccess && !onHome && !onCommercial/);
-  assert.match(layout, /!onAtivacao && !onOnboarding && !onHome && !onCommercial/);
+  assert.match(layout, /if \(firstAccessDone && onFirstAccess\)/);
+  assert.match(layout, /<PaidAccessGate>\{children\}<\/PaidAccessGate>/);
   assert.match(layout, /Continuar configuração/);
 });
