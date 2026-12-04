@@ -9,6 +9,7 @@ import { AppSupport } from '@/components/9fit/AppSupport';
 import { pendingPayment } from '@/lib/paymentReturn';
 import { withTimeout } from '@/lib/withTimeout';
 import { JourneyCard, JourneyShell } from '@/components/9fit/JourneyShell';
+import { normalizeBrazilianPhone } from '@/lib/phone';
 
 export default function CustomerEntry() {
   const { user, userRole, loading: authLoading } = useAuth();
@@ -19,7 +20,8 @@ export default function CustomerEntry() {
   const paymentReturn = location.pathname === PAYMENT_RETURN;
   const purchase = new URLSearchParams(location.search).get('intent') === 'purchase';
   const [revision, setRevision] = useState(0);
-  const [state, setState] = useState<{ destination: string; access: boolean; missingProfile: boolean } | null>(null);
+  const [state, setState] = useState<{ destination: string; access: boolean; missingProfile: boolean; phoneMissing: boolean } | null>(null);
+  const [contactPhone, setContactPhone] = useState('');
   const [error, setError] = useState(false);
   const [provisioning, setProvisioning] = useState(false);
   const [provisionError, setProvisionError] = useState('');
@@ -50,13 +52,36 @@ export default function CustomerEntry() {
         const access = parsePaidAccess(accessStatus.data);
         const registeredAccess = paidAccessAvailable(access, Date.parse(access.server_now));
         const destination = setupDestination({ roleHome, athleteId, firstAccessDone, googleIdentity, intent, access: registeredAccess });
-        if (active) setState({ destination, access: registeredAccess, missingProfile: !athleteId && roleHome !== '/app' });
+        const [profile, athlete] = await withTimeout(Promise.all([
+          supabase.from('profiles').select('phone').eq('user_id', userId).maybeSingle(),
+          athleteId ? supabase.from('athletes').select('phone').eq('id', athleteId).maybeSingle() : Promise.resolve({ data: null, error: null }),
+        ]));
+        if (profile.error || athlete.error) throw profile.error || athlete.error;
+        const savedPhone = normalizeBrazilianPhone(profile.data?.phone) || normalizeBrazilianPhone(athlete.data?.phone);
+        if (active) {
+          setContactPhone(savedPhone || '');
+          setState({ destination, access: registeredAccess, missingProfile: !athleteId && roleHome !== '/app', phoneMissing: !savedPhone });
+        }
       } catch { if (active) setError(true); }
     })();
     return () => { active = false; };
   }, [userId, googleIdentity, userRole, authLoading, revision, paymentReturn, purchase, navigate]);
   // Retoma o checkout escolhido antes do login; não confirma acesso nem pagamento.
-  const proceed = () => { if (!state) return; const target = planDestination(state.destination, readPlan(entryStorage())); clearEntry(entryStorage()); clearPlan(entryStorage()); navigate(target, { replace: true }); };
+  const proceed = () => { if (!state || state.phoneMissing) return; const target = planDestination(state.destination, readPlan(entryStorage())); clearEntry(entryStorage()); clearPlan(entryStorage()); navigate(target, { replace: true }); };
+  async function saveContactPhone() {
+    if (!userId || !state) return;
+    const normalized = normalizeBrazilianPhone(contactPhone);
+    if (!normalized) { setProvisionError('Informe um WhatsApp brasileiro válido com DDD.'); return; }
+    setProvisioning(true); setProvisionError('');
+    try {
+      const result = await withTimeout(supabase.from('profiles').update({ phone: normalized }).eq('user_id', userId).select('user_id').maybeSingle());
+      if (result.error || !result.data) throw new Error('profile_phone');
+      setContactPhone(normalized);
+      setState(previous => previous ? { ...previous, phoneMissing: false } : previous);
+      window.dispatchEvent(new Event('9fit:profile-updated'));
+    } catch { setProvisionError('Não foi possível salvar o WhatsApp. Confira o número e tente novamente.'); }
+    finally { setProvisioning(false); }
+  }
   async function createTeamProfile() {
     if (provisioning) return;
     setProvisioning(true); setProvisionError('');
@@ -69,7 +94,7 @@ export default function CustomerEntry() {
     finally { setProvisioning(false); }
   }
   useEffect(() => {
-    if (!paymentReturn || !state?.access || state.missingProfile) return;
+    if (!paymentReturn || !state?.access || state.missingProfile || state.phoneMissing) return;
     clearEntry(entryStorage());
     navigate(state.destination, { replace: true });
   }, [paymentReturn, state, navigate]);
@@ -84,7 +109,8 @@ export default function CustomerEntry() {
       </> : error ? <div role="alert" className="space-y-3"><p className="text-sm">Não foi possível conferir sua conta. Nenhuma cobrança ou alteração de acesso foi feita.</p><button className="text-sm text-primary underline" onClick={() => setRevision(n => n + 1)}>Tentar novamente</button></div> : !state ? <p role="status" className="text-sm text-muted-foreground">Conferindo seu acesso e sua configuração…</p> : <>
         <p role="status" className="rounded-xl border border-primary/20 bg-primary/[0.06] p-4 text-sm leading-relaxed">{state.access ? 'Seu acesso está confirmado no app. Não é necessário pagar novamente.' : paymentReturn ? 'Retorno recebido. Ainda não há acesso ativo confirmado nesta conta. Não pague novamente enquanto conferimos.' : 'Você pode começar a configuração sem confirmar uma nova compra. Recursos pagos dependem do acesso registrado.'}</p>
         {state.missingProfile && <div className="space-y-3"><p className="text-sm leading-relaxed text-muted-foreground">Sua conta existe, mas ainda não há ficha de atleta vinculada. Ao criar sua ficha, ela ficará sob responsabilidade da equipe NINE FIT (Rony).</p><button disabled={provisioning} onClick={() => void createTeamProfile()} className="w-full rounded-xl border border-primary/40 p-4 text-sm font-semibold text-primary disabled:opacity-50">{provisioning ? 'Preparando sua ficha…' : 'Criar minha ficha com a equipe NINE FIT'}</button><p role="alert" className="text-sm text-destructive">{provisionError}</p></div>}
-        <button onClick={proceed} className="w-full rounded-xl bg-primary p-4 font-semibold text-primary-foreground">{state.destination === '/9fit/planos' ? (readPlan(entryStorage()) ? 'Continuar para o pagamento' : 'Ver planos e condições') : state.missingProfile ? 'Abrir início' : state.access ? 'Continuar para o app' : 'Continuar minha configuração'} <span aria-hidden>→</span></button>
+        {state.phoneMissing && <div className="space-y-3"><label htmlFor="entry-whatsapp" className="block text-sm font-medium">WhatsApp para atendimento</label><input id="entry-whatsapp" type="tel" autoComplete="tel" required value={contactPhone} onChange={event => setContactPhone(event.target.value)} placeholder="(11) 99999-9999" className="w-full rounded-xl border border-border bg-background p-3"/><p className="text-xs leading-relaxed text-muted-foreground">Vincula sua conta ao atendimento do 9FIT. Isso não ativa mensagens promocionais.</p><button disabled={provisioning} onClick={() => void saveContactPhone()} className="w-full rounded-xl border border-primary/40 p-4 text-sm font-semibold text-primary disabled:opacity-50">{provisioning ? 'Salvando…' : 'Salvar WhatsApp'}</button><p role="alert" className="text-sm text-destructive">{provisionError}</p></div>}
+        {!state.phoneMissing && <button onClick={proceed} className="w-full rounded-xl bg-primary p-4 font-semibold text-primary-foreground">{state.destination === '/9fit/planos' ? (readPlan(entryStorage()) ? 'Continuar para o pagamento' : 'Ver planos e condições') : state.missingProfile ? 'Abrir início' : state.access ? 'Continuar para o app' : 'Continuar minha configuração'} <span aria-hidden>→</span></button>}
         <button className="text-sm text-muted-foreground underline" onClick={() => setRevision(n => n + 1)}>Conferir confirmação novamente</button>
       </>}
       </JourneyCard>
