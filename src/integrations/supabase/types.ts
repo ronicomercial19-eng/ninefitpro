@@ -29135,6 +29135,14 @@ export type Database = {
         Args: { p_allowed: boolean; p_daily_workout_id: string }
         Returns: Json
       }
+      fn_aplicar_limite_pdi_bloco9: {
+        Args: {
+          p_bloco9: Json
+          p_cap_series_por_grupo: number
+          p_grupos_enfase: string[]
+        }
+        Returns: Json
+      }
       fn_aplicar_nine_lima: {
         Args: { p_athlete_id: string; p_data?: string }
         Returns: Json
@@ -29750,6 +29758,10 @@ export type Database = {
           p_position_sec: number
           p_watched_delta_sec?: number
         }
+        Returns: Json
+      }
+      fn_limite_sessao_por_pdi: {
+        Args: { p_athlete_id: string }
         Returns: Json
       }
       fn_listar_alertas_onboarding: {
