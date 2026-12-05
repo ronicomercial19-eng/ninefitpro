@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAthleteId } from "@/hooks/useAthleteId";
 import { useOnboardings } from "@/hooks/useOnboardings";
@@ -8,19 +8,23 @@ import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
 import { AppActivationOnboarding } from "@/components/9fit/AppActivationOnboarding";
 import { HubMissionsCard, type HubMissions } from "@/components/9fit/HubMissionsCard";
 import { MeuAppOnboarding } from "@/components/9fit/MeuAppOnboarding";
+import { QuickActivation } from "@/components/9fit/QuickActivation";
+import { activationMode, activationModeSearch } from "@/lib/activationRoute";
 
 type View = "ativacoes" | "onboarding";
 
 /**
  * Perfil > Onboardings.
- *  /9fit/ativacao                    -> quem ainda não fez a ativação rápida vai para /9fit/profile?onboarding=1
- *  /9fit/ativacao?full=1             -> Ativações (missões + assistente completo, opcional)
- *  /9fit/ativacao?view=onboarding    -> Conhecer o app (vídeos guiados)
+ *  /9fit/ativacao?mode=quick         -> Ativação rápida (3 respostas)
+ *  /9fit/ativacao?mode=full          -> Ativações e ficha completa
+ *  /9fit/ativacao?mode=tour          -> Conhecer o app (vídeos guiados)
+ *  Legacy aliases: ?full=1 and ?view=onboarding remain supported.
  */
 export default function NineFitAtivacao() {
   const [search, setSearch] = useSearchParams();
-  const view: View = search.get("view") === "onboarding" ? "onboarding" : "ativacoes";
-  const full = search.get("full") === "1";
+  const navigate = useNavigate();
+  const mode = activationMode(search);
+  const view: View = mode === "tour" ? "onboarding" : "ativacoes";
   const { athleteId } = useAthleteId();
   const onboardings = useOnboardings();
   const [missions, setMissions] = useState<HubMissions | null>(null);
@@ -51,28 +55,23 @@ export default function NineFitAtivacao() {
     return () => { cancelled = true; };
   }, [athleteId]);
 
-  const setView = (next: View) => {
-    const params = new URLSearchParams(search);
-    if (next === "onboarding") params.set("view", "onboarding");
-    else params.delete("view");
-    setSearch(params, { replace: true });
-  };
+  const setView = (next: View) => setSearch(activationModeSearch(next === "onboarding" ? "tour" : "full"), { replace: true });
 
   // Entrada sem atrito: a primeira coisa é a ativação rápida (3 respostas), não o assistente completo.
-  if (!full && view === "ativacoes") {
+  if (mode === "default" && view === "ativacoes") {
     if (onboardings.isPending) return <p className="p-12 text-center" role="status">Carregando…</p>;
-    if (onboardings.data?.current === "ativacao_rapida") return <Navigate to="/9fit/profile?onboarding=1" replace />;
+    if (onboardings.data?.current === "ativacao_rapida") return <Navigate to="/9fit/ativacao?mode=quick" replace />;
   }
 
   return (
     <div className="fitpro-orange min-h-screen bg-background pb-28">
       <StudentSectionHeader
         kicker="9FIT // ONBOARDINGS"
-        title={view === "onboarding" ? "Conhecer o app" : "Ativações"}
-        description={view === "onboarding" ? "Aprenda a usar o app com vídeos guiados." : "Missões e ficha completa, no seu ritmo."}
+        title={mode === "quick" ? "Ativação rápida" : view === "onboarding" ? "Conhecer o app" : "Ativações"}
+        description={mode === "quick" ? "Responda três perguntas para personalizar seu início." : view === "onboarding" ? "Aprenda a usar o app com vídeos guiados." : "Missões e ficha completa, no seu ritmo."}
       />
 
-      <div className="px-4 my-4">
+      {mode !== "quick" && <div className="px-4 my-4">
         <div className="glass-mission rounded-full p-1 flex gap-1" role="tablist" aria-label="Onboardings">
           {([
             { k: "ativacoes", l: "Ativações" },
@@ -91,9 +90,15 @@ export default function NineFitAtivacao() {
             </button>
           ))}
         </div>
-      </div>
+      </div>}
 
-      {view === "onboarding" ? (
+      {mode === "quick" ? (
+        <QuickActivation
+          open
+          onClose={() => navigate("/9fit/os", { replace: true })}
+          onDone={() => setSearch(activationModeSearch("full"), { replace: true })}
+        />
+      ) : view === "onboarding" ? (
         <MeuAppOnboarding />
       ) : (
         <div className="space-y-4">

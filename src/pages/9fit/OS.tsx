@@ -71,7 +71,7 @@ export default function NineFitOS() {
         <section className="mx-4 mt-3 rounded-xl border border-primary/30 bg-primary/10 p-4" aria-label="Primeiros passos">
           <p className="text-sm font-semibold">Prepare seu app em três respostas</p>
           <p className="mt-1 text-xs text-muted-foreground">Objetivo, restrições e dias de treino ajudam a personalizar sua experiência.</p>
-          <Link to="/9fit/profile?onboarding=1" className="mt-2 inline-block text-sm font-semibold text-primary underline">Fazer ativação rápida</Link>
+          <Link to="/9fit/ativacao?mode=quick" className="mt-2 inline-block text-sm font-semibold text-primary underline">Fazer ativação rápida</Link>
         </section>
       )}
       {cycleError && (
