@@ -8,8 +8,13 @@ export function createCoreIntegration({ db, env, fetcher = fetch, currentUser }:
   async function athlete(id: string) {
     const r = await db.from("athletes").select("id,user_id,name,phone,coach_id").eq("id", id).single();
     if (r.error || !r.data) throw new CoreError(422, "athlete_missing");
-    if (!r.data.user_id || !phoneBR(r.data.phone)) throw new CoreError(422, "student_identity_or_phone_required");
-    return { ...r.data, phone: phoneBR(r.data.phone) };
+    const profile = r.data.user_id
+      ? await db.from("profiles").select("phone").eq("user_id", r.data.user_id).maybeSingle()
+      : { data: null, error: null };
+    if (profile.error) throw new CoreError(503, "storage_unavailable");
+    const phone = phoneBR(r.data.phone) ?? phoneBR(profile.data?.phone);
+    if (!r.data.user_id || !phone) throw new CoreError(422, "student_identity_or_phone_required");
+    return { ...r.data, phone };
   }
   async function ensureThread(core: ReturnType<typeof makeCoreClient>, a: any) {
     // Keep the existing key if present. Do not fork historical conversations.

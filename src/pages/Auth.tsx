@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { resolveLoginDestination } from '@/services/loginDestination.service';
 import { AUTH_CALLBACK } from '@/lib/loginDestination';
 import { entryStorage, rememberEntry } from '@/lib/customerEntry';
+import { normalizeBrazilianPhone } from '@/lib/phone';
 import { postLoginDestination } from '@/lib/professionalReturn';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -77,9 +78,11 @@ export default function Auth() {
     event.preventDefault();
     setFormError('');
     if (!name || !email || !password) { setFormError('Preencha os campos obrigatórios.'); return; }
+    const normalizedPhone = normalizeBrazilianPhone(phone);
+    if (!normalizedPhone) { setFormError('Informe um WhatsApp válido com DDD para concluir o cadastro.'); return; }
     setLoading(true);
     try {
-      const { error, needsEmailConfirmation } = await register(email, password, name);
+      const { error, needsEmailConfirmation } = await register(email, password, name, normalizedPhone);
       if (error) setFormError(error);
       else if (needsEmailConfirmation) toast.success('Confirme seu e-mail para acessar a 9FIT PRO.');
       else navigate(AUTH_CALLBACK, { replace: true });
@@ -184,7 +187,7 @@ export default function Auth() {
                 <form onSubmit={handleRegister} className="space-y-4">
                   <div><label htmlFor="register-name" className={labelClass}>Nome completo</label><input id="register-name" type="text" value={name} onChange={(event) => setName(event.target.value)} placeholder="Seu nome" autoComplete="name" required className={fieldClass} /></div>
                   <div><label htmlFor="register-email" className={labelClass}>Email</label><input id="register-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="seu@email.com" autoComplete="email" required className={fieldClass} /></div>
-                  <div><label htmlFor="register-phone" className={labelClass}>WhatsApp <span className="font-normal normal-case tracking-normal text-zinc-500">(opcional)</span></label><div className="relative"><Phone className="absolute left-4 top-4 h-4 w-4 text-zinc-500" /><input id="register-phone" type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="(11) 99999-9999" autoComplete="tel" className={`${fieldClass} pl-11`} /></div></div>
+                  <div><label htmlFor="register-phone" className={labelClass}>WhatsApp</label><div className="relative"><Phone className="absolute left-4 top-4 h-4 w-4 text-zinc-500" /><input id="register-phone" type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="(11) 99999-9999" autoComplete="tel" required aria-describedby="register-phone-help" className={`${fieldClass} pl-11`} /></div><p id="register-phone-help" className="mt-2 text-xs text-zinc-500">Usado para vincular sua conta ao atendimento do 9FIT. Isso não ativa mensagens promocionais.</p></div>
                   <div><label htmlFor="register-password" className={labelClass}>Senha <span className="font-normal normal-case tracking-normal text-zinc-500">(mínimo 6 caracteres)</span></label><div className="relative"><input id="register-password" type={showPassword ? 'text' : 'password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Crie uma senha" autoComplete="new-password" required minLength={6} className={`${fieldClass} pr-12`} /><button type="button" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-0 grid w-12 place-items-center text-zinc-400 hover:text-white">{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div></div>
                   <button type="submit" id="submit-register-btn" disabled={loading} className={primaryClass}>{loading ? 'Criando conta…' : <>Criar minha conta <ArrowRight className="h-4 w-4" /></>}</button>
                   {formError && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">{formError}</p>}

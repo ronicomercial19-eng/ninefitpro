@@ -60,7 +60,7 @@ interface AuthContextType {
   session: Session | null;
   userRole: string | null;
   login: (email: string, password: string) => Promise<{ error?: string }>;
-  register: (email: string, password: string, name?: string) => Promise<{ error?: string; needsEmailConfirmation?: boolean }>;
+  register: (email: string, password: string, name: string, phone: string) => Promise<{ error?: string; needsEmailConfirmation?: boolean }>;
   logout: () => Promise<void>;
   loading: boolean;
   isSuperAdmin: boolean;
@@ -108,11 +108,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const identity = data as unknown as CanonicalIdentity;
         if (identity.user_id !== u.id) throw new Error('Identidade incompatível com a sessão');
         if (identity.is_active === false) throw new Error('Conta desativada');
+        const contact = await withTimeout(supabase.from('profiles').select('phone').eq('user_id', u.id).maybeSingle());
+        if (contact.error) throw contact.error;
         profileRole = identity.profile_role ?? null;
         roles = (identity.roles || []).map((r) => r.role);
         setProfile({
           id: identity.user_id, user_id: identity.user_id, email: identity.email,
-          full_name: identity.full_name, role: identity.profile_role, phone: null,
+          full_name: identity.full_name, role: identity.profile_role, phone: contact.data?.phone ?? null,
           avatar_url: null, is_active: identity.is_active ?? true,
         });
       } else {
@@ -252,12 +254,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     finally { setLoading(false); }
   };
 
-  const register = async (email: string, password: string, name?: string) => {
+  const register = async (email: string, password: string, name: string, phone: string) => {
     try {
       setLoading(true);
       const { data, error } = await supabase.auth.signUp({
         email, password,
-        options: { emailRedirectTo: `${window.location.origin}${AUTH_CALLBACK}`, data: { full_name: name } },
+        options: { emailRedirectTo: `${window.location.origin}${AUTH_CALLBACK}`, data: { full_name: name, phone } },
       });
       if (error) return { error: error.message };
       return { needsEmailConfirmation: !data.session };

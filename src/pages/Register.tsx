@@ -7,10 +7,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
 import { Eye, EyeOff } from 'lucide-react';
+import { normalizeBrazilianPhone } from '@/lib/phone';
 
 const Register = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -39,10 +41,16 @@ const Register = () => {
       return;
     }
 
+    const normalizedPhone = normalizeBrazilianPhone(phone);
+    if (!normalizedPhone) {
+      setError('Informe um WhatsApp válido com DDD para concluir o cadastro.');
+      return;
+    }
+
     setLoading(true);
 
     try {
-      await register(email, password, name);
+      await register(email, password, name, normalizedPhone);
       navigate('/assessment');
     } catch (err) {
       setError('Erro ao criar conta. Tente novamente.');
@@ -82,6 +90,12 @@ const Register = () => {
               placeholder="seu@email.com"
               required
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="phone">WhatsApp</Label>
+            <Input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 99999-9999" autoComplete="tel" required />
+            <p className="text-xs text-gray-500">Usado para vincular sua conta ao atendimento do 9FIT. Isso não ativa mensagens promocionais.</p>
           </div>
 
           <div className="space-y-2">
