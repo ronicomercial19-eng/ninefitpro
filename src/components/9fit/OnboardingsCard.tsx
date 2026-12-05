@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Circle } from 'lucide-react';
 import { useOnboardings } from '@/hooks/useOnboardings';
-import { QuickActivation } from './QuickActivation';
 
 const SUB: Record<string, string> = {
   ativacao_rapida: '3 respostas. Seu professor já fica com o essencial.',
@@ -11,26 +10,20 @@ const SUB: Record<string, string> = {
 };
 const CTA: Record<string, { label: string; route?: string }> = {
   ativacao_rapida: { label: 'Fazer ativação rápida' },
-  conhecer_app: { label: 'Conhecer o app', route: '/9fit/ativacao?view=onboarding' },
-  usar_app: { label: 'Continuar', route: '/9fit/ativacao?full=1' },
+  conhecer_app: { label: 'Conhecer o app', route: '/9fit/ativacao?mode=tour' },
+  usar_app: { label: 'Continuar', route: '/9fit/ativacao?mode=full' },
 };
 
 /** Perfil > Onboardings: 1) ativação rápida, 2) conhecer o app, 3) usar o app. */
 export function OnboardingsCard() {
   const navigate = useNavigate();
-  const [search, setSearch] = useSearchParams();
+  const [search] = useSearchParams();
   const query = useOnboardings();
-  const [quickOpen, setQuickOpen] = useState(false);
   const wantsQuick = search.get('onboarding') === '1';
 
   useEffect(() => {
-    if (wantsQuick && query.data?.current === 'ativacao_rapida') setQuickOpen(true);
-  }, [wantsQuick, query.data?.current]);
-
-  const closeQuick = () => {
-    setQuickOpen(false);
-    if (wantsQuick) { const next = new URLSearchParams(search); next.delete('onboarding'); setSearch(next, { replace: true }); }
-  };
+    if (wantsQuick && query.data?.current === 'ativacao_rapida') navigate('/9fit/ativacao?mode=quick', { replace: true });
+  }, [wantsQuick, query.data?.current, navigate]);
 
   if (query.isPending) return null;
   if (query.isError || !query.data) {
@@ -64,7 +57,7 @@ export function OnboardingsCard() {
                     </li>
                   ))}
                 </ul>
-                <button type="button" className="w-full min-h-11 rounded-xl bg-primary text-primary-foreground text-sm font-semibold" onClick={() => (cta.route ? navigate(cta.route) : setQuickOpen(true))}>{cta.label}</button>
+                <button type="button" className="w-full min-h-11 rounded-xl bg-primary text-primary-foreground text-sm font-semibold" onClick={() => navigate(cta.route || '/9fit/ativacao?mode=quick')}>{cta.label}</button>
               </>
             )}
           </div>
@@ -72,9 +65,8 @@ export function OnboardingsCard() {
       })}
       <div className="flex flex-wrap gap-x-4 gap-y-1 px-1 pt-1 text-xs">
         <Link className="text-primary underline" to="/9fit/profile?section=pdi">Minha ficha completa (opcional)</Link>
-        <Link className="text-primary underline" to="/9fit/ativacao?full=1">{allDone ? 'Ver minhas missões' : 'Missões e ativações'}</Link>
+        <Link className="text-primary underline" to="/9fit/ativacao?mode=full">{allDone ? 'Ver minhas missões' : 'Missões e ativações'}</Link>
       </div>
-      <QuickActivation open={quickOpen} onClose={closeQuick} onDone={closeQuick} />
     </section>
   );
 }
