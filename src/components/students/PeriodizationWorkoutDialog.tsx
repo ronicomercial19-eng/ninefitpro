@@ -7,6 +7,7 @@ import { professorAI } from "@/services/professorAI";
 import { businessDate } from "@/services/dailyContextRules";
 import { confirmedPhaseWorkout, periodizationPhases } from "@/lib/periodizationWorkout";
 import { toast } from "sonner";
+import { TrainingTechniquePicker } from "./TrainingTechniquePicker";
 
 export type WorkoutPeriodization = { id: string; annual_goal: string | null; mesocycles: unknown; updated_at: string };
 
@@ -15,6 +16,7 @@ export function PeriodizationWorkoutDialog({ studentId, studentName, plan, onClo
 }) {
   const phases = periodizationPhases(plan.mesocycles);
   const [phaseIndex, setPhaseIndex] = useState("");
+  const [techniqueIds, setTechniqueIds] = useState<string[]>([]);
   const [date, setDate] = useState(businessDate);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -38,7 +40,7 @@ export function PeriodizationWorkoutDialog({ studentId, studentName, plan, onClo
           .select("id").eq("athlete_id", studentId).eq("workout_date", date).limit(1);
         if (lookupError) throw lookupError;
         if (existing?.length) throw new Error("Já existe um treino nesta data. Escolha outra data ou revise o treino no SmartTreino.");
-        const result = await professorAI(studentId, "draft_training", undefined, [], undefined, selection);
+        const result = await professorAI(studentId, "draft_training", undefined, [], undefined, selection, undefined, techniqueIds);
         prepared.current = confirmedPhaseWorkout(result, selection);
         setRetryingPublication(true);
       }
@@ -88,6 +90,7 @@ export function PeriodizationWorkoutDialog({ studentId, studentName, plan, onClo
       <label className="space-y-2 text-sm">Data do treino
         <input type="date" className="block min-h-11 w-full rounded border bg-background p-2" min={businessDate()} value={date} disabled={busy || retryingPublication} onChange={event => setDate(event.target.value)} />
       </label>
+      <TrainingTechniquePicker value={techniqueIds} onChange={setTechniqueIds} disabled={busy || retryingPublication} />
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <Button disabled={busy || !phase || !date || date < businessDate()} onClick={() => void generate()}>
         {busy ? "Gerando e publicando…" : retryingPublication ? "Tentar publicar novamente" : "Gerar treino e disponibilizar ao aluno"}

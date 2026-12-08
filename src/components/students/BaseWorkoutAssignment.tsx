@@ -9,6 +9,7 @@ import { periodizationPhases } from "@/lib/periodizationWorkout";
 import { addWorkoutDays, validateBaseSchedule } from "../../../supabase/functions/_shared/baseWorkoutContract";
 import { loadBaseWorkoutCatalog, prepareBaseSession, type PreparedBaseSession } from "@/services/baseWorkoutCatalog";
 import { toast } from "sonner";
+import { TrainingTechniquePicker } from "./TrainingTechniquePicker";
 
 type Slot = { key: string; modelKey: string; date: string };
 
@@ -22,6 +23,7 @@ export function BaseWorkoutAssignment({ studentId, studentName, onSuccess, onBus
   const [windowDays, setWindowDays] = useState(7);
   const [start, setStart] = useState(businessDate);
   const [phaseIndex, setPhaseIndex] = useState("");
+  const [techniqueIds, setTechniqueIds] = useState<string[]>([]);
   const [slots, setSlots] = useState<Slot[]>([]);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
@@ -63,7 +65,7 @@ export function BaseWorkoutAssignment({ studentId, studentName, onSuccess, onBus
     try {
       const ordered = [...slots].sort((a, b) => a.date.localeCompare(b.date));
       if (!attempt.current) {
-        const signature = JSON.stringify([studentId, plan.data.id, plan.data.updated_at, phaseIndex, windowDays, start, ordered]);
+        const signature = JSON.stringify([studentId, plan.data.id, plan.data.updated_at, phaseIndex, techniqueIds, windowDays, start, ordered]);
         const { data: conflicts, error: lookupError } = await supabase.from("daily_workouts").select("workout_date")
           .eq("athlete_id", studentId).in("workout_date", ordered.map(slot => slot.date));
         if (lookupError) throw lookupError;
@@ -77,7 +79,7 @@ export function BaseWorkoutAssignment({ studentId, studentName, onSuccess, onBus
           const cacheKey = JSON.stringify([signature, slot.key]);
           let session = cache.current.get(cacheKey);
           if (!session) {
-            session = await prepareBaseSession(studentId, model, { planId: plan.data.id, revision: plan.data.updated_at, phaseIndex: Number(phaseIndex), date: slot.date }, schedule);
+            session = await prepareBaseSession(studentId, model, { planId: plan.data.id, revision: plan.data.updated_at, phaseIndex: Number(phaseIndex), date: slot.date }, schedule, techniqueIds);
             cache.current.set(cacheKey, session);
           }
           prepared.push(session);
@@ -111,6 +113,7 @@ export function BaseWorkoutAssignment({ studentId, studentName, onSuccess, onBus
     {(catalog.isPending || plan.isPending) && <p role="status">Carregando base e periodização…</p>}
     {(catalog.isError || plan.isError) && <p role="alert">Não foi possível consultar a base ou periodização. <button className="underline" onClick={() => { void catalog.refetch(); void plan.refetch(); }}>Tentar novamente</button></p>}
     {!plan.isPending && !plan.isError && !phases.length && <p role="alert" className="text-sm">Atribua uma periodização ativa com fases para liberar a entrega ajustada.</p>}
+    <TrainingTechniquePicker value={techniqueIds} onChange={setTechniqueIds} disabled={busy || publicationPending} />
     <fieldset disabled={busy || publicationPending} className="space-y-4" onChange={() => setError("")}>
       <div className="grid grid-cols-2 gap-3">
         <label className="text-sm">Período<select aria-label="Período" className="mt-1 min-h-11 w-full rounded border bg-background p-2" value={windowDays} onChange={event => { setWindowDays(Number(event.target.value)); setSlots([]); }}><option value={7}>1 semana · até 7</option><option value={30}>1 mês · até 30</option></select></label>

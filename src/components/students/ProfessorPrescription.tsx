@@ -13,6 +13,7 @@ import {
 } from "../../../supabase/functions/_shared/professorContract";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { TrainingTechniquePicker } from "./TrainingTechniquePicker";
 type EditorOptions = { initialDate?: string; initialRecommendation?: string; embedded?: boolean };
 export function ProfessorPrescription(options: EditorOptions = {}) {
   const w = useProfessorWorkspace();
@@ -73,6 +74,7 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded 
     };
   }, []);
   const [phaseIndex, setPhaseIndex] = useState("");
+  const [techniqueIds, setTechniqueIds] = useState<string[]>([]);
   const [annualSource, setAnnualSource] = useState("");
   const annual = useQuery({
     queryKey: ["annual-draft-plan", user?.id, athleteId],
@@ -175,6 +177,8 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded 
         [],
         undefined,
         fromAnnual && plan?.updated_at ? { planId: plan.id, phaseIndex: Number(phaseIndex), date, revision: plan.updated_at } : undefined,
+        undefined,
+        techniqueIds,
       );
       if (!alive.current || request !== revision.current) return;
       if (!result.draft) throw new Error("Rascunho ausente");
@@ -453,6 +457,7 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded 
               Carregar modelo selecionado para revisão
             </Button>
           )}
+          <TrainingTechniquePicker value={techniqueIds} onChange={setTechniqueIds} disabled={busy} />
           <details className="rounded-lg border p-3">
             <summary className="cursor-pointer">Pedir rascunho à IA</summary>
             <textarea
