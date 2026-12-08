@@ -47,5 +47,5 @@ export async function prepareBaseSession(athleteId: string, model: BaseWorkoutRe
   if (!result.base_source || result.base_source.id !== model.id || result.base_source.kind !== model.kind
     || !result.base_source.record) throw new Error("A adaptação não confirmou o modelo escolhido. Nenhum lote foi publicado.");
   assertBaseWorkoutDose(result.base_source, prepared.exercises);
-  return { ...prepared, date: selection.date, phase_index: selection.phaseIndex, base_source: result.base_source };
+  return { ...prepared, exercises: prepared.exercises.map((exercise, index) => ({ ...exercise, name: result.draft?.exercises[index]?.name })), date: selection.date, phase_index: selection.phaseIndex, base_source: result.base_source };
 }

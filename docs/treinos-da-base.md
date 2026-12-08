@@ -16,6 +16,16 @@ A seleção aparece na prescrição, na geração por fase e na atribuição da 
 
 A migration `20261208112011_smartreino_technique_library.sql` já foi aplicada no projeto `mfrydtrzjxscbkaiwfnw`, e as cinco referências foram verificadas por consulta. RLS permite apenas leitura autenticada das técnicas ativas e recusa sessões anônimas; clientes não têm permissão para editar o catálogo.
 
+## Revisão diária do ciclo
+
+Em **Ciclo atual**, o botão **Atribuir e revisar treinos do ciclo** abre a preparação semanal com a fase e uma janela de revisão. A janela mostra somente um dia por vez, com navegação anterior/próximo. O professor pode gerar pela fase, carregar um modelo ajustado da base ou editar a prescrição e as técnicas, depois marcar a revisão e clicar em **Salvar e aprovar este dia**. O editor desse fluxo salva rascunhos e não oferece publicação individual.
+
+Descansos exigem confirmação explícita. Definir descanso remove somente o rascunho do professor para a data e confere sua versão; uma sessão já publicada impede essa confirmação. Cada aprovação corresponde ao conteúdo e à versão do rascunho. Alterações posteriores e inclusão/remoção de treino invalidam a aprovação do dia. Trocar a semana ou a fase exige nova revisão diária; alterar o nome ou a duração do ciclo exige nova confirmação final.
+
+Após sete dias aprovados, a janela fecha e o resumo apresenta todos os treinos e descansos. A confirmação inferior e o botão **Autorizar e publicar ciclo no planejamento do aluno** liberam a entrega. Uma consulta atualizada verifica novamente os rascunhos antes da chamada canônica `fn_professor_publish_cycle`, que mantém seus controles de versão, idempotência e preservação de sessões existentes.
+
+Os quatro testes de `src/lib/__tests__/cycleReview.test.ts` cobrem calendário, descanso explícito e invalidação por mudanças de versão/conteúdo. A interface foi exercitada com dados simulados em desktop e celular, verificando aprovação por dia sem publicação, retorno ao resumo, autorização final e bloqueio após alteração de um rascunho.
+
 ## Publicação
 
 1. Aplicar a migration `20261208105535_professor_base_workout_batch.sql`.

@@ -21,6 +21,7 @@ export default function SmartPeriodizer() {
   const { selected } = useProfessorWorkspace();
   const [panel, setPanel] = useState<{ title: string; date?: string; recommendation?: string } | null>(null);
   const [tab, setTab] = useState("track");
+  const [cycleReviewRequest, setCycleReviewRequest] = useState(0);
   if (!selected) return <p className="rounded-xl border p-4">Selecione um aluno no topo para planejar.</p>;
 
   return <div className="min-w-0 space-y-4">
@@ -39,9 +40,9 @@ export default function SmartPeriodizer() {
         <PeriodizationAssignDialog inline open={tab === "assign"} onOpenChange={() => {}} studentId={selected.id} studentName={selected.name} onSuccess={() => { void queryClient.invalidateQueries({ queryKey: ["periodizer-assignments"] }); setTab("track"); }} />
       </TabsContent>
       <TabsContent value="week">
-        <ProfessorCycleBuilder onEditDay={date => setPanel({ title: "Editar treino", date })} />
+        <ProfessorCycleBuilder openReviewRequest={cycleReviewRequest} />
       </TabsContent>
-      <TabsContent value="track" className="space-y-3"><ConnectedPlan key={selected.id} athleteId={selected.id} /><AnnualPlan athleteId={selected.id} /><AssignedPlans athleteId={selected.id} /><StudentTrainingCycles athleteId={selected.id} professional /></TabsContent>
+      <TabsContent value="track" className="space-y-3"><ConnectedPlan key={selected.id} athleteId={selected.id} onAssignTraining={() => { setCycleReviewRequest(value => value + 1); setTab("week"); }} /><AnnualPlan athleteId={selected.id} /><AssignedPlans athleteId={selected.id} /><StudentTrainingCycles athleteId={selected.id} professional /></TabsContent>
       <TabsContent value="adjust">
         <TrainingAdjustmentsPage embedded onReview={(date, recommendation) => setPanel({ title: "Revisar ajuste", date, recommendation })} />
       </TabsContent>
@@ -112,7 +113,7 @@ function AnnualPlan({ athleteId }: { athleteId: string }) {
   </section>;
 }
 
-function ConnectedPlan({ athleteId }: { athleteId: string }) {
+function ConnectedPlan({ athleteId, onAssignTraining }: { athleteId: string; onAssignTraining: () => void }) {
   const { user } = useAuth();
   const [syncing, setSyncing] = useState(false);
   const [feedback, setFeedback] = useState<{ message: string; error: boolean } | null>(null);
@@ -168,7 +169,8 @@ function ConnectedPlan({ athleteId }: { athleteId: string }) {
           </>}
         {feedback && <p role={feedback.error ? "alert" : "status"} className="text-sm">{feedback.message}</p>}
       </div>
-      <div className="flex items-center">
+      <div className="flex flex-wrap items-center gap-2">
+        {plan.data?.plan_id && <Button onClick={onAssignTraining}>Atribuir e revisar treinos do ciclo</Button>}
         <Button variant="outline" disabled={syncing || plan.isPending} onClick={() => void syncPlan()}>
           {syncing ? "Sincronizando…" : "Sincronizar planejamento"}
         </Button>

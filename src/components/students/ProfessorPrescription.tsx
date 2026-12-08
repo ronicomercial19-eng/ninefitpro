@@ -14,7 +14,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { TrainingTechniquePicker } from "./TrainingTechniquePicker";
-type EditorOptions = { initialDate?: string; initialRecommendation?: string; embedded?: boolean };
+import type { CycleDraft } from "@/lib/cycleReview";
+import { BaseWorkoutDayPicker } from "./BaseWorkoutDayPicker";
+type EditorOptions = { initialDate?: string; initialRecommendation?: string; embedded?: boolean; draftOnly?: boolean;
+  initialAnnualSelection?: { planId: string; revision: string; phaseIndex: number };
+  onDraftApproved?: (draft: CycleDraft) => void; onBusyChange?: (busy: boolean) => void };
 export function ProfessorPrescription(options: EditorOptions = {}) {
   const w = useProfessorWorkspace();
   return w.selected ? (
@@ -30,7 +34,7 @@ export function ProfessorPrescription(options: EditorOptions = {}) {
     </p>
   );
 }
-function Editor({ athleteId, name, initialDate, initialRecommendation, embedded }: { athleteId: string; name: string } & EditorOptions) {
+function Editor({ athleteId, name, initialDate, initialRecommendation, embedded, draftOnly, initialAnnualSelection, onDraftApproved, onBusyChange }: { athleteId: string; name: string } & EditorOptions) {
   const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -66,6 +70,7 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded 
     writing = useRef(false),
     alive = useRef(true);
   const qc = useQueryClient();
+  useEffect(() => { onBusyChange?.(busy); return () => onBusyChange?.(false); }, [busy, onBusyChange]);
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -93,7 +98,10 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded 
     if (!phase || typeof phase !== "object" || Array.isArray(phase)) return null;
     return String(phase.name || phase.phase || phase.type || ("Fase " + (index + 1)));
   };
-  useEffect(() => { setPhaseIndex(""); }, [annual.data?.id, annual.data?.updated_at]);
+  useEffect(() => {
+    setPhaseIndex(initialAnnualSelection?.planId === annual.data?.id && initialAnnualSelection?.revision === annual.data?.updated_at
+      ? String(initialAnnualSelection.phaseIndex) : "");
+  }, [annual.data?.id, annual.data?.updated_at, initialAnnualSelection?.planId, initialAnnualSelection?.revision, initialAnnualSelection?.phaseIndex]);
   useEffect(() => { setAnnualSource(""); }, [date]);
   const catalog = useQuery({
     queryKey: ["exercise-catalog", search],
@@ -121,6 +129,16 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded 
     requestId.current = crypto.randomUUID();
     void (async () => {
       try {
+        if (draftOnly && user) {
+          const { data: saved, error: savedError } = await (supabase as any).from("student_workout_drafts")
+            .select("title,exercises").eq("author_id", user.id).eq("athlete_id", athleteId).eq("workout_date", date).maybeSingle();
+          if (savedError) throw savedError;
+          if (!active) return;
+          if (saved) {
+            validatePrescriptionExercises(saved.exercises);
+            setTitle(saved.title); setRows(saved.exercises); return;
+          }
+        }
         const { data, error } = await supabase
           .from("daily_workouts")
           .select(
@@ -149,7 +167,7 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded 
     return () => {
       active = false;
     };
-  }, [athleteId, date, reload]);
+  }, [athleteId, date, reload, draftOnly, user?.id]);
   function changed() {
     requestId.current = crypto.randomUUID();
     setReviewed(false);
@@ -200,13 +218,15 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded 
       if (alive.current) setBusy(false);
     }
   }
-  async function saveDraft() {
+  async function saveDraft(approve = false) {
     if (writing.current || !user) return;
+    if (approve && !reviewed) return;
     writing.current = true;
     setBusy(true);
     try {
       const exercises = validatePrescriptionExercises(rows);
-      const { error } = await (supabase as any)
+      if (!title.trim() || title.trim().length > 120) throw new Error("Informe um nome de treino com até 120 caracteres.");
+      const { data: saved, error } = await (supabase as any)
         .from("student_workout_drafts")
         .upsert(
           {
@@ -219,11 +239,12 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded 
           },
           { onConflict: "author_id,athlete_id,workout_date" },
         )
-        .select("id")
+        .select("id,title,workout_date,updated_at,exercises")
         .single();
       if (error) throw error;
       await qc.invalidateQueries({ queryKey: ["cycle-week-drafts"] });
       if (alive.current) toast.success("Rascunho salvo. Ainda não publicado.");
+      if (alive.current && approve) onDraftApproved?.(saved);
     } catch (e) {
       if (alive.current)
         toast.error((e as any)?.message || "Falha ao salvar rascunho.");
@@ -405,8 +426,9 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded 
         </p>
       )}
       <p className="text-sm text-muted-foreground">
-        A publicação grava a sessão que aparece no Train do aluno. Sessões
+        {draftOnly ? "Revise este dia e salve sua aprovação. A entrega ao aluno só acontece na autorização final do ciclo." : <>A publicação grava a sessão que aparece no Train do aluno. Sessões
         iniciadas são preservadas; cada publicação guarda uma versão.
+        </>}
       </p>
       <div className="flex flex-wrap gap-3">
         <label className="text-sm">
@@ -416,7 +438,7 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded 
             type="date"
             min={today}
             value={date}
-            disabled={busy}
+            disabled={busy || draftOnly}
             onChange={(e) => {
               if (e.target.value) setDate(e.target.value);
             }}
@@ -458,6 +480,11 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded 
             </Button>
           )}
           <TrainingTechniquePicker value={techniqueIds} onChange={setTechniqueIds} disabled={busy} />
+          {draftOnly && <BaseWorkoutDayPicker athleteId={athleteId}
+            selection={annual.data && phaseIndex !== "" ? { planId: annual.data.id, revision: annual.data.updated_at, phaseIndex: Number(phaseIndex), date } : undefined}
+            techniqueIds={techniqueIds} disabled={busy}
+            onBusyChange={value => { writing.current = value; setBusy(value); }}
+            onPrepared={draft => { setRows(draft.exercises); setTitle(draft.title); changed(); }} />}
           <details className="rounded-lg border p-3">
             <summary className="cursor-pointer">Pedir rascunho à IA</summary>
             <textarea
@@ -472,7 +499,7 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded 
             <Button
               variant="outline"
               disabled={busy}
-              onClick={() => void generate()}
+              onClick={() => void generate(!!draftOnly && phaseIndex !== "")}
             >
               Gerar rascunho para revisar
             </Button>
@@ -484,7 +511,7 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded 
               : !phases.some((_, index) => annualPhaseLabel(index)) ? <p className="text-sm text-muted-foreground">Nenhuma fase disponível em um plano anual ativo.</p>
               : <div className="flex flex-wrap items-end gap-2">
                 <label className="min-w-0 flex-1 text-sm">Fase do plano
-                  <select className="block min-h-11 w-full rounded border bg-background p-2" value={phaseIndex} disabled={busy} onChange={event => setPhaseIndex(event.target.value)}>
+                  <select className="block min-h-11 w-full rounded border bg-background p-2" value={phaseIndex} disabled={busy || (draftOnly && !!initialAnnualSelection)} onChange={event => setPhaseIndex(event.target.value)}>
                     <option value="">Escolher fase</option>
                     {phases.map((_, index) => { const label = annualPhaseLabel(index); return label && <option key={index} value={index}>{index + 1} · {label}</option>; })}
                   </select>
@@ -626,13 +653,13 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded 
                 disabled={busy}
                 onChange={(e) => setReviewed(e.target.checked)}
               />
-              Revisei aluno, data, restrições e parâmetros antes da publicação.
+              {draftOnly ? "Revisei os exercícios, a dose, as técnicas e as restrições deste dia." : "Revisei aluno, data, restrições e parâmetros antes da publicação."}
             </label>
             <Button
               disabled={busy || !reviewed || !rows.length || !title.trim()}
-              onClick={() => void publish()}
+              onClick={() => draftOnly ? void saveDraft(true) : void publish()}
             >
-              {busy ? "Aguarde…" : "Publicar no app de " + name}
+              {busy ? "Aguarde…" : draftOnly ? "Salvar e aprovar este dia" : "Publicar no app de " + name}
             </Button>
             <Button
               variant="ghost"
