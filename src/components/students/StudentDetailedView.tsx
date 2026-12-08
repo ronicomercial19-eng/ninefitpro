@@ -1,4 +1,5 @@
 import { CoachStudentPanel } from "./CoachStudentPanel";
+import { CoachStudentNotes } from "./CoachStudentNotes";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PeriodizationAssignDialog } from "./PeriodizationAssignDialog";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -565,6 +566,7 @@ Bons treinos! 🎯`;
         key={currentStudent.id}
         athleteId={currentStudent.id}
       />
+      <CoachStudentNotes key={currentStudent.id} athleteId={currentStudent.id} />
       {/* Abas principais */}
       <Tabs value={selectedTab} onValueChange={tab=>{const next=new URLSearchParams(tabParams);next.set("tab",tab);setTabParams(next,{replace:true});}} className="w-full">
         <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto p-1">

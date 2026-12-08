@@ -783,5 +783,5 @@ Toda ação tem type,title,payload e autoExecute:false. Sem solicitação clara,
     console.error("ai-coach error:", e?.message, e?.stack);
     return apiError("INTERNAL_ERROR", e?.message || "Erro interno", 500);
   }
-}, {bucket:'ai'}));
+}, {bucket:'ai',ronBonus:true}));
 

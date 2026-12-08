@@ -1,0 +1,12 @@
+# Ferramentas do atleta e do professor
+
+- Perfil → Meus recordes: período anual ou personalizado, cards PNG paginados e vídeo curto WebM/MP4 conforme suporte do navegador. Dados de `strength_records`, com carga e data; estimativas são excluídas. O recorte respeita os recordes anteriores, evitando inventar uma nova marca. Timeline agrega apenas execuções concluídas e validadas.
+- Aulas → reserva ativa → Adicionar à agenda: integração Google existente, com ID estável por reserva, ou arquivo ICS para calendário do celular. O arquivo depende da confirmação de importação pelo calendário do aparelho.
+- Perfil → Convide amigos: link `/register?ref=...`, lista de inscrições reais e saldo. O banco atribui o convite exclusivamente na criação da conta e libera **5 mensagens** após confirmação do e-mail, uma única vez. Somente o chat do RON usa o saldo ao exceder o limite normal. O bônus preserva a exigência de acesso ativo.
+- Perfil → Loja 9FIT: acesso ao ecommerce existente em https://ninefit.lovable.app, com cabeçalho de ação no módulo. Carrinho e checkout continuam na loja existente.
+- Alunos → ficha: observações datadas e histórico, incorporados ao contexto das próximas prescrições. A leitura e a escrita exigem vínculo de gestão e acesso ativo.
+- Alunos → Importar alunos (CSV): prévia, validação e autorização antes do cadastro atômico de até 500 fichas. Repetir a tentativa não duplica fichas. Emails existentes são preservados. A importação não envia convites nem cria senhas.
+- Player → Ver execução: demonstração em modal, inclusive no modo foco, sem reiniciar a sessão.
+- Player offline: inicie o treino com internet neste aparelho. A sessão e suas doses são guardadas localmente por até 48 horas para retomada sem sinal. As séries são persistidas antes da tentativa de envio, sincronizadas em ordem e seguidas pela conclusão. O servidor continua validando autoria, conclusão e XP; não existe crédito antecipado no aparelho. A recuperação offline não concede papéis ou acesso às telas de gestão. Vídeos externos dependem de conexão. Sair da conta impede a leitura dos dados pela próxima conta, e a fila permanece vinculada ao usuário original.
+
+Validação: testes de regras em `src/lib/__tests__/athleteTools.test.ts`, regressão PostgreSQL em `scripts/qa-athlete-tools.mjs`, testes existentes, TypeScript, build/PWA e verificação de limites de entrega. A regressão PostgreSQL usa `PGLITE_MODULE` ou caminho do módulo como primeiro argumento.

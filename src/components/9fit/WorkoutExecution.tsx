@@ -25,6 +25,10 @@ import { WorkoutRonAssistance } from './WorkoutRonAssistance';
 import { businessDate } from '@/services/dailyContextRules';
 import { formatWorkoutDose, estimateWorkoutMinutes } from '@/lib/workoutDose';
 import { appUpdate } from '@/lib/appUpdate';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {useAuth} from '@/contexts/AuthContext';
+import {cacheWorkout,queueWorkout,readWorkoutOffline,resumableWorkout,clearWorkoutSnapshot} from '@/lib/workoutOffline';
+import {syncWorkoutOffline} from '@/services/workoutOfflineSync';
 
 
 interface WorkoutExercise {
@@ -130,6 +134,7 @@ function injectMobileViewport(html: string): string {
 const WEEKDAY_KEYS = ["domingo", "segunda", "terca", "quarta", "quinta", "sexta", "sabado"];
 
 export function WorkoutExecution({ training, athleteId, onFinish, onBack }: WorkoutExecutionProps) {
+  const {user}=useAuth();
   const [updateReady, setUpdateReady] = useState(false);
   useEffect(() => {
     if (training.training_type === 'link') return;
@@ -324,8 +329,16 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
 
   useEffect(() => {
     if(resolvingPlayer && !sessionWorkoutId)return;
+    if(!navigator.onLine&&user){
+      const cached=resumableWorkout(user.id);
+      if(cached&&cached.athleteId===athleteId&&(cached.training.id===training.id||cached.executionId===training.execution_id)){
+        setLiveTraining(cached.training as unknown as TrainingAssignment);setCompletedSets(cached.completedSets);setWeights(cached.weights);setActualRepsByExercise(cached.reps);setCurrentIdx(cached.currentIdx);setWorkoutSeconds(cached.seconds);setSafetyPaused(cached.safetyPaused);setExecutionId(cached.executionId);setExecutionStatus('in_progress');setExecutionError(null);return;
+      }
+      setExecutionError('Inicie este treino com internet para poder retomá-lo sem sinal.');return;
+    }
     let cancelled = false;
     (async () => {
+      if(user&&readWorkoutOffline(user.id).operations.length)await syncWorkoutOffline(user.id);
       const guard=await readinessRpc('fn_get_training_guard',{p_athlete_id:athleteId});
       if(cancelled)return;
       if(guard?.blocked){setSafetyPaused(true);setExecutionError('Seu relato de hoje indica um sinal de alerta. Interrompa o treino e procure atendimento. Em uma emergência, acione o SAMU 192.');return;}
@@ -441,6 +454,15 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
     return () => { cancelled = true; };
   }, [training.id, training.execution_id, sessionWorkoutId, athleteId, todayISO, executionAttempt, resolvingPlayer]);
 
+  useEffect(()=>{
+    if(!user||!executionId||executionStatus!=='in_progress'||!exercises.length)return;
+    const persist=()=>{
+      try{cacheWorkout({userId:user.id,athleteId,executionId,updatedAt:Date.now(),training:{...liveTraining,execution_id:executionId,training_data:{...liveTraining.training_data,exercises}},completedSets,weights,reps:actualRepsByExercise,currentIdx,seconds:workoutSeconds,safetyPaused});}
+      catch{if(!navigator.onLine)toast.error('Não há espaço no aparelho para salvar o treino offline.');}
+    };
+    persist();
+  },[user?.id,executionId,executionStatus,liveTraining,exercises,completedSets,weights,actualRepsByExercise,currentIdx,Math.floor(workoutSeconds/10),safetyPaused,athleteId]);
+
   // HTML content (for html-type trainings) — só carrega quando o player
   // guiado não conseguiu resolver exercícios de nenhuma forma (fallback final)
   const [htmlContent, setHtmlContent] = useState<string | null>(null);
@@ -451,6 +473,12 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
 
   // Video modal
   const [showVideo, setShowVideo] = useState(false);
+  const restoreFocusAfterVideo = useRef(false);
+  const openExecutionVideo = () => {
+    restoreFocusAfterVideo.current = focusModeOpen;
+    setFocusModeOpen(false);
+    setShowVideo(true);
+  };
 
   // Wall-clock elapsed time remains accurate while the browser is backgrounded.
   useEffect(() => {
@@ -535,7 +563,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
     const actualReps=actualRepsByExercise[exerciseIdx];
     if(actualReps!==undefined && (!Number.isInteger(actualReps)||actualReps<1||actualReps>1000)){setCompletedSets(current=>({...current,[key]:previous}));setPersisting(false);saveLock.current=false;toast.error("Revise as repetições realizadas.");return;}
     if(!Number.isFinite(weights[exerciseIdx]??0)||(weights[exerciseIdx]??0)<0){setCompletedSets(current=>({...current,[key]:previous}));setPersisting(false);saveLock.current=false;toast.error("Revise a carga informada.");return;}
-    const { error } = await Promise.resolve(supabase.rpc("fn_save_workout_set", {
+    const setParams = {
       p_execution_id: executionId,
       p_exercise_name: String(exercise.name ?? "Exercício"),
       p_exercise_order: exerciseIdx,
@@ -546,11 +574,19 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
       p_planned_reps: String(plannedReps),
       p_rest_seconds: exercise.rest_seconds ?? null,
       p_tempo: exercise.tempo ?? null,
-    })).catch(error=>({error}));
+    };
+    let error:unknown=null;
+    let queued=false;
+    try{
+      if(!user)throw Error('Entre novamente para salvar as séries.');
+      queueWorkout(user.id,{id:`${executionId}:set:${exerciseIdx}:${setIdx}`,rpc:'fn_save_workout_set',params:setParams});
+      queued=true;
+      if(navigator.onLine)await Promise.race([syncWorkoutOffline(user.id),new Promise<void>(resolve=>setTimeout(resolve,3000))]);
+    }catch(cause){error=cause;}
     saveLock.current=false;
     setPersisting(false);
 
-    if (error) {
+    if (error&&!queued) {
       setCompletedSets(current => ({ ...current, [key]: previous }));
       toast.error("Não foi possível salvar esta série. O registro foi desfeito; tente novamente.");
     } else {
@@ -558,7 +594,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
       if(next[setIdx] && exercise.rest_seconds){setTimerInitial(exercise.rest_seconds);setTimerSeconds(exercise.rest_seconds);setTimerRunning(true);}
 
       // Verificação e disparo automático de Recorde Pessoal (PR)
-      if (next[setIdx]) {
+      if (next[setIdx] && user && !readWorkoutOffline(user.id).operations.some(operation=>operation.params.p_execution_id===executionId)) {
         const exName = String(exercise.name ?? "Exercício");
         const exKey = exName.trim().toLowerCase();
         const currentActualWeight = weights[exerciseIdx] ?? 0;
@@ -613,6 +649,20 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
 
     if(doneSets===0){toast.error('Registre ao menos uma série antes de concluir.');return;}
     if(doneSets<totalSets&&!window.confirm(`Você registrou ${doneSets} de ${totalSets} séries. Encerrar com as séries realizadas?`))return;
+    if(user&&(!navigator.onLine||readWorkoutOffline(user.id).operations.some(operation=>operation.params.p_execution_id===executionId))){
+      try{
+        if(liveTraining.training_data?.segments?.length){
+          const minutes=Number(cardioMinutes.replace(',','.')),meters=Number(cardioMeters.replace(',','.'));
+          if(!Number.isFinite(minutes)||minutes<=0||!Number.isFinite(meters)||meters<0){toast.error('Informe tempo e distância realizados no bloco de cardio.');return;}
+          queueWorkout(user.id,{id:executionId+':endurance',rpc:'fn_save_endurance_progress',params:{p_execution_id:executionId,p_duration_seconds:Math.round(minutes*60),p_distance_m:meters,p_actual_segments:[]}});
+        }
+        queueWorkout(user.id,{id:executionId+':complete',rpc:'fn_complete_workout_execution',params:{p_execution_id:executionId,p_duration_seconds:workoutSeconds}});
+        setExecutionStatus('completed');setTimerRunning(false);setFocusModeOpen(false);
+        toast.info('Treino salvo neste aparelho. A conclusão e o XP serão confirmados quando a conexão voltar.');
+        void syncWorkoutOffline(user.id).catch(()=>{});onBack();
+      }catch(cause){toast.error(cause instanceof Error?cause.message:'Não foi possível guardar a conclusão.');}
+      return;
+    }
     saveLock.current=true;
     setPersisting(true);
     try {
@@ -651,6 +701,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
 
       if (workoutTimerRef.current) clearInterval(workoutTimerRef.current);
       setExecutionStatus('completed');
+      if(user)clearWorkoutSnapshot(user.id,executionId);
       window.dispatchEvent(new Event('9fit:workout-updated'));
       window.dispatchEvent(new Event('9fit:sync_updated'));
       window.dispatchEvent(new Event('9fit:xp_awarded'));
@@ -818,6 +869,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
               </button>
             </div>
 
+            <Button variant="outline" onClick={openExecutionVideo} disabled={!currentExercise}><Play className="mr-2 h-4 w-4" />Ver execução</Button>
             {/* Current Exercise Card */}
             {currentExercise && (
               <div className="bg-gradient-to-br from-[#24150f] via-card to-[#100d0a] border border-primary/25 rounded-3xl overflow-hidden shadow-xl">
@@ -1030,6 +1082,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
         <FocusMode
           isOpen={focusModeOpen}
           onClose={() => setFocusModeOpen(false)}
+          onViewExecution={openExecutionVideo}
           exercise={currentExercise}
           currentIdx={currentIdx}
           totalExercises={exercises.length}
@@ -1061,6 +1114,22 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
         />
       )}
 
+      <Dialog open={showVideo} onOpenChange={open => {
+        setShowVideo(open);
+        if (!open && restoreFocusAfterVideo.current) {
+          restoreFocusAfterVideo.current = false;
+          setFocusModeOpen(true);
+        }
+      }}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader><DialogTitle>Ver execução · {currentExercise?.name}</DialogTitle></DialogHeader>
+          {showVideo && currentExercise && (currentExercise.exercise_id ? (
+            <ExerciseVideoPlayer exerciseId={currentExercise.exercise_id} exerciseName={currentExercise.name} className="aspect-video w-full" showGif />
+          ) : currentExercise.video_url ? (
+            getYoutubeEmbedUrl(currentExercise.video_url) ? <iframe title={currentExercise.name || 'Execução'} src={getYoutubeEmbedUrl(currentExercise.video_url)!} className="aspect-video w-full" allowFullScreen /> : <video controls playsInline src={currentExercise.video_url} className="aspect-video w-full" />
+          ) : currentExercise.gif_url ? <img src={currentExercise.gif_url} alt={currentExercise.name || 'Execução'} className="max-h-96 w-full object-contain" /> : <p className="text-sm text-muted-foreground">Ainda não há demonstração disponível para este exercício.</p>)}
+        </DialogContent>
+      </Dialog>
       <PostWorkoutModal open={showPSE} onClose={() => { setShowPSE(false); onFinish(); }}
         athleteId={athleteId} executionId={executionId} trainingName={liveTraining.training_name} />
     </div>

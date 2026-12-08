@@ -1,4 +1,6 @@
 import { lazy, Suspense } from "react";
+import { OfflineWorkoutSync } from '@/components/9fit/OfflineWorkoutSync';
+const OfflineWorkout = lazy(() => import('@/pages/9fit/OfflineWorkout'));
 const CoreIntegrationHealth = lazy(() => import("./pages/CoreIntegrationHealth"));
 const StudentCarePage = lazy(() => import("@/pages/9fit/Acompanhamento"));
 const ProfessorWorkspacePage = lazy(() => import("@/pages/ProfessorWorkspacePage"));
@@ -136,8 +138,10 @@ const App = () => (
         <Sonner />
         <MissionCompleteOverlay />
         <BrowserRouter>
+          <OfflineWorkoutSync />
           <SovereignBootstrap>
           <AppErrorBoundary><Suspense fallback={<AppBootScreen brand={false} message="Abrindo tela…" />}><Routes>
+            <Route path="/9fit/treino-offline" element={<OfflineWorkout />} />
             {/* Public Routes - "/" é a homepage (dois caminhos); o formulário de login fica em /auth e /login */}
             <Route path="/" element={<Home />} />
             <Route path="/treinar" element={<Treinar />} />

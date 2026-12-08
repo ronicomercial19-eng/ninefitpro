@@ -1,5 +1,5 @@
 type Handler=(req:Request)=>Response|Promise<Response>;
-type Options={authorize:(header:string)=>Promise<{allowed:boolean;validateTargets?:(targets:string[])=>Promise<boolean>;consumeBudget?:()=>Promise<{allowed:boolean;retry_after:number}>}|null>;maxBodyBytes?:number};
+type Options={authorize:(header:string)=>Promise<{allowed:boolean;validateTargets?:(targets:string[])=>Promise<boolean>;consumeBudget?:(payload?:unknown)=>Promise<{allowed:boolean;retry_after:number}>}|null>;maxBodyBytes?:number};
 const headers={'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version'};
 const error=(message:string,code:string,status:number)=>new Response(JSON.stringify({success:false,error:message,code}),{status,headers});
 export function createAccessGuard(handler:Handler,{authorize,maxBodyBytes=65536}:Options):Handler{
@@ -32,9 +32,9 @@ export function createAccessGuard(handler:Handler,{authorize,maxBodyBytes=65536}
    const unique=[...new Set(targets)];if(unique.length>20)return false;
    return access.validateTargets(unique);
   }
-  async function budget(){
+  async function budget(payload?:unknown){
    if(!access?.consumeBudget)return null;
-   try{const result=await access.consumeBudget();if(result.allowed)return null;const response=error('Muitas solicitações em sequência. Aguarde antes de tentar novamente.','rate_limited',429);response.headers.set('Retry-After',String(Math.max(1,result.retry_after||60)));return response}
+   try{const result=await access.consumeBudget(payload);if(result.allowed)return null;const response=error('Muitas solicitações em sequência. Aguarde antes de tentar novamente.','rate_limited',429);response.headers.set('Retry-After',String(Math.max(1,result.retry_after||60)));return response}
    catch{return error('Não foi possível confirmar sua solicitação. Tente novamente.','budget_unavailable',503)}
   }
   if(!req.body){try{if(!await validTargets())return error('O perfil solicitado não pertence ao seu acesso.','target_access_denied',403)}catch{return error('Não foi possível confirmar o perfil solicitado.','access_unavailable',503)}return (await budget())||handler(req)}
@@ -44,8 +44,9 @@ export function createAccessGuard(handler:Handler,{authorize,maxBodyBytes=65536}
   }catch{return error('Não foi possível ler sua solicitação.','invalid_body',400)}
   finally{reader.releaseLock()}
   const body=new Uint8Array(total);let offset=0;for(const chunk of chunks){body.set(chunk,offset);offset+=chunk.byteLength}
-  try{gather(JSON.parse(new TextDecoder().decode(body)))}catch{ /* Existing handler validates its own content type and JSON contract. */ }
+  let payload:unknown;
+  try{payload=JSON.parse(new TextDecoder().decode(body));gather(payload)}catch{ /* Existing handler validates its own content type and JSON contract. */ }
   try{if(!await validTargets())return error('O perfil solicitado não pertence ao seu acesso.','target_access_denied',403)}catch{return error('Não foi possível confirmar o perfil solicitado.','access_unavailable',503)}
-  return (await budget())||handler(new Request(req,{body}));
+  return (await budget(payload))||handler(new Request(req,{body}));
  };
 }

@@ -28,7 +28,7 @@ Os quatro testes de `src/lib/__tests__/cycleReview.test.ts` cobrem calendário, 
 
 ## Publicação
 
-1. Aplicar a migration `20261208105535_professor_base_workout_batch.sql`.
+1. A migration `20261208114627_professor_base_workout_batch.sql` já foi aplicada em produção. O nome foi alinhado à versão registrada pelo servidor.
 2. Em outros ambientes, aplicar também a migration de técnicas. Ela já está aplicada no banco de produção mencionado acima.
 3. Publicar `ai-coach`, incluindo `_shared/baseWorkoutContract.ts` e `_shared/trainingTechniqueContract.ts`.
 4. Publicar o frontend do PR. Os novos parâmetros de geração são opcionais para os clientes anteriores.
