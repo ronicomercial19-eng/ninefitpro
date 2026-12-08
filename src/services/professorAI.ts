@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { functionErrorMessage } from "@/lib/functionError";
+import type { BaseWorkoutRef, BaseWorkoutSource } from "../../supabase/functions/_shared/baseWorkoutContract";
 export async function professorAI(
   athleteId: string,
   mode: string,
@@ -7,12 +8,14 @@ export async function professorAI(
   history: Array<{ role: string; content: string }> = [],
   skillId?: string,
   annualDraft?: { planId: string; phaseIndex: number; date: string; revision: string },
+  baseWorkout?: BaseWorkoutRef,
 ) {
   const { data, error } = await supabase.functions.invoke("ai-coach", {
     body: {
       audience: "professional",
       skill_id: skillId,
       annual_draft: annualDraft,
+      base_workout: baseWorkout,
       athlete_id: athleteId,
       mode,
       message,
@@ -33,6 +36,7 @@ export async function professorAI(
     skills_applied?: {id:string;slug:string;version:number}[];
     recommendations?: any[];
     annual_source?: { planId: string; phaseIndex: number; date: string; revision: string };
+    base_source?: BaseWorkoutSource;
     draft?: { title: string; exercises: any[] };
   };
 }

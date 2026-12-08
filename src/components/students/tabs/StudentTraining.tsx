@@ -69,6 +69,7 @@ export function StudentTraining({
   const [loading, setLoading] = useState(true);
   const [showAssignProtocol, setShowAssignProtocol] = useState(false);
   const [showHTMLUpload, setShowHTMLUpload] = useState(false);
+  const [baseAssignmentBusy, setBaseAssignmentBusy] = useState(false);
   const [showCreateWorkout, setShowCreateWorkout] = useState(false);
   const [showPeriodization, setShowPeriodization] = useState(false);
   const [showPhaseWorkout, setShowPhaseWorkout] = useState(false);
@@ -582,11 +583,14 @@ export function StudentTraining({
       />}
 
       {/* Training Content Upload Dialog */}
-      <Dialog open={showHTMLUpload} onOpenChange={setShowHTMLUpload}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <Dialog open={showHTMLUpload} onOpenChange={open => { if (!baseAssignmentBusy) setShowHTMLUpload(open); }}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"
+          onEscapeKeyDown={event => { if (baseAssignmentBusy) event.preventDefault(); }}
+          onPointerDownOutside={event => { if (baseAssignmentBusy) event.preventDefault(); }}>
           <TrainingContentUpload
             studentId={student.id}
             studentName={student.nome}
+            onBusyChange={setBaseAssignmentBusy}
             onUploadSuccess={() => {
               setShowHTMLUpload(false);
               fetchTrainings();
