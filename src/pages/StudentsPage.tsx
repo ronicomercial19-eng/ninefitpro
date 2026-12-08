@@ -21,6 +21,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { AdicionarAlunoForm } from "@/components/students/AdicionarAlunoForm";
 import { StudentDetailedView } from "@/components/students/StudentDetailedView";
+import { StudentCsvImport } from "@/components/students/StudentCsvImport";
 
 interface Student {
   id: string;
@@ -191,8 +192,9 @@ export default function StudentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold text-foreground">Alunos</h1>
+        <StudentCsvImport onImported={() => { void queryClient.invalidateQueries({ queryKey: ["professor-student-page"] }); void queryClient.invalidateQueries({ queryKey: ["professor-student-details"] }); }} />
         <Button
           className="bg-green-500 hover:bg-green-600"
           onClick={() => setShowAddForm(true)}

@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -18,6 +18,8 @@ const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [confirmation, setConfirmation] = useState(false);
+  const [search] = useSearchParams();
   
   const { register, user } = useAuth();
   const navigate = useNavigate();
@@ -50,8 +52,10 @@ const Register = () => {
     setLoading(true);
 
     try {
-      await register(email, password, name, normalizedPhone);
-      navigate('/assessment');
+      const result = await register(email, password, name, normalizedPhone, search.get('ref') || undefined);
+      if (result.error) { setError(result.error); return; }
+      if (result.needsEmailConfirmation) { setConfirmation(true); return; }
+      navigate('/9fit/entrada');
     } catch (err) {
       setError('Erro ao criar conta. Tente novamente.');
     } finally {
@@ -67,7 +71,7 @@ const Register = () => {
           <p className="text-gray-600">Comece sua jornada fitness hoje</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        {confirmation ? <p role="status">Confira seu e-mail e confirme a conta para entrar no 9FIT.</p> : <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
             <Label htmlFor="name">Nome completo</Label>
             <Input
@@ -151,7 +155,7 @@ const Register = () => {
               </Link>
             </div>
           </div>
-        </form>
+        </form>}
 
         <div className="mt-8 pt-6 border-t border-gray-200">
           <p className="text-xs text-gray-500 text-center">

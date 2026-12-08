@@ -1,4 +1,5 @@
 import { useSyncScore } from "@/hooks/useSyncScore";
+import { ReferralCard } from '@/components/9fit/ReferralCard';
 import {
   StudentActionCard,
   StudentBlockTitle,
@@ -9,6 +10,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Users,
+  ShoppingBag,
   Calendar,
   Dumbbell,
   TrendingUp,
@@ -182,6 +184,12 @@ export default function NineFitProfile() {
       title: "Conta e preferências",
       items: [
         {
+          icon: ShoppingBag,
+          label: "Loja 9FIT",
+          sub: "Explore os produtos da nossa loja",
+          route: "/9fit/store",
+        },
+        {
           icon: Settings2,
           label: "Preferências e suporte",
           sub: "Player, animações e ajuda",
@@ -210,6 +218,12 @@ export default function NineFitProfile() {
     {
       title: "Treino e evolução",
       items: [
+        {
+          icon: TrendingUp,
+          label: "Meus recordes",
+          sub: "Compartilhe seu ciclo em card ou vídeo",
+          route: "/9fit/progresso/recordes",
+        },
         {
           icon: Calendar,
           label: "Planejamento",
@@ -261,6 +275,7 @@ export default function NineFitProfile() {
           title="O plano começa por você."
           description="Mantenha seus dados e preferências alinhados à sua rotina."
         />
+        <div className="mt-5"><ReferralCard /></div>
 
         {/* Identidade e contexto; pontos ficam em uma camada secundária. */}
         <section className="px-4 mt-5">

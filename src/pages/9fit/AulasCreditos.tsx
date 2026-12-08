@@ -1,5 +1,6 @@
 import { getAccessToken,googleSignIn } from "@/services/googleAuth";
 import { removeCalendarCommitment } from "@/services/googleCalendar";
+import { ClassCalendarActions } from "@/components/9fit/ClassCalendarActions";
 import { serviceCreditBalance } from "@/services/athleteCardRules";
 import { ServiceCreditOptions } from "@/components/9fit/ServiceCreditOptions";
 import { useEffect, useMemo, useState, useCallback } from "react";
@@ -470,6 +471,7 @@ export default function AulasCreditos() {
                   </div>
                 )}
 
+                {athleteId && <ClassCalendarActions appointment={a} athleteId={athleteId} onSynced={() => void fetchAppointments()} />}
                 <Button
                   variant="ghost" size="sm" onClick={() => handleCancel(a)}
                   disabled={busy}

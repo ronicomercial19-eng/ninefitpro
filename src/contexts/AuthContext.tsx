@@ -60,7 +60,7 @@ interface AuthContextType {
   session: Session | null;
   userRole: string | null;
   login: (email: string, password: string) => Promise<{ error?: string }>;
-  register: (email: string, password: string, name: string, phone: string) => Promise<{ error?: string; needsEmailConfirmation?: boolean }>;
+  register: (email: string, password: string, name: string, phone: string, referralCode?: string) => Promise<{ error?: string; needsEmailConfirmation?: boolean }>;
   logout: () => Promise<void>;
   loading: boolean;
   isSuperAdmin: boolean;
@@ -254,12 +254,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     finally { setLoading(false); }
   };
 
-  const register = async (email: string, password: string, name: string, phone: string) => {
+  const register = async (email: string, password: string, name: string, phone: string, referralCode?: string) => {
     try {
       setLoading(true);
       const { data, error } = await supabase.auth.signUp({
         email, password,
-        options: { emailRedirectTo: `${window.location.origin}${AUTH_CALLBACK}`, data: { full_name: name, phone } },
+        options: { emailRedirectTo: `${window.location.origin}${AUTH_CALLBACK}`, data: { full_name: name, phone, ...(/^[a-f0-9]{32}$/.test(referralCode || '') ? {referral_code:referralCode} : {}) } },
       });
       if (error) return { error: error.message };
       return { needsEmailConfirmation: !data.session };

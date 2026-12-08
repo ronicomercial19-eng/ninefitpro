@@ -1,0 +1,2 @@
+ALTER POLICY coach_notes_read ON public.coach_student_notes USING ((SELECT auth.uid()) IS NOT NULL AND (SELECT auth.jwt()->>'is_anonymous') IS DISTINCT FROM 'true' AND private.fitpro_current_access() AND private.fitpro_can_manage_athlete(athlete_id));
+ALTER POLICY coach_notes_insert ON public.coach_student_notes WITH CHECK (author_id=(SELECT auth.uid()) AND (SELECT auth.jwt()->>'is_anonymous') IS DISTINCT FROM 'true' AND private.fitpro_current_access() AND private.fitpro_can_manage_athlete(athlete_id));

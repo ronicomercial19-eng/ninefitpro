@@ -37,7 +37,7 @@ before(async () => {
       RETURN jsonb_build_object('saved',true,'athlete_id',a,'daily_workout_id',wid);
     END $$;
   `);
-  const migration = await readFile(new URL('../supabase/migrations/20261208105535_professor_base_workout_batch.sql', import.meta.url), 'utf8');
+  const migration = await readFile(new URL('../supabase/migrations/20261208114627_professor_base_workout_batch.sql', import.meta.url), 'utf8');
   await db.exec(migration);
 });
 beforeEach(async () => {

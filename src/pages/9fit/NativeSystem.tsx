@@ -36,7 +36,7 @@ export default function NineFitNativeSystem() {
         )}
       </header>
 
-      {appKey === "store" && <div className="px-4 py-3 border-b border-primary/20 text-sm text-muted-foreground">9FIT Store · confira as condições de cada oferta na loja. Se o catálogo não aparecer, <a href={externalUrl ?? undefined} target="_blank" rel="noopener noreferrer" className="text-primary underline">abra a loja em uma nova aba</a>.</div>}
+      {appKey === "store" && <section className="flex flex-wrap items-center justify-between gap-3 border-b border-primary/20 bg-card px-4 py-4"><div><h1 className="font-display text-xl font-bold">Loja 9FIT</h1><p className="text-sm text-muted-foreground">Seus produtos, carrinho e checkout na loja oficial.</p></div><a href="https://ninefit.lovable.app" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground">Comprar na loja oficial <ExternalLink size={16} /></a></section>}
 
       <p className="px-4 py-2 text-xs text-muted-foreground">Você está na interface oficial deste serviço. Use Voltar para retomar sua rotina no 9FIT. O parceiro pode pedir um acesso próprio; os registros feitos aqui não confirmam atualização no 9FIT.</p>
       {showFallback ? (

@@ -62,6 +62,7 @@ export interface FocusModeProps {
   onFinishWorkout?: () => void;
   persisting?: boolean;
   assistance?: React.ReactNode;
+  onViewExecution?: () => void;
 }
 
 function formatDuration(s: number): string {
@@ -94,6 +95,7 @@ export function FocusMode({
   onFinishWorkout,
   persisting = false,
   assistance,
+  onViewExecution,
 }: FocusModeProps) {
   // ESC key listener to exit focus mode
   useEffect(() => {
@@ -125,6 +127,7 @@ export function FocusMode({
         {/* Top Minimal Ambient Glow */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[180px] bg-[#EF7A45]/[0.08] blur-[120px] pointer-events-none" />
 
+        {onViewExecution && <Button variant="outline" className="relative z-20 mx-4 mt-2" onClick={onViewExecution}><Play className="mr-2 h-4 w-4" />Ver execução</Button>}
         {assistance && <div className="relative z-20 px-4 py-2">{assistance}</div>}
         {/* 1. Ultra-clean Focus Mode Header */}
         <header className="relative z-20 flex items-center justify-between px-4 sm:px-6 py-3 border-b border-white/[0.08] bg-[#08090d]/90 backdrop-blur-md">
