@@ -21,21 +21,24 @@ import {
 import { useCallback, useState } from 'react';
 import { toast } from "sonner";
 import DOMPurify from 'dompurify';
+import { BaseWorkoutAssignment } from './BaseWorkoutAssignment';
 
 interface TrainingContentUploadProps {
   studentId: string;
   studentName: string;
   onUploadSuccess: () => void;
   onCancel: () => void;
+  onBusyChange?: (busy: boolean) => void;
 }
 
-type ContentType = 'link' | 'html_code' | 'html_file';
+type ContentType = 'link' | 'html_code' | 'html_file' | 'base';
 
 export function TrainingContentUpload({ 
   studentId, 
   studentName, 
   onUploadSuccess, 
-  onCancel 
+  onCancel,
+  onBusyChange,
 }: TrainingContentUploadProps) {
   const [contentType, setContentType] = useState<ContentType>('link');
   
@@ -328,8 +331,8 @@ export function TrainingContentUpload({
       </div>
 
       {/* Content Type Tabs */}
-      <Tabs value={contentType} onValueChange={(v) => setContentType(v as ContentType)}>
-        <TabsList className="grid w-full grid-cols-3">
+      <Tabs value={contentType} onValueChange={(v) => { if (!uploading) setContentType(v as ContentType); }}>
+        <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-4">
           <TabsTrigger value="link" className="flex items-center gap-2">
             <Globe className="w-4 h-4" />
             <span className="hidden sm:inline">Link</span>
@@ -342,6 +345,7 @@ export function TrainingContentUpload({
             <Upload className="w-4 h-4" />
             <span className="hidden sm:inline">Upload</span>
           </TabsTrigger>
+          <TabsTrigger value="base" className="min-h-11">Treinos da base</TabsTrigger>
         </TabsList>
 
         {/* Link Tab */}
@@ -465,6 +469,10 @@ export function TrainingContentUpload({
             )}
           </div>
         </TabsContent>
+        <TabsContent value="base" className="mt-4">
+          <BaseWorkoutAssignment key={studentId} studentId={studentId} studentName={studentName}
+            onSuccess={onUploadSuccess} onBusyChange={busy => { setUploading(busy); onBusyChange?.(busy); }} />
+        </TabsContent>
       </Tabs>
 
       {/* Error Message */}
@@ -475,6 +483,7 @@ export function TrainingContentUpload({
         </div>
       )}
 
+      {contentType !== 'base' && <>
       {/* Common Form Fields */}
       <div className="space-y-4 border-t pt-4">
         <div className="space-y-2">
@@ -562,6 +571,7 @@ export function TrainingContentUpload({
         </Button>
       </div>
 
+      </>}
       {/* Preview Dialog */}
       <Dialog open={showPreview} onOpenChange={setShowPreview}>
         <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden">

@@ -1,6 +1,10 @@
 import { withAthlete } from "@/lib/professorWorkspace";
 import { AssignedTrainingViewer } from "@/components/9fit/AssignedTrainingViewer";
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/AuthContext";
+import { PeriodizationWorkoutDialog } from "@/components/students/PeriodizationWorkoutDialog";
+import { periodizationPhases } from "@/lib/periodizationWorkout";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -65,8 +69,23 @@ export function StudentTraining({
   const [loading, setLoading] = useState(true);
   const [showAssignProtocol, setShowAssignProtocol] = useState(false);
   const [showHTMLUpload, setShowHTMLUpload] = useState(false);
+  const [baseAssignmentBusy, setBaseAssignmentBusy] = useState(false);
   const [showCreateWorkout, setShowCreateWorkout] = useState(false);
   const [showPeriodization, setShowPeriodization] = useState(false);
+  const [showPhaseWorkout, setShowPhaseWorkout] = useState(false);
+  const { user } = useAuth();
+  const activePlan = useQuery({
+    queryKey: ["student-workout-periodization", user?.id, student.id],
+    enabled: !!user,
+    queryFn: async ({ signal }) => {
+      const { data, error } = await supabase.from("periodization_annual_plans")
+        .select("id,annual_goal,mesocycles,updated_at").eq("athlete_id", student.id).eq("status", "active")
+        .order("updated_at", { ascending: false }).limit(1).abortSignal(signal).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  useEffect(() => { setShowPhaseWorkout(false); }, [student.id]);
   const [selectedHTMLTraining, setSelectedHTMLTraining] =
     useState<TrainingAssignment | null>(null);
   const navigate = useNavigate();
@@ -257,8 +276,15 @@ export function StudentTraining({
             <Plus className="w-4 h-4 mr-2" />
             Atribuir Treino
           </Button>
+          {activePlan.data && !activePlan.isError && periodizationPhases(activePlan.data.mesocycles).length > 0 && (
+            <Button onClick={() => setShowPhaseWorkout(true)} disabled={activePlan.isFetching}>
+              <Sparkles className="w-4 h-4 mr-2" />
+              Atribuir treino por periodização
+            </Button>
+          )}
         </div>
       </div>
+      {activePlan.isError && <p role="alert" className="text-sm text-destructive">Não foi possível verificar a periodização. <button className="underline" onClick={() => void activePlan.refetch()}>Tentar novamente</button></p>}
 
       {/* Status do Aluno */}
       <Card>
@@ -548,15 +574,23 @@ export function StudentTraining({
         onOpenChange={setShowPeriodization}
         studentId={student.id}
         studentName={student.nome}
-        onSuccess={fetchTrainings}
+        onSuccess={() => { void fetchTrainings(); void activePlan.refetch(); }}
       />
+      {showPhaseWorkout && activePlan.data && <PeriodizationWorkoutDialog
+        key={student.id + activePlan.data.id + activePlan.data.updated_at}
+        studentId={student.id} studentName={student.nome} plan={activePlan.data}
+        onClose={() => setShowPhaseWorkout(false)} onSuccess={() => { void fetchTrainings(); }}
+      />}
 
       {/* Training Content Upload Dialog */}
-      <Dialog open={showHTMLUpload} onOpenChange={setShowHTMLUpload}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <Dialog open={showHTMLUpload} onOpenChange={open => { if (!baseAssignmentBusy) setShowHTMLUpload(open); }}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"
+          onEscapeKeyDown={event => { if (baseAssignmentBusy) event.preventDefault(); }}
+          onPointerDownOutside={event => { if (baseAssignmentBusy) event.preventDefault(); }}>
           <TrainingContentUpload
             studentId={student.id}
             studentName={student.nome}
+            onBusyChange={setBaseAssignmentBusy}
             onUploadSuccess={() => {
               setShowHTMLUpload(false);
               fetchTrainings();

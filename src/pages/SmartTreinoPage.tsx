@@ -28,7 +28,7 @@ export default function SmartTreinoPage() {
       {([7, 30, 365] as const).map(days => <TabsContent key={days} value={String(days)}><ReviewedTrainingWindow days={days} onEdit={date => setReview({ date })} /></TabsContent>)}
       <TabsContent value="adjust"><TrainingAdjustmentsPage embedded onReview={(date, recommendation) => setReview({ date, recommendation })} /></TabsContent>
       <TabsContent value="loads"><TrainingLoadHistory /></TabsContent>
-      <TabsContent value="plan"><ProfessorCycleBuilder onEditDay={date => setReview({ date })} /></TabsContent>
+      <TabsContent value="plan"><ProfessorCycleBuilder /></TabsContent>
     </Tabs>
     <Dialog open={!!review} onOpenChange={open => { if (!open) setReview(null); }}>
       <DialogContent className="max-h-[85dvh] max-w-4xl overflow-y-auto">
