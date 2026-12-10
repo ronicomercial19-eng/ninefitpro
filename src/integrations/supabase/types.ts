@@ -5218,6 +5218,186 @@ export type Database = {
         }
         Relationships: []
       }
+      coach_student_notes: {
+        Row: {
+          athlete_id: string
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          athlete_id: string
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          athlete_id?: string
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "dashboard_students_overview"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "v_athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "v_students_canonical"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "v_unified_users"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "vw_athlete_full_profile"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "vw_athlete_legacy_map"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "vw_athlete_status"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "vw_current_athlete"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "vw_current_relationships"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "vw_fitpro_athlete_canonical"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "vw_fitpro_coach_student_performance"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "vw_fitpro_consistency_audit"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "vw_fitpro_diet_context"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "vw_fitpro_healthflix_assignments"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "vw_fitpro_performance_overview"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "vw_fitpro_safety_context"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "vw_fitpro_share_catalog"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "vw_hub_status"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "vw_leaderboard_semanal"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "vw_performance_athlete"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "coach_student_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "vw_radar_5d"
+            referencedColumns: ["athlete_id"]
+          },
+        ]
+      }
       community_cheers: {
         Row: {
           created_at: string
@@ -7662,6 +7842,7 @@ export type Database = {
           difficulty_level: string | null
           equipment: string | null
           equipment_needed: string | null
+          equipment_type: string | null
           external_video_id: string | null
           gif_url: string | null
           goal: string | null
@@ -7686,6 +7867,7 @@ export type Database = {
           difficulty_level?: string | null
           equipment?: string | null
           equipment_needed?: string | null
+          equipment_type?: string | null
           external_video_id?: string | null
           gif_url?: string | null
           goal?: string | null
@@ -7709,6 +7891,7 @@ export type Database = {
           difficulty_level?: string | null
           equipment?: string | null
           equipment_needed?: string | null
+          equipment_type?: string | null
           external_video_id?: string | null
           gif_url?: string | null
           goal?: string | null
@@ -9580,29 +9763,155 @@ export type Database = {
             foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
             columns: ["aluno_id"]
             isOneToOne: false
-            referencedRelation: "alunos"
+            referencedRelation: "athletes"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "dashboard_students_overview"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "v_athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "v_students_canonical"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "v_unified_users"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "vw_athlete_full_profile"
+            referencedColumns: ["athlete_id"]
           },
           {
             foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
             columns: ["aluno_id"]
             isOneToOne: false
             referencedRelation: "vw_athlete_legacy_map"
-            referencedColumns: ["aluno_id"]
+            referencedColumns: ["athlete_id"]
           },
           {
             foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
             columns: ["aluno_id"]
             isOneToOne: false
-            referencedRelation: "vw_meus_alunos"
-            referencedColumns: ["id"]
+            referencedRelation: "vw_athlete_status"
+            referencedColumns: ["athlete_id"]
           },
           {
             foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
             columns: ["aluno_id"]
             isOneToOne: false
-            referencedRelation: "vw_periodizacao_ativa_aluno"
-            referencedColumns: ["aluno_id"]
+            referencedRelation: "vw_current_athlete"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "vw_current_relationships"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "vw_fitpro_athlete_canonical"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "vw_fitpro_coach_student_performance"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "vw_fitpro_consistency_audit"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "vw_fitpro_diet_context"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "vw_fitpro_healthflix_assignments"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "vw_fitpro_performance_overview"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "vw_fitpro_safety_context"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "vw_fitpro_share_catalog"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "vw_hub_status"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "vw_leaderboard_semanal"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "vw_performance_athlete"
+            referencedColumns: ["athlete_id"]
+          },
+          {
+            foreignKeyName: "historico_treinos_realizados_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "vw_radar_5d"
+            referencedColumns: ["athlete_id"]
           },
           {
             foreignKeyName: "historico_treinos_realizados_plano_treino_id_fkey"
@@ -17062,6 +17371,46 @@ export type Database = {
         }
         Relationships: []
       }
+      smart_treino_techniques: {
+        Row: {
+          category: string
+          description: string
+          examples: NonNullable<Json>
+          id: string
+          is_active: boolean
+          name: string
+          source_document: string
+          source_reference: NonNullable<Json>
+          source_sha256: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          description: string
+          examples?: NonNullable<Json>
+          id: string
+          is_active?: boolean
+          name: string
+          source_document: string
+          source_reference?: NonNullable<Json>
+          source_sha256: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          description?: string
+          examples?: NonNullable<Json>
+          id?: string
+          is_active?: boolean
+          name?: string
+          source_document?: string
+          source_reference?: NonNullable<Json>
+          source_sha256?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       social_share_templates: {
         Row: {
           accent_color: string | null
@@ -17162,6 +17511,94 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "vw_periodizacao_ativa_aluno"
             referencedColumns: ["aluno_id"]
+          },
+        ]
+      }
+      sp_plans: {
+        Row: {
+          active: boolean
+          aluno_limit: number | null
+          created_at: string
+          display_order: number
+          features: NonNullable<Json>
+          id: string
+          is_recommended: boolean
+          name: string
+          price_monthly: number
+          price_yearly: number | null
+          tagline: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          aluno_limit?: number | null
+          created_at?: string
+          display_order?: number
+          features?: NonNullable<Json>
+          id: string
+          is_recommended?: boolean
+          name: string
+          price_monthly: number
+          price_yearly?: number | null
+          tagline?: string | null
+        }
+        Update: {
+          active?: boolean
+          aluno_limit?: number | null
+          created_at?: string
+          display_order?: number
+          features?: NonNullable<Json>
+          id?: string
+          is_recommended?: boolean
+          name?: string
+          price_monthly?: number
+          price_yearly?: number | null
+          tagline?: string | null
+        }
+        Relationships: []
+      }
+      sp_subscriptions: {
+        Row: {
+          coach_id: string
+          created_at: string
+          current_period_end: string | null
+          id: string
+          mp_customer_id: string | null
+          mp_subscription_id: string | null
+          plan_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          coach_id: string
+          created_at?: string
+          current_period_end?: string | null
+          id?: string
+          mp_customer_id?: string | null
+          mp_subscription_id?: string | null
+          plan_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          coach_id?: string
+          created_at?: string
+          current_period_end?: string | null
+          id?: string
+          mp_customer_id?: string | null
+          mp_subscription_id?: string | null
+          plan_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sp_subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "sp_plans"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -29151,6 +29588,14 @@ export type Database = {
         Args: { p_athlete_id: string; p_data?: string; p_protocol_id: string }
         Returns: Json
       }
+      fn_aplicar_tecnica_bloco9: {
+        Args: {
+          p_block_9_template: Json
+          p_bloco9: Json
+          p_protocol_id: string
+        }
+        Returns: Json
+      }
       fn_apply_readiness_to_workout: {
         Args: { p_daily_workout_id: string }
         Returns: Json
@@ -29586,6 +30031,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      fn_fitpro_claim_ron_request: {
+        Args: { p_user_id: string }
+        Returns: Json
+      }
       fn_fitpro_daily_checkin: {
         Args: { p_date: string; p_kind: string; p_slot?: string }
         Returns: Json
@@ -29743,6 +30192,10 @@ export type Database = {
         Args: { hi: number; k: string; lo: number; p: Json }
         Returns: number
       }
+      fn_import_coach_students: {
+        Args: { p_request_id: string; p_rows: Json }
+        Returns: Json
+      }
       fn_increment_streak: {
         Args: { p_athlete_id: string }
         Returns: {
@@ -29837,6 +30290,7 @@ export type Database = {
         Returns: Json
       }
       fn_my_onboardings: { Args: Record<PropertyKey, never>; Returns: Json }
+      fn_my_referrals: { Args: Record<PropertyKey, never>; Returns: Json }
       fn_periodizacao_prescricao_atual: {
         Args: { p_aluno_id: string }
         Returns: Json
@@ -29867,6 +30321,18 @@ export type Database = {
       }
       fn_professor_apply_adjustment: {
         Args: { p_expected_revision: string; p_recommendation_id: string }
+        Returns: Json
+      }
+      fn_professor_assign_base_workouts: {
+        Args: {
+          p_athlete_id: string
+          p_plan_id: string
+          p_plan_revision: string
+          p_request_id: string
+          p_sessions: Json
+          p_start: string
+          p_window: number
+        }
         Returns: Json
       }
       fn_professor_assign_model: {
@@ -30282,6 +30748,10 @@ export type Database = {
             }
             Returns: Json
           }
+      fn_validate_push_dispatch_token: {
+        Args: { p_token: string }
+        Returns: boolean
+      }
       generate_invitation_token: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -30442,10 +30912,6 @@ export type Database = {
       prescrever_treino_html: {
         Args: { p_aluno_id?: string; p_data?: string }
         Returns: string
-      }
-      prescrever_treino_p_force_unused: {
-        Args: { p_aluno_id: string; p_data: string; p_force?: boolean }
-        Returns: Json
       }
       prescrever_treino_partner: {
         Args: { p_aluno_id: string; p_data?: string }
