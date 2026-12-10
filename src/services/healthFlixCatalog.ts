@@ -47,11 +47,11 @@ export async function loadHealthFlixHomeCatalog(athleteId?: string | null) {
     !!upstream && !upstream.error &&
     Array.isArray(remoteItems) &&
     upstream.data?.success !== false;
-  if (!valid && !local.length)
-    throw new Error(
-      "Catálogo externo indisponível e nenhum vídeo local publicado.",
-    );
-  const items = mergeHealthCatalog(valid ? remoteItems : [], local);
+  // Streaming é a API da HealthFlix. A Biblioteca (library_items) é outra área e
+  // nunca substitui o catálogo quando a HealthFlix falha: mostra o estado de erro com nova tentativa.
+  if (!valid)
+    throw new Error("Catálogo HealthFlix indisponível.");
+  const items = mergeHealthCatalog(remoteItems, local);
   return {
     items,
     home: normalizeHome(homeValid ? upstream?.data : { facets: upstream?.data?.facets }, items),
