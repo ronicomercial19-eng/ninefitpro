@@ -34,6 +34,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { ProgressGraph } from "@/components/9fit/ProgressGraph";
 import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
 
+import { moveElapsedSeconds, moveDistanceMeters, moveCoordinateDelta, moveWindowSpeed, movePace, isSuspectMove, type MoveSample } from "@/lib/moveMetrics";
+
 type LatLng = { lat: number; lng: number };
 
 const LOCAL_SIMULATION_WAYPOINTS: LatLng[] = [
@@ -60,6 +62,16 @@ export default function NineFitMove() {
 
   const [isPaused, setIsPaused] = useState(false);
   const [seconds, setSeconds] = useState(0);
+  const startedAtRef = useRef<number | null>(null);
+  const pausedMsRef = useRef(0);
+  const pauseStartedAtRef = useRef<number | null>(null);
+  const isPausedRef = useRef(false);
+  const distanceKmRef = useRef(0);
+  const speedSamplesRef = useRef<MoveSample[]>([]);
+  const previousFixRef = useRef<{ coordinate: LatLng; timestamp: number } | null>(null);
+  const frozenSecondsRef = useRef<number | null>(null);
+  const simProgressRef = useRef(0);
+  useEffect(() => { isPausedRef.current = isPaused; }, [isPaused]);
   const [distanceKm, setDistanceKm] = useState(0);
   const [currentSpeedKmh, setCurrentSpeedKmh] = useState(0);
   const [maxSpeedKmh, setMaxSpeedKmh] = useState(0);
@@ -232,10 +244,14 @@ export default function NineFitMove() {
 
   useEffect(() => {
     if (!running || isPaused) return;
-    const interval = window.setInterval(() => {
-      setSeconds((prev) => prev + 1);
-    }, 1000);
-    return () => window.clearInterval(interval);
+    const repaintClock = () => {
+      if (startedAtRef.current === null) return;
+      setSeconds(moveElapsedSeconds(Date.now(), startedAtRef.current, pausedMsRef.current, pauseStartedAtRef.current));
+    };
+    repaintClock();
+    const interval = window.setInterval(repaintClock, 1000);
+    document.addEventListener('visibilitychange', repaintClock);
+    return () => { window.clearInterval(interval); document.removeEventListener('visibilitychange', repaintClock); };
   }, [running, isPaused]);
 
   const updateStreetName = useCallback(
@@ -260,7 +276,7 @@ export default function NineFitMove() {
   );
 
   const handleNewCoordinate = useCallback(
-    (lat: number, lng: number, speedMps?: number | null, accuracy?: number | null) => {
+    (lat: number, lng: number, _speedMps?: number | null, accuracy?: number | null, timestamp = Date.now()) => {
       setLastFixAt(Date.now());
       setGpsError(null);
       const center = { lat: Math.round(lat * 1000) / 1000, lng: Math.round(lng * 1000) / 1000 };
@@ -271,47 +287,53 @@ export default function NineFitMove() {
         setGpsAccuracy(Math.round(accuracy));
       }
 
+      // Paused fixes move only the marker; the next active fix establishes a new baseline.
+      if (isPausedRef.current) {
+        currentMarkerRef.current?.setPosition(currentLatLng);
+        lastCoordRef.current = null;
+        lastCoordinateAtRef.current = null;
+        previousFixRef.current = null;
+        return;
+      }
+      if (frozenSecondsRef.current !== null) return;
+      if (!Number.isFinite(timestamp) || !Number.isFinite(lat) || !Number.isFinite(lng)
+        || (accuracy != null && (!Number.isFinite(accuracy) || accuracy < 0 || accuracy > 25))) return;
+
       let deltaMeters = 0;
-      if (lastCoordRef.current) {
-          const R = 6371000;
-          const dLat = ((lat - lastCoordRef.current.lat) * Math.PI) / 180;
-          const dLng = ((lng - lastCoordRef.current.lng) * Math.PI) / 180;
-          const a =
-            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos((lastCoordRef.current.lat * Math.PI) / 180) *
-              Math.cos((lat * Math.PI) / 180) *
-              Math.sin(dLng / 2) *
-              Math.sin(dLng / 2);
-          deltaMeters = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        if (deltaMeters > 2.0) {
-          setDistanceKm((prev) => {
-            const nextDist = prev + deltaMeters / 1000;
-            return nextDist;
-          });
-        }
+      const previousFix = previousFixRef.current;
+      if (previousFix && moveCoordinateDelta(previousFix.coordinate, currentLatLng, previousFix.timestamp, timestamp, accuracy ?? 0) === null) return;
+      if (lastCoordRef.current && lastCoordinateAtRef.current !== null) {
+        const delta = moveCoordinateDelta(lastCoordRef.current, currentLatLng, lastCoordinateAtRef.current, timestamp, accuracy ?? 0);
+        if (delta === null) return;
+        deltaMeters = delta;
+      }
+      const samples = speedSamplesRef.current;
+      if (samples.length && timestamp <= samples[samples.length - 1].timestamp) return;
+      previousFixRef.current = { coordinate: currentLatLng, timestamp };
+      distanceKmRef.current += deltaMeters / 1000;
+      setDistanceKm(distanceKmRef.current);
+      samples.push({ timestamp, distanceMeters: distanceKmRef.current * 1000 });
+      const smoothedSpeed = moveWindowSpeed(samples, timestamp);
+      setCurrentSpeedKmh(smoothedSpeed);
+      if (startedAtRef.current !== null
+        && moveElapsedSeconds(Date.now(), startedAtRef.current, pausedMsRef.current, pauseStartedAtRef.current) >= 5) {
+        setMaxSpeedKmh(previous => Math.max(previous, smoothedSpeed));
       }
 
-      let instantSpeedKmh = 0;
-      if (speedMps !== null && speedMps !== undefined && speedMps >= 0) {
-        instantSpeedKmh = Math.round(speedMps * 3.6 * 10) / 10;
-      } else if (lastCoordinateAtRef.current) {
-        const elapsedSeconds = (Date.now() - lastCoordinateAtRef.current) / 1000;
-        if (elapsedSeconds > 0) instantSpeedKmh = Math.round(deltaMeters / elapsedSeconds * 36) / 10;
+      // Keep the distance anchor until meaningful movement exceeds GPS jitter.
+      const appendToRoute = lastCoordRef.current === null || deltaMeters > 0;
+      if (appendToRoute) {
+        pathCoordinatesRef.current.push(currentLatLng);
+        lastCoordRef.current = currentLatLng;
+        lastCoordinateAtRef.current = timestamp;
       }
-
-      setCurrentSpeedKmh(instantSpeedKmh);
-      setMaxSpeedKmh((prev) => Math.max(prev, instantSpeedKmh));
-
-      pathCoordinatesRef.current.push(currentLatLng);
-      lastCoordRef.current = currentLatLng;
-      lastCoordinateAtRef.current = Date.now();
 
       // GPS tracking is independent of the Google Maps renderer.
       const g = window.google;
       if (!g?.maps || !mapInstanceRef.current) { setCurrentStreet('GPS ativo · mapa alternativo'); return; }
       const currentGoogleLatLng = new g.maps.LatLng(lat, lng);
 
-      if (polylineRef.current) {
+      if (appendToRoute && polylineRef.current) {
         polylineRef.current.getPath().push(currentGoogleLatLng);
       }
 
@@ -366,6 +388,15 @@ export default function NineFitMove() {
       return;
     }
 
+    startedAtRef.current = Date.now();
+    pausedMsRef.current = 0;
+    pauseStartedAtRef.current = null;
+    frozenSecondsRef.current = null;
+    isPausedRef.current = false;
+    distanceKmRef.current = 0;
+    speedSamplesRef.current = [];
+    previousFixRef.current = null;
+    lastCoordinateAtRef.current = null;
     setActivitySaved(false);
     setDistanceKm(0);
     setSeconds(0);
@@ -388,6 +419,7 @@ export default function NineFitMove() {
       currentMarkerRef.current = null;
     }
 
+    setIsSimulationMode(false);
     setRunning(true);
     setIsPaused(false);
     toast.success("GPS ligado! Rastreamento em tempo real ativado.");
@@ -411,7 +443,8 @@ export default function NineFitMove() {
           pos.coords.latitude,
           pos.coords.longitude,
           pos.coords.speed,
-          pos.coords.accuracy
+          pos.coords.accuracy,
+          pos.timestamp
         );
       },
       (err) => {
@@ -446,11 +479,20 @@ export default function NineFitMove() {
       watchIdRef.current = null;
     }
 
+    startedAtRef.current = Date.now();
+    pausedMsRef.current = 0;
+    pauseStartedAtRef.current = null;
+    frozenSecondsRef.current = null;
+    isPausedRef.current = false;
+    distanceKmRef.current = 0;
+    speedSamplesRef.current = [];
+    previousFixRef.current = null;
+    lastCoordinateAtRef.current = null;
     setActivitySaved(false);
     setDistanceKm(0);
     setSeconds(0);
-    setCurrentSpeedKmh(11.2);
-    setMaxSpeedKmh(12.5);
+    setCurrentSpeedKmh(0);
+    setMaxSpeedKmh(0);
     setIsSimulationMode(true);
     setRunning(true);
     setIsPaused(false);
@@ -472,47 +514,63 @@ export default function NineFitMove() {
     toast.info("Simulação local ativada.");
 
     simIndexRef.current = 0;
+    simProgressRef.current = 0;
     const firstPoint = LOCAL_SIMULATION_WAYPOINTS[0];
-    handleNewCoordinate(firstPoint.lat, firstPoint.lng, 3.2, 5);
+    handleNewCoordinate(firstPoint.lat, firstPoint.lng, 3.2, 5, Date.now());
 
     simIntervalRef.current = window.setInterval(() => {
-      simIndexRef.current += 1;
-      if (simIndexRef.current >= LOCAL_SIMULATION_WAYPOINTS.length) {
-        simIndexRef.current = 0;
-      }
-      const pt = LOCAL_SIMULATION_WAYPOINTS[simIndexRef.current];
+      if (isPausedRef.current) return;
+      const from = LOCAL_SIMULATION_WAYPOINTS[simIndexRef.current];
+      const to = LOCAL_SIMULATION_WAYPOINTS[(simIndexRef.current + 1) % LOCAL_SIMULATION_WAYPOINTS.length];
       const simulatedSpeedMps = 2.9 + Math.sin(simIndexRef.current) * 0.4;
-      handleNewCoordinate(pt.lat, pt.lng, simulatedSpeedMps, 4);
+      simProgressRef.current = Math.min(1, simProgressRef.current + simulatedSpeedMps * 2.5 / moveDistanceMeters(from, to));
+      const fraction = simProgressRef.current;
+      handleNewCoordinate(from.lat + (to.lat - from.lat) * fraction, from.lng + (to.lng - from.lng) * fraction, simulatedSpeedMps, 4, Date.now());
+      if (fraction >= 1) { simIndexRef.current = (simIndexRef.current + 1) % LOCAL_SIMULATION_WAYPOINTS.length; simProgressRef.current = 0; }
     }, 2500);
   };
 
   const togglePause = () => {
-    setIsPaused((prev) => {
-      const next = !prev;
-      if (next) {
-        toast.info("Corrida pausada.");
-      } else {
-        toast.success("Corrida retomada!");
-      }
-      return next;
-    });
+    const now = Date.now();
+    const next = !isPausedRef.current;
+    if (next) {
+      pauseStartedAtRef.current = now;
+      if (startedAtRef.current !== null) setSeconds(moveElapsedSeconds(now, startedAtRef.current, pausedMsRef.current, now));
+      toast.info("Corrida pausada.");
+    } else {
+      if (pauseStartedAtRef.current !== null) pausedMsRef.current += now - pauseStartedAtRef.current;
+      pauseStartedAtRef.current = null;
+      toast.success("Corrida retomada!");
+    }
+    lastCoordRef.current = null;
+    lastCoordinateAtRef.current = null;
+    speedSamplesRef.current = [];
+    previousFixRef.current = null;
+    isPausedRef.current = next;
+    setIsPaused(next);
   };
 
   const stopAndSave = async () => {
     if(savingRef.current || activitySaved)return;
-    setRunning(false);setIsPaused(false);
+    const durationSeconds = frozenSecondsRef.current ?? (startedAtRef.current === null ? seconds
+      : moveElapsedSeconds(Date.now(), startedAtRef.current, pausedMsRef.current, pauseStartedAtRef.current));
+    frozenSecondsRef.current = durationSeconds;
+    const savedDistanceKm = distanceKmRef.current;
+    setSeconds(durationSeconds);
+    setRunning(false);setIsPaused(false);isPausedRef.current=false;
     if(watchIdRef.current!==null){navigator.geolocation.clearWatch(watchIdRef.current);watchIdRef.current=null;}
     if(simIntervalRef.current!==null){window.clearInterval(simIntervalRef.current);simIntervalRef.current=null;}
     if(isSimulationMode){toast.info('Simulação encerrada. Nenhuma atividade real ou recompensa foi registrada.');return;}
     const session=sessionRef.current;
     if(!session || session.userId!==currentUserRef.current)return toast.error('A conta da atividade mudou. Entre na conta original.');
-    if(seconds<1 || !Number.isFinite(distanceKm) || distanceKm<=0)return toast.error('Ainda não há distância válida para salvar.');
+    if(!Number.isFinite(savedDistanceKm) || !Number.isFinite(durationSeconds))return toast.error('Ainda não há distância válida para salvar.');
+    const suspect = isSuspectMove(savedDistanceKm, durationSeconds);
     savingRef.current=true;setSavingActivity(true);setSaveFailed(false);
     try{
       const {data:auth,error:authError}=await supabase.auth.getUser();
       if(authError || auth.user?.id!==session.userId)throw new Error('session_changed');
       session.recordedAt ||= new Date().toISOString();
-      const row={id:session.id,user_id:session.userId,distance_m:Math.round(distanceKm*1000),duration_seconds:seconds,calories:Math.round(distanceKm*65),source:'move_gps',recorded_at:session.recordedAt};
+      const row={id:session.id,user_id:session.userId,distance_m:Math.round(savedDistanceKm*1000),duration_seconds:durationSeconds,calories:Math.round(savedDistanceKm*65),source:suspect?'move_gps_suspect':'move_gps',recorded_at:session.recordedAt};
       const {error}=await (supabase as any).from('bio_activity_logs').insert(row).select('id').single();
       if(error){
         if(error.code!=='23505')throw error;
@@ -521,11 +579,12 @@ export default function NineFitMove() {
       }
       if(currentUserRef.current!==session.userId)return;
       // Server history is authoritative; an old anonymous cache is never imported.
-      try{localStorage.setItem(`9fit_move_history:${session.userId}`,JSON.stringify([row]));}catch{/* Optional cache. */}
+      if (!suspect) try{localStorage.setItem(`9fit_move_history:${session.userId}`,JSON.stringify([row]));}catch{/* Optional cache. */}
       setActivitySaved(true);
-      emitNexus('9fit:run:finished',{distanceKm,durationMinutes:Math.round(seconds/60)});
+      if (!suspect) emitNexus('9fit:run:finished',{distanceKm:savedDistanceKm,durationMinutes:Math.round(durationSeconds/60)});
       window.dispatchEvent(new Event('9fit:user-state-invalidated'));
-      toast.success('Atividade registrada no seu histórico. Calorias são uma estimativa.');
+      if (suspect) toast.warning('Atividade fora do padrão: salva como suspeita e fora do seu histórico.');
+      else toast.success('Atividade registrada no seu histórico. Calorias são uma estimativa.');
       const map=await generateStaticMapUrl(pathCoordinatesRef.current);
       if(currentUserRef.current===session.userId)setStaticMapUrl(map);
     }catch(error){
@@ -542,12 +601,10 @@ export default function NineFitMove() {
   };
 
   const formattedPace = useMemo(() => {
-    if (distanceKm <= 0.05 || seconds < 10) return "—'—\"";
-    const paceTotalSeconds = seconds / distanceKm;
-    const paceMin = Math.floor(paceTotalSeconds / 60);
-    const paceSec = Math.floor(paceTotalSeconds % 60);
-    return `${paceMin}'${String(paceSec).padStart(2, "0")}"`;
+    return distanceKm > 0 && seconds > 0 ? movePace(distanceKm / (seconds / 3600), 0) : '—';
   }, [distanceKm, seconds]);
+
+  const livePace = movePace(currentSpeedKmh);
 
   const formattedTime = useMemo(() => {
     const hrs = Math.floor(seconds / 3600);
@@ -690,9 +747,9 @@ export default function NineFitMove() {
           <div className="h-6 w-px bg-white/10" />
 
           <div>
-            <span className="text-[9px] font-mono text-muted-foreground uppercase block">RITMO / PACE</span>
+            <span className="text-[9px] font-mono text-muted-foreground uppercase block">RITMO</span>
             <span className="text-base font-bold font-mono text-white">
-              {formattedPace} <span className="text-[10px] text-neutral-400">/km</span>
+              {livePace} <span className="text-[10px] text-neutral-400">/km</span>
             </span>
           </div>
 
@@ -727,6 +784,7 @@ export default function NineFitMove() {
           </div>
           <p className="text-[9px] font-mono tracking-widest text-muted-foreground uppercase">TEMPO</p>
           <p className="mt-0.5 text-xl font-extrabold font-mono text-white">{formattedTime}</p>
+          <p className="mt-1 text-[9px] font-mono text-muted-foreground"><span className="block">RITMO MÉDIO</span>médio {formattedPace}/km</p>
         </div>
 
         <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center shadow-md">
