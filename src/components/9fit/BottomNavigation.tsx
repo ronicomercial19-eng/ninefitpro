@@ -4,15 +4,22 @@ import { useBlockingOverlay } from "@/hooks/useBlockingOverlay";
 
 /**
  * Bottom Navigation v5 — canonical FitPro structure.
- * Início (OS) · Train · Prime (destaque central) · Hub · Perfil
+ * Início (OS) · Treino · Prime (destaque central) · Hub · Perfil
  */
 const navItems = [
   { icon: Cpu, label: "INÍCIO", path: "/9fit/os" },
-  { icon: Dumbbell, label: "TRAIN", path: "/9fit/train" },
+  { icon: Dumbbell, label: "TREINO", path: "/9fit/train" },
   { icon: Crown, label: "PRIME", path: "/9fit/primepass", center: true },
   { icon: LayoutGrid, label: "HUB", path: "/9fit/hub" },
   { icon: User, label: "PERFIL", path: "/9fit/profile" },
 ];
+const ARIA_LABELS: Record<string, string> = {
+  "INÍCIO": "Início",
+  "TREINO": "Treino",
+  "PRIME": "Prime",
+  "HUB": "Hub",
+  "PERFIL": "Perfil",
+};
 // Temporário: preserva a rota e o componente Prime para reativação.
 const SHOW_CENTER_PRIME = false;
 
@@ -39,7 +46,7 @@ export function BottomNavigation() {
                 type="button"
                 onClick={() => navigate(path)}
                 aria-current={isActive ? "page" : undefined}
-                aria-label={label === "INÍCIO" ? "Início" : label === "PERFIL" ? "Perfil" : label}
+                aria-label={ARIA_LABELS[label] ?? label}
                 className={`flex flex-col items-center justify-center gap-1 min-w-0 h-full rounded-[18px] transition-colors relative ${
                   isActive ? "text-primary bg-primary/[0.09]" : "text-muted-foreground hover:text-foreground"
                 }`}
