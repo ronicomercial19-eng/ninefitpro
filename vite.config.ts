@@ -18,7 +18,7 @@ export default defineConfig(async ({ mode, command }) => ({
     command === 'serve' && (await import("@vitejs/plugin-react-swc")).default(),
     mode === 'development' && componentTagger(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: ['icons/icon-192.png', 'icons/icon-512.png'],
       manifest: {
         name: '9FIT PRO - Plataforma de Treinos',
@@ -48,11 +48,12 @@ export default defineConfig(async ({ mode, command }) => ({
       workbox: {
         importScripts: ['/push-events.js'],
         cleanupOutdatedCaches: true,
-        skipWaiting: true,
+        // Keep the old worker/asset set until all its tabs close. Do not interrupt edits.
+        skipWaiting: false,
         clientsClaim: true,
-        navigateFallbackDenylist: [/^\/~oauth/],
+        navigateFallbackDenylist: [/^\/~oauth/, /[?&]__nine_update=/],
         // Cache the application shell. Editorial photos load only when viewed.
-        globPatterns: ['**/*.{css,html,ico}', 'assets/index-*.js', 'icons/*.png'],
+        globPatterns: ['**/*.{css,html,ico}', 'assets/index-*.js', 'assets/Login-*.js', 'icons/*.png'],
         maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
         runtimeCaching: [{
           urlPattern: /\/assets\/[^/?]+\.js$/,

@@ -97,3 +97,7 @@ verify_jwt = false
 
 [functions.core-os-dispatch]
 verify_jwt = false
+
+# Authenticated by user JWT or the Vault-backed internal dispatch token in v69.
+[functions.send-push]
+verify_jwt = false

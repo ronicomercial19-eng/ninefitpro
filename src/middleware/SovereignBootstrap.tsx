@@ -4,6 +4,7 @@ import { resolveLoginDestination } from '@/services/loginDestination.service';
 import { cleanAuthUrl, readIncomingAuth, tokenMatchesProject } from '@/lib/authTokens';
 import { CUSTOMER_ENTRY, PAYMENT_RETURN, entryStorage, readEntry, rememberEntry } from '@/lib/customerEntry';
 import { isPublicEntryRoute } from '@/lib/publicEntryRoutes';
+import { canRenderLoginImmediately } from '@/lib/publicBootstrap';
 import { withTimeout } from '@/lib/withTimeout';
 import { AUTH_BOOT_TIMEOUT_MS, clearLocalSupabaseSession, getSessionWithBootRetry, isInvalidSessionError } from '@/lib/authRecovery';
 
@@ -15,6 +16,9 @@ async function establishSession(): Promise<Outcome> {
   if (window.location.pathname === CUSTOMER_ENTRY) rememberEntry(entryStorage(), new URLSearchParams(window.location.search).get('intent') === 'purchase' ? 'purchase' : readEntry(entryStorage()) || 'start');
   const url = window.location.href;
   const incoming = readIncomingAuth(url);
+  // AuthProvider restores the session in the background; protected route guards
+  // still validate identity. A guest must not wait two network timeouts to log in.
+  if (canRenderLoginImmediately(url)) return 'ready';
   if (incoming.kind !== 'none') {
     window.history.replaceState({}, '', cleanAuthUrl(url));
     if (incoming.kind !== 'session' || !tokenMatchesProject(incoming.accessToken, 'https://mfrydtrzjxscbkaiwfnw.supabase.co')) return 'error';
