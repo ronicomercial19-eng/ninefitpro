@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Minimize2,
@@ -97,6 +97,12 @@ export function FocusMode({
   assistance,
   onViewExecution,
 }: FocusModeProps) {
+  // Confirmação inline para pular exercício sem série registrada
+  const [skipAsk, setSkipAsk] = useState(false);
+  useEffect(() => {
+    setSkipAsk(false);
+  }, [currentIdx]);
+
   // ESC key listener to exit focus mode
   useEffect(() => {
     if (!isOpen) return;
@@ -114,6 +120,18 @@ export function FocusMode({
   const totalSets = exercise.sets || 3;
   const setsDoneCount = completedSets.filter(Boolean).length;
   const isAllSetsDone = totalSets > 0 && setsDoneCount >= totalSets;
+  // Primeira série ainda não registrada deste exercício
+  const nextSetIdx = Array.from({ length: totalSets }, (_, i) => i).find((i) => !completedSets[i]);
+  const hasPendingSet = nextSetIdx !== undefined;
+
+  // Avançar com série pendente exige confirmação; sem pendência, avança direto
+  const requestNext = () => {
+    if (hasPendingSet) {
+      setSkipAsk(true);
+      return;
+    }
+    onNextExercise();
+  };
 
   return (
     <AnimatePresence>
@@ -122,7 +140,7 @@ export function FocusMode({
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.98 }}
         transition={{ duration: 0.25, ease: "easeOut" }}
-        className="fixed inset-0 z-[9990] bg-[#050608] text-white flex flex-col select-none overflow-hidden"
+        className="fixed inset-0 z-[9990] bg-[#050608] text-white flex flex-col select-none overflow-hidden pt-[env(safe-area-inset-top)]"
       >
         {/* Top Minimal Ambient Glow */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[180px] bg-[#EF7A45]/[0.08] blur-[120px] pointer-events-none" />
@@ -161,7 +179,7 @@ export function FocusMode({
             <button
               onClick={onPrevExercise}
               disabled={!canPrev}
-              className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center disabled:opacity-30 disabled:hover:bg-white/5 transition-colors"
+              className="w-11 h-11 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center disabled:opacity-30 disabled:hover:bg-white/5 transition-colors"
               aria-label="Exercício anterior"
             >
               <ChevronLeft className="w-4 h-4 text-neutral-200" />
@@ -170,9 +188,9 @@ export function FocusMode({
               {currentIdx + 1} / {totalExercises}
             </span>
             <button
-              onClick={onNextExercise}
+              onClick={requestNext}
               disabled={!canNext}
-              className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center disabled:opacity-30 disabled:hover:bg-white/5 transition-colors"
+              className="w-11 h-11 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center disabled:opacity-30 disabled:hover:bg-white/5 transition-colors"
               aria-label="Próximo exercício"
             >
               <ChevronRight className="w-4 h-4 text-neutral-200" />
@@ -258,9 +276,9 @@ export function FocusMode({
                     <p className="text-[9px] font-mono uppercase tracking-wider text-neutral-400">SÉRIES</p>
                     <p className="text-lg font-mono font-black text-white">{exercise.sets || 3}</p>
                   </div>
-                  <div className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-center">
+                  <div className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-center max-w-[8rem]">
                     <p className="text-[9px] font-mono uppercase tracking-wider text-neutral-400">REPS</p>
-                    <p className="text-base font-mono font-bold text-[#FF8A4C]">{formatWorkoutDose(exercise)}</p>
+                    <p className="text-sm sm:text-base font-mono font-bold leading-tight break-words text-[#FF8A4C]">{formatWorkoutDose(exercise)}</p>
                   </div>
                   {exercise.tempo && (
                     <div className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-center">
@@ -281,7 +299,7 @@ export function FocusMode({
         </main>
 
         {/* 3. Essential Bottom Dock Controls */}
-        <footer className="relative z-20 w-full max-w-4xl mx-auto border-t border-white/[0.08] bg-[#08090d]/95 backdrop-blur-xl px-4 sm:px-6 py-3.5 flex flex-col gap-3">
+        <footer className="relative z-20 w-full max-w-4xl mx-auto border-t border-white/[0.08] bg-[#08090d]/95 backdrop-blur-xl px-4 sm:px-6 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] flex flex-col gap-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
             {/* Control A: Séries Completadas (Large tactile set circles) */}
             <div className="flex flex-col items-center sm:items-start">
@@ -317,7 +335,7 @@ export function FocusMode({
               <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl p-1">
                 <button
                   onClick={() => onWeightChange(Math.max(0, currentWeight - 2.5))}
-                  className="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/15 text-white flex items-center justify-center transition-colors active:scale-90"
+                  className="w-11 h-11 rounded-lg bg-white/5 hover:bg-white/15 text-white flex items-center justify-center transition-colors active:scale-90"
                   aria-label="Diminuir 2.5 kg"
                 >
                   <Minus className="w-4 h-4" />
@@ -328,7 +346,7 @@ export function FocusMode({
                 </div>
                 <button
                   onClick={() => onWeightChange(currentWeight + 2.5)}
-                  className="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/15 text-white flex items-center justify-center transition-colors active:scale-90"
+                  className="w-11 h-11 rounded-lg bg-white/5 hover:bg-white/15 text-white flex items-center justify-center transition-colors active:scale-90"
                   aria-label="Aumentar 2.5 kg"
                 >
                   <Plus className="w-4 h-4" />
@@ -344,14 +362,14 @@ export function FocusMode({
               <div className="flex items-center gap-2">
                 <button
                   onClick={onResetTimer}
-                  className="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white border border-white/10 flex items-center justify-center transition-colors"
+                  className="w-11 h-11 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white border border-white/10 flex items-center justify-center transition-colors"
                   aria-label="Reiniciar descanso"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={onToggleTimer}
-                  className={`px-3 h-9 rounded-lg font-mono font-bold text-sm flex items-center gap-1.5 transition-all ${
+                  className={`px-3 h-11 rounded-lg font-mono font-bold text-sm flex items-center gap-1.5 transition-all ${
                     timerRunning
                       ? "bg-[#EF7A45]/20 text-[#EF7A45] border border-[#EF7A45]/50"
                       : "bg-[#EF7A45] text-white shadow-md shadow-[#EF7A45]/30 hover:bg-[#EF7A45]/90"
@@ -382,12 +400,74 @@ export function FocusMode({
             </div>
           </div>
 
-          {/* Primary Quick Action Button: Next Exercise or Finish */}
-          <div className="pt-2">
-            {canNext ? (
+          {/* Confirmação para pular exercício sem registrar todas as séries */}
+          {skipAsk && hasPendingSet && (
+            <div role="alertdialog" aria-label="Pular exercício" className="rounded-xl border border-[#EF7A45]/40 bg-[#EF7A45]/10 p-3 space-y-2">
+              <p className="text-sm font-semibold text-white">Pular este exercício?</p>
+              <p className="text-xs text-neutral-300">
+                Pular não conta série. Sem ao menos 1 série registrada, o treino não vale como válido.
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <Button onClick={() => setSkipAsk(false)} className="min-h-11 bg-[#EF7A45] text-white hover:bg-[#EF7A45]/90">
+                  Voltar e registrar
+                </Button>
+                <Button
+                  variant="outline"
+                  className="min-h-11 border-white/20 bg-transparent text-neutral-200"
+                  onClick={() => {
+                    setSkipAsk(false);
+                    if (canNext) onNextExercise();
+                  }}
+                >
+                  Pular mesmo assim
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Ação principal: registrar série; só depois avançar ou concluir */}
+          <div className="pt-2 space-y-2">
+            {hasPendingSet ? (
+              <>
+                <Button
+                  onClick={() => onToggleSet(nextSetIdx as number)}
+                  disabled={persisting || timerRunning}
+                  className="w-full bg-gradient-to-r from-[#EF7A45] to-amber-600 hover:from-[#EF7A45]/90 hover:to-amber-600/90 text-white font-display font-black uppercase py-5 text-sm tracking-wider shadow-lg shadow-[#EF7A45]/20 flex items-center justify-center gap-2 rounded-xl min-h-12 whitespace-normal"
+                >
+                  {persisting ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Check className="w-4 h-4" />
+                  )}
+                  <span>
+                    {timerRunning
+                      ? "Descanse antes da próxima série"
+                      : `Registrar série ${(nextSetIdx as number) + 1} de ${totalSets}`}
+                  </span>
+                </Button>
+                {canNext ? (
+                  <Button
+                    variant="outline"
+                    onClick={() => setSkipAsk(true)}
+                    className="w-full min-h-11 border-white/15 bg-transparent text-neutral-300"
+                  >
+                    Pular exercício
+                  </Button>
+                ) : onFinishWorkout ? (
+                  <Button
+                    variant="outline"
+                    onClick={onFinishWorkout}
+                    disabled={persisting}
+                    className="w-full min-h-11 border-white/15 bg-transparent text-neutral-300"
+                  >
+                    Concluir treino
+                  </Button>
+                ) : null}
+              </>
+            ) : canNext ? (
               <Button
                 onClick={onNextExercise}
-                className="w-full bg-gradient-to-r from-[#EF7A45] to-amber-600 hover:from-[#EF7A45]/90 hover:to-amber-600/90 text-white font-display font-black uppercase py-5 text-sm tracking-wider shadow-lg shadow-[#EF7A45]/20 flex items-center justify-center gap-2 rounded-xl"
+                className="w-full bg-gradient-to-r from-[#EF7A45] to-amber-600 hover:from-[#EF7A45]/90 hover:to-amber-600/90 text-white font-display font-black uppercase py-5 text-sm tracking-wider shadow-lg shadow-[#EF7A45]/20 flex items-center justify-center gap-2 rounded-xl min-h-12"
               >
                 <span>Próximo Exercício ({currentIdx + 2} de {totalExercises})</span>
                 <ChevronRight className="w-4 h-4" />
@@ -396,7 +476,7 @@ export function FocusMode({
               <Button
                 onClick={onFinishWorkout}
                 disabled={persisting}
-                className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-display font-black uppercase py-5 text-sm tracking-wider shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 rounded-xl"
+                className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-display font-black uppercase py-5 text-sm tracking-wider shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 rounded-xl min-h-12"
               >
                 {persisting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
                 <span>Concluir Treino Completo</span>
