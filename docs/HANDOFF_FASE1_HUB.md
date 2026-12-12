@@ -1,7 +1,7 @@
 # Handoff — Fase 1 · Hub
 
 Data: 2026-10-27
-Revisão: 2026-12-03
+Revisão: 2026-12-11
 Repositório: ronicomercial19-eng/ninefitpro
 Branch: main
 
@@ -49,6 +49,7 @@ Branch: main
 - Ciclo e biblioteca: a regra está em `src/components/9fit/hubFocusRead.ts`. A primeira falha do plano continua "CICLO NÃO CONFIRMADO", sem título e sem afirmar ausência. A primeira falha da biblioteca continua "Não foi possível confirmar seus conteúdos", sem contar zero. Se aquele atleta já tinha leitura, o refresh que falha mantém o selo, o nome do plano e a contagem. O aviso passa a ser "Não foi possível atualizar. A última leitura confirmada continua na tela." Troca de atleta não reaproveita a leitura anterior. "Carregando seus dados…" só aparece antes da primeira leitura do ciclo e da biblioteca, não por cima de um ciclo já confirmado.
 - Em 01/12/2026 o console do Hub deixou de usar o status do SYNC para decidir as sessões da semana e os fatos de peso, sequência e engajamento. Essas linhas leem o snapshot (`useAthleteScores`). Enquanto a ficha ou o snapshot ainda não voltaram, o texto é "Lendo a semana…" / "Lendo". SYNC já disponível não antecipa "Semana não confirmada" nem "Não confirmado". Snapshot já lido, inclusive zero, permanece se a atualização falha. O anel SYNC, o card do RON e o check-in continuam no status do SYNC.
 - Em 03/12/2026 o radar "Cobertura dos registros" deixou de tratar eixo nulo como semana vazia. Sem snapshot, o diálogo diz "Lendo a cobertura da semana" ou "Cobertura da semana não confirmada". Não pede para registrar treino, alimentação, sono, mobilidade e hidratação. Com snapshot, inclusive zero ou eixo ainda sem valor, o gráfico volta. Eixo faltante continua em — e não vira zero. A regra está em `radarCoverage`, ao lado de `consoleWeekLine`.
+- Em 11/12/2026 o resumo semanal do Hub (`WeeklyRecapPrompt`) deixou de tratar falha de `workout_executions`, `personal_records` ou `sync_score_logs` como zero. A regra está em `src/components/9fit/weeklyRecap.ts`. Uma consulta que falha, uma contagem nula ou um score sem número não abre o card e não grava a semana em `9fit_weekly_recap_shown`. Semana confirmada sem treino, recorde e score continua sem card. Score nulo no meio de uma leitura válida não entra na média como zero. Uma exceção na consulta também não marca a semana.
 
 ## O que não foi mexido
 
@@ -72,7 +73,9 @@ Branch: main
 - Biblioteca já lida não volta a "não confirmada" só porque o refresh falhou. Zero confirmado continua "0 conteúdos".
 - Console, com snapshot ainda em leitura: "Lendo a semana…", sem `0` sessões. Com snapshot vazio já lido: `0` sessões e `0` min. SYNC pronto não muda esse texto. Peso, sequência e engajamento seguem a mesma leitura do snapshot.
 - Radar da cobertura, antes do snapshot: "Lendo a cobertura da semana" ou "Cobertura da semana não confirmada", sem "Registre treino, alimentação…". Com snapshot já lido, o gráfico permanece mesmo se a atualização falhar. Eixo sem valor fica em —, não em 0.
+- Resumo semanal: falha de treino, recorde ou score não abre card e não impede uma leitura posterior na mesma semana. Zero confirmado nas três consultas continua sem card. Com 1 treino e score nulo ao lado de 80, o card mostra 1 treino e 80/100, não 40/100.
+- Teste do resumo: `node --import tsx --test src/lib/__tests__/weeklyRecap.test.ts`.
 
 ## Próximo passo
 
-Fase 2 — Train: conferir se o player ainda trata falha de contador como treino vazio. O handoff anterior está em [HANDOFF_FASE2_TRAIN.md](HANDOFF_FASE2_TRAIN.md). Não reabrir o selo de ciclo nem o brief semanal.
+Não reabrir o selo de ciclo, o brief semanal nem o resumo semanal. As fases 2 a 6 já têm handoff. O passo aberto continua a Fase 7 — painel do professor — em [HANDOFF_FASE6_ECOSSISTEMA.md](HANDOFF_FASE6_ECOSSISTEMA.md).
