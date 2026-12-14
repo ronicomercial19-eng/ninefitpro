@@ -1,7 +1,7 @@
 # Handoff final — NineFitPro
 
 A main contém os blocos 1–6 executados.
-Última correção de consistência: Hub, 11/12/2026. A Fase 1 está em [HANDOFF_FASE1_HUB.md](HANDOFF_FASE1_HUB.md). A Fase 2 permanece em [HANDOFF_FASE2_TRAIN.md](HANDOFF_FASE2_TRAIN.md). A Fase 3 está em [HANDOFF_FASE3_INICIO.md](HANDOFF_FASE3_INICIO.md). A Fase 4 está em [HANDOFF_FASE4_PERFIL.md](HANDOFF_FASE4_PERFIL.md). A Fase 5 está em [HANDOFF_FASE5_RON.md](HANDOFF_FASE5_RON.md). A Fase 6 está em [HANDOFF_FASE6_ECOSSISTEMA.md](HANDOFF_FASE6_ECOSSISTEMA.md).
+Última correção de consistência: Nexus do professor, 14/12/2026. A Fase 1 está em [HANDOFF_FASE1_HUB.md](HANDOFF_FASE1_HUB.md). A Fase 2 permanece em [HANDOFF_FASE2_TRAIN.md](HANDOFF_FASE2_TRAIN.md). A Fase 3 está em [HANDOFF_FASE3_INICIO.md](HANDOFF_FASE3_INICIO.md). A Fase 4 está em [HANDOFF_FASE4_PERFIL.md](HANDOFF_FASE4_PERFIL.md). A Fase 5 está em [HANDOFF_FASE5_RON.md](HANDOFF_FASE5_RON.md). A Fase 6 está em [HANDOFF_FASE6_ECOSSISTEMA.md](HANDOFF_FASE6_ECOSSISTEMA.md). A Fase 7 começou em [HANDOFF_FASE7_PROFESSOR.md](HANDOFF_FASE7_PROFESSOR.md) e ainda não fecha o painel.
 
 ## Publicação Lovable
 1. Sincronizar a branch main.
@@ -61,7 +61,7 @@ A main contém os blocos 1–6 executados.
 - `coverageReadState` mantém o ritmo de 7 dias já lido durante um refresh que falha.
 
 ## Pendências conhecidas
-- Fase 6 do catálogo do aluno foi reaberta em 27/11/2026. Fases 7 e 8 desta rodada continuam abertas: painel do professor com as APIs respectivas e o passo final aluno/professor.
+- Fase 7 começou em 14/12/2026 pelo Nexus: falha de leitura não pode mais parecer zero conectores nem pendência resolvida. O restante do painel do professor, com as APIs de cada repositório, continua aberto. A Fase 8 desta rodada também continua aberta.
 - O redesign Nine Core do painel do professor (05/11/2026) não foi reaberto aqui.
 - 5 módulos em atenção/configuração.
 - 5 tabelas RLS sem política.

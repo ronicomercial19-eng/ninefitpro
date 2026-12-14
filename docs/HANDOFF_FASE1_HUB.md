@@ -78,4 +78,4 @@ Branch: main
 
 ## Próximo passo
 
-Não reabrir o selo de ciclo, o brief semanal nem o resumo semanal. As fases 2 a 6 já têm handoff. O passo aberto continua a Fase 7 — painel do professor — em [HANDOFF_FASE6_ECOSSISTEMA.md](HANDOFF_FASE6_ECOSSISTEMA.md).
+Não reabrir o selo de ciclo, o brief semanal nem o resumo semanal. As fases 2 a 6 já têm handoff. A Fase 7 começou pelo Nexus do painel do professor, em [HANDOFF_FASE7_PROFESSOR.md](HANDOFF_FASE7_PROFESSOR.md). O restante do painel continua aberto.
