@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Atom,
   Network,
@@ -7,48 +7,56 @@ import {
   GitBranch,
   CheckCircle2,
   Clock,
-  ExternalLink,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import {
+  connectorListCopy,
+  eventListCopy,
+  nexusAfterRead,
+  nexusCards,
+  type ConfirmedNexus,
+  type NexusConnector,
+  type NexusEvent,
+  type NexusRead,
+  type NexusTone,
+} from "@/lib/nexusRead";
 
-interface Connector {
-  key: string;
-  provider: string | null;
-  status: string;
-  endpoint: string | null;
-  updated_at: string;
+interface RegistryEvent extends NexusEvent {}
+
+const CARD_META = {
+  registry: { icon: Network, name: "Master Registry" },
+  configured: { icon: GitBranch, name: "Conectores configurados" },
+  pending: { icon: Zap, name: "Conectores Pendentes" },
+  predictive: { icon: Atom, name: "Predictive Engine" },
+} as const;
+
+function toneClass(tone: NexusTone) {
+  if (tone === "online") return "bg-emerald-400 animate-pulse";
+  if (tone === "attention") return "bg-amber-400/70";
+  return "bg-muted-foreground/40";
 }
 
-interface RegistryEvent {
-  event_type: string;
-  source: string;
-  created_at: string;
-}
-
-// FIX (QA Fase D): NexusPage era 4 cards com status hardcoded no array NODES,
-// sem nenhuma leitura de banco — "Frontend conectado. Endpoints externos do
-// NEXUS serão plugados via API quando disponíveis" mentia que nada existia.
-// A infra real (api_connectors, master_registry) já existe e já é usada pelo
-// lado aluno (EcosystemGrid.tsx) — aqui só faltava o professor ler a mesma
-// fonte de verdade.
+// A leitura de api_connectors e master_registry não pode parecer zero, nem
+// pintar "pendentes resolvidos", enquanto ainda não voltou ou quando falha.
 export default function NexusPage() {
-  const [connectors, setConnectors] = useState<Connector[]>([]);
-  const [events, setEvents] = useState<RegistryEvent[]>([]);
+  const confirmedRef = useRef<ConfirmedNexus | null>(null);
+  const [read, setRead] = useState<NexusRead>(() => nexusAfterRead(null, true, [], []));
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
-    load();
+    void load();
     const ch = supabase
       .channel("nexus-master-registry")
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "master_registry" },
-        () => load(),
+        () => {
+          void load();
+        },
       )
       .subscribe();
     return () => {
@@ -58,7 +66,6 @@ export default function NexusPage() {
 
   const load = async () => {
     setLoading(true);
-    setLoadError(false);
     const [{ data: conns, error: connsError }, { data: reg, error: regError }] =
       await Promise.all([
         supabase
@@ -71,52 +78,40 @@ export default function NexusPage() {
           .order("created_at", { ascending: false })
           .limit(8),
       ]);
-    if (connsError || regError) {
-      setLoadError(true);
-      setLoading(false);
-      return;
-    }
-    setConnectors((conns as any) || []);
-    setEvents((reg as any) || []);
+    const failed = Boolean(connsError || regError);
+    const next = nexusAfterRead(
+      confirmedRef.current,
+      failed,
+      failed ? [] : ((conns as NexusConnector[] | null) ?? []),
+      failed ? [] : ((reg as RegistryEvent[] | null) ?? []),
+    );
+    confirmedRef.current = next.confirmed;
+    setRead(next);
     setLoading(false);
   };
 
-  const activeCount = connectors.filter((c) => c.status === "active").length;
-  const pendingCount = connectors.filter((c) => c.status !== "active").length;
-
-  const summaryNodes = [
-    {
-      icon: Network,
-      name: "Master Registry",
-      detail: `${events.length} eventos recentes`,
-      online: events.length > 0,
-    },
-    {
-      icon: GitBranch,
-      name: "Conectores configurados",
-      detail: `${activeCount}/${connectors.length} configurados`,
-      online: activeCount > 0,
-    },
-    {
-      icon: Zap,
-      name: "Conectores Pendentes",
-      detail: `${pendingCount} aguardando configuração`,
-      online: pendingCount === 0,
-    },
-    {
-      icon: Atom,
-      name: "Predictive Engine",
-      detail: "sem endpoint externo ainda",
-      online: false,
-    },
-  ];
+  const cards = nexusCards(read, loading);
+  const connectorCopy = connectorListCopy(read, loading);
+  const eventCopy = eventListCopy(read, loading);
+  const connectorCount = read.unread ? "—" : String(read.connectors.length);
 
   return (
     <div className="space-y-6">
       <Button variant="outline" disabled={loading} onClick={() => void load()}>Atualizar integrações</Button>
-      {loadError && (
+      {loading && read.unread && (
+        <p role="status">Consultando conectores e eventos do Nexus…</p>
+      )}
+      {read.unread && !loading && (
         <p role="alert">
-          Não foi possível consultar o Nexus.{" "}
+          Não foi possível consultar o Nexus. Isso não significa que não há conectores.{" "}
+          <button onClick={() => void load()} className="underline">
+            Tentar novamente
+          </button>
+        </p>
+      )}
+      {read.stale && (
+        <p role="alert">
+          Não foi possível atualizar. A última leitura confirmada continua na tela.{" "}
           <button onClick={() => void load()} className="underline">
             Tentar novamente
           </button>
@@ -138,33 +133,34 @@ export default function NexusPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {summaryNodes.map((n) => (
-          <Card key={n.name} className="border-primary/20">
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center">
-                <n.icon className="w-5 h-5 text-primary" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-display uppercase">{n.name}</p>
-                <p className="text-[10px] text-muted-foreground uppercase tracking-widest">
-                  {loading ? "carregando..." : n.detail}
-                </p>
-              </div>
-              <span
-                className={`w-2 h-2 rounded-full ${n.online ? "bg-emerald-400 animate-pulse" : "bg-amber-400/70"}`}
-              />
-            </CardContent>
-          </Card>
-        ))}
+        {cards.map((card) => {
+          const meta = CARD_META[card.key];
+          return (
+            <Card key={card.key} className="border-primary/20">
+              <CardContent className="p-4 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center">
+                  <meta.icon className="w-5 h-5 text-primary" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm font-display uppercase">{meta.name}</p>
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-widest">
+                    {card.detail}
+                  </p>
+                </div>
+                <span className={`w-2 h-2 rounded-full ${toneClass(card.tone)}`} />
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
 
       <Card>
         <CardContent className="p-4">
           <p className="text-xs font-display uppercase tracking-widest text-muted-foreground mb-3">
-            Conectores do ecossistema ({connectors.length})
+            Conectores do ecossistema ({connectorCount})
           </p>
           <div className="space-y-1.5">
-            {connectors.map((c) => (
+            {read.connectors.map((c) => (
               <div
                 key={c.key}
                 className="flex items-center justify-between py-2 px-3 rounded-lg bg-muted/30"
@@ -194,9 +190,9 @@ export default function NexusPage() {
                 </Badge>
               </div>
             ))}
-            {!loading && connectors.length === 0 && (
+            {connectorCopy && (
               <p className="text-sm text-muted-foreground text-center py-4">
-                Nenhum conector cadastrado.
+                {connectorCopy}
               </p>
             )}
           </div>
@@ -209,9 +205,9 @@ export default function NexusPage() {
             Últimos eventos no Master Registry
           </p>
           <div className="space-y-1.5">
-            {events.map((e, i) => (
+            {read.events.map((e, i) => (
               <div
-                key={i}
+                key={`${e.event_type}-${e.created_at}-${i}`}
                 className="flex items-center justify-between py-2 px-3 rounded-lg bg-muted/30 text-sm"
               >
                 <span className="font-mono text-xs">{e.event_type}</span>
@@ -224,9 +220,9 @@ export default function NexusPage() {
                 </span>
               </div>
             ))}
-            {!loading && events.length === 0 && (
+            {eventCopy && (
               <p className="text-sm text-muted-foreground text-center py-4">
-                Nenhum evento registrado ainda.
+                {eventCopy}
               </p>
             )}
           </div>

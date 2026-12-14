@@ -38,4 +38,4 @@ Branch: main
 
 ## Próximo passo
 
-Fase 7 — painel do professor: tornar funcional o que ainda depende de API, sem reabrir a leitura do catálogo do aluno nem as fases 1 a 5.
+Fase 7 — painel do professor. O primeiro passo, só a leitura do Nexus, está em [HANDOFF_FASE7_PROFESSOR.md](HANDOFF_FASE7_PROFESSOR.md). O restante do painel e as APIs de cada repositório continuam abertos. Não reabrir a leitura do catálogo do aluno nem as fases 1 a 5.
