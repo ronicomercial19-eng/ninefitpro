@@ -45,6 +45,7 @@ jobs:
           node scripts/qa-canonical-identity-view.mjs
           node scripts/qa-student-security-db.mjs
           node scripts/qa-athlete-tools.mjs
+          node scripts/qa-google-referral-db.mjs
       - run: node --import tsx --test src/lib/__tests__/athleteTools.test.ts
       - run: node --import tsx --test scripts/qa-auth-first-access.ts scripts/qa-login-flow.ts scripts/qa-protocol-delivery.ts scripts/qa-current-athlete.ts
       - run: npm run qa:fase2

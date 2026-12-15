@@ -6,6 +6,7 @@ import { CUSTOMER_ENTRY, PAYMENT_RETURN, entryStorage, readEntry, rememberEntry 
 import { isPublicEntryRoute } from '@/lib/publicEntryRoutes';
 import { withTimeout } from '@/lib/withTimeout';
 import { AUTH_BOOT_TIMEOUT_MS, clearLocalSupabaseSession, getSessionWithBootRetry, isInvalidSessionError } from '@/lib/authRecovery';
+import {completeGoogleReferral} from '@/services/googleReferral';
 
 type Outcome = 'ready' | 'error';
 // StrictMode/remounts must not consume the same refresh token twice.
@@ -15,20 +16,27 @@ async function establishSession(): Promise<Outcome> {
   if (window.location.pathname === CUSTOMER_ENTRY) rememberEntry(entryStorage(), new URLSearchParams(window.location.search).get('intent') === 'purchase' ? 'purchase' : readEntry(entryStorage()) || 'start');
   const url = window.location.href;
   const incoming = readIncomingAuth(url);
+  const recovering = window.location.pathname === '/reset-password';
+  const incomingFailure = ():Outcome => {
+    if(!recovering)return 'error';
+    window.history.replaceState({},'','/reset-password?recovery_error=1');return 'ready';
+  };
   if (incoming.kind !== 'none') {
     window.history.replaceState({}, '', cleanAuthUrl(url));
-    if (incoming.kind !== 'session' || !tokenMatchesProject(incoming.accessToken, 'https://mfrydtrzjxscbkaiwfnw.supabase.co')) return 'error';
+    if (incoming.kind !== 'session' || !tokenMatchesProject(incoming.accessToken, 'https://mfrydtrzjxscbkaiwfnw.supabase.co')) return incomingFailure();
     try {
       const { data, error } = await withTimeout(
         supabase.auth.setSession({ access_token: incoming.accessToken, refresh_token: incoming.refreshToken }),
         AUTH_BOOT_TIMEOUT_MS,
       );
-      if (error || !data.session) return 'error';
+      if (error || !data.session) return incomingFailure();
       const verified = await withTimeout(supabase.auth.getUser(), AUTH_BOOT_TIMEOUT_MS);
-      if (verified.error || !verified.data.user) return 'error';
+      if (verified.error || !verified.data.user) return incomingFailure();
+      if (recovering) return 'ready';
+      await withTimeout(completeGoogleReferral(verified.data.user.id),AUTH_BOOT_TIMEOUT_MS).catch(()=>{});
       window.history.replaceState({}, '', await withTimeout(resolveLoginDestination(verified.data.user.id), AUTH_BOOT_TIMEOUT_MS));
       return 'ready';
-    } catch { return 'error'; }
+    } catch { return incomingFailure(); }
   }
   try {
     const session = await getSessionWithBootRetry();

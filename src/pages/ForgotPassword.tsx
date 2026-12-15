@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -9,7 +9,8 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
 const ForgotPassword = () => {
-  const [email, setEmail] = useState('');
+  const [search]=useSearchParams();
+  const [email, setEmail] = useState(search.get('email')?.slice(0,254)||'');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
 

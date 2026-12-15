@@ -123,6 +123,7 @@ export function AssessmentWorkspace({athleteId,initialView='resumo',basePath='/9
  const focus=pillars.flatMap(([key,label])=>{const v=metricValue(current,`score_${key}`);return v===null?[]:[{key,label,value:v}]}).sort((a,b)=>a.value-b.value)[0];
  const navigate=setView;
  if (view === 'resumo' || view === 'historico') return <div className={`assessment-workspace ${professional ? "" : "progress-art"}`} data-testid="assessment-workspace">
+  {!professional&&<Link className="aw-button" to="/9fit/progresso/recordes"><Trophy size={18} aria-hidden="true"/>Meus recordes · compartilhar card ou vídeo</Link>}
    <header className="aw-header"><div>{!professional&&<p className="pa-kicker">NINE PRO / PROGRESSO</p>}<h2>{professional?`Avaliação física${athleteName?` · ${athleteName}`:''}`:<>Sua evolução,<br/>com perspectiva.</>}</h2><p className="aw-muted">{professional?'Histórico, métricas e detalhes do aluno':'Suas métricas, em um só lugar'}</p></div><button className="aw-icon" type="button" onClick={refresh} aria-label="Atualizar métricas"><RefreshCw size={18} className={loading ? 'animate-spin' : ''}/></button></header>
    {loading && <p className="aw-empty" role="status">{professional?'Carregando métricas do aluno…':'Carregando suas métricas…'}</p>}
    {error && <div className="aw-error" role="alert">{error}<button type="button" onClick={refresh}>Tentar novamente</button></div>}

@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { PhysicalAssessmentPDF } from "../PhysicalAssessmentPDF";
 import { StudentAssessmentsUpload } from "../StudentAssessmentsUpload";
+import {StudentRecordDetails} from '../StudentRecordDetails';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -60,6 +61,7 @@ interface StudentMeasurementsProps {
 export function StudentMeasurements({ studentId }: StudentMeasurementsProps) {
   const [measurements, setMeasurements] = useState<Measurement[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedRecord,setSelectedRecord]=useState<Measurement|null>(null);
   const [showNewForm, setShowNewForm] = useState(false);
   const [selectedMetric, setSelectedMetric] = useState('peso_kg');
   const [newMeasurement, setNewMeasurement] = useState<Partial<Measurement>>({
@@ -67,6 +69,7 @@ export function StudentMeasurements({ studentId }: StudentMeasurementsProps) {
   });
 
   useEffect(() => {
+    setSelectedRecord(null);
     fetchMeasurements();
   }, [studentId]);
 
@@ -446,7 +449,7 @@ export function StudentMeasurements({ studentId }: StudentMeasurementsProps) {
                   <div className="flex items-center gap-3">
                     <Calendar className="w-4 h-4 text-gray-400" />
                     <span className="font-medium">
-                      {new Date(measurement.measurement_date).toLocaleDateString('pt-BR')}
+                      {new Date(measurement.measurement_date.length===10?measurement.measurement_date+'T12:00:00':measurement.measurement_date).toLocaleDateString('pt-BR')}
                     </span>
                   </div>
                   
@@ -462,7 +465,7 @@ export function StudentMeasurements({ studentId }: StudentMeasurementsProps) {
                     )}
                   </div>
                   
-                  <Button size="sm" variant="outline">
+                  <Button size="sm" variant="outline" aria-label={`Ver detalhes das medidas de ${measurement.measurement_date}`} onClick={()=>setSelectedRecord(measurement)}>
                     Ver Detalhes
                   </Button>
                 </div>
@@ -472,6 +475,7 @@ export function StudentMeasurements({ studentId }: StudentMeasurementsProps) {
         </CardContent>
       </Card>
 
+      <StudentRecordDetails title="Detalhes das medidas" record={selectedRecord} onClose={()=>setSelectedRecord(null)}/>
       <StudentAssessmentsUpload studentId={studentId} />
         </div>
       </TabsContent>

@@ -5,6 +5,7 @@ import { resolveLoginDestination } from '@/services/loginDestination.service';
 import { postLoginDestination } from '@/lib/professionalReturn';
 import { withTimeout } from '@/lib/withTimeout';
 import { AUTH_BOOT_TIMEOUT_MS, clearLocalSupabaseSession, isInvalidSessionError } from '@/lib/authRecovery';
+import {completeGoogleReferral} from '@/services/googleReferral';
 
 function readOAuthCallbackError(): string | null {
   const search = new URLSearchParams(window.location.search);
@@ -49,6 +50,7 @@ export default function AuthCallback() {
           if (active) navigate('/9fit/login?auth_error=oauth', { replace: true });
           return;
         }
+        await withTimeout(completeGoogleReferral(user.id),AUTH_BOOT_TIMEOUT_MS).catch(()=>{});
         const destination = await withTimeout(resolveLoginDestination(user.id), AUTH_BOOT_TIMEOUT_MS);
         if (active) navigate(postLoginDestination(destination), { replace: true });
       } catch (err) {

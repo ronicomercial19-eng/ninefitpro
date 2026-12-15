@@ -13,12 +13,13 @@ import {StudentAnamnesis} from './tabs/StudentAnamnesis';
 import {StudentPhotos} from './tabs/StudentPhotos';
 import {StudentPayments} from './tabs/StudentPayments';
 import {CoachStudentPanel} from './CoachStudentPanel';
+import {CoachStudentNotes} from './CoachStudentNotes';
 import {StudentOnboardingsPanel} from './StudentOnboardingsPanel';
 import {useCoachStudentContext} from '@/hooks/useCoachStudentContext';
 import {Button} from '@/components/ui/button';
 import {useRealtimeTable} from '@/hooks/useRealtimeTable';
 const PosturaPro = lazy(() => import("@/pages/admin/PosturaProPage"));
-const sections=[['dados-pessoais','Dados'],['onboardings','Onboardings'],['treino','Treino'],['conteudos','Conteúdos'],['dieta','Dieta'],['historico','Histórico'],['medidas','Medidas'],['anamneses','Anamneses'],['fotos','Fotos'],['postura-pro','Postura Pro'],['mensalidade','Mensalidade']];
+const sections=[['dados-pessoais','Dados'],['onboardings','Onboardings'],['treino','Treino'],['conteudos','Conteúdos'],['dieta','Dieta'],['observacoes','Observações'],['historico','Histórico'],['medidas','Medidas'],['anamneses','Anamneses'],['fotos','Fotos'],['postura-pro','Postura Pro'],['mensalidade','Mensalidade']];
 export function SelectedStudentFile({athleteId}:{athleteId:string}){
  const {user}=useAuth(),qc=useQueryClient(),[params,setParams]=useSearchParams();
  const context=useCoachStudentContext(athleteId);
@@ -35,6 +36,7 @@ export function SelectedStudentFile({athleteId}:{athleteId:string}){
  <TabsContent value="treino"><StudentTraining student={student} onStudentUpdate={updated}/></TabsContent>
  <TabsContent value="conteudos"><StudentContentProgress athleteId={athleteId}/></TabsContent>
  <TabsContent value="dieta"><StudentDiet student={student}/></TabsContent>
+ <TabsContent value="observacoes"><CoachStudentNotes key={athleteId} athleteId={athleteId}/></TabsContent>
  <TabsContent value="historico"><div className="space-y-5"><StudentHistory studentId={athleteId}/><CoachStudentPanel athleteId={athleteId}/></div></TabsContent>
  <TabsContent value="medidas"><StudentMeasurements studentId={athleteId}/></TabsContent>
  <TabsContent value="anamneses"><div className="space-y-4">{context.data&&<section className="rounded-xl border bg-card p-4"><h3 className="font-semibold">PDI informado pelo aluno</h3><dl className="mt-3 grid gap-2 sm:grid-cols-2">{Object.entries(context.data.daily_context.profile.declared).map(([key,value])=><div key={key}><dt className="text-xs text-muted-foreground">{key}</dt><dd className="text-sm">{Array.isArray(value)?value.join(', '):String(value??'Não informado')}</dd></div>)}</dl></section>}<StudentAnamnesis studentId={athleteId}/></div></TabsContent>

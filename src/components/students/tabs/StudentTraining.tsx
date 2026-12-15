@@ -37,6 +37,7 @@ import { HTMLTemplateManager } from "@/components/students/HTMLTemplateManager";
 import { CreateWorkoutForm } from "@/components/students/CreateWorkoutForm";
 import { PeriodizationAssignDialog } from "@/components/students/PeriodizationAssignDialog";
 import { SovereignOverridePanel } from "@/components/students/SovereignOverridePanel";
+import {TrainingAssignmentEditor} from '../TrainingAssignmentEditor';
 interface Student {
   id: string;
   nome: string;
@@ -50,6 +51,7 @@ interface TrainingAssignment {
   end_date?: string;
   is_active: boolean;
   created_at: string;
+  updated_at?: string|null;
   training_type?: string;
   training_description?: string;
   html_file_url?: string;
@@ -71,6 +73,8 @@ export function StudentTraining({
   const [showHTMLUpload, setShowHTMLUpload] = useState(false);
   const [baseAssignmentBusy, setBaseAssignmentBusy] = useState(false);
   const [showCreateWorkout, setShowCreateWorkout] = useState(false);
+  const [editingTraining,setEditingTraining]=useState<TrainingAssignment|null>(null);
+  const [libraryEditId,setLibraryEditId]=useState<string|null>(null);
   const [showPeriodization, setShowPeriodization] = useState(false);
   const [showPhaseWorkout, setShowPhaseWorkout] = useState(false);
   const { user } = useAuth();
@@ -85,7 +89,7 @@ export function StudentTraining({
       return data;
     },
   });
-  useEffect(() => { setShowPhaseWorkout(false); }, [student.id]);
+  useEffect(() => { setShowPhaseWorkout(false);setEditingTraining(null); }, [student.id]);
   const [selectedHTMLTraining, setSelectedHTMLTraining] =
     useState<TrainingAssignment | null>(null);
   const navigate = useNavigate();
@@ -121,7 +125,7 @@ export function StudentTraining({
       const { error } = await supabase
         .from("student_training_assignments")
         .update({ is_active: !currentStatus })
-        .eq("id", trainingId);
+        .eq("id", trainingId).eq('student_id',student.id).select('id').single();
 
       if (error) throw error;
 
@@ -136,6 +140,7 @@ export function StudentTraining({
       toast.success(
         `Treino ${!currentStatus ? "ativado" : "desativado"} com sucesso`,
       );
+      window.dispatchEvent(new Event('9fit:workout-updated'));
     } catch (error) {
       console.error("Erro ao alterar status:", error);
       toast.error("Erro ao alterar status do treino");
@@ -143,13 +148,7 @@ export function StudentTraining({
   };
 
   const handleViewTraining = (training: TrainingAssignment) => {
-    if (
-      ["html", "link", "periodization"].includes(training.training_type || "")
-    ) {
-      setSelectedHTMLTraining(training);
-    } else {
-      navigate(withAthlete("/app/acompanhamento", student.id));
-    }
+    setSelectedHTMLTraining(training);
   };
 
   const handleDeleteTraining = async (training: TrainingAssignment) => {
@@ -162,27 +161,18 @@ export function StudentTraining({
     }
 
     try {
-      // If HTML training, delete file from storage first
-      if (training.training_type === "html" && training.html_file_path) {
-        const { error: storageError } = await supabase.storage
-          .from("training-html-files")
-          .remove([training.html_file_path]);
-
-        if (storageError) {
-          console.error("Erro ao deletar arquivo:", storageError);
-        }
-      }
-
-      // Delete from database
+      // Assignment files may also be referenced by other students/templates.
+      // Removing this assignment must not remove their shared source file.
       const { error } = await supabase
         .from("student_training_assignments")
         .delete()
-        .eq("id", training.id);
+        .eq("id", training.id).eq('student_id',student.id).select('id').single();
 
       if (error) throw error;
 
       setTrainings(trainings.filter((t) => t.id !== training.id));
       toast.success("Treino excluído com sucesso");
+      window.dispatchEvent(new Event('9fit:workout-updated'));
     } catch (error) {
       console.error("Erro ao excluir treino:", error);
       toast.error("Erro ao excluir treino");
@@ -340,7 +330,7 @@ export function StudentTraining({
                 Comece criando um treino personalizado para este aluno
               </p>
               <div className="flex flex-col sm:flex-row gap-2 justify-center">
-                <Button className="bg-primary hover:bg-primary/90">
+                <Button className="bg-primary hover:bg-primary/90" onClick={() => navigate(withAthlete('/app/assistente-ia', student.id))}>
                   <Sparkles className="w-4 h-4 mr-2" />
                   Criar com IA
                 </Button>
@@ -434,7 +424,7 @@ export function StudentTraining({
                       <Eye className="w-4 h-4" />
                     </Button>
 
-                    <Button size="sm" variant="outline" title="Editar treino">
+                    <Button size="sm" variant="outline" title="Editar treino" aria-label={`Editar treino ${training.training_name}`} onClick={()=>setEditingTraining(training)}>
                       <Edit className="w-4 h-4" />
                     </Button>
 
@@ -566,7 +556,7 @@ export function StudentTraining({
       <SovereignOverridePanel studentId={student.id} />
 
       {/* HTML Template Manager */}
-      <HTMLTemplateManager studentId={student.id} />
+      <HTMLTemplateManager studentId={student.id} editTemplateId={libraryEditId} onEditConsumed={()=>setLibraryEditId(null)}/>
 
       {/* Periodization Dialog */}
       <PeriodizationAssignDialog
@@ -600,6 +590,7 @@ export function StudentTraining({
         </DialogContent>
       </Dialog>
 
+      {editingTraining&&<TrainingAssignmentEditor key={editingTraining.id} assignment={editingTraining} studentId={student.id} studentName={student.nome} onClose={()=>setEditingTraining(null)} onEditHtml={()=>{setLibraryEditId(editingTraining.id);setEditingTraining(null);}} onSaved={()=>{setEditingTraining(null);void fetchTrainings();}}/>}
       {/* Create Structured Workout Dialog */}
       <Dialog open={showCreateWorkout} onOpenChange={setShowCreateWorkout}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">

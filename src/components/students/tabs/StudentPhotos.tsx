@@ -8,6 +8,7 @@ import { Camera, Upload, Eye, Trash2, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { PRIVATE_PHOTO_BUCKET, privatePhotoPath, signedPhotoUrl } from '@/lib/privateMedia';
+import {Dialog,DialogContent,DialogDescription,DialogHeader,DialogTitle} from '@/components/ui/dialog';
 
 interface StudentPhoto {
   id: string;
@@ -27,6 +28,15 @@ interface StudentPhotosProps {
 export function StudentPhotos({ studentId }: StudentPhotosProps) {
   const [photos, setPhotos] = useState<StudentPhoto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [preview,setPreview]=useState<StudentPhoto|null>(null);
+  const [previewUrl,setPreviewUrl]=useState<string|null>(null);
+  const [previewError,setPreviewError]=useState(false);
+  const [previewAttempt,setPreviewAttempt]=useState(0);
+  useEffect(()=>{setPreview(null);},[studentId]);
+  useEffect(()=>{let active=true;setPreviewUrl(null);setPreviewError(false);if(!preview)return;
+    void signedPhotoUrl(preview.photo_url).then(url=>{if(active){setPreviewUrl(url);setPreviewError(!url);}}).catch(()=>{if(active)setPreviewError(true);});
+    return()=>{active=false;};
+  },[preview,previewAttempt]);
   const [showUploadForm, setShowUploadForm] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadData, setUploadData] = useState({
@@ -307,20 +317,20 @@ export function StudentPhotos({ studentId }: StudentPhotosProps) {
                   </div>
                   
                   {/* Overlay com informações */}
-                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all duration-200 rounded-lg flex items-end">
-                    <div className="p-3 text-white opacity-0 group-hover:opacity-100 transition-opacity w-full">
+                  <div className="absolute inset-0 bg-black/40 sm:bg-black/0 sm:group-hover:bg-black/50 transition-all duration-200 rounded-lg flex items-end">
+                    <div className="p-3 text-white opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity w-full">
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="font-medium text-sm">
                             {getPhotoTypeLabel(photo.photo_type)}
                           </p>
                           <p className="text-xs">
-                            {new Date(photo.taken_date).toLocaleDateString('pt-BR')}
+                            {new Date(photo.taken_date.length===10?photo.taken_date+'T12:00:00':photo.taken_date).toLocaleDateString('pt-BR')}
                           </p>
                         </div>
                         
                         <div className="flex gap-1">
-                          <Button size="sm" variant="ghost" className="text-white hover:bg-white/20">
+                          <Button size="sm" variant="ghost" className="min-h-11 min-w-11 text-white hover:bg-white/20" aria-label={`Ampliar foto ${getPhotoTypeLabel(photo.photo_type)}`} onClick={()=>setPreview(photo)}>
                             <Eye className="w-3 h-3" />
                           </Button>
                           <Button 
@@ -349,6 +359,7 @@ export function StudentPhotos({ studentId }: StudentPhotosProps) {
         </CardContent>
       </Card>
 
+      <Dialog open={!!preview} onOpenChange={open=>{if(!open)setPreview(null);}}><DialogContent className="max-h-[90dvh] max-w-4xl overflow-auto"><DialogHeader><DialogTitle>{preview?getPhotoTypeLabel(preview.photo_type):'Foto do aluno'}</DialogTitle><DialogDescription>{preview?.description||'Foto registrada na ficha deste aluno.'}</DialogDescription></DialogHeader>{previewError?<div role="alert"><p>Não foi possível abrir a foto.</p><Button onClick={()=>setPreviewAttempt(value=>value+1)}>Tentar novamente</Button></div>:previewUrl?<img src={previewUrl} alt={preview?.description||'Foto do aluno ampliada'} className="max-h-[70dvh] w-full object-contain" onError={()=>setPreviewError(true)}/>:<p role="status">Abrindo foto…</p>}</DialogContent></Dialog>
       {/* Organização por Tipo */}
       {photos.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

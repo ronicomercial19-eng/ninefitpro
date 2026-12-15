@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Activity, Calendar, Plus, CheckCircle, XCircle, Clock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import {StudentRecordDetails} from '../StudentRecordDetails';
 
 interface ActivityRecord {
   id: string;
@@ -24,9 +25,11 @@ interface StudentHistoryProps {
 export function StudentHistory({ studentId }: StudentHistoryProps) {
   const [activities, setActivities] = useState<ActivityRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedRecord,setSelectedRecord]=useState<ActivityRecord|null>(null);
   const [dateFilter, setDateFilter] = useState('');
 
   useEffect(() => {
+    setSelectedRecord(null);
     fetchActivities();
   }, [studentId]);
 
@@ -232,7 +235,7 @@ export function StudentHistory({ studentId }: StudentHistoryProps) {
 
                   <div className="flex items-center gap-3">
                     {getStatusBadge(activity.status)}
-                    <Button size="sm" variant="outline">
+                    <Button size="sm" variant="outline" aria-label={`Ver detalhes de ${activity.activity_name}`} onClick={()=>setSelectedRecord(activity)}>
                       Ver Detalhes
                     </Button>
                   </div>
@@ -243,6 +246,7 @@ export function StudentHistory({ studentId }: StudentHistoryProps) {
         </CardContent>
       </Card>
 
+      <StudentRecordDetails title={selectedRecord?.activity_name||'Detalhes da atividade'} record={selectedRecord} onClose={()=>setSelectedRecord(null)}/>
       {/* Resumo do Período */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>

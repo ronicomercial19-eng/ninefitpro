@@ -1,5 +1,5 @@
 import { localDate } from '@/lib/assignedProtocols';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -29,9 +29,11 @@ interface Athlete {
 
 interface HTMLTemplateManagerProps {
   studentId?: string;
+  editTemplateId?:string|null;
+  onEditConsumed?:()=>void;
 }
 
-export function HTMLTemplateManager({ studentId }: HTMLTemplateManagerProps) {
+export function HTMLTemplateManager({ studentId,editTemplateId,onEditConsumed }: HTMLTemplateManagerProps) {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [athletes, setAthletes] = useState<Athlete[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,6 +41,9 @@ export function HTMLTemplateManager({ studentId }: HTMLTemplateManagerProps) {
   const [viewMode, setViewMode] = useState<'preview' | 'edit' | null>(null);
   const [htmlContent, setHtmlContent] = useState('');
   const [saving, setSaving] = useState(false);
+  const [loadingHtml,setLoadingHtml]=useState(false),[htmlError,setHtmlError]=useState(false);
+  const editRequest=useRef(0);
+  const closeEdit=()=>{if(saving)return;editRequest.current++;setViewMode(null);setLoadingHtml(false);};
 
   // Assign dialog
   const [showAssign, setShowAssign] = useState(false);
@@ -64,24 +69,32 @@ export function HTMLTemplateManager({ studentId }: HTMLTemplateManagerProps) {
     setLoading(false);
   }, [studentId]);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  useEffect(() => { void fetchData();const refresh=()=>void fetchData();window.addEventListener('9fit:workout-updated',refresh);return()=>window.removeEventListener('9fit:workout-updated',refresh); }, [fetchData]);
 
   const handleView = async (template: Template) => {
     setSelectedTemplate(template);
     setViewMode('preview');
   };
 
-  const handleEdit = async (template: Template) => {
+  const handleEdit = useCallback(async (template: Template) => {
+    const request=++editRequest.current;
     setSelectedTemplate(template);
     setViewMode('edit');
+    setLoadingHtml(true);setHtmlError(false);setHtmlContent('');
     try {
-      const response = await fetch(template.html_file_url);
+      const response = await fetch(template.html_file_url,{cache:'no-store'});
+      if(!response.ok)throw Error('not_loaded');
       const text = await response.text();
-      setHtmlContent(text);
-    } catch { toast.error('Erro ao carregar HTML'); }
-  };
+      if(!text.trim())throw Error('empty_html');
+      if(request===editRequest.current)setHtmlContent(text);
+    } catch { if(request===editRequest.current){setHtmlError(true);toast.error('Erro ao carregar HTML');} }
+    finally{if(request===editRequest.current)setLoadingHtml(false);}
+  },[]);
+
+  useEffect(()=>{if(!editTemplateId||loading)return;const template=templates.find(item=>item.id===editTemplateId);onEditConsumed?.();if(template)void handleEdit(template);else toast.error('Não foi possível localizar o HTML desta atribuição. Recarregue a ficha.');},[editTemplateId,loading,templates,onEditConsumed,handleEdit]);
 
   const handleSaveEdit = async () => {
+    if(saving||loadingHtml||htmlError||!htmlContent.trim())return;
     if (!selectedTemplate?.html_file_path) { toast.error('Caminho do arquivo não encontrado'); return; }
     setSaving(true);
     try {
@@ -91,6 +104,7 @@ export function HTMLTemplateManager({ studentId }: HTMLTemplateManagerProps) {
       });
       if (error) throw error;
       toast.success('Template atualizado!');
+      window.dispatchEvent(new Event('9fit:workout-updated'));
       setViewMode(null);
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : 'Erro desconhecido';
@@ -174,13 +188,14 @@ export function HTMLTemplateManager({ studentId }: HTMLTemplateManagerProps) {
       </Dialog>
 
       {/* Edit Dialog */}
-      <Dialog open={viewMode === 'edit' && !!selectedTemplate} onOpenChange={() => setViewMode(null)}>
-        <DialogContent className="max-w-4xl max-h-[90vh]">
+      <Dialog open={viewMode === 'edit' && !!selectedTemplate} onOpenChange={open=>{if(!open)closeEdit();}}>
+        <DialogContent className="max-w-4xl max-h-[90vh]" onEscapeKeyDown={event=>{if(saving)event.preventDefault();}} onPointerDownOutside={event=>{if(saving)event.preventDefault();}}>
           <DialogHeader><DialogTitle>Editar: {selectedTemplate?.training_name}</DialogTitle></DialogHeader>
-          <Textarea value={htmlContent} onChange={(e) => setHtmlContent(e.target.value)} rows={20} className="font-mono text-xs" />
+          {loadingHtml&&<p role="status">Carregando conteúdo HTML…</p>}{htmlError&&<div role="alert"><p>Não foi possível carregar o arquivo para editar.</p><Button onClick={()=>selectedTemplate&&void handleEdit(selectedTemplate)}>Tentar carregar o HTML novamente</Button></div>}
+          <Textarea aria-label="Conteúdo HTML da atribuição" disabled={loadingHtml||saving||htmlError} value={htmlContent} onChange={(e) => setHtmlContent(e.target.value)} rows={20} className="font-mono text-xs" />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setViewMode(null)}>Cancelar</Button>
-            <Button onClick={handleSaveEdit} disabled={saving}>
+            <Button variant="outline" disabled={saving} onClick={closeEdit}>Cancelar</Button>
+            <Button onClick={handleSaveEdit} disabled={saving||loadingHtml||htmlError||!htmlContent.trim()}>
               {saving ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Salvando...</> : <><Save className="w-4 h-4 mr-2" />Salvar</>}
             </Button>
           </DialogFooter>

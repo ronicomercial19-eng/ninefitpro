@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { OfflineWorkoutSync } from '@/components/9fit/OfflineWorkoutSync';
+import {GoogleReferralSync} from '@/components/9fit/GoogleReferralSync';
 const OfflineWorkout = lazy(() => import('@/pages/9fit/OfflineWorkout'));
 const CoreIntegrationHealth = lazy(() => import("./pages/CoreIntegrationHealth"));
 const StudentCarePage = lazy(() => import("@/pages/9fit/Acompanhamento"));
@@ -46,6 +47,7 @@ const FitCopilotPage = lazy(() => import("./pages/FitCopilotPage"));
 const WhatsAppRedirect = lazy(() => import("./pages/WhatsAppRedirect"));
 const RoadmapPage = lazy(() => import("./pages/RoadmapPage"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const Register = lazy(() => import("./pages/Register"));
 
@@ -139,6 +141,7 @@ const App = () => (
         <MissionCompleteOverlay />
         <BrowserRouter>
           <OfflineWorkoutSync />
+          <GoogleReferralSync />
           <SovereignBootstrap>
           <AppErrorBoundary><Suspense fallback={<AppBootScreen brand={false} message="Abrindo tela…" />}><Routes>
             <Route path="/9fit/treino-offline" element={<OfflineWorkout />} />
@@ -156,6 +159,7 @@ const App = () => (
             <Route path="/9fit/aulas" element={<Navigate to="/9fit/aulas-creditos" replace />} />
             <Route path="/register" element={<Auth />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/suporte" element={<Support />} />
             <Route path="/whatsapp-redirect" element={<WhatsAppRedirect />} />
             <Route path="/sales" element={<Sales />} />

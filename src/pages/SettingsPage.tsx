@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Card,
   CardContent,
@@ -30,6 +30,9 @@ export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const [loading, setLoading] = useState(false);
   const [savingNotifications, setSavingNotifications] = useState(false);
+  const [avatar,setAvatar]=useState<string|null>(null);
+  const [savingAvatar,setSavingAvatar]=useState(false);
+  const avatarInput=useRef<HTMLInputElement>(null),avatarLock=useRef(false);
   const [formData, setFormData] = useState({
     full_name: profile?.full_name || "",
     email: user?.email || "",
@@ -44,10 +47,11 @@ export default function SettingsPage() {
     if (!user?.id) return;
     supabase
       .from("profiles")
-      .select("notification_preferences")
+      .select("notification_preferences,avatar_url")
       .eq("user_id", user.id)
       .maybeSingle()
       .then(({ data, error }) => {
+        if(!error)setAvatar(data?.avatar_url||null);
         if (!error && data?.notification_preferences) {
           setNotifications({
             ...DEFAULT_NOTIFICATIONS,
@@ -56,6 +60,21 @@ export default function SettingsPage() {
         }
       });
   }, [user?.id]);
+
+  async function saveAvatar(file?:File){
+    if(!file||!user||avatarLock.current)return;
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>4*1024*1024){toast.error('Escolha uma foto JPG, PNG ou WebP de até 4 MB.');return;}
+    const owner=user.id;avatarLock.current=true;setSavingAvatar(true);
+    try{
+      const extension={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];
+      const path=`${owner}/profile.${extension}`;
+      const uploaded=await supabase.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'60'});if(uploaded.error)throw uploaded.error;
+      const url=supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl+`?v=${Date.now()}`;
+      const saved=await supabase.from('profiles').update({avatar_url:url}).eq('user_id',owner).select('user_id').single();if(saved.error)throw saved.error;
+      setAvatar(url);window.dispatchEvent(new Event('9fit:profile-updated'));toast.success('Foto do perfil salva.');
+    }catch{toast.error('Não foi possível confirmar a foto do perfil. Tente novamente.');}
+    finally{avatarLock.current=false;setSavingAvatar(false);if(avatarInput.current)avatarInput.current.value='';}
+  }
 
   const handleSaveNotifications = async () => {
     if (!user?.id) return;
@@ -176,16 +195,19 @@ export default function SettingsPage() {
             <CardContent>
               <form onSubmit={handleProfileUpdate} className="space-y-6">
                 <div className="flex items-center gap-6">
-                  <div className="w-20 h-20 bg-primary rounded-full flex items-center justify-center">
-                    <span className="text-2xl font-bold text-primary-foreground">
+                  <div className="w-20 h-20 overflow-hidden bg-primary rounded-full flex items-center justify-center">
+                    {avatar?<img src={avatar} alt="Sua foto de perfil" className="h-full w-full object-cover"/>:<span className="text-2xl font-bold text-primary-foreground">
                       {formData.full_name?.charAt(0)?.toUpperCase() || "U"}
-                    </span>
+                    </span>}
                   </div>
-                  <Button type="button" variant="outline" className="gap-2">
+                  <input ref={avatarInput} className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Selecionar foto pública do perfil" disabled={savingAvatar} onChange={event=>void saveAvatar(event.target.files?.[0])}/>
+                  <Button type="button" variant="outline" className="gap-2" disabled={savingAvatar} onClick={()=>avatarInput.current?.click()}>
                     <Camera className="w-4 h-4" />
-                    Alterar Foto
+                    {savingAvatar?'Salvando foto…':'Alterar Foto'}
                   </Button>
                 </div>
+
+                <p className="text-xs text-muted-foreground">Foto pública do perfil · JPG, PNG ou WebP, até 4 MB.</p>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
