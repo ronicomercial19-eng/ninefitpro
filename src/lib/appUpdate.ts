@@ -1,3 +1,5 @@
+import { recoveryUrl } from './chunkRecovery';
+
 export function createAppUpdateCoordinator(reload: () => void, deferred: () => void = () => {}) {
   let holds = 0;
   let pending = false;
@@ -33,6 +35,6 @@ export function createAppUpdateCoordinator(reload: () => void, deferred: () => v
 }
 
 export const appUpdate = createAppUpdateCoordinator(
-  () => window.location.reload(),
+  () => window.location.replace(recoveryUrl(window.location.href, __APP_RELEASE__)),
   () => window.dispatchEvent(new Event('9fit:update-deferred')),
 );

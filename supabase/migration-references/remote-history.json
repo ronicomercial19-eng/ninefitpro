@@ -2973,5 +2973,55 @@
     "version": "20261122100537",
     "name": "implementar_fn_materializar_annual_plan_do_catalogo",
     "sha256": "f23c98af65d329c6ae3954986e6ce0e06889d2f91ed93150ceb113a8b90eb0f9"
+  },
+  {
+    "version": "20261208184054",
+    "name": "ninepro_onboarding_and_activation_access_hardening",
+    "sha256": "9a9a422322686550121577827433867cd8b9e2b50654f815702e8c4c55db138d"
+  },
+  {
+    "version": "20261208184112",
+    "name": "ninepro_missing_foreign_key_indexes",
+    "sha256": "8ea35db4a4313b08d31fb836ed40c7ab7f6859f740941b3c9888ece64c345782"
+  },
+  {
+    "version": "20261208184155",
+    "name": "ninepro_validate_workout_identity",
+    "sha256": "6013faa805457701b1491ef36d8d10d902215f849d1ca58807dc8338499be9ce"
+  },
+  {
+    "version": "20261208184314",
+    "name": "ninepro_consolidate_activation_policies",
+    "sha256": "5547515d805e5e343d8c5b81d6adbba4e04226793b8467b437088c0f8b4650a4"
+  },
+  {
+    "version": "20261208184358",
+    "name": "ninepro_dashboard_view_respects_rls",
+    "sha256": "fa12fe5f1609a979116094ae13649a2fbaf9586b3775a79bfb60115596119d54"
+  },
+  {
+    "version": "20261208184853",
+    "name": "ninepro_daily_context_aggregate_coverage",
+    "sha256": "6c98f779ea9c018fc64baf2ae91a24fc7405cb66ed1efa6133f31240372dcabc"
+  },
+  {
+    "version": "20261208184942",
+    "name": "ninepro_authenticated_push_dispatch_contract",
+    "sha256": "bccf860b50da6c1f1ccd987d260a8e34873b7a16c00cba4e1cbc1145367e9348"
+  },
+  {
+    "version": "20261208185038",
+    "name": "ninepro_batch_prescription_and_suppress_cycle_notices",
+    "sha256": "912ea9533a837b36eedd5b1bff6b9a16b9496a177c8f95906cf00556c67d9d25"
+  },
+  {
+    "version": "20261208185225",
+    "name": "ninepro_cycle_conflict_preflight_without_serialization_retry",
+    "sha256": "6bd745399c4da829b7b88086070435946d26d3a5f3939368d1cf3d70124de384"
+  },
+  {
+    "version": "20261208232919",
+    "name": "ninepro_remaining_anonymous_function_grants",
+    "sha256": "c12303d3bb7ee1d3b5988607a0ca4b392a571dfa94b0aed5eecf960361b0e06f"
   }
 ]

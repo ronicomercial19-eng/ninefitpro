@@ -10,6 +10,7 @@ import { ProfessorPrescription } from "./ProfessorPrescription";
 import { periodizationPhases } from "@/lib/periodizationWorkout";
 import { cycleWeek, cycleDayRevision, cycleDayApproved, cycleWeekApproved, type CycleDraft } from "@/lib/cycleReview";
 import { toast } from "sonner";
+import { cyclePublishError } from '@/lib/cyclePublishError';
 
 export function ProfessorCycleBuilder({ openReviewRequest = 0 }: { openReviewRequest?: number } = {}) {
   const w = useProfessorWorkspace();
@@ -125,7 +126,13 @@ function Builder({ athleteId, name, openReviewRequest }: { athleteId: string; na
       void qc.invalidateQueries({ queryKey: ["student-training-cycles"] });
       void qc.invalidateQueries({ queryKey: ["coach-student-context"] });
       window.dispatchEvent(new Event("9fit:workout-updated"));
-    } catch (error) { if (alive.current) toast.error("Não foi possível publicar o ciclo. " + (error as Error).message); }
+    } catch (error) {
+      if (alive.current) {
+        const failure = cyclePublishError(error);
+        if (failure.conflict) { setReviewed(false); receipt.current = null; }
+        toast.error(failure.message);
+      }
+    }
     finally { writing.current = false; if (alive.current) setBusy(false); }
   }
 

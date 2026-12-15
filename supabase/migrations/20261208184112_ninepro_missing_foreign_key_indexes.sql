@@ -1,0 +1,11 @@
+SET lock_timeout='3s';
+CREATE INDEX IF NOT EXISTS ninepro_core_action_athlete_idx ON public.core_action_inbox(athlete_id);
+CREATE INDEX IF NOT EXISTS ninepro_core_action_user_idx ON public.core_action_inbox(user_id);
+CREATE INDEX IF NOT EXISTS ninepro_core_event_athlete_idx ON public.core_event_queue(athlete_id);
+CREATE INDEX IF NOT EXISTS ninepro_densificacao_nivel_idx ON public.densificacao_parametros(nivel);
+CREATE INDEX IF NOT EXISTS ninepro_prescricao_metodo_idx ON public.prescricao_metodo(metodo_codigo);
+CREATE INDEX IF NOT EXISTS ninepro_prescricao_exercise_idx ON public.prescricao_metodo(workout_exercise_id);
+CREATE INDEX IF NOT EXISTS ninepro_sp_subscription_plan_idx ON public.sp_subscriptions(plan_id);
+CREATE INDEX IF NOT EXISTS ninepro_model_delivery_assignment_idx ON public.student_model_deliveries(assignment_id);
+CREATE INDEX IF NOT EXISTS ninepro_model_delivery_athlete_idx ON public.student_model_deliveries(athlete_id);
+CREATE INDEX IF NOT EXISTS ninepro_model_delivery_template_idx ON public.student_model_deliveries(template_id);
