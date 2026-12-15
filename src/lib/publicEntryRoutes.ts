@@ -2,5 +2,5 @@ const exact = new Set(['/', '/treinar', '/auth', '/auth/callback', '/login', '/r
 
 /** A guest can view these pages; individual actions still check the account. */
 export function isPublicEntryRoute(path: string) {
-  return exact.has(path) || path.startsWith('/9fit/checkout/');
+  return path === '/reset-password' || exact.has(path) || path.startsWith('/9fit/checkout/');
 }

@@ -77,7 +77,7 @@ export const APP_KNOWLEDGE_GRAPH = {
       primaryEntities: ["NineFitMove", "GoogleMapsGPS", "RealtimeStreetGeocoder"]
     },
     {
-      path: "/9fit/diet",
+      path: "/9fit/dieta",
       name: "Nutrição & Dieta",
       description: "Diário alimentar, Scanner de Alimentos IA (visão computacional para prato e rótulo), balanço de macronutrientes (Proteína, Carboidrato, Gordura), calorias e hidratação.",
       primaryEntities: ["NutritionLogForm", "FoodScannerModal", "HydrationTracker"]
@@ -89,13 +89,13 @@ export const APP_KNOWLEDGE_GRAPH = {
       primaryEntities: ["CheckinCorporalCard", "RecoveryMission", "EmojiCalibrationQuiz"]
     },
     {
-      path: "/9fit/progress",
+      path: "/9fit/progresso",
       name: "Evolução & Biometria",
       description: "Radar de habilidades 3D, gráfico histórico de score, tendência de percentual de gordura corporal, peso e recordes pessoais.",
       primaryEntities: ["WeeklyRadar3D", "ProgressChart", "RecordesSection"]
     },
     {
-      path: "/9fit/perfil",
+      path: "/9fit/profile",
       name: "Perfil do Atleta & Conexões",
       description: "Digital ID do atleta, sincronização de wearables (Apple Watch, Garmin, Fitbit, Whoop), status do plano PRIME e configurações.",
       primaryEntities: ["PersonalIDCard", "WearableConnectBox", "PrimePassHub"]
@@ -107,19 +107,19 @@ export const APP_KNOWLEDGE_GRAPH = {
       primaryEntities: ["RonChat", "RonCalendarModal", "VoiceInterface"]
     },
     {
-      path: "/students",
+      path: "/app/alunos",
       name: "Gestão de Alunos (Área do Treinador)",
       description: "Painel para personais e coaches acompanharem a periodização e execução dos alunos.",
       primaryEntities: ["StudentsManagement", "StudentsList"]
     },
     {
-      path: "/training-adjustments",
+      path: "/app/ajustes-treino",
       name: "Smart Treino — Ajustes de Prescrição",
       description: "Central analítica com detecção preditiva de desvios, dores e recomendações automáticas de treino.",
       primaryEntities: ["TrainingAdjustmentsPage"]
     },
     {
-      path: "/ecosystem",
+      path: "/9fit/modules",
       name: "Ecossistema de Módulos 9FIT",
       description: "Acesso a Healthflix (aulas), Loja Oficial, Módulo de Eventos e 9ZAP.",
       primaryEntities: ["EcosystemGrid", "Healthflix", "Store"]

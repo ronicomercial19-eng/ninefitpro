@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Activity, ArrowRight, Dumbbell, Eye, EyeOff, Phone } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -9,6 +9,7 @@ import { AUTH_CALLBACK } from '@/lib/loginDestination';
 import { entryStorage, rememberEntry } from '@/lib/customerEntry';
 import { normalizeBrazilianPhone } from '@/lib/phone';
 import { postLoginDestination } from '@/lib/professionalReturn';
+import {prepareGoogleReferral,discardPreparedGoogleReferral} from '@/services/googleReferral';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const googleMark = (
@@ -37,6 +38,9 @@ export default function Auth() {
   const { login, register, user, logout } = useAuth();
   const userId = user?.id;
   const navigate = useNavigate();
+  const location = useLocation();
+  const [search] = useSearchParams();
+  const referralCode = /^[a-f0-9]{32}$/.test(search.get('ref') || '') ? search.get('ref')! : undefined;
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -82,7 +86,7 @@ export default function Auth() {
     if (!normalizedPhone) { setFormError('Informe um WhatsApp válido com DDD para concluir o cadastro.'); return; }
     setLoading(true);
     try {
-      const { error, needsEmailConfirmation } = await register(email, password, name, normalizedPhone);
+      const { error, needsEmailConfirmation } = await register(email, password, name, normalizedPhone, referralCode);
       if (error) setFormError(error);
       else if (needsEmailConfirmation) toast.success('Confirme seu e-mail para acessar a 9FIT PRO.');
       else navigate(AUTH_CALLBACK, { replace: true });
@@ -91,12 +95,16 @@ export default function Auth() {
   };
 
   const handleGoogleLogin = async () => {
+    if(loading)return;
+    setLoading(true);setFormError('');
     try {
+      if(referralCode)await prepareGoogleReferral(referralCode);
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google', options: { redirectTo: `${window.location.origin}${AUTH_CALLBACK}` },
       });
       if (error) throw error;
-    } catch (error: any) { toast.error(error.message || 'Erro ao conectar com Google'); }
+    } catch (error: any) { if(referralCode)discardPreparedGoogleReferral();setFormError(error.message||'Erro ao conectar com Google');toast.error(error.message || 'Erro ao conectar com Google'); }
+    finally{setLoading(false);}
   };
 
   return (
@@ -163,7 +171,8 @@ export default function Auth() {
                   <button type="button" onClick={() => void logout()} className="min-h-11 rounded-xl border border-white/20 px-4 text-sm text-white">Sair da conta</button>
                 </div>}
               </div>
-            ) : <Tabs defaultValue="login" onValueChange={() => setFormError('')} className="w-full">
+            ) : <Tabs defaultValue={location.pathname === '/register' || referralCode ? 'register' : 'login'} onValueChange={() => setFormError('')} className="w-full">
+              {referralCode&&<p role="status" className="mb-4 rounded-xl border border-primary/30 bg-primary/10 p-3 text-sm">Você recebeu um convite 9FIT. Crie sua conta e confirme o cadastro para registrar o benefício do seu amigo.</p>}
               <TabsList className="mb-7 grid h-12 w-full grid-cols-2 rounded-xl border border-white/10 bg-[#1b1b1b] p-1">
                 <TabsTrigger value="login" id="tab-login" className="h-10 rounded-lg text-sm font-semibold text-zinc-400 data-[state=active]:bg-[#f4773e] data-[state=active]:text-[#16100d]">Entrar</TabsTrigger>
                 <TabsTrigger value="register" id="tab-register" className="h-10 rounded-lg text-sm font-semibold text-zinc-400 data-[state=active]:bg-[#f4773e] data-[state=active]:text-[#16100d]">Criar conta</TabsTrigger>
@@ -193,7 +202,7 @@ export default function Auth() {
                   {formError && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">{formError}</p>}
                 </form>
                 <div className="my-5 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500"><span className="h-px flex-1 bg-white/10" />ou cadastre com<span className="h-px flex-1 bg-white/10" /></div>
-                <button type="button" id="google-register-btn" onClick={handleGoogleLogin} className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-[#1b1b1b] text-sm font-semibold text-white transition hover:border-white/35 hover:bg-[#242424]">{googleMark} Cadastrar com Google</button>
+                <button type="button" id="google-register-btn" disabled={loading} onClick={handleGoogleLogin} className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-[#1b1b1b] text-sm font-semibold text-white transition hover:border-white/35 hover:bg-[#242424]">{googleMark} {loading?'Conectando…':'Cadastrar com Google'}</button>
                 <p className="mt-4 text-center text-xs text-zinc-500">Ao criar sua conta, você concorda com os termos de uso do 9FIT PRO.</p>
               </TabsContent>
             </Tabs>}

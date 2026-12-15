@@ -5,15 +5,15 @@ import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 
 const tools = [
   {
-    label: "Video AI Engineer",
+    label: "TAVE · Video AI Engineer",
     description: "Abra a ferramenta de produção de vídeo do ecossistema Nine.",
-    endpoint: import.meta.env.VITE_NINE_VIDEO_AI_URL,
+    endpoint: import.meta.env.VITE_NINE_VIDEO_AI_URL || 'https://nientave.lovable.app',
     icon: Video,
   },
   {
     label: "HTML PDF",
     description: "Abra o portal para preparar documentos em PDF.",
-    endpoint: import.meta.env.VITE_NINE_HTML_PDF_URL,
+    endpoint: import.meta.env.VITE_NINE_HTML_PDF_URL || 'https://html-to-pdf-portal.lovable.app',
     icon: FileText,
   },
 ];

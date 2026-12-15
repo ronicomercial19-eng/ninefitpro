@@ -176,10 +176,12 @@ export function StudentDetailedView({
 
   const handleResetPassword = async () => {
     if (resettingPassword) return;
-    navigate("/forgot-password");
-    toast.info(
-      "A recuperação deve ser solicitada pelo aluno com seu e-mail. A senha atual foi preservada.",
-    );
+    setResettingPassword(true);
+    try{
+      const link=new URL('/forgot-password',window.location.origin);if(currentStudent.email)link.searchParams.set('email',currentStudent.email);
+      await navigator.clipboard.writeText(link.href);toast.success('Link de recuperação copiado para compartilhar com o aluno.');
+    }catch{toast.error('Não foi possível copiar. Oriente o aluno a usar Esqueceu a senha? na tela de login.');}
+    finally{setResettingPassword(false);}
   };
 
   // Generate cryptographically secure temporary password (12 chars, mixed alphanumeric)
@@ -481,7 +483,7 @@ Bons treinos! 🎯`;
                       onClick={handleResetPassword}
                       disabled={resettingPassword}
                     >
-                      Abrir orientação de recuperação
+                      {resettingPassword?'Copiando…':'Copiar link de recuperação'}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>

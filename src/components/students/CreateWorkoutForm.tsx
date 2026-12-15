@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -41,6 +41,8 @@ interface CreateWorkoutFormProps {
   studentName: string;
   onSuccess: () => void;
   onCancel: () => void;
+  onBusyChange?: (busy:boolean)=>void;
+  initialAssignment?: {id:string;training_name:string;training_description?:string;training_data:Record<string,any>;updated_at?:string|null};
 }
 
 const WEEKDAYS = [
@@ -53,21 +55,24 @@ const WEEKDAYS = [
   { key: "domingo", label: "Dom" },
 ];
 
-export function CreateWorkoutForm({ studentId, studentName, onSuccess, onCancel }: CreateWorkoutFormProps) {
+export function CreateWorkoutForm({ studentId, studentName, onSuccess, onCancel, initialAssignment, onBusyChange }: CreateWorkoutFormProps) {
+  const initialData=initialAssignment?.training_data;
+  const saveLock=useRef(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [saving, setSaving] = useState(false);
+  useEffect(()=>{onBusyChange?.(saving);return()=>onBusyChange?.(false);},[saving,onBusyChange]);
 
   // Step 1: Metadata
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [selectedDays, setSelectedDays] = useState<string[]>([]);
-  const [duration, setDuration] = useState(45);
+  const [name, setName] = useState(initialAssignment?.training_name||'');
+  const [description, setDescription] = useState(initialAssignment?.training_description||'');
+  const [selectedDays, setSelectedDays] = useState<string[]>(Array.isArray(initialData?.training_days)?initialData.training_days:[]);
+  const [duration, setDuration] = useState(initialData?.estimated_duration||45);
 
   // Protocol block
-  const [protocolObjective, setProtocolObjective] = useState("hipertrofia");
-  const [protocolMethod, setProtocolMethod] = useState("linear");
-  const [protocolObservations, setProtocolObservations] = useState("");
-  const [weeklyFrequency, setWeeklyFrequency] = useState(4);
+  const [protocolObjective, setProtocolObjective] = useState(initialData?.protocol?.objective||'hipertrofia');
+  const [protocolMethod, setProtocolMethod] = useState(initialData?.protocol?.method||'linear');
+  const [protocolObservations, setProtocolObservations] = useState(initialData?.protocol?.observations||'');
+  const [weeklyFrequency, setWeeklyFrequency] = useState(initialData?.protocol?.weekly_frequency||4);
 
   // Step 2: Exercise selection
   const [exercises, setExercises] = useState<Exercise[]>([]);
@@ -78,7 +83,7 @@ export function CreateWorkoutForm({ studentId, studentName, onSuccess, onCancel 
   const [previewVideoId, setPreviewVideoId] = useState<string | null>(null);
 
   // Step 3: Prescription
-  const [prescribed, setPrescribed] = useState<PrescribedExercise[]>([]);
+  const [prescribed, setPrescribed] = useState<PrescribedExercise[]>(Array.isArray(initialData?.exercises)?initialData.exercises.map(row=>({...row,name:row.name||row.exercise_name||'',sets:row.sets??3,reps:String(row.reps??row.reps_range??''),rest_seconds:row.rest_seconds??60,tempo:row.tempo||'',notes:row.notes||'',training_day:row.training_day||'segunda'})):[]);
 
   useEffect(() => {
     fetchExercises();
@@ -139,22 +144,29 @@ export function CreateWorkoutForm({ studentId, studentName, onSuccess, onCancel 
   };
 
   const handleSave = async () => {
+    if(saveLock.current)return;
     if (!name.trim()) { toast.error("Nome do treino é obrigatório"); return; }
     if (prescribed.length === 0) { toast.error("Adicione pelo menos 1 exercício"); return; }
+    if(prescribed.some(row=>!row.name.trim()||!Number.isInteger(Number(row.sets))||Number(row.sets)<1||Number(row.sets)>100||!String(row.reps).trim()||!Number.isFinite(Number(row.rest_seconds))||Number(row.rest_seconds)<0)){toast.error('Revise os exercícios, as séries, as repetições e os descansos.');return;}
 
+    saveLock.current=true;
     setSaving(true);
     try {
       const { data: session } = await supabase.auth.getSession();
       const coachId = session.session?.user?.id;
+      if(!coachId)throw Error('Entre novamente para salvar o treino.');
 
       const trainingData = {
+        ...initialData,
         protocol: {
+          ...initialData?.protocol,
           objective: protocolObjective,
           method: protocolMethod,
           observations: protocolObservations,
           weekly_frequency: weeklyFrequency,
         },
         exercises: prescribed.map((p, idx) => ({
+          ...p,
           order: idx + 1,
           exercise_id: p.exercise_id,
           name: p.name,
@@ -168,16 +180,22 @@ export function CreateWorkoutForm({ studentId, studentName, onSuccess, onCancel 
           tempo: p.tempo,
           notes: p.notes,
           training_day: p.training_day || selectedDays[0] || "segunda",
-          override_locked: false,
+          override_locked: (p as PrescribedExercise & {override_locked?:boolean}).override_locked??false,
         })),
         training_days: selectedDays,
         estimated_duration: duration,
         exercise_count: prescribed.length,
       };
 
-      const { error } = await supabase.from("student_training_assignments").insert({
+      let error: {message:string}|null=null;
+      if(initialAssignment){
+        let query=supabase.from('student_training_assignments').update({training_name:name.trim(),training_description:description.trim()||null,training_data:trainingData,updated_at:new Date().toISOString()}).eq('id',initialAssignment.id).eq('student_id',studentId);
+        query=initialAssignment.updated_at?query.eq('updated_at',initialAssignment.updated_at):query.is('updated_at',null);
+        const result=await query.select('id').single();error=result.error;
+      }else{
+      const result = await supabase.from("student_training_assignments").insert({
         student_id: studentId,
-        created_by: coachId || "",
+        created_by: coachId,
         training_name: name.trim(),
         training_description: description.trim() || null,
         training_type: "structured",
@@ -185,10 +203,13 @@ export function CreateWorkoutForm({ studentId, studentName, onSuccess, onCancel 
         start_date: new Date().toISOString().split("T")[0],
         is_active: true,
       });
+      error=result.error;
+      }
 
       if (error) throw error;
-      toast.success("Treino criado com sucesso!");
-      mirrorEvent("workout_assigned", {
+      toast.success(initialAssignment?'Treino atualizado com sucesso!':'Treino criado com sucesso!');
+      window.dispatchEvent(new Event('9fit:workout-updated'));
+      if(!initialAssignment)void mirrorEvent("workout_assigned", {
         athlete_id: studentId,
         training_type: "structured",
         exercise_count: prescribed.length,
@@ -199,6 +220,7 @@ export function CreateWorkoutForm({ studentId, studentName, onSuccess, onCancel 
       const message = err instanceof Error ? err.message : "";
       toast.error("Erro ao salvar treino: " + message);
     } finally {
+      saveLock.current=false;
       setSaving(false);
     }
   };
@@ -211,7 +233,7 @@ export function CreateWorkoutForm({ studentId, studentName, onSuccess, onCancel 
           <ArrowLeft className="w-4 h-4" />
         </Button>
         <div>
-          <h2 className="text-lg font-bold">Criar Treino Estruturado</h2>
+          <h2 className="text-lg font-bold">{initialAssignment?'Editar treino atribuído':'Criar Treino Estruturado'}</h2>
           <p className="text-sm text-muted-foreground">Para: {studentName}</p>
         </div>
       </div>

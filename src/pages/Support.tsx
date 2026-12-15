@@ -1,278 +1,31 @@
-import { NavigationFitEvolution } from '@/components/shared/NavigationFitEvolution';
-import { Helmet } from 'react-helmet-async';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
-  MessageCircle, 
-  Mail, 
-  Phone, 
-  HelpCircle, 
-  Book, 
-  Video,
-  Send
-} from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
+import {NavigationFitEvolution} from '@/components/shared/NavigationFitEvolution';
+import {Helmet} from 'react-helmet-async';
+import {Link} from 'react-router-dom';
+import {Mail,LifeBuoy} from 'lucide-react';
+import {useAuth} from '@/contexts/AuthContext';
+import {AppSupport} from '@/components/9fit/AppSupport';
+import {SUPPORT_EMAIL} from '@/config/commercialOffer';
 
-export default function Support() {
-  const { toast } = useToast();
-  const [loading, setLoading] = useState(false);
-
-  const handleSubmitTicket = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    
-    try {
-      // Simulate ticket submission
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      toast({
-        title: "Ticket criado!",
-        description: "Nossa equipe responderá em breve.",
-      });
-    } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível enviar o ticket.",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const faqs = [
-    {
-      question: "Como criar um novo plano de treino?",
-      answer: "Acesse o menu 'Treinos' e clique em 'Novo Plano'. Preencha as informações do aluno e selecione os exercícios desejados."
-    },
-    {
-      question: "Como gerenciar meus alunos?",
-      answer: "No menu 'Alunos' você pode adicionar, editar e visualizar todos os seus alunos. Use os filtros para encontrar rapidamente."
-    },
-    {
-      question: "Como funciona a biblioteca de exercícios?",
-      answer: "A biblioteca contém centenas de exercícios com vídeos e instruções. Você pode filtrar por grupo muscular e adicionar aos treinos."
-    },
-    {
-      question: "Posso personalizar os exercícios?",
-      answer: "Sim! Você pode adicionar seus próprios exercícios com vídeos e instruções personalizadas."
-    }
-  ];
-
-  return (
-    <div className="min-h-screen bg-[#F8FAFB]">
-      <Helmet>
-        <title>Central de Ajuda — 9FIT PRO</title>
-        <meta name="description" content="Tire dúvidas sobre treinos, alunos, biblioteca de exercícios e personalização na 9FIT PRO." />
-        <link rel="canonical" href="https://ninefitpro.lovable.app/suporte" />
-        <meta property="og:title" content="Central de Ajuda — 9FIT PRO" />
-        <meta property="og:description" content="FAQ e canais de suporte para personal trainers usando a 9FIT PRO." />
-        <meta property="og:url" content="https://ninefitpro.lovable.app/suporte" />
-        <script type="application/ld+json">{JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          "mainEntity": faqs.map(f => ({
-            "@type": "Question",
-            "name": f.question,
-            "acceptedAnswer": { "@type": "Answer", "text": f.answer }
-          }))
-        })}</script>
-      </Helmet>
-      <NavigationFitEvolution />
-      
-      <div className="container mx-auto px-6 py-8">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-[#282E3A] mb-2">Central de Ajuda</h1>
-          <p className="text-[#666666]">Estamos aqui para ajudar você a ter a melhor experiência</p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          {/* Contact Cards */}
-          <Card className="shadow-card hover:shadow-lg transition-shadow cursor-pointer">
-            <CardContent className="pt-6">
-              <div className="flex flex-col items-center text-center space-y-3">
-                <div className="w-16 h-16 bg-gradient-to-r from-[#FF8426] to-[#F04E23] rounded-full flex items-center justify-center">
-                  <MessageCircle className="w-8 h-8 text-white" />
-                </div>
-                <h3 className="text-lg font-bold text-[#282E3A]">Chat ao Vivo</h3>
-                <p className="text-sm text-[#666666]">Fale conosco em tempo real</p>
-                <Button className="btn-9fit w-full">
-                  Iniciar Chat
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="shadow-card hover:shadow-lg transition-shadow cursor-pointer">
-            <CardContent className="pt-6">
-              <div className="flex flex-col items-center text-center space-y-3">
-                <div className="w-16 h-16 bg-gradient-to-r from-[#FF8426] to-[#F04E23] rounded-full flex items-center justify-center">
-                  <Mail className="w-8 h-8 text-white" />
-                </div>
-                <h3 className="text-lg font-bold text-[#282E3A]">Email</h3>
-                <p className="text-sm text-[#666666]">suporte@9fit.com.br</p>
-                <Button variant="outline" className="w-full">
-                  Enviar Email
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="shadow-card hover:shadow-lg transition-shadow cursor-pointer">
-            <CardContent className="pt-6">
-              <div className="flex flex-col items-center text-center space-y-3">
-                <div className="w-16 h-16 bg-gradient-to-r from-[#FF8426] to-[#F04E23] rounded-full flex items-center justify-center">
-                  <Phone className="w-8 h-8 text-white" />
-                </div>
-                <h3 className="text-lg font-bold text-[#282E3A]">Telefone</h3>
-                <p className="text-sm text-[#666666]">(11) 3000-0000</p>
-                <Button variant="outline" className="w-full">
-                  Ligar Agora
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Main Content */}
-        <Card className="shadow-card">
-          <CardContent className="p-6">
-            <Tabs defaultValue="faq" className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="faq" className="flex items-center gap-2">
-                  <HelpCircle className="w-4 h-4" />
-                  FAQ
-                </TabsTrigger>
-                <TabsTrigger value="guides" className="flex items-center gap-2">
-                  <Book className="w-4 h-4" />
-                  Guias
-                </TabsTrigger>
-                <TabsTrigger value="ticket" className="flex items-center gap-2">
-                  <Send className="w-4 h-4" />
-                  Abrir Ticket
-                </TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="faq" className="space-y-4 mt-6">
-                <h2 className="text-2xl font-bold text-[#282E3A] mb-4">Perguntas Frequentes</h2>
-                <div className="space-y-4">
-                  {faqs.map((faq, index) => (
-                    <Card key={index} className="border-l-4 border-l-[#FF8426]">
-                      <CardHeader>
-                        <CardTitle className="text-lg text-[#282E3A]">{faq.question}</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-[#666666]">{faq.answer}</p>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </TabsContent>
-
-              <TabsContent value="guides" className="space-y-4 mt-6">
-                <h2 className="text-2xl font-bold text-[#282E3A] mb-4">Guias e Tutoriais</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Card className="shadow-card hover:shadow-lg transition-shadow cursor-pointer">
-                    <CardContent className="pt-6">
-                      <div className="flex items-start space-x-4">
-                        <div className="w-12 h-12 bg-[#FF8426]/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <Video className="w-6 h-6 text-[#FF8426]" />
-                        </div>
-                        <div>
-                          <h3 className="font-bold text-[#282E3A] mb-2">Primeiros Passos</h3>
-                          <p className="text-sm text-[#666666]">Aprenda a configurar sua conta e começar a usar a plataforma</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="shadow-card hover:shadow-lg transition-shadow cursor-pointer">
-                    <CardContent className="pt-6">
-                      <div className="flex items-start space-x-4">
-                        <div className="w-12 h-12 bg-[#FF8426]/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <Video className="w-6 h-6 text-[#FF8426]" />
-                        </div>
-                        <div>
-                          <h3 className="font-bold text-[#282E3A] mb-2">Criando Planos de Treino</h3>
-                          <p className="text-sm text-[#666666]">Tutorial completo sobre como criar treinos personalizados</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="shadow-card hover:shadow-lg transition-shadow cursor-pointer">
-                    <CardContent className="pt-6">
-                      <div className="flex items-start space-x-4">
-                        <div className="w-12 h-12 bg-[#FF8426]/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <Video className="w-6 h-6 text-[#FF8426]" />
-                        </div>
-                        <div>
-                          <h3 className="font-bold text-[#282E3A] mb-2">Gerenciamento de Alunos</h3>
-                          <p className="text-sm text-[#666666]">Como adicionar e gerenciar seus alunos eficientemente</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="shadow-card hover:shadow-lg transition-shadow cursor-pointer">
-                    <CardContent className="pt-6">
-                      <div className="flex items-start space-x-4">
-                        <div className="w-12 h-12 bg-[#FF8426]/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <Video className="w-6 h-6 text-[#FF8426]" />
-                        </div>
-                        <div>
-                          <h3 className="font-bold text-[#282E3A] mb-2">Biblioteca de Exercícios</h3>
-                          <p className="text-sm text-[#666666]">Explore e utilize nossa vasta biblioteca de exercícios</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              </TabsContent>
-
-              <TabsContent value="ticket" className="space-y-4 mt-6">
-                <h2 className="text-2xl font-bold text-[#282E3A] mb-4">Abrir Ticket de Suporte</h2>
-                <form onSubmit={handleSubmitTicket} className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="name">Nome</Label>
-                      <Input id="name" placeholder="Seu nome completo" required />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="email">Email</Label>
-                      <Input id="email" type="email" placeholder="seu@email.com" required />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="subject">Assunto</Label>
-                    <Input id="subject" placeholder="Descreva brevemente o problema" required />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="message">Mensagem</Label>
-                    <Textarea 
-                      id="message" 
-                      placeholder="Descreva detalhadamente seu problema ou dúvida"
-                      rows={6}
-                      required
-                    />
-                  </div>
-
-                  <Button type="submit" className="btn-9fit" disabled={loading}>
-                    <Send className="w-4 h-4 mr-2" />
-                    {loading ? 'Enviando...' : 'Enviar Ticket'}
-                  </Button>
-                </form>
-              </TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-  );
+const faqs=[
+ ['Como atribuir um treino?','No Nine Core, abra Alunos, selecione a ficha e entre em Treino. Use Criar treino, Atribuir treino ou Atribuir treino por periodização quando houver um plano ativo. Revise os dias e autorize a publicação.'],
+ ['Onde o aluno encontra a sessão?','No Nine Pro, abra Treino. Confira a prescrição disponível e inicie a sessão guiada. Protocolos sem exercícios confirmados ficam disponíveis para consulta.'],
+ ['Como recuperar minha senha?','Use Esqueceu a senha? na tela de login. Abra o link recebido por e-mail e salve a nova senha. Se o link expirar, solicite outro.'],
+ ['Como falar com a equipe?','Quem já tem conta pode enviar uma solicitação pelo formulário abaixo. Se não conseguir entrar, use o e-mail de suporte. O envio pelo app só é confirmado quando o servidor registra a solicitação.'],
+] as const;
+export default function Support(){
+ const {user}=useAuth();
+ return <div className="min-h-screen bg-background text-foreground">
+  <Helmet><title>Central de Ajuda — 9FIT PRO</title><meta name="description" content="Ajuda para acessar sua conta, treinar e acompanhar seus alunos no Nine Pro e Nine Core."/></Helmet>
+  <NavigationFitEvolution/>
+  <main className="container mx-auto max-w-4xl space-y-6 px-4 py-8">
+   <header><p className="text-xs font-semibold uppercase tracking-widest text-primary">NINE PRO · NINE CORE</p><h1 className="mt-2 text-3xl font-bold">Central de ajuda</h1><p className="mt-2 text-muted-foreground">Escolha um canal real de atendimento ou consulte as orientações.</p></header>
+   <div className="grid gap-4 sm:grid-cols-2">
+    <section className="space-y-3 rounded-2xl border bg-card p-5"><Mail className="text-primary" aria-hidden="true"/><h2 className="font-semibold">Suporte por e-mail</h2><p className="text-sm text-muted-foreground">Use também se não conseguir entrar na conta.</p><a className="inline-flex min-h-11 items-center text-primary underline" href={`mailto:${SUPPORT_EMAIL}`}>Enviar e-mail para {SUPPORT_EMAIL}</a></section>
+    <section className="space-y-3 rounded-2xl border bg-card p-5"><LifeBuoy className="text-primary" aria-hidden="true"/><h2 className="font-semibold">Solicitação pelo app</h2><p className="text-sm text-muted-foreground">Acompanhe a confirmação do registro e receba o retorno por e-mail.</p>{user?<a className="inline-flex min-h-11 items-center text-primary underline" href="#suporte">Abrir formulário de suporte</a>:<Link className="inline-flex min-h-11 items-center text-primary underline" to="/auth">Entrar para enviar pelo app</Link>}</section>
+   </div>
+   <section className="space-y-3"><h2 className="text-xl font-semibold">Perguntas frequentes</h2>{faqs.map(([question,answer])=><details key={question} className="rounded-xl border bg-card p-4"><summary className="cursor-pointer font-medium">{question}</summary><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{answer}</p></details>)}</section>
+   <nav aria-label="Ajuda de acesso" className="flex flex-wrap gap-4 text-sm"><Link className="min-h-11 py-3 text-primary underline" to="/forgot-password">Recuperar minha senha</Link><Link className="min-h-11 py-3 text-primary underline" to="/auth">Entrar na minha conta</Link></nav>
+   {user&&<AppSupport/>}
+  </main>
+ </div>;
 }

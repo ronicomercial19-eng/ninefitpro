@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { ClipboardList, Plus, Heart, Target, Settings } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import {StudentRecordDetails} from '../StudentRecordDetails';
 
 interface Anamnesis {
   id: string;
@@ -22,6 +23,7 @@ interface StudentAnamnesisProps {
 export function StudentAnamnesis({ studentId }: StudentAnamnesisProps) {
   const [anamneses, setAnamneses] = useState<Anamnesis[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedRecord,setSelectedRecord]=useState<Anamnesis|null>(null);
   const [form,setForm]=useState<{id?:string;category:string;title:string;questions:{question:string;answer:string}[]}|null>(null);
   const [saving,setSaving]=useState(false);const writing=useRef(false);
   async function saveAnswers(){
@@ -37,6 +39,7 @@ export function StudentAnamnesis({ studentId }: StudentAnamnesisProps) {
   }
 
   useEffect(() => {
+    setSelectedRecord(null);
     fetchAnamneses();
   }, [studentId]);
 
@@ -217,6 +220,7 @@ export function StudentAnamnesis({ studentId }: StudentAnamnesisProps) {
         </div>
       </div>
 
+      <StudentRecordDetails title={selectedRecord?.title||'Detalhes da anamnese'} record={selectedRecord} onClose={()=>setSelectedRecord(null)}/>
       {/* Anamneses Preenchidas */}
       {anamneses.length > 0 && (
         <Card>
@@ -250,7 +254,7 @@ export function StudentAnamnesis({ studentId }: StudentAnamnesisProps) {
                       <Badge className={categoryInfo.color}>
                         {categoryInfo.name}
                       </Badge>
-                      <Button size="sm" variant="outline">
+                      <Button size="sm" variant="outline" aria-label={`Ver detalhes de ${anamnesis.title}`} onClick={()=>setSelectedRecord(anamnesis)}>
                         Ver Detalhes
                       </Button>
                     </div>
