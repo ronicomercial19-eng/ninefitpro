@@ -1,12 +1,17 @@
-import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ApiConnectorCard } from "@/components/admin/ApiConnectorCard";
 import { Button } from "@/components/ui/button";
+import { type HealthVideo } from "@/services/healthFlixCatalog";
+import { readProfessorHealthFlixSources } from "@/services/professorHealthFlixCatalog";
 import {
-  loadHealthFlixCatalog,
-  type HealthVideo,
-} from "@/services/healthFlixCatalog";
+  PROFESSOR_HEALTHFLIX_UNREAD,
+  professorHealthFlixAfterRead,
+  professorHealthFlixEmptyCopy,
+  professorHealthFlixStatus,
+  type ProfessorHealthFlixRead,
+  type ProfessorHealthFlixSnapshot,
+} from "@/lib/professorHealthFlixRead";
 import { toast } from "sonner";
 import { LibraryAssignDialog } from "@/components/students/LibraryAssignDialog";
 function securePreviewUrl(value: string | null | undefined) {
@@ -20,13 +25,36 @@ function securePreviewUrl(value: string | null | undefined) {
 }
 export default function HealthFlixAdminPage() {
   const [assigning, setAssigning] = useState<HealthVideo | null>(null);
-  const qc = useQueryClient(),
-    [busy, setBusy] = useState(false),
-    [editing, setEditing] = useState<any>(null);
-  const q = useQuery({
-    queryKey: ["healthflix-catalog"],
-    queryFn: loadHealthFlixCatalog,
-  });
+  const confirmedRef = useRef<ProfessorHealthFlixSnapshot | null>(null);
+  const [read, setRead] = useState<ProfessorHealthFlixRead>(PROFESSOR_HEALTHFLIX_UNREAD);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState<any>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const attempt = await readProfessorHealthFlixSources();
+      const next = professorHealthFlixAfterRead(confirmedRef.current, attempt);
+      confirmedRef.current = next.confirmed;
+      setRead(next);
+    } catch {
+      const next = professorHealthFlixAfterRead(confirmedRef.current, {
+        externalFailed: true,
+        localFailed: true,
+        remoteItems: [],
+        localRows: [],
+      });
+      confirmedRef.current = next.confirmed;
+      setRead(next);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
   async function save(hidden = false, video?: HealthVideo) {
     if (busy) return;
     setBusy(true);
@@ -69,7 +97,7 @@ export default function HealthFlixAdminPage() {
         .single();
       if (error || !data) throw error || new Error("Gravação não confirmada.");
       setEditing(null);
-      await qc.invalidateQueries({ queryKey: ["healthflix-catalog"] });
+      await load();
       toast.success(
         hidden
           ? "Conteúdo ocultado do catálogo FitPro."
@@ -101,8 +129,8 @@ export default function HealthFlixAdminPage() {
       />
       <div className="flex gap-2">
         <Button
-          disabled={busy || q.isFetching}
-          onClick={() => void q.refetch()}
+          disabled={busy || loading}
+          onClick={() => void load()}
         >
           Atualizar catálogo
         </Button>
@@ -153,28 +181,31 @@ export default function HealthFlixAdminPage() {
           </Button>
         </section>
       )}
-      {q.isError ? (
+      {read.unread && !loading && (
         <p role="alert">
-          {(q.error as Error).message}{" "}
-          <Button onClick={() => void q.refetch()}>Tentar novamente</Button>
+          Não foi possível consultar o catálogo HealthFlix. Isso não significa que não há vídeos.{" "}
+          <Button onClick={() => void load()}>Tentar novamente</Button>
         </p>
-      ) : q.isLoading ? (
-        <p>Carregando…</p>
-      ) : (
-        <>
-          <p role="status">
-            {q.data?.externalAvailable
-              ? `${q.data.items.length} conteúdos disponíveis · ${q.data.hiddenItems.length} ocultos`
-              : `Catálogo externo indisponível · ${q.data?.items.length ?? 0} conteúdos locais disponíveis`}
-          </p>
-          {q.data && !q.data.externalAvailable && (
-            <Button variant="outline" disabled={q.isFetching} onClick={() => void q.refetch()}>
-              Tentar reconectar catálogo
-            </Button>
-          )}
-          {q.data?.items.length === 0 && <p className="text-sm text-muted-foreground">Nenhum vídeo disponível no catálogo.</p>}
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {q.data?.items.map((v) => (
+      )}
+      {read.stale && (
+        <p role="alert">
+          Não foi possível atualizar. A última leitura confirmada continua na tela.{" "}
+          <Button variant="outline" disabled={loading} onClick={() => void load()}>
+            Tentar novamente
+          </Button>
+        </p>
+      )}
+      <p role="status">{professorHealthFlixStatus(read, loading)}</p>
+      {read.snapshot && !read.snapshot.externalAvailable && (
+        <Button variant="outline" disabled={loading} onClick={() => void load()}>
+          Tentar reconectar catálogo
+        </Button>
+      )}
+      {professorHealthFlixEmptyCopy(read) && (
+        <p className="text-sm text-muted-foreground">{professorHealthFlixEmptyCopy(read)}</p>
+      )}
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {(read.snapshot?.items ?? []).map((v) => (
               <article
                 key={v.external_id}
                 className="rounded-md border bg-card p-4 space-y-3"
@@ -213,11 +244,11 @@ export default function HealthFlixAdminPage() {
                 </Button>
               </article>
             ))}
-          </div>
-          {!!q.data?.hiddenItems.length && (
-            <section className="space-y-3 rounded border p-4">
-              <h2 className="font-semibold">Ocultados no FitPro</h2>
-              {q.data.hiddenItems.map((v) => (
+      </div>
+      {!!read.snapshot?.hiddenItems.length && (
+        <section className="space-y-3 rounded border p-4">
+          <h2 className="font-semibold">Ocultados no FitPro</h2>
+          {read.snapshot.hiddenItems.map((v) => (
                 <div
                   key={v.external_id}
                   className="flex flex-wrap items-center gap-2"
@@ -242,8 +273,6 @@ export default function HealthFlixAdminPage() {
                 </div>
               ))}
             </section>
-          )}
-        </>
       )}
     </div>
   );

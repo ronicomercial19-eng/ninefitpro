@@ -1,7 +1,7 @@
 # Handoff final — NineFitPro
 
 A main contém os blocos 1–6 executados.
-Última correção de consistência: Nexus do professor, 14/12/2026. A Fase 1 está em [HANDOFF_FASE1_HUB.md](HANDOFF_FASE1_HUB.md). A Fase 2 permanece em [HANDOFF_FASE2_TRAIN.md](HANDOFF_FASE2_TRAIN.md). A Fase 3 está em [HANDOFF_FASE3_INICIO.md](HANDOFF_FASE3_INICIO.md). A Fase 4 está em [HANDOFF_FASE4_PERFIL.md](HANDOFF_FASE4_PERFIL.md). A Fase 5 está em [HANDOFF_FASE5_RON.md](HANDOFF_FASE5_RON.md). A Fase 6 está em [HANDOFF_FASE6_ECOSSISTEMA.md](HANDOFF_FASE6_ECOSSISTEMA.md). A Fase 7 começou em [HANDOFF_FASE7_PROFESSOR.md](HANDOFF_FASE7_PROFESSOR.md) e ainda não fecha o painel.
+Última correção de consistência: HealthFlix do professor, 15/12/2026. A Fase 1 está em [HANDOFF_FASE1_HUB.md](HANDOFF_FASE1_HUB.md). A Fase 2 permanece em [HANDOFF_FASE2_TRAIN.md](HANDOFF_FASE2_TRAIN.md). A Fase 3 está em [HANDOFF_FASE3_INICIO.md](HANDOFF_FASE3_INICIO.md). A Fase 4 está em [HANDOFF_FASE4_PERFIL.md](HANDOFF_FASE4_PERFIL.md). A Fase 5 está em [HANDOFF_FASE5_RON.md](HANDOFF_FASE5_RON.md). A Fase 6 está em [HANDOFF_FASE6_ECOSSISTEMA.md](HANDOFF_FASE6_ECOSSISTEMA.md). A Fase 7 está em [HANDOFF_FASE7_PROFESSOR.md](HANDOFF_FASE7_PROFESSOR.md): Nexus e HealthFlix do professor já separam falha de leitura de catálogo vazio. O restante do painel ainda não fecha.
 
 ## Publicação Lovable
 1. Sincronizar a branch main.
@@ -23,6 +23,7 @@ A main contém os blocos 1–6 executados.
 16. No console do Hub, sessões da semana, peso, sequência e engajamento seguem o snapshot. SYNC já lido não pode fazer a semana dizer "Semana não confirmada" nem o peso dizer "Não confirmado" enquanto o snapshot ainda está em leitura. Snapshot já confirmado, inclusive zero, não some se a atualização falha.
 17. No radar "Cobertura dos registros", antes do snapshot, o texto não pode pedir para registrar treino, alimentação, sono, mobilidade e hidratação. Falha sem leitura anterior diz "Cobertura da semana não confirmada". Com snapshot, o gráfico permanece. Eixo sem valor não vira 0.
 18. No resumo semanal do Hub, falha ao contar treinos, recordes ou scores não pode abrir um card como se a semana estivesse vazia ou incompleta com zero. Também não pode gravar `9fit_weekly_recap_shown` nessa falha. Score nulo não entra na média como 0.
+19. Em `/app/healthflix`, antes da leitura, não pode aparecer "Nenhum vídeo" nem "0 conteúdos locais". API fora não é catálogo vazio. Publicação local confirmada continua editável e o texto diz que ela não substitui a HealthFlix para o aluno. Lista já confirmada não some se a atualização falha.
 
 ## O que entrou em 11/12/2026 no Hub
 - `weeklyRecapFromReads` separa falha, semana vazia confirmada e card pronto.
@@ -61,7 +62,7 @@ A main contém os blocos 1–6 executados.
 - `coverageReadState` mantém o ritmo de 7 dias já lido durante um refresh que falha.
 
 ## Pendências conhecidas
-- Fase 7 começou em 14/12/2026 pelo Nexus: falha de leitura não pode mais parecer zero conectores nem pendência resolvida. O restante do painel do professor, com as APIs de cada repositório, continua aberto. A Fase 8 desta rodada também continua aberta.
+- Fase 7: Nexus (14/12/2026) e HealthFlix do professor (15/12/2026) não tratam mais falha de leitura como zero ou catálogo vazio. SmartTreino, SmartPeriodizer, Comunidade, Postura Pro, Progress e FitCopilot continuam abertos. A Fase 8 desta rodada também continua aberta.
 - O redesign Nine Core do painel do professor (05/11/2026) não foi reaberto aqui.
 - 5 módulos em atenção/configuração.
 - 5 tabelas RLS sem política.
