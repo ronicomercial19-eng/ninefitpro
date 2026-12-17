@@ -1,6 +1,6 @@
 import { useReadiness } from '@/hooks/useReadiness';
 import { WorkoutPhaseGrid } from './WorkoutPhaseGrid';
-import { exerciseSessionPhase, phaseExerciseIndexes, SESSION_PHASES, type SessionPhase } from '@/lib/workoutPhases';
+import { exerciseSessionPhase, phaseExerciseIndexes, sessionExercisesForDay, SESSION_PHASES, type SessionPhase } from '@/lib/workoutPhases';
 import { readinessRpc } from '@/services/readiness';
 import { withTimeout } from '@/lib/withTimeout';
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -173,8 +173,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
 
   // Apply daily override (from ajuste-treino) on top of base exercises
   const baseExercises = liveTraining.training_data?.exercises || [];
-  const todayBase = baseExercises.filter((e) => e.training_day === todayKey);
-  const baseList = todayBase.length > 0 ? todayBase : baseExercises;
+  const baseList = sessionExercisesForDay(baseExercises, todayKey);
 
   // FIX SISTEMA: exercícios resolvidos dinamicamente via prescrever_treino
   // quando a atribuição não trouxe training_data.exercises pronto (cobre
@@ -222,7 +221,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
     if (!dailyOverride) return source;
     // Support two formats: full replacement or per-exercise patch
     if (Array.isArray(dailyOverride.exercises)) return dailyOverride.exercises.map((item, index) => ({
-      ...source[index],
+      ...(item.exercise_id ? source.find(exercise => exercise.exercise_id === item.exercise_id) : source[index]),
       ...item,
       name: String(item.name || item.exercise_name || source.find(e=>e.exercise_id===item.exercise_id)?.name || 'Exercício'),
       reps: String(item.reps ?? item.reps_range ?? ''),
