@@ -29817,6 +29817,7 @@ export type Database = {
         Args: { p_limit?: number; p_offset?: number }
         Returns: Json
       }
+      fn_complete_google_referral: { Args: { p_token: string }; Returns: Json }
       fn_complete_mission: {
         Args: { p_athlete_id: string; p_mission_type?: string }
         Returns: {
@@ -29985,6 +29986,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      fn_fitpro_acquire_reconcile_lock: {
+        Args: { p_owner: string }
+        Returns: boolean
+      }
       fn_fitpro_apply_payment_check: {
         Args: { p_order_id: string; p_verification: Json }
         Returns: Json
@@ -30050,6 +30055,10 @@ export type Database = {
       fn_fitpro_record_reconcile: {
         Args: { p_checked: number; p_errors: number }
         Returns: undefined
+      }
+      fn_fitpro_release_reconcile_lock: {
+        Args: { p_owner: string }
+        Returns: boolean
       }
       fn_fitpro_stage_payment_candidate: {
         Args: {
@@ -30295,6 +30304,7 @@ export type Database = {
         Args: { p_aluno_id: string }
         Returns: Json
       }
+      fn_prepare_google_referral: { Args: { p_code: string }; Returns: Json }
       fn_prepare_infinitepay_order: {
         Args: { p_period: string; p_request_id: string; p_user_id: string }
         Returns: Json
