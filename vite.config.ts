@@ -50,11 +50,20 @@ export default defineConfig(async ({ mode, command }) => ({
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
-        navigateFallbackDenylist: [/^\/~oauth/],
-        // Cache the application shell. Editorial photos load only when viewed.
-        globPatterns: ['**/*.{css,html,ico}', 'assets/index-*.js', 'icons/*.png'],
+        // HTML must come from the deployment that owns its hashed chunks.
+        // A precached index can outlive the assets after a new deployment.
+        navigateFallback: null,
+        globPatterns: ['**/*.{css,ico}', 'assets/index-*.js', 'icons/*.png'],
         maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
         runtimeCaching: [{
+          urlPattern: ({ request, url }) => request.mode === 'navigate' && !url.search && !/^\/(?:~oauth|auth|reset-password)/.test(url.pathname),
+          handler: 'NetworkFirst',
+          options: {
+            cacheName: '9fit-navigation-v2',
+            cacheableResponse: { statuses: [200] },
+            expiration: { maxEntries: 30, maxAgeSeconds: 24 * 60 * 60 },
+          },
+        }, {
           urlPattern: /\/assets\/[^/?]+\.js$/,
           handler: 'CacheFirst',
           options: {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classifyRenderFailure, createErrorReference, recoveryUrl } from "../renderRecovery";
+import { classifyRenderFailure, createErrorReference, recoveryUrl, shouldAutoRecover } from "../renderRecovery";
 
 test("identifies failed Vite module loads without treating render exceptions as cache errors", () => {
   assert.equal(classifyRenderFailure(new TypeError("Failed to fetch dynamically imported module: /assets/Home-old.js")), "module_load");
@@ -25,5 +25,23 @@ test("diagnostic reference works without randomUUID", () => {
   } finally {
     if (original) Object.defineProperty(globalThis, "crypto", original);
     else Reflect.deleteProperty(globalThis, "crypto");
+  }
+});
+
+test("automatic recovery is limited to one attempt per minute per tab", () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const storage = new Map<string, string>();
+  try {
+    Object.defineProperty(globalThis, "window", { configurable: true, value: {
+      sessionStorage: {
+        getItem: (key: string) => storage.get(key) ?? null,
+        setItem: (key: string, value: string) => storage.set(key, value),
+      },
+    } });
+    assert.equal(shouldAutoRecover(), true);
+    assert.equal(shouldAutoRecover(), false);
+  } finally {
+    if (original) Object.defineProperty(globalThis, "window", original);
+    else Reflect.deleteProperty(globalThis, "window");
   }
 });

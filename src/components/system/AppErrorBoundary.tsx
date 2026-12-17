@@ -1,7 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { reportClientError } from "@/lib/clientErrorReport";
-import { classifyRenderFailure, createErrorReference, recoverApplication, type RenderFailure } from "@/lib/renderRecovery";
+import { classifyRenderFailure, createErrorReference, recoverApplication, shouldAutoRecover, type RenderFailure } from "@/lib/renderRecovery";
 
 interface Props { children: ReactNode; }
 interface State { hasError: boolean; errorId: string; kind: RenderFailure; recovering: boolean; }
@@ -17,8 +17,12 @@ export class AppErrorBoundary extends Component<Props, State> {
     try { reportClientError(this.state.kind, this.state.errorId); } catch { /* Reporting must not block recovery. */ }
     console.error("[AppErrorBoundary]", {
       errorId: this.state.errorId, kind: this.state.kind,
-      message: error.message, stack: error.stack, componentStack: info.componentStack,
+      message: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined, componentStack: info.componentStack,
     });
+    if (this.state.kind === "module_load" && shouldAutoRecover()) {
+      void this.recover();
+    }
   }
 
   private recover = async () => {

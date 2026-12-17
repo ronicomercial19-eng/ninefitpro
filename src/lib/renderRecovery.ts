@@ -21,23 +21,34 @@ export function recoveryUrl(href: string, stamp: number): string {
 }
 
 export async function recoverApplication(kind: RenderFailure): Promise<void> {
-  if (kind === "render") {
-    window.location.reload();
-    return;
-  }
-  // Request the current worker without clearing application data or user caches.
+  // A worker can keep serving an HTML shell whose hashed chunks were removed
+  // during deployment. Unregister before navigating so the next document can
+  // obtain the current shell. Persisted app data and caches remain untouched.
   try {
     if ("serviceWorker" in navigator) {
       await Promise.race([
         (async () => {
           const registration = await navigator.serviceWorker.getRegistration();
-          await registration?.update();
+          await registration?.unregister();
         })(),
         new Promise<void>(resolve => window.setTimeout(resolve, 2500)),
       ]);
     }
   } catch { /* Navigation can still recover without a service worker. */ }
   window.location.replace(recoveryUrl(window.location.href, Date.now()));
+}
+
+export function shouldAutoRecover(): boolean {
+  try {
+    const key = "9fit:module-recovery";
+    const last = Number(window.sessionStorage.getItem(key) || 0);
+    if (Date.now() - last < 60_000) return false;
+    window.sessionStorage.setItem(key, String(Date.now()));
+    return true;
+  } catch {
+    // Storage may be unavailable in embedded browsers. Avoid reload loops.
+    return false;
+  }
 }
 
 export function removeRecoveryMarker(): void {
