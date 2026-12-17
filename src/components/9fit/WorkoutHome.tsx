@@ -1,7 +1,8 @@
 import { OpticStage } from "./OpticStage";
 import { WorkoutPhaseGrid } from './WorkoutPhaseGrid';
-import { phaseExerciseIndexes, SESSION_PHASES, type SessionPhase } from '@/lib/workoutPhases';
+import { phaseExerciseIndexes, sessionExercisesForDay, SESSION_PHASES, type SessionPhase } from '@/lib/workoutPhases';
 import { formatWorkoutDose } from '@/lib/workoutDose';
+import { businessDate } from '@/services/dailyContextRules';
 import { isExecutableTraining } from "@/lib/executableTraining";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
@@ -78,7 +79,10 @@ export function WorkoutHome({
     activeWorkout?.training_data?.exercises?.length ??
     activeWorkout?.training_data?.exercise_count;
   const minutes = activeWorkout?.training_data?.estimated_duration;
-  const phaseExercises = (activeWorkout?.training_data?.exercises || []) as Array<{name?: string; sets?: number; reps?: string; rest_seconds?: number}>;
+  const allPhaseExercises = (activeWorkout?.training_data?.exercises || []) as Array<{name?: string; sets?: number; reps?: string; rest_seconds?: number; training_day?: string}>;
+  // Match the player's day selection; a weekly assignment is not one giant session.
+  const todayKey = ['domingo','segunda','terca','quarta','quinta','sexta','sabado'][new Date(`${businessDate()}T12:00:00`).getDay()];
+  const phaseExercises = sessionExercisesForDay(allPhaseExercises, todayKey);
   const indexes = phaseExerciseIndexes(phaseExercises, phase);
   return (
     <div className="space-y-6">
@@ -166,7 +170,6 @@ export function WorkoutHome({
             )}
           </div>
         </section>
-      </OpticStage>
       {executable && <section aria-label="Fases da prescrição de hoje">
         <div className="flex items-center justify-between gap-3 text-xs"><h2 className="font-semibold uppercase tracking-wider">Sua sessão em três fases</h2><span className="text-white/50">Toque para explorar</span></div>
         <WorkoutPhaseGrid exercises={phaseExercises} phase={phase} onChange={setPhase} />
@@ -176,6 +179,7 @@ export function WorkoutHome({
           <button type="button" className="mt-4 min-h-11 text-sm font-semibold text-[#ef7a45] underline underline-offset-4" onClick={() => navigate('/9fit/protocolo')}>Ver protocolo e orientações</button>
         </div>
       </section>}
+      </OpticStage>
       {trainings.length > 1 && (
         <StudentDetailGroup
           title="Outras prescrições disponíveis"

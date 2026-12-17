@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { exerciseSessionPhase, phaseExerciseIndexes, phaseProgress } from '../workoutPhases';
+import { exerciseSessionPhase, phaseExerciseIndexes, phaseProgress, sessionExercisesForDay } from '../workoutPhases';
 
 test('prescription blocks map to three session phases without guessing from exercise names', () => {
   assert.equal(exerciseSessionPhase({name:'Alongamento de quadril'}), 'training');
@@ -19,4 +19,13 @@ test('phase switching preserves canonical exercise indexes and does not complete
   assert.deepEqual(phaseProgress(exercises,phaseExerciseIndexes(exercises,'recovery'),completed), {total:1,done:1,complete:true});
   assert.deepEqual(phaseProgress(exercises,[],completed), {total:0,done:0,complete:false});
   assert.deepEqual(completed, {'1':[true,false,true],'2':[true]});
+});
+test('a weekly assignment presents the same ordered day to Today and the player', () => {
+  const exercises=[{name:'Dia 1',training_day:'segunda',sets:3},{name:'Ativação',training_day:'quinta',sets:1,session_phase:'preparation'},{name:'Treino',training_day:'quinta',sets:3}];
+  const session=sessionExercisesForDay(exercises,'quinta');
+  assert.deepEqual(session.map(exercise=>exercise.name),['Ativação','Treino']);
+  assert.deepEqual(phaseExerciseIndexes(session,'training'),[1]);
+  assert.equal(exercises.length,3);
+  const daily=[{name:'Sessão única',sets:3}];
+  assert.equal(sessionExercisesForDay(daily,'quinta'),daily);
 });
