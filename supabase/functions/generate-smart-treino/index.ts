@@ -438,10 +438,10 @@ ${protocolData ? "Use os 4 blocos (neural, integration, block_9, reset) conforme
       let orderedSlots: any[] = [];
       if (session.blocks) {
         orderedSlots = [
-          ...(session.blocks.neural || []),
-          ...(session.blocks.integration || []),
-          ...(session.blocks.block_9 || []),
-          ...(session.blocks.reset || []),
+          ...(session.blocks.neural || []).map((slot: any) => ({ ...slot, session_phase: 'preparation' })),
+          ...(session.blocks.integration || []).map((slot: any) => ({ ...slot, session_phase: 'preparation' })),
+          ...(session.blocks.block_9 || []).map((slot: any) => ({ ...slot, session_phase: 'training' })),
+          ...(session.blocks.reset || []).map((slot: any) => ({ ...slot, session_phase: 'recovery' })),
         ];
       } else if (Array.isArray(session.slots)) {
         orderedSlots = session.slots;
@@ -519,6 +519,7 @@ ${protocolData ? "Use os 4 blocos (neural, integration, block_9, reset) conforme
           tempo: slot.cadence ?? null,
           rpe_target: rules.rpe_target ? Math.round(rules.rpe_target) : null,
           notes: slot.notes ?? null,
+          observations: slot.session_phase ? { session_phase: slot.session_phase } : {},
         });
       }
 

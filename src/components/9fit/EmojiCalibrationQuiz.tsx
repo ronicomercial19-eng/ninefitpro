@@ -154,12 +154,12 @@ export function EmojiCalibrationQuiz({ onComplete, showReadiness = true }: { onC
           initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
           transition={{ duration: 0.2 }}>
           <p className="font-display text-lg mb-4">{q.label}</p>
-          <div className="flex justify-between gap-2">
+          <div className="grid grid-cols-5 gap-1.5 p-1">
             {q.emojis.map((opt) => (
               <button key={opt.v} disabled={saving} onClick={() => handlePick(q, opt.v)}
-                className="flex-1 flex flex-col items-center gap-1 py-2 rounded-xl border border-white/10 hover:border-primary/60 hover:bg-primary/10 transition disabled:opacity-50">
+                className="min-w-0 min-h-16 flex flex-col items-center justify-center gap-1 px-1 py-2 rounded-xl border border-white/10 hover:border-primary/60 hover:bg-primary/10 transition disabled:opacity-50">
                 <span className="text-2xl">{opt.e}</span>
-                <span className="text-[9px] uppercase tracking-widest text-muted-foreground">{opt.l}</span>
+                <span className="w-full break-words text-center text-[10px] leading-snug text-muted-foreground">{opt.l}</span>
               </button>
             ))}
           </div>

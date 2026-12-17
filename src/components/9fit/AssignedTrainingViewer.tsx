@@ -1,4 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
+import { PrescriptionPhaseDetails } from './PrescriptionPhaseDetails';
 import { privatePlanPath, signedPlanUrl } from "@/lib/privateMedia";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
@@ -99,6 +100,7 @@ export function AssignedTrainingViewer({
         )}
       </div>
       {loading && <p role="status">Carregando protocolo…</p>}
+      <PrescriptionPhaseDetails key={training.id} training={training} />
       {error && (
         <div role="alert" className="surface-card p-4">
           <p>Não foi possível carregar o conteúdo.</p>

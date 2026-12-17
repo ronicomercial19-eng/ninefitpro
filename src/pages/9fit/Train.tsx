@@ -1,4 +1,7 @@
+import { TrainModuleNav } from '@/components/9fit/TrainModuleNav';
+import { exerciseSessionPhase } from '@/lib/workoutPhases';
 import { OpticStage } from "@/components/9fit/OpticStage";
+import type { SessionPhase } from '@/lib/workoutPhases';
 import { estimateWorkoutMinutes } from "@/lib/workoutDose";
 import { ReadinessCard } from "@/components/9fit/ReadinessCard";
 import { withTimeout } from "@/lib/withTimeout";
@@ -86,6 +89,7 @@ export default function NineFitTrain() {
     "train" | "semana" | "protocol" | "healthflix"
   >("train");
   const [quickOpen, setQuickOpen] = useState(false);
+  const [initialPhase, setInitialPhase] = useState<SessionPhase>('preparation');
   const [previousSession, setPreviousSession] = useState<{
     id: string;
     workout_date: string;
@@ -182,6 +186,7 @@ export default function NineFitTrain() {
                 rest_seconds: e.rest_seconds,
                 tempo: e.tempo,
                 notes: e.observations?.notes || e.notes,
+                session_phase: exerciseSessionPhase(e),
               })),
           },
         };
@@ -238,10 +243,30 @@ export default function NineFitTrain() {
     );
   }, [location.search, initialCalendarDate]);
 
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get('quick') === '1') {
+      setQuickOpen(true);
+      const params = new URLSearchParams(location.search); params.delete('quick');
+      navigate({ pathname: location.pathname, search: params.toString() }, { replace: true });
+    }
+  }, [location.search, location.pathname, navigate]);
   // Workout flow state
   const [flow, setFlow] = useState<WorkoutFlow>("HOME");
   const [selectedTraining, setSelectedTraining] =
     useState<TrainingAssignment | null>(null);
+  useEffect(() => {
+    const params = new URLSearchParams(location.search), assignment = params.get('assignment');
+    if (!assignment || loading || athleteLoading || !athleteId) return;
+    const owned = trainings.find(item => item.id === assignment);
+    if (owned && isExecutableTraining(owned)) {
+      setSelectedTraining(owned);
+      const requestedPhase = params.get('phase');
+      setInitialPhase(requestedPhase === 'training' || requestedPhase === 'recovery' ? requestedPhase : 'preparation');
+      setFlow('OVERVIEW');
+    } else toast.info('Esta prescrição não está disponível para iniciar hoje. Consulte seu profissional.');
+    params.delete('assignment'); params.delete('phase');
+    navigate({pathname: location.pathname, search: params.toString()}, {replace: true});
+  }, [trainings, loading, athleteLoading, athleteId, location.search, location.pathname, navigate]);
 
   useEffect(() => {
     if (!athleteLoading && athleteId) {
@@ -408,6 +433,7 @@ export default function NineFitTrain() {
               rest_seconds: e.rest_seconds,
               tempo: e.tempo,
               notes: e.observations?.notes || e.notes,
+                session_phase: exerciseSessionPhase(e),
               video_url: e.exercises?.video_url,
               gif_url: e.exercises?.gif_url,
             }));
@@ -464,7 +490,8 @@ export default function NineFitTrain() {
     }
   };
 
-  const handleSelectWorkout = (training: TrainingAssignment) => {
+  const handleSelectWorkout = (training: TrainingAssignment, phase: SessionPhase = 'preparation') => {
+    setInitialPhase(phase);
     if (
       ["html", "link", "periodization"].includes(training.training_type || "")
     ) {
@@ -563,6 +590,7 @@ export default function NineFitTrain() {
   if (flow === "EXECUTION" && selectedTraining && athleteId) {
     return (
       <WorkoutExecution
+        initialPhase={initialPhase}
         training={selectedTraining}
         athleteId={athleteId}
         onFinish={handleFinish}
@@ -604,10 +632,10 @@ export default function NineFitTrain() {
         )}
         <StudentSectionHeader
           kicker="9FIT // TREINO"
-          title={flow === "HOME" ? "Seu treino" : "Visão geral da sessão"}
+          title={flow === "HOME" ? "TRAIN" : "Visão geral da sessão"}
           description={
             flow === "HOME"
-              ? "Confira a decisão da Sync, escolha sua sessão e registre como foi."
+              ? "Seu ritmo. Sua evolução."
               : "Revise os exercícios e as doses antes de começar."
           }
           actions={
@@ -674,50 +702,7 @@ export default function NineFitTrain() {
           </div>
         )}
 
-        {/* Sub-tabs no padrão Pill Segmented Control */}
-        {flow === "HOME" && (
-          <div id="train-session" tabIndex={-1} className="optic-train-tabs px-4 mb-3.5 relative z-10">
-            <div className="rounded-2xl bg-[#0B0B0C] border border-[#EF7A45]/25 p-1 grid grid-cols-4 gap-1">
-              {[
-                { k: "train", l: "Hoje", I: DumbIcon },
-                { k: "semana", l: "Semana", I: Calendar },
-                { k: "protocol", l: "Protocolo", I: Target },
-                { k: "healthflix", l: "Streaming", I: Film },
-              ].map(({ k, l, I }) => {
-                const isActive = subTab === k;
-                return (
-                  <button
-                    key={k}
-                    type="button"
-                    onClick={() => {
-                      if (k === "healthflix") navigate("/9fit/healthflix");
-                      else if (k === "protocol") navigate("/9fit/protocolo");
-                      else {
-                        const params = new URLSearchParams(location.search);
-                        params.delete("date");
-                        if (k === "semana") params.set("tab", "semana");
-                        else params.delete("tab");
-                        navigate({
-                          pathname: location.pathname,
-                          search: params.toString(),
-                        });
-                      }
-                    }}
-                    aria-current={isActive ? "page" : undefined}
-                    className={`min-h-11 py-2 px-1 text-[10.5px] sm:text-xs font-semibold rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
-                      isActive
-                        ? "bg-[#EF7A45] text-[#241007]"
-                        : "text-white/45 hover:text-white hover:bg-white/[0.04]"
-                    }`}
-                  >
-                    <I strokeWidth={1.75} className="w-3.5 h-3.5" />
-                    <span>{l}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
+        {flow === 'HOME' && <div id="train-session" className="px-4"><TrainModuleNav active={subTab} onQuick={() => setQuickOpen(true)} /></div>}
 
         <div className="px-4 relative z-10">
           {loading || athleteLoading ? (
