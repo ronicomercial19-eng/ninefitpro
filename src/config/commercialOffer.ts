@@ -42,5 +42,8 @@ export function planInsights(plan: CommercialPlan) {
     periodLabel: plan.period.replace(/^\//, ''),
     perMonth: months > 1 ? `${brl(priceValue(plan) / months)}/mês` : null,
     savings: savings > 0 ? `Economize ${brl(savings)}` : null,
+    /** Preço cheio (meses × mensal) para mostrar riscado; só quando há economia real. */
+    regularPrice: savings > 0 ? brl(priceValue(base) * months) : null,
+    bestValue: savings > 0,
   };
 }
