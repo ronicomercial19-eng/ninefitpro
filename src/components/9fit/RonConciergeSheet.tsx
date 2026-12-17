@@ -25,7 +25,7 @@ import { useAthleteId } from "@/hooks/useAthleteId";
 import { useCredits } from "@/hooks/useCredits";
 import { goBackOrHome } from "@/lib/ninefitNavigation";
 import { useUserState } from "@/hooks/useUserState";
-import { useSendZap, useZapMessages, useZapThread } from "@/hooks/use-ninezap-chat";
+import { useSendZap, useZapMessages, useZapThread, useZapOutbox } from "@/hooks/use-ninezap-chat";
 import { detectPain } from "@/services/pain/detectPain";
 import { STATE_LABEL, STATE_COLOR, STATE_INSIGHT } from "@/services/adaptiveState";
 import { executeRonAction, RonAction } from "@/services/ronOperationalCore";
@@ -105,8 +105,9 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
     `Atendimento — ${profile?.full_name || "Aluno"}`,
     teamActive,
   );
-  const zapMessages = useZapMessages(zapThread.data, teamActive);
+  const zapMessages = useZapMessages(zapThread.data, teamActive, user?.id);
   const sendZap = useSendZap(zapThread.data, user?.id);
+  const zapOutbox = useZapOutbox(user?.id, teamActive);
   const teamConnected = !!zapThread.data && !zapThread.isError && !zapMessages.isPending && !zapMessages.isError;
 
   // ---------- Histórico persistido ----------
@@ -396,7 +397,7 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
 
   const sendTeam = async () => {
     const text = teamInput.trim();
-    if (!text || sendZap.isPending || !teamConnected) return;
+    if (!text || sendZap.isPending || !user?.id) return;
     try {
       await sendZap.mutateAsync(text);
       setTeamInput("");
@@ -687,7 +688,7 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
                   {/* Equipe / Suporte humano (9ZAP) */}
                   <div className="flex-1 overflow-y-auto p-4 space-y-3 mt-2">
                     <p className="text-[10px] text-center text-muted-foreground uppercase tracking-widest">
-                      Fale com a equipe 9FIT · respondemos assim que possível
+                      Atendimento NINE · respostas pelo app
                     </p>
                     {zapThread.isPending && <p className="text-[11px] text-muted-foreground text-center">Conectando ao atendimento...</p>}
                     {(zapThread.isError || zapMessages.isError || sendZap.isError) && (
@@ -712,9 +713,35 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
                         >
                           <p className="whitespace-pre-wrap">{m.body}</p>
                         </div>
-                        <span className="text-[9px] text-muted-foreground/60 mt-1 px-1">{fmtTime(m.created_at)}</span>
+                        <span className="text-[9px] text-muted-foreground/60 mt-1 px-1">
+                          {!isMine(m.sender_type) && (m.sender_type === "operator" ? "Professor · " : "NINE · ")}{fmtTime(m.created_at)}
+                        </span>
                       </div>
                     ))}
+                    {zapList.length > 0 && zapList[zapList.length - 1].sender_type === "user" && (
+                      <p className="text-xs text-center text-muted-foreground">
+                        {Date.now() - Date.parse(zapList[zapList.length - 1].created_at) > 180000
+                          ? "A resposta está demorando. Você pode solicitar atendimento humano."
+                          : "Recebemos sua mensagem. Aguardando resposta."}
+                        {Date.now() - Date.parse(zapList[zapList.length - 1].created_at) > 180000 && (
+                          <button type="button" className="block mx-auto mt-2 underline"
+                            disabled={sendZap.isPending || (zapOutbox.data || []).some(m => m.body === "Quero falar com meu professor.")}
+                            onClick={() => void sendZap.mutateAsync("Quero falar com meu professor.").catch(() => toast.error("Não foi possível guardar a mensagem."))}>
+                            Solicitar professor
+                          </button>
+                        )}
+                      </p>
+                    )}
+                    {(zapOutbox.data || []).map((m) => (
+                      <div key={m.id} className="flex flex-col items-end gap-1">
+                        <div className="max-w-[85%] rounded-2xl p-3 text-xs bg-primary text-primary-foreground whitespace-pre-wrap">{m.body}</div>
+                        <span className="text-[10px] text-muted-foreground">
+                          {m.state === "failed" ? "Falha no envio" : navigator.onLine ? "Aguardando envio" : "Sem conexão · envio pendente"}
+                        </span>
+                        {m.state === "failed" && <button className="text-xs underline" onClick={() => void zapOutbox.retry(m)}>Reenviar</button>}
+                      </div>
+                    ))}
+                    {!navigator.onLine && <p role="status" className="text-xs text-center">Sem conexão. Suas mensagens ficam na fila deste dispositivo.</p>}
                     <div ref={messagesEndRef} />
                   </div>
                   <div className="p-3 border-t border-white/10 bg-[#090a0f]">
@@ -730,12 +757,13 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
                         value={teamInput}
                         onChange={(e) => setTeamInput(e.target.value)}
                         placeholder="Escreva para a equipe..."
-                        disabled={!teamConnected}
+                        maxLength={4000}
+                        disabled={!user?.id || zapThread.error?.message === "profile_phone_required"}
                         className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder:text-muted-foreground focus:outline-hidden focus:border-primary/60 transition-colors disabled:opacity-50"
                       />
                       <button
                         type="submit"
-                        disabled={!teamInput.trim() || sendZap.isPending || !teamConnected}
+                        disabled={!teamInput.trim() || sendZap.isPending || !user?.id || zapThread.error?.message === "profile_phone_required"}
                         className="p-2.5 rounded-xl bg-primary text-primary-foreground font-bold hover:brightness-110 disabled:opacity-40 transition-all"
                       >
                         <Send className="w-4 h-4" />

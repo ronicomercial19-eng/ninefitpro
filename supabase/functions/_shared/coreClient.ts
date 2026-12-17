@@ -20,11 +20,13 @@ export async function signedHeaders(secret: string, tenant: string, material: st
     "x-zap-signature": Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("") };
 }
 export function makeCoreClient(config: ReturnType<typeof coreConfig>, fetcher = fetch) {
-  return async (fn: "zap-api" | "core-events", path: string, method: "GET" | "POST" = "GET", body?: unknown) => {
+  return async (fn: "zap-api" | "core-events", path: string, method: "GET" | "POST" = "GET", body?: unknown, idempotencyKey?: string) => {
     if (!path.startsWith("/api/public/") || path.includes("#")) throw new CoreError(400, "invalid_core_path");
     const material = method === "POST" ? JSON.stringify(body ?? {}) : (path.includes("?") ? path.slice(path.indexOf("?")) : "");
+    if (idempotencyKey !== undefined && (!idempotencyKey.trim() || idempotencyKey.length > 200)) throw new CoreError(422, "invalid_idempotency_key");
+    const headers = { ...await signedHeaders(config.secret, config.tenant, material), ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}) };
     const response = await fetcher(config.base + "/" + fn + path, {
-      method, headers: await signedHeaders(config.secret, config.tenant, material),
+      method, headers,
       body: method === "POST" ? material : undefined, redirect: "error", signal: AbortSignal.timeout(28000),
     });
     if (!response.ok) {

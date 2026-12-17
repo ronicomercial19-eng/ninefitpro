@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
+import { removeRecoveryMarker } from "@/lib/renderRecovery";
 import { OfflineWorkoutSync } from '@/components/9fit/OfflineWorkoutSync';
 import {GoogleReferralSync} from '@/components/9fit/GoogleReferralSync';
 const OfflineWorkout = lazy(() => import('@/pages/9fit/OfflineWorkout'));
@@ -131,6 +132,11 @@ const queryClient = new QueryClient({
     mutations: { retry: false },
   },
 });
+
+function RouteReady() {
+  useEffect(() => { removeRecoveryMarker(); }, []);
+  return null;
+}
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -407,7 +413,7 @@ const App = () => (
             } />
 
             <Route path="*" element={<NotFound />} />
-          </Routes></Suspense></AppErrorBoundary>
+          </Routes><RouteReady /></Suspense></AppErrorBoundary>
           </SovereignBootstrap>
         </BrowserRouter>
       </TooltipProvider>

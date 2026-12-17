@@ -1,49 +1,63 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { withTimeout } from '@/lib/withTimeout';
-import { useEffect, useRef, useState } from "react";
+import { withTimeout } from "@/lib/withTimeout";
+import { useEffect, useState } from "react";
+import { deleteZap, listZap, nextZapAttempt, putZap, type QueuedZap } from "@/services/zapOutbox";
 
 export type ZapMessage = {
-  id: string;
-  thread_id: string;
-  sender_type: "user" | "agent" | "operator" | string;
-  body: string;
-  created_at: string;
-  external_id?: string | null;
+  id: string; thread_id: string; sender_type: "user" | "agent" | "operator" | string;
+  body: string; created_at: string; external_id?: string | null;
 };
-
-// O zap-proxy resolve thread, telefone e papel do remetente NO SERVIDOR a partir do login.
-// O navegador não envia thread_id: `threadId` aqui só serve para ligar/desligar as consultas.
-const invokeZap = async (action: string, options?: Parameters<typeof supabase.functions.invoke>[1]) => {
-  const result = await supabase.functions.invoke(`zap-proxy?action=${action}`, { method: "GET", ...options });
-  if (result.error) {
-    const response = (result.error as any).context;
-    if (response instanceof Response) {
-      const payload = await response.clone().json().catch(() => null);
-      if (payload?.error === 'profile_phone_required') throw new Error('profile_phone_required');
-    }
+export const zapMessagesKey = (userId?: string, threadId?: string) => ["zap", "messages", userId, threadId] as const;
+const queueKey = (userId?: string) => ["zap", "outbox", userId] as const;
+class ZapRequestError extends Error {
+  constructor(public status?: number, public code?: string) { super(code || "chat_unavailable"); }
+}
+async function invokeZap(action: string, options?: Parameters<typeof supabase.functions.invoke>[1]) {
+  const { data, error } = await supabase.functions.invoke("zap-proxy?action=" + action, { method: "GET", ...options });
+  if (error) {
+    const response = (error as { context?: Response }).context;
+    const payload = response instanceof Response ? await response.clone().json().catch(() => null) : null;
+    throw new ZapRequestError(response instanceof Response ? response.status : undefined, payload?.error);
   }
-  return result;
-};
-
+  return data;
+}
+const flushing = new Map<string, Promise<void>>();
+async function flushZap(userId: string, onChange: () => void) {
+  const current = flushing.get(userId);
+  if (current) return current;
+  const task = (async () => {
+    if (!navigator.onLine) return;
+    for (const message of await listZap(userId)) {
+      if (message.state !== "queued" || message.nextAttempt > Date.now()) continue;
+      try {
+        // Never send a persisted message under a different active session.
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user.id !== userId) return;
+        await withTimeout(invokeZap("messages.send", { method: "POST", body: { body: message.body, external_id: message.id, expected_user_id: userId } }));
+        await deleteZap(message.id);
+      } catch (error) {
+        const failure = error instanceof ZapRequestError ? error : undefined;
+        await putZap(nextZapAttempt(message, failure?.status, Date.now(), failure?.code));
+      }
+      onChange();
+    }
+  })();
+  flushing.set(userId, task);
+  try { await task; } finally { flushing.delete(userId); }
+}
 export function useZapThread(userId?: string, _subject = "Atendimento FitPro", active = true) {
   return useQuery({
-    queryKey: ["zap", "thread", userId],
-    enabled: Boolean(userId) && active,
-    staleTime: Infinity,
-    retry: false,
-    retryDelay: 1200,
+    queryKey: ["zap", "thread", userId], enabled: Boolean(userId) && active,
+    staleTime: Infinity, retry: false,
     queryFn: async () => {
-      const { data, error } = await withTimeout(invokeZap("thread.ensure", { method: "POST" }));
-      if (error) throw error;
-      const id = (data as { thread_id?: string })?.thread_id;
-      if (!id) throw new Error("9ZAP não retornou a conversa");
-      return id;
+      const data = await withTimeout(invokeZap("thread.ensure", { method: "POST" }));
+      if (!data?.thread_id) throw new Error("9ZAP não retornou a conversa");
+      return data.thread_id as string;
     },
   });
 }
-
-export function useZapMessages(threadId?: string, active = true) {
+export function useZapMessages(threadId?: string, active = true, userId?: string) {
   const [visible, setVisible] = useState(() => document.visibilityState === "visible");
   useEffect(() => {
     const update = () => setVisible(document.visibilityState === "visible");
@@ -51,38 +65,51 @@ export function useZapMessages(threadId?: string, active = true) {
     return () => document.removeEventListener("visibilitychange", update);
   }, []);
   return useQuery({
-    queryKey: ["zap", "messages", threadId],
-    enabled: Boolean(threadId),
-    retry: false,
-    refetchInterval: query => query.state.status === "error" ? false : active && visible ? 4_000 : 60_000,
-    refetchIntervalInBackground: true,
-    refetchOnWindowFocus: true,
+    queryKey: zapMessagesKey(userId, threadId), enabled: Boolean(userId && threadId && active),
+    retry: 2, refetchInterval: active && visible ? 7_000 : false,
+    refetchIntervalInBackground: false, refetchOnWindowFocus: true,
     queryFn: async () => {
-      const { data, error } = await withTimeout(invokeZap("messages.list"));
-      if (error) throw error;
-      const messages = (data as { messages?: ZapMessage[] })?.messages ?? [];
+      const data = await withTimeout(invokeZap("messages.list"));
+      const messages: ZapMessage[] = data?.messages ?? [];
       return Array.from(new Map(messages.map(message => [message.id, message])).values());
     },
   });
 }
-
+export function useZapOutbox(userId?: string, active = true) {
+  const client = useQueryClient();
+  const query = useQuery({ queryKey: queueKey(userId), enabled: !!userId && active,
+    queryFn: () => listZap(userId!), refetchInterval: active ? 15000 : false });
+  useEffect(() => {
+    if (!userId || !active || !query.data?.some(m => m.state === "queued")) return;
+    const change = () => {
+      void client.invalidateQueries({ queryKey: queueKey(userId) });
+      void client.invalidateQueries({ queryKey: ["zap", "messages", userId] });
+    };
+    const run = () => { if (document.visibilityState === "visible") void flushZap(userId, change).catch(() => {}); };
+    run();
+    const timer = window.setInterval(run, 2000);
+    window.addEventListener("online", run);
+    document.addEventListener("visibilitychange", run);
+    return () => { clearInterval(timer); window.removeEventListener("online", run); document.removeEventListener("visibilitychange", run); };
+  }, [userId, active, client, query.data]);
+  const retry = async (message: QueuedZap) => {
+    if (!userId || message.userId !== userId) return;
+    await putZap({ ...message, attempts: 0, nextAttempt: 0, state: "queued" });
+    await client.invalidateQueries({ queryKey: queueKey(userId) });
+    await flushZap(userId, () => { void client.invalidateQueries({ queryKey: ["zap"] }); });
+  };
+  return { ...query, retry };
+}
 export function useSendZap(threadId?: string, userId?: string) {
-  const queryClient = useQueryClient();
-  const pending = useRef<{ userId:string; body:string; externalId:string } | null>(null);
+  const client = useQueryClient();
   return useMutation({
     mutationFn: async (body: string) => {
-      if (!threadId || !userId) throw new Error("Conversa e usuário são obrigatórios");
-      if (!pending.current || pending.current.userId !== userId || pending.current.body !== body) {
-        pending.current = { userId, body, externalId: `fitpro:msg:${crypto.randomUUID()}` };
-      }
-      const { data, error } = await withTimeout(invokeZap("messages.send", {
-        method: "POST",
-        body: { body, external_id: pending.current.externalId },
-      }));
-      if (error) throw error;
-      pending.current = null;
-      return data;
+      if (!userId || !body.trim() || body.length > 4000) throw new Error("Mensagem inválida");
+      const message: QueuedZap = { id: "fitpro:msg:" + crypto.randomUUID(), userId, body,
+        createdAt: Date.now(), attempts: 0, nextAttempt: 0, state: "queued" };
+      await putZap(message);
+      return message;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["zap", "messages", threadId] }),
+    onSuccess: () => client.invalidateQueries({ queryKey: queueKey(userId) }),
   });
 }

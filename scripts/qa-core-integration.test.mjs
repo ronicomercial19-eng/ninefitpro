@@ -98,3 +98,32 @@ test("failed durable inbox write aborts and releases worker lock",async()=>{
   assert.equal(db.calls.some(c=>c.name==="fn_core_worker_unlock"),true);
   assert.equal(db.writes.some(w=>w.value.after_at),false);
 });
+
+test("event idempotency is transmitted in the required header", async () => {
+  const core = makeCoreClient(coreConfig(env), async (_url, init) => {
+    assert.equal(init.headers["Idempotency-Key"], "fitpro.signup:unique");
+    assert.deepEqual(JSON.parse(init.body), { type: "fitpro.signup", payload: { name: "Test" } });
+    return Response.json({ ok: true });
+  });
+  await core("core-events", "/api/public/events", "POST", { type: "fitpro.signup", payload: { name: "Test" } }, "fitpro.signup:unique");
+  await assert.rejects(core("core-events", "/api/public/events", "POST", {}, "x".repeat(201)), /invalid_idempotency_key/);
+});
+
+test("existing chat mappings are reused without opening another conversation", async () => {
+  const { ensureCoreThread } = await import("../supabase/functions/_shared/coreThread.ts");
+  const id = "00000000-0000-0000-0000-000000000001";
+  const db = { from: () => ({ select(){return this}, eq(){return this},
+    async maybeSingle(){return {data:{thread_id:id,athlete_id:"athlete",phone:"+5511999990000"}}} }) };
+  const result = await ensureCoreThread(db, () => { throw Error("unexpected upstream request"); },
+    {id:"athlete",user_id:"user",phone:"+5511999990000"});
+  assert.deepEqual(result, {id,reused:true});
+  await assert.rejects(ensureCoreThread(db, () => {}, {id:"other",user_id:"user",phone:"+5511999990000"}), /identity_conflict/);
+});
+
+test("offline outbox retries transient errors and stops permanent failures", async () => {
+  const { nextZapAttempt } = await import("../src/services/zapOutbox.ts");
+  const message = {id:"id",userId:"user",body:"oi",createdAt:0,attempts:0,nextAttempt:0,state:"queued"};
+  assert.equal(nextZapAttempt(message, 429, 100).nextAttempt, 1100);
+  assert.equal(nextZapAttempt(message, 422, 100).state, "failed");
+  assert.equal(nextZapAttempt({...message,attempts:4}, 503, 100).state, "failed");
+});

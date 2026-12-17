@@ -1,3 +1,4 @@
+import { ensureCoreThread } from "./coreThread.ts";
 import { coreConfig, makeCoreClient, CoreError, phoneBR, uuid } from "./coreClient.ts";
 type Deps = { db: any; env: (key: string) => string | undefined; fetcher?: typeof fetch; currentUser: (authorization: string) => Promise<string | null> };
 const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization,content-type,apikey,x-client-info,x-core-worker-token", "access-control-allow-methods": "GET,POST,OPTIONS" };
@@ -8,39 +9,39 @@ export function createCoreIntegration({ db, env, fetcher = fetch, currentUser }:
   async function athlete(id: string) {
     const r = await db.from("athletes").select("id,user_id,name,phone,coach_id").eq("id", id).single();
     if (r.error || !r.data) throw new CoreError(422, "athlete_missing");
-    const profile = r.data.user_id
-      ? await db.from("profiles").select("phone").eq("user_id", r.data.user_id).maybeSingle()
-      : { data: null, error: null };
+    let userId = r.data.user_id;
+    if (!userId) {
+      const links = await db.from("athlete_auth_link").select("user_id").eq("athlete_id", id).limit(2);
+      if (links.error) throw new CoreError(503, "identity_unavailable");
+      if (links.data?.length !== 1) throw new CoreError(422, "student_identity_ambiguous");
+      userId = links.data[0].user_id;
+    }
+    if (!uuid(userId)) throw new CoreError(422, "student_identity_or_phone_required");
+    const profile = await db.from("profiles").select("phone").eq("user_id", userId).maybeSingle();
     if (profile.error) throw new CoreError(503, "storage_unavailable");
     const phone = phoneBR(r.data.phone) ?? phoneBR(profile.data?.phone);
-    if (!r.data.user_id || !phone) throw new CoreError(422, "student_identity_or_phone_required");
-    return { ...r.data, phone };
+    if (!phone) throw new CoreError(422, "student_identity_or_phone_required");
+    return { ...r.data, user_id: userId, phone };
   }
   async function ensureThread(core: ReturnType<typeof makeCoreClient>, a: any) {
-    // Keep the existing key if present. Do not fork historical conversations.
-    const saved = await db.from("core_chat_threads").select("thread_id").eq("user_id", a.user_id).maybeSingle();
-    if (saved.error) throw new CoreError(503, "storage_unavailable");
-    let externalKey = "fitpro:user:" + a.user_id;
-    const legacy = await core("zap-api", "/api/public/zap/threads?external_key=" + encodeURIComponent("fitpro:" + a.user_id));
-    if (legacy.threads?.length) externalKey = "fitpro:" + a.user_id;
-    const r = await core("zap-api", "/api/public/zap/threads", "POST", {
-      external_key: externalKey, subject: "Atendimento FitPro",
-      context: { user_id: a.user_id, athlete_id: a.id, name: a.name || "Aluno", phone: a.phone },
-    });
-    if (!uuid(r.thread?.id)) throw new CoreError(502, "invalid_core_thread");
-    const write = await db.from("core_chat_threads").upsert({ user_id: a.user_id, athlete_id: a.id,
-      thread_id: r.thread.id, phone: a.phone, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
-    if (write.error) throw new CoreError(503, "storage_unavailable");
-    return { id: r.thread.id, reused: r.reused === true };
+    return await ensureCoreThread(db, core, a);
   }
   async function ingest(core: ReturnType<typeof makeCoreClient>) {
     const saved = await db.from("core_integration_state").select("after_at,after_id").eq("id", true).single();
     if (saved.error) throw new CoreError(503, "storage_unavailable");
-    const query = "?after=" + encodeURIComponent(saved.data.after_at) + "&limit=100" + (saved.data.after_id ? "&after_id=" + encodeURIComponent(saved.data.after_id) : "");
-    const page = await core("core-events", "/api/public/events/outbox" + query);
-    if (!Array.isArray(page.events) || page.events.length > 200 || !Number.isFinite(Date.parse(page.next_after))) throw new CoreError(502, "invalid_outbox_page");
-    // The cursor and all inbox rows are committed in one database transaction.
-    return await rpc("fn_core_ingest_page", { p_events: page.events, p_after: page.next_after, p_after_id: page.next_after_id || null });
+    let after = saved.data.after_at, afterId = saved.data.after_id, inserted = 0;
+    for (let i = 0; i < 10; i++) {
+      const query = "?after=" + encodeURIComponent(after) + (afterId ? "&after_id=" + encodeURIComponent(afterId) : "") + "&limit=100";
+      const page = await core("core-events", "/api/public/events/outbox" + query);
+      if (!Array.isArray(page.events) || page.events.length > 100 || !Number.isFinite(Date.parse(page.next_after)))
+        throw new CoreError(502, "invalid_outbox_page");
+      if (page.has_more && page.next_after === after && (page.next_after_id || null) === (afterId || null))
+        throw new CoreError(502, "outbox_cursor_stalled");
+      inserted += await rpc("fn_core_ingest_page", { p_events: page.events, p_after: page.next_after, p_after_id: page.next_after_id || null }) || 0;
+      if (!page.has_more) break;
+      after = page.next_after; afterId = page.next_after_id;
+    }
+    return inserted;
   }
   async function drain(core: ReturnType<typeof makeCoreClient>, supported: Set<string>, pilotJob?: any) {
     const jobs = pilotJob ? [pilotJob] : await rpc("fn_core_claim_events", { p_limit: 10 });
@@ -52,7 +53,7 @@ export function createCoreIntegration({ db, env, fetcher = fetch, currentUser }:
         await ensureThread(core, a);
         await core("core-events", "/api/public/events", "POST", { type: job.event_type,
           payload: { ...job.payload, phone: a.phone, name: a.name, user_id: a.user_id, fitpro_user_id: a.user_id,
-            athlete_id: a.id, audience: "fitpro_student" }, idempotency_key: job.idempotency_key });
+            athlete_id: a.id, audience: "fitpro_student" } }, job.idempotency_key);
         const done = await db.from("core_event_queue").update({ state: "delivered", locked_until: null, http_status: 200, error_code: null }).eq("id", job.id);
         if (done.error) throw new CoreError(503, "storage_unavailable");
         stats.delivered++;
