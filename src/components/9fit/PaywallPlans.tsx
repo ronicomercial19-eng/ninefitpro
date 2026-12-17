@@ -19,7 +19,8 @@ interface Props {
 
 /** Bloco de oferta compartilhado: benefícios uma vez, cards selecionáveis e um único CTA. */
 export function PaywallPlans({ plans, initialPlanId, hrefFor, onSelect, onContinue, stickyCta = false }: Props) {
-  const [selectedId, setSelectedId] = useState<string>(() => plans.find(p => p.id === initialPlanId)?.id ?? plans[0].id);
+  // Sem plano pedido na URL, abre no plano de melhor valor (o que tem economia real).
+  const [selectedId, setSelectedId] = useState<string>(() => plans.find(p => p.id === initialPlanId)?.id ?? plans.find(p => planInsights(p).bestValue)?.id ?? plans[0].id);
   const selected = plans.find(p => p.id === selectedId) ?? plans[0];
   const href = hrefFor(selected);
   const label = CHECKOUT_READY ? `Continuar com o ${planInsights(selected).shortName.toLowerCase()}` : 'Falar com a NINE FIT sobre este plano';
@@ -43,12 +44,15 @@ export function PaywallPlans({ plans, initialPlanId, hrefFor, onSelect, onContin
         <ul className="mt-2 list-disc space-y-1 pl-5">{OFFER_BENEFITS.map(text => <li key={text}>{text}</li>)}</ul>
       </details>
 
-      <div role="radiogroup" aria-label="Período de acesso" className="space-y-3 pt-2">
+      <div role="radiogroup" aria-label="Período de acesso" className="space-y-4 pt-3">
         {plans.map(plan => {
           const info = planInsights(plan);
           const active = plan.id === selected.id;
           return (
             <div id={`plano-${plan.id}`} key={plan.id} className="relative">
+              {info.bestValue && (
+                <span className="absolute -top-3 left-4 z-10 rounded-full bg-primary px-3 py-1 text-xs font-extrabold text-primary-foreground">Melhor valor</span>
+              )}
               {info.savings && (
                 <span className="absolute -top-3 right-4 z-10 rounded-full border border-primary/40 bg-card px-3 py-1 text-xs font-bold text-primary">{info.savings}</span>
               )}
@@ -57,13 +61,16 @@ export function PaywallPlans({ plans, initialPlanId, hrefFor, onSelect, onContin
                 role="radio"
                 aria-checked={active}
                 onClick={() => { setSelectedId(plan.id); onSelect?.(plan); }}
-                className={cn('flex min-h-24 w-full items-center justify-between gap-3 rounded-2xl border p-4 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:transition-none', active ? 'border-primary/70 bg-gradient-to-br from-primary/[0.12] to-[#181a1c] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]' : 'border-white/10 bg-[#181a1c] hover:border-white/25')}
+                className={cn('flex min-h-24 w-full items-center justify-between gap-3 rounded-2xl border p-4 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:transition-none', info.bestValue && 'pt-5', active ? 'border-primary/70 bg-gradient-to-br from-primary/[0.12] to-[#181a1c] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]' : 'border-white/10 bg-[#181a1c] hover:border-white/25')}
               >
                 <span className="flex min-w-0 items-center gap-3"><span aria-hidden="true" className={cn("grid h-5 w-5 shrink-0 place-items-center rounded-full border", active ? "border-primary bg-primary text-primary-foreground" : "border-white/30")}>{active && <Check size={12} strokeWidth={3} />}</span><span>
                   <span className="block text-lg font-bold">{info.shortName}</span>
                   <span className="block text-xs text-muted-foreground">{info.periodLabel}{info.perMonth ? ` · ${info.perMonth}` : ''}</span>
                 </span></span>
-                <strong className="shrink-0 text-lg font-bold tabular-nums sm:text-xl">{plan.price}</strong>
+                <span className="shrink-0 text-right">
+                  {info.regularPrice && <span className="block text-xs text-muted-foreground line-through tabular-nums">{info.regularPrice}</span>}
+                  <strong className="block text-lg font-bold tabular-nums sm:text-xl">{plan.price}</strong>
+                </span>
               </button>
             </div>
           );
