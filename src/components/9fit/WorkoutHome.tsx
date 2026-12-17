@@ -170,7 +170,6 @@ export function WorkoutHome({
             )}
           </div>
         </section>
-      </OpticStage>
       {executable && <section aria-label="Fases da prescrição de hoje">
         <div className="flex items-center justify-between gap-3 text-xs"><h2 className="font-semibold uppercase tracking-wider">Sua sessão em três fases</h2><span className="text-white/50">Toque para explorar</span></div>
         <WorkoutPhaseGrid exercises={phaseExercises} phase={phase} onChange={setPhase} />
@@ -180,6 +179,7 @@ export function WorkoutHome({
           <button type="button" className="mt-4 min-h-11 text-sm font-semibold text-[#ef7a45] underline underline-offset-4" onClick={() => navigate('/9fit/protocolo')}>Ver protocolo e orientações</button>
         </div>
       </section>}
+      </OpticStage>
       {trainings.length > 1 && (
         <StudentDetailGroup
           title="Outras prescrições disponíveis"
