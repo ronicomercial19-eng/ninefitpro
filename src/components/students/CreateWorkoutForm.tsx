@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { SESSION_PHASES, exerciseSessionPhase, type SessionPhase } from '@/lib/workoutPhases';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,6 +23,7 @@ interface Exercise {
 }
 
 interface PrescribedExercise {
+  session_phase?: SessionPhase;
   exercise_id: string;
   name: string;
   target_muscles: string[];
@@ -468,6 +470,11 @@ export function CreateWorkoutForm({ studentId, studentName, onSuccess, onCancel,
                     </button>
                   </div>
                   <div className="grid grid-cols-4 gap-2">
+                    <label className="col-span-4 text-xs text-muted-foreground">Fase da sessão
+                      <select aria-label={`Fase de ${p.name}`} value={p.session_phase || exerciseSessionPhase(p)} onChange={event => updateExercise(idx, 'session_phase', event.target.value as SessionPhase)} className="mt-1 block min-h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground">
+                        {SESSION_PHASES.map(phase => <option key={phase.key} value={phase.key}>{phase.title}</option>)}
+                      </select>
+                    </label>
                     <div>
                       <label className="text-[10px] text-muted-foreground uppercase">Séries</label>
                       <Input

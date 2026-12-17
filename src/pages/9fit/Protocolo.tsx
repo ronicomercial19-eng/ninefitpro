@@ -1,6 +1,7 @@
 import { useAthleteId } from '@/hooks/useAthleteId';
 import { BottomNavigation } from '@/components/9fit/BottomNavigation';
 import { AssignedProtocols } from '@/components/9fit/AssignedProtocols';
+import { TrainModuleNav } from '@/components/9fit/TrainModuleNav';
 import { ArrowLeft, ArrowDownRight, Layers3 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import trainingImage from '@/assets/images/train_hero_banner_1790011808035.jpg';
@@ -10,14 +11,15 @@ export default function Protocolo() {
   const { athleteId, loading, error } = useAthleteId();
   return <div className="protocol-page min-h-screen pb-32">
     <main className="mx-auto max-w-5xl px-4 pt-5 sm:px-6">
+      <TrainModuleNav active="protocol" />
       <nav aria-label="Voltar" className="mb-5"><Link to="/9fit/train" className="protocol-back"><ArrowLeft aria-hidden="true" size={18}/>Voltar ao Train</Link></nav>
       <header className="protocol-hero">
         <img src={trainingImage} alt="" className="protocol-hero-photo"/>
         <div className="protocol-hero-shade" aria-hidden="true"/>
         <div className="protocol-hero-copy">
           <p className="protocol-eyebrow"><Layers3 size={15} aria-hidden="true"/> NINE PRO / TRAIN</p>
-          <h1>Seu próximo nível<br/><span>tem um plano.</span></h1>
-          <p>Seu protocolo, do planejamento à prática.<br/>Treinos e materiais enviados pelo seu professor, em um só lugar.</p>
+          <h1>Seu plano.<br/><span>Cada etapa.</span></h1>
+          <p>Objetivo, método e orientações do seu profissional. Consulte a prescrição por fase e leve a sessão para o Train.</p>
           <a href="#protocolos" className="protocol-hero-link">Explorar meus protocolos <ArrowDownRight size={18} aria-hidden="true"/></a>
         </div>
         <span className="protocol-hero-tag" aria-hidden="true">FOCO. MÉTODO. EVOLUÇÃO.</span>

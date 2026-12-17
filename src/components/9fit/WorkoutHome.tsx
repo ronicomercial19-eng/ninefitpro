@@ -1,4 +1,7 @@
 import { OpticStage } from "./OpticStage";
+import { WorkoutPhaseGrid } from './WorkoutPhaseGrid';
+import { phaseExerciseIndexes, SESSION_PHASES, type SessionPhase } from '@/lib/workoutPhases';
+import { formatWorkoutDose } from '@/lib/workoutDose';
 import { isExecutableTraining } from "@/lib/executableTraining";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
@@ -53,7 +56,7 @@ interface WorkoutHomeProps {
   completedCount: number;
   weeklyCompleted?: number;
   countsKnown?: boolean;
-  onSelectWorkout: (training: TrainingAssignment) => void;
+  onSelectWorkout: (training: TrainingAssignment, phase?: SessionPhase) => void;
   onStartQuick: () => void;
 }
 export function WorkoutHome({
@@ -66,6 +69,7 @@ export function WorkoutHome({
 }: WorkoutHomeProps) {
   const navigate = useNavigate();
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [phase, setPhase] = useState<SessionPhase>('preparation');
   const { athleteId } = useAthleteId();
   const { level, setLevel } = useWorkoutAssistance(athleteId);
   const activeWorkout = trainings.find(isExecutableTraining) || trainings[0];
@@ -74,6 +78,8 @@ export function WorkoutHome({
     activeWorkout?.training_data?.exercises?.length ??
     activeWorkout?.training_data?.exercise_count;
   const minutes = activeWorkout?.training_data?.estimated_duration;
+  const phaseExercises = (activeWorkout?.training_data?.exercises || []) as Array<{name?: string; sets?: number; reps?: string; rest_seconds?: number}>;
+  const indexes = phaseExerciseIndexes(phaseExercises, phase);
   return (
     <div className="space-y-6">
       <OpticStage
@@ -137,10 +143,10 @@ export function WorkoutHome({
               type="button"
               onClick={() =>
                 executable && activeWorkout
-                  ? onSelectWorkout(activeWorkout)
+                  ? onSelectWorkout(activeWorkout, phase)
                   : navigate(activeWorkout ? "/9fit/protocolo" : "/9fit/staff")
               }
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#EF7A45] px-5 text-sm font-semibold text-[#241007] transition-colors hover:bg-[#ff9465] sm:w-auto"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-neutral-100 px-5 text-sm font-semibold text-neutral-950 transition-colors hover:bg-white sm:w-auto"
             >
               <Play size={17} aria-hidden="true" />
               {executable
@@ -161,6 +167,15 @@ export function WorkoutHome({
           </div>
         </section>
       </OpticStage>
+      {executable && <section aria-label="Fases da prescrição de hoje">
+        <div className="flex items-center justify-between gap-3 text-xs"><h2 className="font-semibold uppercase tracking-wider">Sua sessão em três fases</h2><span className="text-white/50">Toque para explorar</span></div>
+        <WorkoutPhaseGrid exercises={phaseExercises} phase={phase} onChange={setPhase} />
+        <div className="workout-phase-preview" aria-live="polite">
+          <h3>{SESSION_PHASES.find(item => item.key === phase)?.title}</h3>
+          {indexes.length ? <ul>{indexes.map(index => <li key={index}><strong>{phaseExercises[index].name}</strong><p>{phaseExercises[index].sets} séries · {formatWorkoutDose(phaseExercises[index])}{phaseExercises[index].rest_seconds != null ? ` · ${phaseExercises[index].rest_seconds} s de descanso` : ''}</p></li>)}</ul> : <p>Seu profissional ainda não publicou etapas desta fase para esta sessão. Consulte as orientações do protocolo.</p>}
+          <button type="button" className="mt-4 min-h-11 text-sm font-semibold text-[#ef7a45] underline underline-offset-4" onClick={() => navigate('/9fit/protocolo')}>Ver protocolo e orientações</button>
+        </div>
+      </section>}
       {trainings.length > 1 && (
         <StudentDetailGroup
           title="Outras prescrições disponíveis"

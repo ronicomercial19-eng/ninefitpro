@@ -1,4 +1,6 @@
 import { useReadiness } from '@/hooks/useReadiness';
+import { WorkoutPhaseGrid } from './WorkoutPhaseGrid';
+import { exerciseSessionPhase, phaseExerciseIndexes, SESSION_PHASES, type SessionPhase } from '@/lib/workoutPhases';
 import { readinessRpc } from '@/services/readiness';
 import { withTimeout } from '@/lib/withTimeout';
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -80,6 +82,7 @@ interface TrainingAssignment {
 }
 
 interface WorkoutExecutionProps {
+  initialPhase?: SessionPhase;
   training: TrainingAssignment;
   athleteId: string;
   onFinish: () => void;
@@ -133,7 +136,7 @@ function injectMobileViewport(html: string): string {
 
 const WEEKDAY_KEYS = ["domingo", "segunda", "terca", "quarta", "quinta", "sexta", "sabado"];
 
-export function WorkoutExecution({ training, athleteId, onFinish, onBack }: WorkoutExecutionProps) {
+export function WorkoutExecution({ training, athleteId, onFinish, onBack, initialPhase = 'preparation' }: WorkoutExecutionProps) {
   const {user}=useAuth();
   const [updateReady, setUpdateReady] = useState(false);
   useEffect(() => {
@@ -218,7 +221,8 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
     const source = baseList.length > 0 ? baseList : (resolvedExercises || []);
     if (!dailyOverride) return source;
     // Support two formats: full replacement or per-exercise patch
-    if (Array.isArray(dailyOverride.exercises)) return dailyOverride.exercises.map((item) => ({
+    if (Array.isArray(dailyOverride.exercises)) return dailyOverride.exercises.map((item, index) => ({
+      ...source[index],
       ...item,
       name: String(item.name || item.exercise_name || source.find(e=>e.exercise_id===item.exercise_id)?.name || 'Exercício'),
       reps: String(item.reps ?? item.reps_range ?? ''),
@@ -243,7 +247,25 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
 
   // Current exercise index (for structured workouts)
   const [currentIdx, setCurrentIdx] = useState(0);
-  const currentExercise = exercises[currentIdx];
+  const [phase, setPhase] = useState<SessionPhase>(initialPhase);
+  const visibleIndexes = phaseExerciseIndexes(exercises, phase);
+  const currentExercise = visibleIndexes.includes(currentIdx) ? exercises[currentIdx] : undefined;
+  const previousIndex = visibleIndexes.filter(index => index < currentIdx).at(-1);
+  const followingIndex = visibleIndexes.find(index => index > currentIdx);
+  const visiblePosition = visibleIndexes.indexOf(currentIdx);
+  // Keep the canonical exercise order: saved sets and offline operations use these indexes.
+  const changePhase = (next: SessionPhase) => {
+    setPhase(next);
+    const indexes = phaseExerciseIndexes(exercises, next);
+    const first = indexes.find(index => Array.from({length: exercises[index].sets || 0}, (_, set) => completedSets[String(index)]?.[set] === true).some(done => !done)) ?? indexes[0];
+    if (first !== undefined) setCurrentIdx(first);
+    setFocusModeOpen(false);
+    setShowVideo(false);
+  };
+  useEffect(() => {
+    // Initial prescription and live updates may load after the shell.
+    if (visibleIndexes.length && !visibleIndexes.includes(currentIdx)) setCurrentIdx(visibleIndexes.find(index => Array.from({length: exercises[index].sets || 0}, (_, set) => completedSets[String(index)]?.[set] === true).some(done => !done)) ?? visibleIndexes[0]);
+  }, [phase, exercises.length, currentIdx]);
 
   // Load initial override + subscribe to realtime changes on daily_workouts
   const refreshDaily = useCallback(async () => {
@@ -293,6 +315,20 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
   const [weights, setWeights] = useState<Record<number, number>>({});
   const [completedSets, setCompletedSets] = useState<Record<string, boolean[]>>({});
   const [executionId, setExecutionId] = useState<string | null>(null);
+  const [phaseReady, setPhaseReady] = useState('');
+  const phaseStorageKey = user && executionId ? `9fit:session-phase:${user.id}:${athleteId}:${executionId}` : '';
+  useEffect(() => {
+    if (!phaseStorageKey) return;
+    try {
+      const saved = localStorage.getItem(phaseStorageKey);
+      if (SESSION_PHASES.some(item => item.key === saved)) setPhase(saved as SessionPhase);
+    } catch { /* Navigation still works if local storage is unavailable. */ }
+    setPhaseReady(phaseStorageKey);
+  }, [phaseStorageKey]);
+  useEffect(() => {
+    if (!phaseStorageKey || phaseReady !== phaseStorageKey) return;
+    try { localStorage.setItem(phaseStorageKey, phase); } catch { /* Sets retain canonical persistence. */ }
+  }, [phase, phaseReady, phaseStorageKey]);
   const [persisting, setPersisting] = useState(false);
   const [executionError, setExecutionError] = useState<string | null>(null);
   const [executionAttempt, setExecutionAttempt] = useState(0);
@@ -348,7 +384,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
         if(cancelled)return;
         if(doseError){setExecutionError('Não foi possível confirmar as doses do treino.');return;}
         if(doses?.length){
-          const exercises=doses.map((e:any)=>({exercise_id:e.exercise_id,name:e.exercise_name||e.exercises?.name,sets:e.sets,reps:e.reps_range,rest_seconds:e.rest_seconds,tempo:e.tempo,notes:e.observations?.notes||e.notes,video_url:e.exercises?.video_url,gif_url:e.exercises?.gif_url}));
+          const exercises=doses.map((e:any)=>({exercise_id:e.exercise_id,name:e.exercise_name||e.exercises?.name,sets:e.sets,reps:e.reps_range,rest_seconds:e.rest_seconds,tempo:e.tempo,notes:e.observations?.notes||e.notes,session_phase:exerciseSessionPhase(e),video_url:e.exercises?.video_url,gif_url:e.exercises?.gif_url}));
           setLiveTraining(current=>({...current,training_data:{...current.training_data,exercises,estimated_duration:estimateWorkoutMinutes(exercises,3+(adjustment?.status==='applied'?Number(adjustment.warmup_add_min)||0:0))}}));
         }
         window.dispatchEvent(new Event('9fit:readiness-updated'));
@@ -772,7 +808,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
   const assistance=currentExercise ? <div className="space-y-2"><WorkoutRonAssistance level={assistanceLevel} onLevelChange={setAssistanceLevel} trainingName={liveTraining.training_name} exercise={currentExercise} completedSets={completedSets[String(currentIdx)] || []} weight={weights[currentIdx] ?? null} actualReps={actualRepsByExercise[currentIdx] ?? null} executionId={executionId} paused={safetyPaused} onPain={()=>void setPainReview(true)} onReviewed={()=>void setPainReview(false)}/></div> : null;
 
   return (
-    <div className="fitpro-orange min-h-screen bg-background flex flex-col">
+    <div className="workout-session-root fitpro-orange min-h-screen bg-background flex flex-col">
       {updateReady && <p role="status" className="bg-primary/10 px-4 py-2 text-center text-xs text-primary">Atualização pronta. Ela será aplicada quando você sair deste treino.</p>}
       {/* Top Bar */}
       <div className="flex flex-wrap items-center gap-3 px-4 py-3 bg-card border-b border-primary/20 flex-shrink-0">
@@ -821,6 +857,11 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
         </div>
       )}
 
+      {isStructured && <section className="mx-auto w-full max-w-5xl px-4" aria-label="Sua sessão em fases">
+        <div className="mt-5 flex items-center justify-between gap-3"><h1 className="text-2xl font-bold tracking-tight">Sua sessão</h1><span className="text-xs text-muted-foreground">Prescrição do profissional</span></div>
+        <WorkoutPhaseGrid exercises={exercises} phase={phase} onChange={changePhase} completed={completedSets} />
+        <p className="mb-4 text-sm text-muted-foreground" aria-live="polite">{SESSION_PHASES.find(item => item.key === phase)?.description}</p>
+      </section>}
       {/* Wearable */}
       <details className="mx-4 my-2 rounded-xl border p-3 text-sm"><summary className="cursor-pointer text-muted-foreground">Conectar relógio ou sensor</summary><WearableConnectBox isWorkoutActive={executionStatus!=='completed'} /></details>
 
@@ -838,32 +879,32 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
 
       {readiness.data?.preferences?.enabled&&readiness.data.decision?.mode==='low'&&<p role="status" className="mx-4 mb-3 rounded-2xl border border-primary/25 p-3 text-sm">Hoje, priorize a técnica. {readiness.data.decision.flags.includes('no_failure_sets')?'A Sync orienta não fazer séries até a falha.':''} {readiness.data.decision.status==='applied'&&readiness.data.decision.warmup_add_min>0?`Inclua ${readiness.data.decision.warmup_add_min} minutos adicionais de aquecimento.`:''}</p>}
       <section className="mx-4 mb-4 rounded-2xl border border-primary/25 bg-card p-4 space-y-3" aria-label="Progresso do treino">
-        <div className="flex justify-between text-sm"><strong>{doneSets} de {totalSets} séries</strong><span role="status">{persisting?'Salvando série…':'Registros salvos'}</span></div>
+        <div className="flex justify-between text-sm"><strong>{doneSets} de {totalSets} séries</strong><span role="status">{persisting?'Salvando série…':user && readWorkoutOffline(user.id).operations.some(item=>item.params.p_execution_id===executionId)?'Salvo neste aparelho · sincronização pendente':'Registros salvos'}</span></div>
         <progress className="h-2 w-full accent-orange-500" value={doneSets} max={totalSets||1} aria-label="Séries concluídas"/>
-        {currentExercise && <Button className="h-auto min-h-12 w-full whitespace-normal py-3" disabled={persisting||safetyPaused||timerRunning||executionStatus==='completed'} onClick={()=>nextSet!==undefined?void toggleSet(currentIdx,nextSet):currentIdx<exercises.length-1?setCurrentIdx(currentIdx+1):void handleFinishWorkout()}>{timerRunning?'Descanse antes da próxima série':nextSet!==undefined?`Registrar série ${nextSet+1} · ${currentExercise.name}`:currentIdx<exercises.length-1?'Próximo exercício':'Revisar e concluir treino'}</Button>}
+        {currentExercise && <Button className="h-auto min-h-12 w-full whitespace-normal bg-neutral-100 text-neutral-950 hover:bg-white py-3" disabled={persisting||safetyPaused||timerRunning||executionStatus==='completed'} onClick={()=>nextSet!==undefined?void toggleSet(currentIdx,nextSet):followingIndex!==undefined?setCurrentIdx(followingIndex):phase==='preparation'?changePhase('training'):phase==='training'?changePhase('recovery'):void handleFinishWorkout()}>{timerRunning?'Descanse antes da próxima série':nextSet!==undefined?`Registrar série ${nextSet+1} · ${currentExercise.name}`:followingIndex!==undefined?'Próxima etapa':phase==='preparation'?'Ir para o treino':phase==='training'?'Ir para o pós-treino':'Revisar e concluir sessão'}</Button>}
         {timerRunning && <Button variant="outline" className="min-h-11 w-full" onClick={()=>{setTimerRunning(false);setTimerSeconds(0);}}>Encerrar descanso</Button>}
       </section>
       {/* Content Area */}
       <div className="flex-1 overflow-auto px-4 pb-4">
-        {isStructured ? (
+        {isStructured && visibleIndexes.length > 0 ? (
           /* Structured Exercise View */
           <div className="space-y-4">
             {/* Exercise Navigation */}
             <div className="flex items-center justify-between">
               <button
-                aria-label="Exercício anterior" onClick={() => setCurrentIdx(i => Math.max(0, i - 1))}
-                disabled={currentIdx === 0}
+                aria-label="Exercício anterior" onClick={() => previousIndex !== undefined && setCurrentIdx(previousIndex)}
+                disabled={previousIndex === undefined}
                 className="w-11 h-11 bg-muted rounded-xl flex items-center justify-center disabled:opacity-30"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">
-                Exercício {currentIdx + 1} de {exercises.length}
+                Etapa {visiblePosition + 1} de {visibleIndexes.length}
               </p>
               <button
-                aria-label="Próximo exercício" onClick={() => setCurrentIdx(i => Math.min(exercises.length - 1, i + 1))}
-                disabled={currentIdx === exercises.length - 1}
-                className="w-8 h-8 bg-muted rounded flex items-center justify-center disabled:opacity-30"
+                aria-label="Próximo exercício" onClick={() => followingIndex !== undefined && setCurrentIdx(followingIndex)}
+                disabled={followingIndex === undefined}
+                className="w-11 h-11 bg-muted rounded-xl flex items-center justify-center disabled:opacity-30"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -872,7 +913,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
             <Button variant="outline" onClick={openExecutionVideo} disabled={!currentExercise}><Play className="mr-2 h-4 w-4" />Ver execução</Button>
             {/* Current Exercise Card */}
             {currentExercise && (
-              <div className="bg-gradient-to-br from-[#24150f] via-card to-[#100d0a] border border-primary/25 rounded-3xl overflow-hidden shadow-xl">
+              <div className="workout-exercise-card bg-[#151719] border border-white/10 rounded-3xl overflow-hidden">
                 {/* Video/GIF player — usa o player real (loading, fallback, toggle gif/video) */}
                 {currentExercise.exercise_id ? (
                   <ExerciseVideoPlayer
@@ -921,7 +962,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
                   </div>
 
                   {/* Prescription */}
-                  <div className="grid grid-cols-4 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <div className="bg-muted/50 rounded p-2 text-center">
                       <p className="text-[10px] text-muted-foreground uppercase">Séries</p>
                       <p className="text-xl font-black text-foreground">{currentExercise.sets}</p>
@@ -932,7 +973,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
                     </div>
                     <div className="bg-muted/50 rounded p-2 text-center">
                       <p className="text-[10px] text-muted-foreground uppercase">Descanso</p>
-                      <p className="text-xl font-black text-foreground">{currentExercise.rest_seconds ? `${currentExercise.rest_seconds}s` : "—"}</p>
+                      <p className="text-xl font-black text-foreground">{currentExercise.rest_seconds != null ? `${currentExercise.rest_seconds}s` : "—"}</p>
                     </div>
                     <div className="bg-muted/50 rounded p-2 text-center">
                       <p className="text-[10px] text-muted-foreground uppercase flex items-center justify-center gap-0.5">
@@ -981,6 +1022,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
             <div className="space-y-1">
               <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">Todos os exercícios</p>
               {exercises.map((ex, idx: number) => {
+                if (!visibleIndexes.includes(idx)) return null;
                 const allDone = Array.from({length:ex.sets||3},(_,i)=>completedSets[String(idx)]?.[i]===true).every(Boolean);
                 return (
                   <button
@@ -999,6 +1041,13 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
               })}
             </div>
           </div>
+        ) : isStructured ? (
+          <section className="workout-phase-preview" aria-live="polite">
+            <h2 className="text-xl font-bold">Nenhuma etapa prescrita nesta fase</h2>
+            <p>Seu profissional ainda não publicou etapas de {SESSION_PHASES.find(item => item.key === phase)?.title.toLowerCase()} nesta sessão. As orientações e os materiais continuam no protocolo.</p>
+            <a className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline" href="/9fit/protocolo">Consultar protocolo</a>
+            <p>Você pode escolher outra fase no grid acima. A troca não conclui etapas.</p>
+          </section>
         ) : stillResolving ? (
           <div className="flex flex-col items-center justify-center h-64 gap-2">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -1068,13 +1117,13 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
           <label className="block text-xs">Tempo realizado (min)<input className="mt-1 block w-full rounded border border-border bg-card p-2" inputMode="decimal" value={cardioMinutes} onChange={e=>setCardioMinutes(e.target.value)} /></label>
           <label className="block text-xs">Distância realizada (m; 0 se não se aplica)<input className="mt-1 block w-full rounded border border-border bg-card p-2" inputMode="decimal" value={cardioMeters} onChange={e=>setCardioMeters(e.target.value)} /></label>
         </div>}
-        <div className="px-4 py-3">
+        {(!isStructured || phase === 'recovery') && <div className="px-4 py-3">
           <Button onClick={()=>void handleFinishWorkout()} disabled={!executionId || persisting || safetyPaused || executionStatus === 'completed'}
             className="w-full bg-primary text-primary-foreground font-black italic uppercase py-6 text-base">
             {persisting ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <Zap className="w-5 h-5 mr-2" />}
             {persisting ? "Salvando..." : "Concluir Treino"}
           </Button>
-        </div>
+        </div>}
       </div>
 
       {/* Focus Mode Component */}
@@ -1090,8 +1139,8 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack }: Work
           onWeightChange={setWeight}
           completedSets={completedSets[`${currentIdx}`] || []}
           onToggleSet={(setIdx) => toggleSet(currentIdx, setIdx)}
-          onNextExercise={() => setCurrentIdx((i) => Math.min(exercises.length - 1, i + 1))}
-          onPrevExercise={() => setCurrentIdx((i) => Math.max(0, i - 1))}
+          onNextExercise={() => followingIndex !== undefined ? setCurrentIdx(followingIndex) : changePhase(phase === "preparation" ? "training" : "recovery")}
+          onPrevExercise={() => previousIndex !== undefined && setCurrentIdx(previousIndex)}
           canNext={currentIdx < exercises.length - 1}
           canPrev={currentIdx > 0}
           timerSeconds={timerSeconds}
