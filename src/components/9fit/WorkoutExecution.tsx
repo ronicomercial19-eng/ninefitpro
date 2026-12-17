@@ -262,10 +262,6 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
     setFocusModeOpen(false);
     setShowVideo(false);
   };
-  useEffect(() => {
-    // Initial prescription and live updates may load after the shell.
-    if (visibleIndexes.length && !visibleIndexes.includes(currentIdx)) setCurrentIdx(visibleIndexes.find(index => Array.from({length: exercises[index].sets || 0}, (_, set) => completedSets[String(index)]?.[set] === true).some(done => !done)) ?? visibleIndexes[0]);
-  }, [phase, exercises.length, currentIdx]);
 
   // Load initial override + subscribe to realtime changes on daily_workouts
   const refreshDaily = useCallback(async () => {
@@ -314,6 +310,10 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
   // Weight tracking per exercise
   const [weights, setWeights] = useState<Record<number, number>>({});
   const [completedSets, setCompletedSets] = useState<Record<string, boolean[]>>({});
+  useEffect(() => {
+    // Initial prescription and live updates may load after the shell.
+    if (visibleIndexes.length && !visibleIndexes.includes(currentIdx)) setCurrentIdx(visibleIndexes.find(index => Array.from({length: exercises[index].sets || 0}, (_, set) => completedSets[String(index)]?.[set] === true).some(done => !done)) ?? visibleIndexes[0]);
+  }, [exercises, visibleIndexes, currentIdx, completedSets]);
   const [executionId, setExecutionId] = useState<string | null>(null);
   const [phaseReady, setPhaseReady] = useState('');
   const phaseStorageKey = user && executionId ? `9fit:session-phase:${user.id}:${athleteId}:${executionId}` : '';
