@@ -16,8 +16,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
 import { HeroSyncSection } from "@/components/9fit/HeroSyncSection";
 import { HubRonCard } from "@/components/9fit/HubRonCard";
-import { HubSequentialCarousel } from "@/components/9fit/HubSequentialCarousel";
-import { FitOSConsoleDock } from "@/components/9fit/FitOSConsoleDock";
 import { useUserState } from "@/hooks/useUserState";
 import { Link, useNavigate } from "react-router-dom";
 import { useRealtimeTable } from "@/hooks/useRealtimeTable";
@@ -42,6 +40,13 @@ const SyncScoreDiagnosisModal = lazy(() =>
   import("@/components/9fit/SyncScoreDiagnosisModal").then((module) => ({
     default: module.SyncScoreDiagnosisModal,
   }))
+);
+
+const FitOSConsoleDock = lazy(() =>
+  import("@/components/9fit/FitOSConsoleDock").then((module) => ({ default: module.FitOSConsoleDock }))
+);
+const HubSequentialCarousel = lazy(() =>
+  import("@/components/9fit/HubSequentialCarousel").then((module) => ({ default: module.HubSequentialCarousel }))
 );
 
 const hubStaggerContainer = {
@@ -382,8 +387,9 @@ export default function NineFitHub() {
           <StudentDetailGroup
             title="Seu espaço 9FIT"
             description="Planejamento, equipe e serviços."
+            deferContent
           >
-            <FitOSConsoleDock
+            <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Carregando…</p>}><FitOSConsoleDock
               weekly={weekly}
               scoreStatus={snapshotReadStatus}
               liveScoresVitals={liveScores?.vitals}
@@ -393,7 +399,7 @@ export default function NineFitHub() {
               libraryStatus={libraryStatus}
               breakdown={breakdown}
               protocolCount={protocolCount}
-            />
+            /></Suspense>
           </StudentDetailGroup>
 
           {/* Explorar ecossistema: os 2 cards de destaque (Staff e SmartTreino) saíram do grid.
@@ -420,8 +426,11 @@ export default function NineFitHub() {
           <StudentDetailGroup
             title="Explorar novidades"
             description="Conteúdos e destaques adicionais do ecossistema."
+            deferContent
           >
-            <HubSequentialCarousel />
+            <Suspense fallback={<div role="status" className="h-56 text-sm text-muted-foreground">Carregando…</div>}>
+              <HubSequentialCarousel />
+            </Suspense>
           </StudentDetailGroup>
         </OpticStage>
       </motion.div>

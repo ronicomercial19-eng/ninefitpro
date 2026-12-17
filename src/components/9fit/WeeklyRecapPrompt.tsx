@@ -1,8 +1,12 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAthleteId } from "@/hooks/useAthleteId";
-import { AchievementShareSheet, type Achievement } from "@/components/9fit/AchievementShareSheet";
+import type { Achievement } from "@/components/9fit/AchievementShareSheet";
 import { weeklyRecapFromReads } from "@/components/9fit/weeklyRecap";
+
+const AchievementShareSheet = lazy(() =>
+  import("@/components/9fit/AchievementShareSheet").then((module) => ({ default: module.AchievementShareSheet }))
+);
 
 /** Chave de semana ISO (ex: "2026-W36") — usada só para não repetir o recap na mesma semana. */
 function isoWeekKey(d = new Date()) {
@@ -85,5 +89,9 @@ export function WeeklyRecapPrompt() {
     };
   }, [athleteId]);
 
-  return <AchievementShareSheet achievement={achievement} onClose={() => setAchievement(null)} />;
+  return achievement ? (
+    <Suspense fallback={null}>
+      <AchievementShareSheet achievement={achievement} onClose={() => setAchievement(null)} />
+    </Suspense>
+  ) : null;
 }

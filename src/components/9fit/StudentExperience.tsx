@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowUpRight, type LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -93,20 +93,29 @@ export function StudentDetailGroup({
   title,
   description,
   children,
+  deferContent = false,
 }: {
   title: string;
   description: string;
   children: ReactNode;
+  deferContent?: boolean;
 }) {
+  // Keep mounted after first opening so closing never resets actions or local state.
+  const [hasOpened, setHasOpened] = useState(false);
   return (
-    <details className="student-detail-group rounded-3xl border border-white/10 bg-[#111214] p-4 sm:p-5">
+    <details
+      className="student-detail-group rounded-3xl border border-white/10 bg-[#111214] p-4 sm:p-5"
+      onToggle={(event) => {
+        if (event.target === event.currentTarget && event.currentTarget.open) setHasOpened(true);
+      }}
+    >
       <summary className="min-h-11 cursor-pointer text-sm font-semibold text-foreground focus-visible:outline focus-visible:outline-primary">
         {title}
         <span className="mt-1 block pl-4 text-xs font-normal leading-relaxed text-muted-foreground">
           {description}
         </span>
       </summary>
-      <div className="mt-5 space-y-4">{children}</div>
+      {(!deferContent || hasOpened) && <div className="mt-5 space-y-4">{children}</div>}
     </details>
   );
 }
