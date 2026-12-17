@@ -7,14 +7,13 @@ import { HubQuickRecords } from "@/components/9fit/HubQuickRecords";
 import { reportClientError } from '@/lib/clientErrorReport';
 
 import { withTimeout } from "@/lib/withTimeout";
-import { useEffect, useState, useRef } from "react";
+import { lazy, Suspense, useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAthleteId } from "@/hooks/useAthleteId";
 import { supabase } from "@/integrations/supabase/client";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
-import { SyncScoreDiagnosisModal } from "@/components/9fit/SyncScoreDiagnosisModal";
 import { HeroSyncSection } from "@/components/9fit/HeroSyncSection";
 import { HubRonCard } from "@/components/9fit/HubRonCard";
 import { HubSequentialCarousel } from "@/components/9fit/HubSequentialCarousel";
@@ -38,6 +37,12 @@ import {
   IDENTITY_COPY,
   identityNotice,
 } from "@/components/9fit/identityNotice";
+
+const SyncScoreDiagnosisModal = lazy(() =>
+  import("@/components/9fit/SyncScoreDiagnosisModal").then((module) => ({
+    default: module.SyncScoreDiagnosisModal,
+  }))
+);
 
 const hubStaggerContainer = {
   hidden: { opacity: 0 },
@@ -289,7 +294,7 @@ export default function NineFitHub() {
 
       <motion.div
         variants={hubStaggerContainer}
-        initial="hidden"
+        initial={false}
         animate="visible"
         className="optic-content mx-auto w-full max-w-5xl space-y-6 px-4 sm:px-6"
       >
@@ -311,7 +316,7 @@ export default function NineFitHub() {
           id="hub-sync"
           next={{ id: "hub-records", label: "Registre seu dia" }}
         >
-          <motion.div variants={hubStaggerItem} className="relative">
+          <div className="relative">
             <HeroSyncSection
               name={name}
               syncScore={routine.value}
@@ -325,7 +330,7 @@ export default function NineFitHub() {
                 void refreshScores();
               }}
             />
-          </motion.div>
+          </div>
         </OpticStage>
         <OpticStage
           id="hub-records"
@@ -342,7 +347,7 @@ export default function NineFitHub() {
             <RecordMeaning context={syncContext} />
           )}
         </OpticStage>
-        <SyncScoreDiagnosisModal
+        {showDiagnosis && <Suspense fallback={null}><SyncScoreDiagnosisModal
           context={syncContext}
           open={showDiagnosis}
           onClose={() => setShowDiagnosis(false)}
@@ -350,7 +355,7 @@ export default function NineFitHub() {
           routine={routine}
           status={scoreStatus}
           breakdown={breakdown}
-        />
+        /></Suspense>}
 
         <OpticStage id="hub-support">
           <motion.div variants={hubStaggerItem}>

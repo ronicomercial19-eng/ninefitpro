@@ -5,18 +5,21 @@ import { Sparkles, ChevronRight, Brain, Zap } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { HubScoreStatus } from "@/hooks/useAthleteScores";
 import { useTiltCard } from "@/hooks/useTiltCard";
-import { useEffect, useState, useRef } from "react";
+import { lazy, Suspense, useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAthleteId } from "@/hooks/useAthleteId";
 import { useRonResultCards } from "@/hooks/useRonResultCards";
 import { ronTodayCopy } from "./ronTodayCopy";
-import { EmojiCalibrationQuiz } from "./EmojiCalibrationQuiz";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+
+const EmojiCalibrationQuiz = lazy(() =>
+  import('./EmojiCalibrationQuiz').then((module) => ({ default: module.EmojiCalibrationQuiz }))
+);
 
 interface Props {
   syncScore: number | null;
@@ -272,12 +275,12 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
             <DialogHeader>
               <DialogTitle>Calibração diária</DialogTitle>
             </DialogHeader>
-            <EmojiCalibrationQuiz
+            {calibration && <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Carregando…</p>}><EmojiCalibrationQuiz
               onComplete={() => {
                 setCalibration(false);
                 window.dispatchEvent(new Event("9fit:sync_updated"));
               }}
-            />
+            /></Suspense>}
           </DialogContent>
         </Dialog>
       </div>

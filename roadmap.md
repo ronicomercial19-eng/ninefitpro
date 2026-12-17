@@ -1,4 +1,5 @@
 # Checkout InfinitePay
+- [x] Melhorar LCP do Hub: exibição inicial sem animação de opacidade e janelas sob demanda; 25 testes e build OK, resumo isolado validado, sem publicar. Homologação autenticada bloqueada: Supabase externo não permite gerar sessão de teste.
 - [ ] Gerar imagens reais via AI Gateway para o catálogo e exibir em produto/checkout.
 - [ ] Corrigir vendas para aluno NINE PRO de R$ 97 e preparar primeira campanha Meta (aguarda público, mercado, verba e aprovações).
 - [ ] Testar pagamento real de R$ 97 (aguarda identificação da conta e pagamento pelo titular).

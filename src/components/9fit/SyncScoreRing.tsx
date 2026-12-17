@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, ArrowRight, Flame, Utensils, Zap, ChevronDown, Activity } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import type { HubScoreStatus } from "@/hooks/useAthleteScores";
 import { useTiltCard } from "@/hooks/useTiltCard";
-import { EmojiCalibrationQuiz } from './EmojiCalibrationQuiz';
+const EmojiCalibrationQuiz = lazy(() =>
+  import('./EmojiCalibrationQuiz').then((module) => ({ default: module.EmojiCalibrationQuiz }))
+);
 
 interface Props {
   hidePillars?: boolean;
@@ -125,7 +127,9 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
         <Dialog open={calibrationOpen} onOpenChange={setCalibrationOpen}>
           <DialogContent>
             <DialogHeader><DialogTitle>Calibração diária</DialogTitle><DialogDescription>Registre como você está hoje para atualizar seu contexto diário.</DialogDescription></DialogHeader>
-            <EmojiCalibrationQuiz onComplete={() => setCalibrationOpen(false)} />
+            {calibrationOpen && <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Carregando…</p>}>
+              <EmojiCalibrationQuiz onComplete={() => setCalibrationOpen(false)} />
+            </Suspense>}
           </DialogContent>
         </Dialog>
       </div>

@@ -1,5 +1,5 @@
 import { SyncScoreRing } from "./SyncScoreRing";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import {
   Dialog,
@@ -8,8 +8,13 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { EmojiCalibrationQuiz } from "./EmojiCalibrationQuiz";
 import type { HubScoreStatus } from "@/hooks/useAthleteScores";
+
+const EmojiCalibrationQuiz = lazy(() =>
+  import("./EmojiCalibrationQuiz").then((module) => ({
+    default: module.EmojiCalibrationQuiz,
+  }))
+);
 interface Props {
   name: string;
   syncScore: number | null;
@@ -124,12 +129,12 @@ export function HeroSyncSection({
               liberação para treinar.
             </DialogDescription>
           </DialogHeader>
-          <EmojiCalibrationQuiz
+          {checkin && <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Carregando…</p>}><EmojiCalibrationQuiz
             onComplete={() => {
               setCheckin(false);
               onRefresh?.();
             }}
-          />
+          /></Suspense>}
         </DialogContent>
       </Dialog>
     </section>
