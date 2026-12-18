@@ -1,4 +1,5 @@
 # Checkout InfinitePay
+- [ ] Integrar corrida guiada na Move, preservar modo Livre e validar plano, voz, pausa e resumo sem publicar.
 - [ ] Melhorar novamente LCP do Hub: adiar código de áreas recolhidas e compartilhamento semanal, validar preservação ao reabrir e testes focados; sem publicar.
 - [x] Melhorar LCP do Hub: exibição inicial sem animação de opacidade e janelas sob demanda; 25 testes e build OK, resumo isolado validado, sem publicar. Homologação autenticada bloqueada: Supabase externo não permite gerar sessão de teste.
 - [ ] Gerar imagens reais via AI Gateway para o catálogo e exibir em produto/checkout.

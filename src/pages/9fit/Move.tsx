@@ -19,6 +19,11 @@ import {
   VolumeX,
 } from "lucide-react";
 import html2canvas from "html2canvas";
+import { useQuery } from "@tanstack/react-query";
+import { buildRunPlan, runReadiness, RunGuide, formatPace, segmentAt, type RunDistance, type RunPlan, type GuideSample } from "@/lib/runGuidance";
+import { speak, primeVoice, stopSpeaking, voiceSupported } from "@/lib/runVoice";
+import { parseRunGoal, guidedHistoryMetrics, crossedRunSplits, type GuidedHistoryRow, type RunSplit } from "@/lib/moveGuidedSession";
+import { withTimeout } from "@/lib/withTimeout";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -59,6 +64,24 @@ export default function NineFitMove() {
   const { user } = useAuth();
   const [recentRuns, setRecentRuns] = useState<Array<{ distanceKm: number; durationSeconds: number; date: string }>>([]);
   const [running, setRunning] = useState(false);
+  const [runMode, setRunMode] = useState<'free' | 'guided'>('free');
+  const [guideDistance, setGuideDistance] = useState<RunDistance>(10);
+  const [guideGoal, setGuideGoal] = useState<'finish' | 'time'>('finish');
+  const [goalInput, setGoalInput] = useState('55:00');
+  const [activePlan, setActivePlan] = useState<RunPlan | null>(null);
+  const [lastCue, setLastCue] = useState('Aguardando a primeira leitura válida do GPS.');
+  const [muted, setMuted] = useState(false);
+  const mutedRef = useRef(false);
+  const guideRef = useRef<RunGuide | null>(null);
+  const activePlanRef = useRef<RunPlan | null>(null);
+  const splitsRef = useRef<RunSplit[]>([]);
+  const splitSampleRef = useRef({ distanceKm: 0, elapsedSec: 0 });
+  const splitBoundaryRef = useRef(0);
+  const [splits, setSplits] = useState<RunSplit[]>([]);
+  const [guidedFinished, setGuidedFinished] = useState(false);
+  const [finishMessage, setFinishMessage] = useState('');
+  const [wakeNotice, setWakeNotice] = useState(false);
+  const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
 
   const [isPaused, setIsPaused] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -99,6 +122,80 @@ export default function NineFitMove() {
   const [mapAttempt, setMapAttempt] = useState(0);
   const [staticMapUrl, setStaticMapUrl] = useState<string | null>(null);
 
+  const guidanceHistory = useQuery({
+    queryKey: ['move-guidance-history', user?.id, activitySaved],
+    enabled: !!user?.id && runMode === 'guided',
+    queryFn: async () => {
+      const now = Date.now();
+      const { data, error } = await withTimeout((supabase as any).from('bio_activity_logs')
+        .select('distance_m,duration_seconds,recorded_at').eq('user_id', user!.id).eq('source', 'move_gps')
+        .gte('recorded_at', new Date(now - 30 * 86400000).toISOString()).lte('recorded_at', new Date(now).toISOString()), 8000);
+      if (error) throw error;
+      return guidedHistoryMetrics((data ?? []) as GuidedHistoryRow[], now);
+    },
+    retry: 1,
+  });
+  const goalSeconds = guideGoal === 'time' ? parseRunGoal(goalInput) : null;
+  const proposedPlan = useMemo(() => buildRunPlan({ distanceKm: guideDistance, goalSeconds,
+    comfortablePaceSecPerKm: guideGoal === 'finish' ? guidanceHistory.data?.comfortablePaceSecPerKm : null }),
+    [guideDistance, goalSeconds, guideGoal, guidanceHistory.data]);
+  const readiness = runReadiness(guideDistance, guidanceHistory.isSuccess ? guidanceHistory.data.weeklyKm : null);
+  const canStartGuided = !!proposedPlan && readiness.ok && (guideGoal !== 'time' || goalSeconds !== null)
+    && (guideDistance === 10 && guideGoal === 'time' || guidanceHistory.isSuccess);
+
+  const releaseWakeLock = useCallback(() => {
+    const lock = wakeLockRef.current;
+    wakeLockRef.current = null;
+    void lock?.release().catch(() => {});
+  }, []);
+
+  // A long pause (one minute) releases the screen; resuming reacquires it.
+  useEffect(() => {
+    if (!running || !activePlan) { releaseWakeLock(); return; }
+    if (isPaused) {
+      const timer = window.setTimeout(releaseWakeLock, 60000);
+      return () => window.clearTimeout(timer);
+    }
+    let cancelled = false;
+    const request = async () => {
+      if (document.visibilityState !== 'visible' || wakeLockRef.current) return;
+      const wakeLock = (navigator as Navigator & { wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void>; addEventListener: (name: string, cb: () => void) => void }> } }).wakeLock;
+      if (!wakeLock) { setWakeNotice(true); return; }
+      try {
+        const lock = await wakeLock.request('screen');
+        if (cancelled) { await lock.release(); return; }
+        wakeLockRef.current = lock;
+        setWakeNotice(false);
+        lock.addEventListener('release', () => {
+          if (wakeLockRef.current === lock) { wakeLockRef.current = null; setWakeNotice(true); }
+        });
+      } catch { if (!cancelled) setWakeNotice(true); }
+    };
+    void request();
+    document.addEventListener('visibilitychange', request);
+    return () => { cancelled = true; document.removeEventListener('visibilitychange', request); };
+  }, [running, activePlan, isPaused, releaseWakeLock]);
+  useEffect(() => () => { stopSpeaking(); releaseWakeLock(); }, [releaseWakeLock]);
+
+  const prepareGuidance = () => {
+    if (runMode === 'guided' && !canStartGuided) return false;
+    const plan = runMode === 'guided' ? proposedPlan : null;
+    stopSpeaking();
+    activePlanRef.current = plan;
+    guideRef.current = plan ? new RunGuide(plan) : null;
+    setActivePlan(plan);
+    splitsRef.current = []; setSplits([]);
+    splitSampleRef.current = { distanceKm: 0, elapsedSec: 0 }; splitBoundaryRef.current = 0;
+    setGuidedFinished(false); setFinishMessage(''); setWakeNotice(false);
+    setLastCue('Aguardando a primeira leitura válida do GPS.');
+    if (plan) {
+      primeVoice();
+      if (!voiceSupported()) toast.info('Seu navegador não suporta voz; a corrida guiada continua só com o corredor na tela');
+    }
+    return true;
+  };
+
+
   useEffect(() => {
     console.log("[NineFitMove] Verificando VITE_GOOGLE_MAPS_API_KEY:", import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? "Definida" : "VAZIA ou INDEFINIDA");
   }, []);
@@ -123,6 +220,8 @@ export default function NineFitMove() {
       if(simIntervalRef.current!==null)window.clearInterval(simIntervalRef.current);
       watchIdRef.current=null;simIntervalRef.current=null;sessionRef.current=null;
       setRunning(false);setActivitySaved(false);setSaveFailed(false);setSeconds(0);setDistanceKm(0);
+      stopSpeaking(); releaseWakeLock(); guideRef.current = null; activePlanRef.current = null;
+      setActivePlan(null); setGuidedFinished(false); splitsRef.current = []; setSplits([]);
     }
   },[user?.id]);
 
@@ -320,6 +419,21 @@ export default function NineFitMove() {
         setMaxSpeedKmh(previous => Math.max(previous, smoothedSpeed));
       }
 
+      // Guidance consumes the accepted GPS series; never changes its distance or clock.
+      if (guideRef.current && activePlanRef.current && startedAtRef.current !== null) {
+        const sample: GuideSample = {
+          elapsedSec: moveElapsedSeconds(Date.now(), startedAtRef.current, pausedMsRef.current, pauseStartedAtRef.current),
+          distanceKm: distanceKmRef.current,
+          livePaceSecPerKm: smoothedSpeed >= 1 ? 3600 / smoothedSpeed : null,
+        };
+        const result = crossedRunSplits(activePlanRef.current, splitSampleRef.current, sample, splitsRef.current, splitBoundaryRef.current);
+        splitSampleRef.current = sample;
+        splitBoundaryRef.current = result.boundarySec;
+        if (result.added.length) { splitsRef.current.push(...result.added); setSplits([...splitsRef.current]); }
+        const cue = guideRef.current.update(sample);
+        if (cue) { speak(cue.text, { muted: mutedRef.current }); setLastCue(cue.text); }
+      }
+
       // Keep the distance anchor until meaningful movement exceeds GPS jitter.
       const appendToRoute = lastCoordRef.current === null || deltaMeters > 0;
       if (appendToRoute) {
@@ -388,6 +502,7 @@ export default function NineFitMove() {
       return;
     }
 
+    if (!prepareGuidance()) return;
     startedAtRef.current = Date.now();
     pausedMsRef.current = 0;
     pauseStartedAtRef.current = null;
@@ -479,6 +594,7 @@ export default function NineFitMove() {
       watchIdRef.current = null;
     }
 
+    if (!prepareGuidance()) return;
     startedAtRef.current = Date.now();
     pausedMsRef.current = 0;
     pauseStartedAtRef.current = null;
@@ -534,6 +650,7 @@ export default function NineFitMove() {
     const now = Date.now();
     const next = !isPausedRef.current;
     if (next) {
+      if (activePlanRef.current) stopSpeaking();
       pauseStartedAtRef.current = now;
       if (startedAtRef.current !== null) setSeconds(moveElapsedSeconds(now, startedAtRef.current, pausedMsRef.current, now));
       toast.info("Corrida pausada.");
@@ -554,6 +671,9 @@ export default function NineFitMove() {
     if(savingRef.current || activitySaved)return;
     const durationSeconds = frozenSecondsRef.current ?? (startedAtRef.current === null ? seconds
       : moveElapsedSeconds(Date.now(), startedAtRef.current, pausedMsRef.current, pauseStartedAtRef.current));
+    if (activePlanRef.current) {
+      stopSpeaking(); releaseWakeLock(); setGuidedFinished(true);
+    }
     frozenSecondsRef.current = durationSeconds;
     const savedDistanceKm = distanceKmRef.current;
     setSeconds(durationSeconds);
@@ -618,6 +738,14 @@ export default function NineFitMove() {
 
   const estimatedCalories = Math.round(distanceKm * 65);
 
+  const currentSegment = activePlan ? segmentAt(activePlan, distanceKm) : null;
+  const targetPace = currentSegment?.paceSecPerKm;
+  const livePaceSeconds = currentSpeedKmh >= 1 ? 3600 / currentSpeedKmh : null;
+  const paceMarker = targetPace != null && livePaceSeconds != null
+    ? Math.max(0, Math.min(100, (livePaceSeconds - targetPace + 40) / 80 * 100)) : null;
+  const guidedButtonClass = 'min-h-11 rounded-xl border border-primary/30 px-4 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40 disabled:cursor-not-allowed';
+  const durationLabel = (value: number) => `${Math.floor(value / 3600).toString().padStart(2, '0')}:${Math.floor(value % 3600 / 60).toString().padStart(2, '0')}:${Math.floor(value % 60).toString().padStart(2, '0')}`;
+
   const share = async () => {
     const text = `🔥 Minha corrida no 9FIT MOVE:\n📍 ${currentStreet}\n📏 ${distanceKm.toFixed(2)} km em ${formattedTime}\n⚡ Ritmo médio: ${formattedPace} /km\n🔥 ${estimatedCalories} kcal gastas!`;
     try {
@@ -648,6 +776,36 @@ export default function NineFitMove() {
   return (
     <div className="min-h-screen bg-[#07080b] pb-28 text-foreground selection:bg-primary/30">
       <StudentSectionHeader kicker="9FIT // MOVE · GPS" title="Move" description="Rastreamento de corrida e caminhada em tempo real com Google Maps." actions={<div className="flex items-center gap-2"><span className="hidden rounded-md border border-[#5BC8E8]/30 bg-[#5BC8E8]/15 px-2 py-1 text-[9px] font-data uppercase tracking-wider text-[#5BC8E8] sm:inline">Google Maps</span><button type="button" onClick={() => setVoiceAudio(!voiceAudio)} className="rounded-lg border border-white/10 bg-white/[0.03] p-2 text-muted-foreground transition hover:border-primary/40 hover:text-primary" title={voiceAudio ? "Áudio ativo" : "Áudio silenciado"}>{voiceAudio ? <Volume2 className="h-4 w-4 text-primary" /> : <VolumeX className="h-4 w-4" />}</button></div>} />
+
+      {!running && !savingActivity && !saveFailed && <section className="mx-5 mb-4 rounded-[22px] border border-primary/20 bg-card p-4" aria-label="Modo de corrida">
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label="Livre ou Guiada">
+          {(['free', 'guided'] as const).map(mode => <button key={mode} type="button" aria-pressed={runMode === mode} aria-label={mode === 'free' ? 'Livre' : 'Guiada'} onClick={() => setRunMode(mode)} className={`${guidedButtonClass} ${runMode === mode ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}>{mode === 'free' ? 'Livre' : 'Guiada'}</button>)}
+        </div>
+        {runMode === 'guided' && <div className="mt-4 space-y-4">
+          <div className="flex gap-2" role="group" aria-label="Distância da corrida guiada">{([10, 21, 42] as const).map(km => <button key={km} type="button" aria-label={`${km} km`} aria-pressed={guideDistance === km} onClick={() => setGuideDistance(km)} className={`${guidedButtonClass} flex-1 ${guideDistance === km ? 'bg-primary/20 text-primary' : 'text-muted-foreground'}`}>{km} km</button>)}</div>
+          <div className="flex gap-2" role="group" aria-label="Meta da corrida">{(['finish', 'time'] as const).map(goal => <button key={goal} type="button" aria-pressed={guideGoal === goal} onClick={() => setGuideGoal(goal)} className={`${guidedButtonClass} flex-1 ${guideGoal === goal ? 'bg-primary/20 text-primary' : 'text-muted-foreground'}`}>{goal === 'finish' ? 'Terminar' : 'Tempo alvo'}</button>)}</div>
+          {guideGoal === 'time' && <label className="block text-sm text-muted-foreground">Tempo alvo (hh:mm:ss ou mm:ss)<input aria-label="Tempo alvo da corrida" type="text" inputMode="text" placeholder="00:55:00" value={goalInput} onChange={event => setGoalInput(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-primary/30 bg-background px-4 py-3 font-mono text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />{goalSeconds === null && <span className="mt-1 block text-xs">Informe um tempo válido, como 55:00 ou 01:30:00.</span>}</label>}
+          {guidanceHistory.isPending && <p role="status" className="text-sm text-muted-foreground">Carregando histórico para o plano…</p>}
+          {guidanceHistory.isError && <div role="alert" className="text-sm text-muted-foreground"><p>Não foi possível confirmar seu histórico recente.</p><button type="button" className={guidedButtonClass} onClick={() => void guidanceHistory.refetch()}>Tentar de novo</button></div>}
+          {!readiness.ok && <p className="text-sm text-muted-foreground">{readiness.message}</p>}
+          {guideGoal === 'finish' && guidanceHistory.isSuccess && !proposedPlan && <p className="text-sm text-muted-foreground">Informe um tempo alvo para criar o plano</p>}
+          {proposedPlan && <div aria-label="Plano de ritmo" className="rounded-xl border border-primary/20 bg-primary/5 p-4"><h2 className="text-xs font-mono uppercase tracking-widest text-primary">PLANO DE RITMO</h2><ul className="mt-3 space-y-2 text-sm">{proposedPlan.segments.map(segment => <li key={segment.fromKm} className="flex flex-wrap justify-between gap-2"><span>km {segment.fromKm + 1} a {segment.toKm} · {segment.label}</span><span className="font-mono">{segment.paceSecPerKm === null ? 'Livre' : `${formatPace(segment.paceSecPerKm)} /km`}</span></li>)}</ul>{proposedPlan.hydrationNote !== null && <p className="mt-3 text-xs text-muted-foreground">{proposedPlan.hydrationNote}</p>}</div>}
+          <button type="button" aria-label="Testar voz" className={`${guidedButtonClass} text-primary`} onClick={() => { primeVoice(); if (!voiceSupported()) toast.info('Seu navegador não suporta voz; a corrida guiada continua só com o corredor na tela'); }}>Testar voz</button>
+          <button type="button" aria-label="Iniciar corrida guiada" disabled={!canStartGuided} onClick={startRealGps} className={`${guidedButtonClass} w-full bg-primary text-primary-foreground`}>Iniciar corrida guiada</button>
+        </div>}
+      </section>}
+
+      {running && activePlan && <section aria-label="Corrida guiada em andamento" className="mx-5 mb-4 rounded-[22px] border border-primary/25 bg-card p-4 sm:p-6">
+        <p className="text-center text-xs font-mono tracking-widest text-muted-foreground">{isPaused ? 'PAUSADO' : 'TEMPO'}</p><p className="text-center font-mono text-4xl font-bold tabular-nums">{formattedTime}</p>
+        <div className="mt-5 grid grid-cols-1 gap-5 text-center sm:grid-cols-2"><div><p className="text-xs font-mono text-primary">RITMO · MIN/KM</p><p className="font-black leading-tight tabular-nums text-[clamp(72px,8vw,96px)]">{livePaceSeconds === null ? '—' : formatPace(livePaceSeconds)}</p></div><div><p className="text-xs font-mono text-primary">DISTÂNCIA · KM</p><p className="font-black leading-tight tabular-nums text-[clamp(72px,8vw,96px)]">{distanceKm.toFixed(2)}</p></div></div>
+        <div aria-label="Corredor de ritmo" className="mt-5"><p className="mb-2 text-xs font-mono uppercase tracking-widest text-primary">CORREDOR DE RITMO</p>{targetPace == null ? <p className="text-sm text-muted-foreground">Trecho livre</p> : <><div className="relative h-6 overflow-hidden rounded-full bg-muted"><div className="absolute inset-y-0 bg-primary/30" style={{ left: `${50 - activePlan.toleranceSecPerKm / 80 * 100}%`, width: `${activePlan.toleranceSecPerKm / 80 * 200}%` }} />{paceMarker !== null && <div className="absolute inset-y-0 w-1 rounded-full bg-primary" style={{ left: `calc(${paceMarker}% - 2px)` }} />}</div><p className="mt-2 text-sm tabular-nums">Alvo {formatPace(targetPace - activePlan.toleranceSecPerKm)} a {formatPace(targetPace + activePlan.toleranceSecPerKm)} · agora {livePaceSeconds === null ? '—' : formatPace(livePaceSeconds)}</p></>}</div>
+        <div className="mt-5 rounded-xl border border-primary/20 p-4" role="status" aria-live="polite"><p className="text-xs font-mono text-primary">RON · KM {Math.floor(distanceKm) + 1}</p><p className="mt-2 text-sm">{lastCue}</p></div>
+        {wakeNotice && <p role="status" className="mt-3 text-sm text-muted-foreground">Mantenha a tela acesa durante a corrida guiada</p>}
+        <div className="mt-4 grid grid-cols-2 gap-3"><button type="button" aria-label={muted ? 'Ativar voz' : 'Silenciar'} aria-pressed={muted} className={`${guidedButtonClass} flex items-center justify-center gap-2`} onClick={() => { const next = !mutedRef.current; mutedRef.current = next; setMuted(next); if (next) stopSpeaking(); }}>{muted ? <VolumeX aria-hidden="true" className="h-5 w-5" /> : <Volume2 aria-hidden="true" className="h-5 w-5" />}{muted ? 'Ativar voz' : 'Silenciar'}</button><button type="button" aria-label={isPaused ? 'Retomar' : 'Pausar'} onClick={togglePause} className={`${guidedButtonClass} min-h-16 bg-primary text-primary-foreground`}>{isPaused ? 'Retomar' : 'Pausar'}</button></div>
+        <button type="button" aria-label="Dor / Parar" className={`${guidedButtonClass} mt-3 min-h-16 w-full text-primary`} onClick={() => { stopSpeaking(); setFinishMessage('Corrida encerrada. Se sentiu dor, procure um profissional.'); void stopAndSave(); }}>Dor / Parar</button>
+      </section>}
+
+      {guidedFinished && activePlan && <section aria-label="Resumo da corrida guiada" className="mx-5 mb-4 rounded-[22px] border border-primary/25 bg-card p-4"><h2 className="font-bold">Resumo da corrida guiada</h2>{finishMessage && <p role="status" className="mt-2 text-sm">{finishMessage}</p>}<p className="mt-3 font-mono text-sm">Tempo {durationLabel(seconds)} · meta {durationLabel(activePlan.goalSeconds)}</p><p className="mt-1 text-xs text-muted-foreground">{seconds <= activePlan.goalSeconds ? 'Antes da meta' : 'Acima da meta'} · {durationLabel(Math.abs(seconds - activePlan.goalSeconds))}</p><p className="mt-3 text-xs text-muted-foreground">Laranja: dentro do alvo. Cinza: fora do alvo ou trecho livre. Apenas quilômetros completos.</p>{splits.length ? <ul className="mt-3 space-y-2">{splits.map(split => <li key={split.km} className="flex items-center gap-3 text-xs"><span className="w-12 shrink-0">km {split.km}</span><div className="h-4 flex-1 rounded-full bg-muted"><div className={`h-full rounded-full ${split.inTarget ? 'bg-primary' : 'bg-muted-foreground/50'}`} style={{ width: `${Math.min(100, split.paceSecPerKm / Math.max(...splits.map(item => item.paceSecPerKm)) * 100)}%` }} /></div><span className="w-16 text-right font-mono">{formatPace(split.paceSecPerKm)}/km</span></li>)}</ul> : <p className="mt-3 text-sm text-muted-foreground">Nenhum quilômetro completo registrado.</p>}</section>}
 
       {!running && <section className="mx-5 mb-4 rounded-2xl border border-primary/25 bg-primary/[0.06] p-4" aria-label="Sugestão da próxima corrida">
         <p className="text-[10px] font-mono uppercase tracking-widest text-primary">SUA PRÓXIMA SESSÃO</p>
@@ -804,18 +962,18 @@ export default function NineFitMove() {
         {saveFailed && <button type="button" disabled={savingActivity} onClick={()=>void stopAndSave()} className="w-full rounded-xl border border-primary p-4 text-primary">{savingActivity?'Salvando…':'Tentar salvar atividade novamente'}</button>}
         {!running ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button
+            {runMode === 'free' && <button
               type="button"
               onClick={startRealGps} disabled={savingActivity || saveFailed}
               className="w-full py-4 rounded-xl font-bold bg-primary text-primary-foreground hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary/25 text-sm cursor-pointer"
             >
               <Play className="w-5 h-5 fill-current" />
               LIGAR O GPS & INICIAR
-            </button>
+            </button>}
             {showSimulationControls && (
               <button
                 type="button"
-                onClick={startSimulation} disabled={savingActivity || saveFailed}
+                onClick={startSimulation} disabled={savingActivity || saveFailed || (runMode === 'guided' && !canStartGuided)}
                 className="w-full py-4 rounded-xl font-semibold border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-xs cursor-pointer"
               >
                 <Sparkles className="w-4 h-4" />
@@ -823,7 +981,7 @@ export default function NineFitMove() {
               </button>
             )}
           </div>
-        ) : (
+        ) : !activePlan ? (
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
@@ -842,7 +1000,7 @@ export default function NineFitMove() {
               Finalizar Corrida
             </button>
           </div>
-        )}
+        ) : null}
 
         {activitySaved && (
           <div className="pt-2 flex flex-col gap-2">
