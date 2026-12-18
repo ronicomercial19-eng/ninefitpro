@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ApiConnectorCard } from "@/components/admin/ApiConnectorCard";
@@ -9,6 +9,12 @@ import {
 } from "@/services/healthFlixCatalog";
 import { toast } from "sonner";
 import { LibraryAssignDialog } from "@/components/students/LibraryAssignDialog";
+import {
+  healthflixAdminAfterRead,
+  healthflixAdminCopy,
+  type HealthFlixAdminRead,
+  type HealthFlixAdminSnapshot,
+} from "@/lib/healthflixAdminRead";
 function securePreviewUrl(value: string | null | undefined) {
   if (!value) return null;
   try {
@@ -27,6 +33,32 @@ export default function HealthFlixAdminPage() {
     queryKey: ["healthflix-catalog"],
     queryFn: loadHealthFlixCatalog,
   });
+  const confirmedRef = useRef<HealthFlixAdminSnapshot<HealthVideo> | null>(null);
+  const [read, setRead] = useState<HealthFlixAdminRead<HealthVideo>>(() =>
+    healthflixAdminAfterRead(null, true, null),
+  );
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (q.isPending || q.isFetching) return;
+    const next =
+      !q.isError && q.data
+        ? {
+            items: q.data.items,
+            hiddenItems: q.data.hiddenItems,
+            externalAvailable: q.data.externalAvailable,
+          }
+        : null;
+    const computed = healthflixAdminAfterRead(
+      confirmedRef.current,
+      q.isError || !q.data,
+      next,
+    );
+    confirmedRef.current = computed.confirmed;
+    setRead(computed);
+    setSettled(true);
+  }, [q.isPending, q.isFetching, q.isError, q.data, q.dataUpdatedAt, q.errorUpdatedAt]);
+  const loading = !settled || (q.isFetching && read.unread);
+  const copy = healthflixAdminCopy(read, loading);
   async function save(hidden = false, video?: HealthVideo) {
     if (busy) return;
     setBusy(true);
@@ -153,28 +185,23 @@ export default function HealthFlixAdminPage() {
           </Button>
         </section>
       )}
-      {q.isError ? (
+      {copy.alert && (
         <p role="alert">
-          {(q.error as Error).message}{" "}
+          {copy.alert}{" "}
           <Button onClick={() => void q.refetch()}>Tentar novamente</Button>
         </p>
-      ) : q.isLoading ? (
-        <p>Carregando…</p>
-      ) : (
+      )}
+      <p role="status">{copy.status}</p>
+      {copy.reconnect && (
+        <Button variant="outline" disabled={q.isFetching} onClick={() => void q.refetch()}>
+          Tentar reconectar catálogo
+        </Button>
+      )}
+      {read.snapshot && !read.unread && (
         <>
-          <p role="status">
-            {q.data?.externalAvailable
-              ? `${q.data.items.length} conteúdos disponíveis · ${q.data.hiddenItems.length} ocultos`
-              : `Catálogo externo indisponível · ${q.data?.items.length ?? 0} conteúdos locais disponíveis`}
-          </p>
-          {q.data && !q.data.externalAvailable && (
-            <Button variant="outline" disabled={q.isFetching} onClick={() => void q.refetch()}>
-              Tentar reconectar catálogo
-            </Button>
-          )}
-          {q.data?.items.length === 0 && <p className="text-sm text-muted-foreground">Nenhum vídeo disponível no catálogo.</p>}
+          {copy.empty && <p className="text-sm text-muted-foreground">{copy.empty}</p>}
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {q.data?.items.map((v) => (
+            {read.snapshot.items.map((v) => (
               <article
                 key={v.external_id}
                 className="rounded-md border bg-card p-4 space-y-3"
@@ -214,10 +241,10 @@ export default function HealthFlixAdminPage() {
               </article>
             ))}
           </div>
-          {!!q.data?.hiddenItems.length && (
+          {!!read.snapshot.hiddenItems.length && (
             <section className="space-y-3 rounded border p-4">
               <h2 className="font-semibold">Ocultados no FitPro</h2>
-              {q.data.hiddenItems.map((v) => (
+              {read.snapshot.hiddenItems.map((v) => (
                 <div
                   key={v.external_id}
                   className="flex flex-wrap items-center gap-2"
