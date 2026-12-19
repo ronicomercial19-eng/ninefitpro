@@ -82,6 +82,8 @@ export default function NineFitMove() {
   const [finishMessage, setFinishMessage] = useState('');
   const [wakeNotice, setWakeNotice] = useState(false);
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
+  const [touchLocked, setTouchLocked] = useState(false);
+  const unlockTimerRef = useRef<number | null>(null);
 
   const [isPaused, setIsPaused] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -151,9 +153,10 @@ export default function NineFitMove() {
     void lock?.release().catch(() => {});
   }, []);
 
+  // Keep the screen on during any run (free or guided): web GPS stops when the screen sleeps.
   // A long pause (one minute) releases the screen; resuming reacquires it.
   useEffect(() => {
-    if (!running || !activePlan) { releaseWakeLock(); return; }
+    if (!running) { releaseWakeLock(); return; }
     if (isPaused) {
       const timer = window.setTimeout(releaseWakeLock, 60000);
       return () => window.clearTimeout(timer);
@@ -176,8 +179,18 @@ export default function NineFitMove() {
     void request();
     document.addEventListener('visibilitychange', request);
     return () => { cancelled = true; document.removeEventListener('visibilitychange', request); };
-  }, [running, activePlan, isPaused, releaseWakeLock]);
+  }, [running, isPaused, releaseWakeLock]);
   useEffect(() => () => { stopSpeaking(); releaseWakeLock(); }, [releaseWakeLock]);
+
+  // The touch lock only makes sense while a run is active.
+  useEffect(() => { if (!running) setTouchLocked(false); }, [running]);
+  const startUnlockHold = () => {
+    if (unlockTimerRef.current !== null) window.clearTimeout(unlockTimerRef.current);
+    unlockTimerRef.current = window.setTimeout(() => { unlockTimerRef.current = null; setTouchLocked(false); }, 2000);
+  };
+  const cancelUnlockHold = () => {
+    if (unlockTimerRef.current !== null) { window.clearTimeout(unlockTimerRef.current); unlockTimerRef.current = null; }
+  };
 
   const prepareGuidance = () => {
     if (runMode === 'guided' && !canStartGuided) return false;
@@ -804,6 +817,22 @@ export default function NineFitMove() {
 
   return (
     <div className="min-h-screen bg-[#07080b] pb-28 text-foreground selection:bg-primary/30">
+      {running && touchLocked && <div
+        role="button"
+        aria-label="Tela travada. Segure por 2 segundos para destravar"
+        className="fixed inset-0 z-[200] flex select-none flex-col items-center justify-center bg-black px-6 text-center"
+        style={{ touchAction: 'none' }}
+        onPointerDown={startUnlockHold}
+        onPointerUp={cancelUnlockHold}
+        onPointerCancel={cancelUnlockHold}
+        onPointerLeave={cancelUnlockHold}
+        onContextMenu={event => event.preventDefault()}
+      >
+        <p className="font-mono text-6xl font-bold tabular-nums text-white">{formattedTime}</p>
+        <p className="mt-3 font-mono text-3xl font-bold tabular-nums text-primary">{distanceKm.toFixed(2)} km</p>
+        <p className="mt-2 font-mono text-xl tabular-nums text-neutral-300">{livePace} /km</p>
+        <p className="mt-10 text-sm text-neutral-500">{isPaused ? 'Pausado · ' : ''}Segure 2 s para destravar</p>
+      </div>}
       <StudentSectionHeader kicker="9FIT // MOVE · GPS" title="Move" description="Rastreamento de corrida e caminhada em tempo real com Google Maps." actions={<div className="flex items-center gap-2"><span className="hidden rounded-md border border-[#5BC8E8]/30 bg-[#5BC8E8]/15 px-2 py-1 text-[9px] font-data uppercase tracking-wider text-[#5BC8E8] sm:inline">Google Maps</span><button type="button" onClick={() => setVoiceAudio(!voiceAudio)} className="rounded-lg border border-white/10 bg-white/[0.03] p-2 text-muted-foreground transition hover:border-primary/40 hover:text-primary" title={voiceAudio ? "Áudio ativo" : "Áudio silenciado"}>{voiceAudio ? <Volume2 className="h-4 w-4 text-primary" /> : <VolumeX className="h-4 w-4" />}</button></div>} />
 
       {!running && !savingActivity && !saveFailed && <section className="mx-5 mb-4 rounded-[22px] border border-primary/20 bg-card p-4" aria-label="Modo de corrida">
@@ -989,6 +1018,7 @@ export default function NineFitMove() {
       {/* BOTÕES DE CONTROLE DA CORRIDA */}
       <div className="mx-5 mt-4 space-y-2.5">
         {saveFailed && <button type="button" disabled={savingActivity} onClick={()=>void stopAndSave()} className="w-full rounded-xl border border-primary p-4 text-primary">{savingActivity?'Salvando…':'Tentar salvar atividade novamente'}</button>}
+        {running && <button type="button" onClick={() => setTouchLocked(true)} className="w-full rounded-xl border border-primary/40 bg-primary/10 py-3.5 text-sm font-bold text-primary active:scale-[0.98]">Travar toque (celular no bolso)</button>}
         {!running ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {runMode === 'free' && <button
