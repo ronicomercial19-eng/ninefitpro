@@ -39,7 +39,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { ProgressGraph } from "@/components/9fit/ProgressGraph";
 import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
 
-import { moveElapsedSeconds, moveDistanceMeters, moveCoordinateDelta, moveWindowSpeed, movePace, isSuspectMove, type MoveSample } from "@/lib/moveMetrics";
+import { moveElapsedSeconds, moveDistanceMeters, moveCoordinateDelta, moveWindowSpeed, moveDopplerSpeedKmh, moveSmoothSpeed, movePace, isSuspectMove, type MoveSample } from "@/lib/moveMetrics";
 
 type LatLng = { lat: number; lng: number };
 
@@ -94,6 +94,8 @@ export default function NineFitMove() {
   const previousFixRef = useRef<{ coordinate: LatLng; timestamp: number } | null>(null);
   const frozenSecondsRef = useRef<number | null>(null);
   const simProgressRef = useRef(0);
+  const speedKmhRef = useRef(0);
+  const lastAcceptedFixAtRef = useRef<number | null>(null);
   useEffect(() => { isPausedRef.current = isPaused; }, [isPaused]);
   const [distanceKm, setDistanceKm] = useState(0);
   const [currentSpeedKmh, setCurrentSpeedKmh] = useState(0);
@@ -353,6 +355,19 @@ export default function NineFitMove() {
     return () => { window.clearInterval(interval); document.removeEventListener('visibilitychange', repaintClock); };
   }, [running, isPaused]);
 
+  // Without an accepted GPS fix for 10s the last speed is stale; show zero instead of a frozen value.
+  useEffect(() => {
+    if (!running || isPaused) return;
+    const interval = window.setInterval(() => {
+      const lastFix = lastAcceptedFixAtRef.current;
+      if (lastFix !== null && Date.now() - lastFix > 10000 && speedKmhRef.current !== 0) {
+        speedKmhRef.current = 0;
+        setCurrentSpeedKmh(0);
+      }
+    }, 2000);
+    return () => window.clearInterval(interval);
+  }, [running, isPaused]);
+
   const updateStreetName = useCallback(
     async (lat: number, lng: number, force = false) => {
       const now = Date.now();
@@ -375,7 +390,7 @@ export default function NineFitMove() {
   );
 
   const handleNewCoordinate = useCallback(
-    (lat: number, lng: number, _speedMps?: number | null, accuracy?: number | null, timestamp = Date.now()) => {
+    (lat: number, lng: number, speedMps?: number | null, accuracy?: number | null, timestamp = Date.now()) => {
       setLastFixAt(Date.now());
       setGpsError(null);
       const center = { lat: Math.round(lat * 1000) / 1000, lng: Math.round(lng * 1000) / 1000 };
@@ -409,10 +424,16 @@ export default function NineFitMove() {
       const samples = speedSamplesRef.current;
       if (samples.length && timestamp <= samples[samples.length - 1].timestamp) return;
       previousFixRef.current = { coordinate: currentLatLng, timestamp };
+      lastAcceptedFixAtRef.current = Date.now();
       distanceKmRef.current += deltaMeters / 1000;
       setDistanceKm(distanceKmRef.current);
       samples.push({ timestamp, distanceMeters: distanceKmRef.current * 1000 });
-      const smoothedSpeed = moveWindowSpeed(samples, timestamp);
+      // Prefer the chip's Doppler speed; fall back to the ten-second distance window.
+      const windowSpeed = moveWindowSpeed(samples, timestamp);
+      const dopplerSpeed = moveDopplerSpeedKmh(speedMps, accuracy);
+      const rawSpeed = dopplerSpeed !== null && !(dopplerSpeed === 0 && windowSpeed >= 3) ? dopplerSpeed : windowSpeed;
+      const smoothedSpeed = moveSmoothSpeed(speedKmhRef.current, rawSpeed);
+      speedKmhRef.current = smoothedSpeed;
       setCurrentSpeedKmh(smoothedSpeed);
       if (startedAtRef.current !== null
         && moveElapsedSeconds(Date.now(), startedAtRef.current, pausedMsRef.current, pauseStartedAtRef.current) >= 5) {
@@ -510,6 +531,8 @@ export default function NineFitMove() {
     isPausedRef.current = false;
     distanceKmRef.current = 0;
     speedSamplesRef.current = [];
+    speedKmhRef.current = 0;
+    lastAcceptedFixAtRef.current = Date.now();
     previousFixRef.current = null;
     lastCoordinateAtRef.current = null;
     setActivitySaved(false);
@@ -542,7 +565,7 @@ export default function NineFitMove() {
     const options: PositionOptions = {
       enableHighAccuracy: true,
       maximumAge: 0,
-      timeout: 10000,
+      timeout: 30000,
     };
 
     watchIdRef.current = navigator.geolocation.watchPosition(
@@ -579,7 +602,8 @@ export default function NineFitMove() {
           if (watchIdRef.current !== null) navigator.geolocation.clearWatch(watchIdRef.current);
           watchIdRef.current = null;
         }
-        toast.warning(msg);
+        // A timeout only means no new fix arrived yet; the watch keeps running, so do not spam toasts.
+        if (err.code !== err.TIMEOUT) toast.warning(msg);
       },
       options
     );
@@ -602,6 +626,8 @@ export default function NineFitMove() {
     isPausedRef.current = false;
     distanceKmRef.current = 0;
     speedSamplesRef.current = [];
+    speedKmhRef.current = 0;
+    lastAcceptedFixAtRef.current = Date.now();
     previousFixRef.current = null;
     lastCoordinateAtRef.current = null;
     setActivitySaved(false);
@@ -662,6 +688,9 @@ export default function NineFitMove() {
     lastCoordRef.current = null;
     lastCoordinateAtRef.current = null;
     speedSamplesRef.current = [];
+    speedKmhRef.current = 0;
+    lastAcceptedFixAtRef.current = now;
+    setCurrentSpeedKmh(0);
     previousFixRef.current = null;
     isPausedRef.current = next;
     setIsPaused(next);
