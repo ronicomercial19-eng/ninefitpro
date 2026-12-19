@@ -43,6 +43,11 @@ import { moveElapsedSeconds, moveDistanceMeters, moveCoordinateDelta, moveWindow
 
 type LatLng = { lat: number; lng: number };
 
+// Fixes worse than this are dropped; the distance threshold already scales with accuracy.
+const MAX_FIX_ACCURACY_M = 35;
+// A pause in GPS fixes longer than this (screen sleep, tunnel) must not feed speed calculations.
+const GPS_GAP_MS = 15000;
+
 const LOCAL_SIMULATION_WAYPOINTS: LatLng[] = [
   { lat: -23.56149, lng: -46.65588 }, 
   { lat: -23.56214, lng: -46.65492 },
@@ -424,7 +429,7 @@ export default function NineFitMove() {
       }
       if (frozenSecondsRef.current !== null) return;
       if (!Number.isFinite(timestamp) || !Number.isFinite(lat) || !Number.isFinite(lng)
-        || (accuracy != null && (!Number.isFinite(accuracy) || accuracy < 0 || accuracy > 25))) return;
+        || (accuracy != null && (!Number.isFinite(accuracy) || accuracy < 0 || accuracy > MAX_FIX_ACCURACY_M))) return;
 
       let deltaMeters = 0;
       const previousFix = previousFixRef.current;
@@ -436,6 +441,12 @@ export default function NineFitMove() {
       }
       const samples = speedSamplesRef.current;
       if (samples.length && timestamp <= samples[samples.length - 1].timestamp) return;
+      // After a long silence (screen sleep, tunnel) the straight line to this fix says nothing about
+      // current speed: keep the distance, but restart the speed window so no spike is displayed.
+      if (previousFix && timestamp - previousFix.timestamp > GPS_GAP_MS) {
+        samples.length = 0;
+        speedKmhRef.current = 0;
+      }
       previousFixRef.current = { coordinate: currentLatLng, timestamp };
       lastAcceptedFixAtRef.current = Date.now();
       distanceKmRef.current += deltaMeters / 1000;
