@@ -37,6 +37,7 @@ import {
 } from "@/services/googleMapsLoader";
 import { useAuth } from "@/contexts/AuthContext";
 import { ProgressGraph } from "@/components/9fit/ProgressGraph";
+import { RunShareSheet } from "@/components/9fit/RunShareCard";
 import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
 
 import { moveElapsedSeconds, moveDistanceMeters, moveCoordinateDelta, moveWindowSpeed, moveDopplerSpeedKmh, moveSmoothSpeed, movePace, isSuspectMove, type MoveSample } from "@/lib/moveMetrics";
@@ -120,6 +121,7 @@ export default function NineFitMove() {
     return () => clearTimeout(timer);
   }, [lastFixAt]);
   const [activitySaved, setActivitySaved] = useState(false);
+  const [savedAsSuspect, setSavedAsSuspect] = useState(false);
   const [isSimulationMode, setIsSimulationMode] = useState(false);
   const [saveFailed,setSaveFailed]=useState(false);
   const [savingActivity,setSavingActivity]=useState(false);
@@ -560,6 +562,7 @@ export default function NineFitMove() {
     previousFixRef.current = null;
     lastCoordinateAtRef.current = null;
     setActivitySaved(false);
+    setSavedAsSuspect(false);
     setDistanceKm(0);
     setSeconds(0);
     setCurrentSpeedKmh(0);
@@ -655,6 +658,7 @@ export default function NineFitMove() {
     previousFixRef.current = null;
     lastCoordinateAtRef.current = null;
     setActivitySaved(false);
+    setSavedAsSuspect(false);
     setDistanceKm(0);
     setSeconds(0);
     setCurrentSpeedKmh(0);
@@ -738,6 +742,7 @@ export default function NineFitMove() {
     if(!session || session.userId!==currentUserRef.current)return toast.error('A conta da atividade mudou. Entre na conta original.');
     if(!Number.isFinite(savedDistanceKm) || !Number.isFinite(durationSeconds))return toast.error('Ainda não há distância válida para salvar.');
     const suspect = isSuspectMove(savedDistanceKm, durationSeconds);
+    setSavedAsSuspect(suspect);
     savingRef.current=true;setSavingActivity(true);setSaveFailed(false);
     try{
       const {data:auth,error:authError}=await supabase.auth.getUser();
@@ -872,6 +877,15 @@ export default function NineFitMove() {
         {wakeNotice && <p role="status" className="mt-3 text-sm text-muted-foreground">Mantenha a tela acesa durante a corrida guiada</p>}
         <div className="mt-4 grid grid-cols-2 gap-3"><button type="button" aria-label={muted ? 'Ativar voz' : 'Silenciar'} aria-pressed={muted} className={`${guidedButtonClass} flex items-center justify-center gap-2`} onClick={() => { const next = !mutedRef.current; mutedRef.current = next; setMuted(next); if (next) stopSpeaking(); }}>{muted ? <VolumeX aria-hidden="true" className="h-5 w-5" /> : <Volume2 aria-hidden="true" className="h-5 w-5" />}{muted ? 'Ativar voz' : 'Silenciar'}</button><button type="button" aria-label={isPaused ? 'Retomar' : 'Pausar'} onClick={togglePause} className={`${guidedButtonClass} min-h-16 bg-primary text-primary-foreground`}>{isPaused ? 'Retomar' : 'Pausar'}</button></div>
         <button type="button" aria-label="Dor / Parar" className={`${guidedButtonClass} mt-3 min-h-16 w-full text-primary`} onClick={() => { stopSpeaking(); setFinishMessage('Corrida encerrada. Se sentiu dor, procure um profissional.'); void stopAndSave(); }}>Dor / Parar</button>
+      </section>}
+
+      {running && !activePlan && <section aria-label="Corrida livre em andamento" className="mx-5 mb-4 rounded-[22px] border border-primary/25 bg-card p-4 text-center">
+        <p className="text-xs font-mono tracking-widest text-muted-foreground">{isPaused ? 'PAUSADO' : 'TEMPO'}</p>
+        <p className="font-mono text-[40px] font-bold leading-tight tabular-nums">{formattedTime}</p>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <div><p className="text-xs font-mono text-primary">RITMO · MIN/KM</p><p className="font-black leading-tight tabular-nums text-[clamp(56px,14vw,88px)]">{livePace}</p></div>
+          <div><p className="text-xs font-mono text-primary">DISTÂNCIA · KM</p><p className="font-black leading-tight tabular-nums text-[clamp(56px,14vw,88px)]">{distanceKm.toFixed(2)}</p></div>
+        </div>
       </section>}
 
       {guidedFinished && activePlan && <section aria-label="Resumo da corrida guiada" className="mx-5 mb-4 rounded-[22px] border border-primary/25 bg-card p-4"><h2 className="font-bold">Resumo da corrida guiada</h2>{finishMessage && <p role="status" className="mt-2 text-sm">{finishMessage}</p>}<p className="mt-3 font-mono text-sm">Tempo {durationLabel(seconds)} · meta {durationLabel(activePlan.goalSeconds)}</p><p className="mt-1 text-xs text-muted-foreground">{seconds <= activePlan.goalSeconds ? 'Antes da meta' : 'Acima da meta'} · {durationLabel(Math.abs(seconds - activePlan.goalSeconds))}</p><p className="mt-3 text-xs text-muted-foreground">Laranja: dentro do alvo. Cinza: fora do alvo ou trecho livre. Apenas quilômetros completos.</p>{splits.length ? <ul className="mt-3 space-y-2">{splits.map(split => <li key={split.km} className="flex items-center gap-3 text-xs"><span className="w-12 shrink-0">km {split.km}</span><div className="h-4 flex-1 rounded-full bg-muted"><div className={`h-full rounded-full ${split.inTarget ? 'bg-primary' : 'bg-muted-foreground/50'}`} style={{ width: `${Math.min(100, split.paceSecPerKm / Math.max(...splits.map(item => item.paceSecPerKm)) * 100)}%` }} /></div><span className="w-16 text-right font-mono">{formatPace(split.paceSecPerKm)}/km</span></li>)}</ul> : <p className="mt-3 text-sm text-muted-foreground">Nenhum quilômetro completo registrado.</p>}</section>}
@@ -1080,6 +1094,9 @@ export default function NineFitMove() {
               </div>
             )}
             <ProgressGraph />
+            {!savedAsSuspect && distanceKm >= 0.05 && (
+              <RunShareSheet path={pathCoordinatesRef.current} distanceKm={distanceKm} seconds={seconds} recordedAt={sessionRef.current?.recordedAt} />
+            )}
             <button
               type="button"
               onClick={share}
