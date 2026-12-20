@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { TrainingTechniquePicker } from "./TrainingTechniquePicker";
 import type { CycleDraft } from "@/lib/cycleReview";
 import { BaseWorkoutDayPicker } from "./BaseWorkoutDayPicker";
+import { confirmedRead } from "@/lib/smartTreinoRead";
 type EditorOptions = { initialDate?: string; initialRecommendation?: string; embedded?: boolean; draftOnly?: boolean;
   initialAnnualSelection?: { planId: string; revision: string; phaseIndex: number };
   onDraftApproved?: (draft: CycleDraft) => void; onBusyChange?: (busy: boolean) => void };
@@ -118,6 +119,7 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
       return data ?? [];
     },
   });
+  const catalogView = confirmedRead(catalog.data, catalog.isPending, catalog.isError);
   useEffect(() => {
     let active = true;
     revision.current++;
@@ -530,41 +532,51 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
             />
           </label>
           <div className="max-h-40 overflow-auto rounded-lg border">
-            {catalog.isError ? (
+            {catalogView.state === "loading" ? (
+              <p className="p-3">Buscando…</p>
+            ) : catalogView.state === "unread" ? (
               <p role="alert" className="p-3">
-                Catálogo indisponível.{" "}
+                Catálogo indisponível. Isso não significa que o acervo está vazio.{" "}
                 <button onClick={() => void catalog.refetch()}>
                   Tentar novamente
                 </button>
               </p>
-            ) : catalog.isLoading ? (
-              <p className="p-3">Buscando…</p>
-            ) : !catalog.data?.length ? (
-              <p className="p-3">Nenhum exercício encontrado.</p>
             ) : (
-              catalog.data.map((e) => (
-                <button
-                  key={e.id}
-                  type="button"
-                  disabled={busy || rows.length >= 40}
-                  onClick={() => {
-                    changed();
-                    setRows((list) => [
-                      ...list,
-                      {
-                        exercise_id: e.id,
-                        name: e.name,
-                        sets: 3,
-                        reps_range: "8-12",
-                        rest_seconds: 60,
-                      },
-                    ]);
-                  }}
-                  className="block w-full border-b p-2 text-left text-sm hover:bg-muted"
-                >
-                  + {e.name}
-                </button>
-              ))
+              <>
+                {catalogView.state === "stale" && (
+                  <p role="alert" className="p-3">
+                    Não foi possível atualizar o catálogo. A última leitura confirmada continua na tela.{" "}
+                    <button onClick={() => void catalog.refetch()}>Tentar novamente</button>
+                  </p>
+                )}
+                {!catalogView.value.length ? (
+                  <p className="p-3">Nenhum exercício encontrado.</p>
+                ) : (
+                  catalogView.value.map((e) => (
+                    <button
+                      key={e.id}
+                      type="button"
+                      disabled={busy || rows.length >= 40}
+                      onClick={() => {
+                        changed();
+                        setRows((list) => [
+                          ...list,
+                          {
+                            exercise_id: e.id,
+                            name: e.name,
+                            sets: 3,
+                            reps_range: "8-12",
+                            rest_seconds: 60,
+                          },
+                        ]);
+                      }}
+                      className="block w-full border-b p-2 text-left text-sm hover:bg-muted"
+                    >
+                      + {e.name}
+                    </button>
+                  ))
+                )}
+              </>
             )}
           </div>
           {!rows.length && (

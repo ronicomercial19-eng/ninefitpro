@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfessorWorkspace } from "@/contexts/ProfessorWorkspace";
+import { confirmedRead } from "@/lib/smartTreinoRead";
 
 export function TrainingLoadHistory() {
   const { athleteId } = useProfessorWorkspace();
@@ -34,7 +35,8 @@ function LoadHistory({ athleteId }: { athleteId: string }) {
     },
   });
 
-  const rows = history.data ?? [];
+  const view = confirmedRead(history.data, history.isPending, history.isError);
+  const rows = view.state === "ready" || view.state === "stale" ? view.value : [];
   const exercises = [...new Set(rows.map((row) => row.exercise))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const selected = exercises.includes(exercise) ? exercise : exercises[0];
   const byDate = new Map<string, number>();
@@ -58,11 +60,15 @@ function LoadHistory({ athleteId }: { athleteId: string }) {
           </select>
         </label>}
       </div>
-      {history.isPending ? <p role="status">Carregando cargas…</p>
-        : history.isError ? <div role="alert">Não foi possível carregar o histórico.{" "}
+      {view.state === "loading" ? <p role="status">Carregando cargas…</p>
+        : view.state === "unread" ? <div role="alert">Não foi possível confirmar o histórico de cargas. Isso não significa que o aluno não tem séries registradas.{" "}
           <Button variant="outline" onClick={() => void history.refetch()}>Tentar novamente</Button>
         </div>
-        : !points.length ? <p className="text-muted-foreground">Este aluno ainda não tem séries concluídas com carga registrada.</p>
+        : <>
+          {view.state === "stale" && <p role="alert">Não foi possível atualizar. A última leitura confirmada continua na tela.{" "}
+            <Button variant="outline" onClick={() => void history.refetch()}>Tentar novamente</Button>
+          </p>}
+          {!points.length ? <p className="text-muted-foreground">Este aluno ainda não tem séries concluídas com carga registrada.</p>
         : <>
           <p className="text-sm text-muted-foreground">Maior carga por data, em kg. Até 1.000 séries concluídas mais recentes.</p>
           <div className="h-64 min-w-0" aria-hidden="true">
@@ -86,6 +92,7 @@ function LoadHistory({ athleteId }: { athleteId: string }) {
             ))}</dl>
           </details>
         </>}
+      </>}
     </section>
   );
 }

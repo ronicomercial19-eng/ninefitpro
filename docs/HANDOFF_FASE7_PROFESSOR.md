@@ -1,7 +1,7 @@
 # Handoff — Fase 7 · Painel do professor
 
 Data: 2026-12-14
-Revisão: 2026-12-18
+Revisão: 2026-12-20
 Repositório: ronicomercial19-eng/ninefitpro
 Branch: main
 
@@ -14,6 +14,8 @@ Branch: main
 - Um refresh que falhava não dizia que a última leitura continuava na tela. O ponto verde de pendência resolvida também acendia durante "carregando...".
 - Em `/app/healthflix`, provedor indisponível caía em "0 conteúdos locais disponíveis" e em "Nenhum vídeo disponível no catálogo." Ausência confirmada e HealthFlix fora do ar eram a mesma frase.
 - Uma atualização que falhava escondia o catálogo já confirmado e trocava a grade pelo erro.
+- No SmartTreino, a primeira falha da janela de 7, 30 ou 365 dias e do histórico de cargas trocava a lista por um botão seco. Um refresh que falhava escondia rascunhos e o gráfico já lidos. O checkbox ainda podia dizer "0 rascunhos" antes da confirmação.
+- No editor usado pelo SmartTreino, a falha da nova busca de exercícios escondia o acervo já confirmado. A primeira falha dizia só "Catálogo indisponível", no mesmo lugar em que uma busca vazia confirmada diz "Nenhum exercício encontrado."
 
 ## O que foi feito
 
@@ -31,12 +33,16 @@ Branch: main
 - Provedor indisponível, sem itens locais confirmados, não usa essa frase e não conta "0 conteúdos locais".
 - Refresh que falha mantém a grade, os ocultos e a contagem já confirmados.
 - Publicar, ocultar, atribuir e o conector administrativo continuam iguais. A biblioteca local não substitui o catálogo quando a HealthFlix falha. O serviço que consulta o proxy não foi alterado.
+- Em 20/12/2026 a mesma separação entrou no SmartTreino do professor. A regra está em `src/lib/smartTreinoRead.ts`.
+- Janela revisada (`ReviewedTrainingWindow`): antes da primeira resposta, "Carregando rascunhos…". Primeira falha: "Leitura dos rascunhos não confirmada", sem "Nenhum rascunho" e sem "0 rascunhos". Janela confirmada vazia continua "Nenhum rascunho nessa janela". Refresh que falha mantém a lista. Publicar continua bloqueado enquanto a atualização não volta.
+- Histórico de cargas: primeira falha não diz que o aluno não tem séries. Refresh que falha mantém o gráfico e a lista de exercícios. Zero confirmado continua "Este aluno ainda não tem séries concluídas com carga registrada."
+- Busca de exercício no editor: primeira falha diz que o catálogo indisponível não significa acervo vazio. Refresh que falha mantém os exercícios já lidos. "Nenhum exercício encontrado" só depois de uma busca confirmada vazia. Gravar, gerar rascunho e publicar a sessão não mudaram. O mesmo editor abre em outros módulos; só a leitura do acervo mudou.
 
 ## O que não foi mexido
 
-- Hub, Train, Início, Perfil, RON e o catálogo do aluno (fases 1 a 6). A página `/9fit/healthflix` não foi reaberta.
-- Agenda, alunos, prescrição, Comunidade, Postura Pro, SmartTreino, SmartPeriodizer, FitCopilot, Skills, monetização e migrações.
-- Proxies, Vault, RLS e os repositórios externos. Eles continuam sendo a fonte de cada módulo.
+- Hub, Train do aluno, Início, Perfil, RON e o catálogo do aluno (fases 1 a 6). A página `/9fit/healthflix` não foi reaberta. O player e a publicação de sessão do Train não mudaram.
+- Agenda, alunos, prescrição além da leitura do acervo, Comunidade, Postura Pro, SmartPeriodizer, FitCopilot, Skills, monetização e migrações.
+- Proxies, Vault, RLS e os repositórios externos. `smartreino-proxy` continua igual. Eles continuam sendo a fonte de cada módulo.
 
 ## Como conferir
 
@@ -50,11 +56,16 @@ Branch: main
 - Provedor disponível e lista vazia confirmada: "Nenhum vídeo disponível no catálogo."
 - Com vídeos já na tela, falhar a atualização não esconde a grade.
 - Teste: `node --import tsx --test src/lib/__tests__/healthflixAdminRead.test.ts`.
+- No SmartTreino, janela sem resposta: "Carregando rascunhos…", sem "Nenhum rascunho" e sem "0 rascunhos".
+- Falha na primeira consulta da janela ou das cargas: leitura não confirmada, não "nenhum" e não "ainda não tem séries".
+- Com rascunhos ou cargas já na tela, falhar a atualização não esconde a lista nem o gráfico. Publicar a janela continua desligado até a atualização voltar.
+- Busca de exercício, antes da resposta: "Buscando…". Primeira falha não diz "Nenhum exercício encontrado." Com resultados já lidos, a falha da atualização não esconde a lista.
+- Teste: `node --import tsx --test src/lib/__tests__/smartTreinoRead.test.ts`.
 
 ## O que a Fase 7 ainda não fecha
 
-O painel do professor não está completo nesta entrega. Continuam abertos, sem reabrir o Nexus, o HealthFlix do professor nem as fases 1 a 6:
+O painel do professor não está completo nesta entrega. Continuam abertos, sem reabrir o Nexus, o HealthFlix do professor, o SmartTreino nem as fases 1 a 6:
 
-- Operar os módulos restantes com a API do repositório correspondente (SmartTreino, SmartPeriodizer, Comunidade, Postura Pro, Progress, FitCopilot), sem tratar provedor indisponível como catálogo vazio.
+- Operar os módulos restantes com a API do repositório correspondente (SmartPeriodizer, Comunidade, Postura Pro, Progress, FitCopilot), sem tratar provedor indisponível como catálogo vazio.
 - Comunidade e Postura Pro seguem com a dependência externa de [auditoria-integracoes-professor-2026-11-01.md](auditoria-integracoes-professor-2026-11-01.md).
 - Fase 8, o passo final aluno/professor, continua depois que o restante do painel estiver funcional.

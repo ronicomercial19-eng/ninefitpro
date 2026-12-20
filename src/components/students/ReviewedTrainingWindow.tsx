@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { businessDate } from "@/services/dailyContextRules";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { confirmedRead } from "@/lib/smartTreinoRead";
 
 type WindowDraft = { id: string; workout_date: string; title: string; updated_at: string };
 
@@ -34,7 +35,9 @@ export function ReviewedTrainingWindow({ days, onEdit }: { days: 7 | 30 | 365; o
       return data as WindowDraft[];
     },
   });
-  const items = (drafts.data ?? []).map(draft => ({ draft_id: draft.id, date: draft.workout_date, updated_at: draft.updated_at }));
+  const view = confirmedRead(drafts.data, drafts.isPending, drafts.isError);
+  const shown = view.state === "ready" || view.state === "stale" ? view.value : [];
+  const items = shown.map(draft => ({ draft_id: draft.id, date: draft.workout_date, updated_at: draft.updated_at }));
   const fingerprint = JSON.stringify([selected?.id, start, days, items]);
   async function publish() {
     if (!selected || lock.current || !items.length || reviewed !== fingerprint || drafts.isError || drafts.isFetching) return;
@@ -69,10 +72,18 @@ export function ReviewedTrainingWindow({ days, onEdit }: { days: 7 | 30 | 365; o
       <label className="text-sm">Dia para editar<input className="block min-h-11 rounded border bg-background p-2" type="date" min={start} max={end} value={date} disabled={busy} onChange={event => setDate(event.target.value)} /></label>
       <Button className="self-end" variant="outline" disabled={busy || date < start || date > end} onClick={() => onEdit(date)}>Editar dia</Button>
     </div>
-    {drafts.isPending ? <p>Carregando rascunhos…</p> : drafts.isError ? <Button variant="outline" onClick={() => void drafts.refetch()}>Tentar carregar novamente</Button>
-      : !items.length ? <p className="text-sm text-muted-foreground">Nenhum rascunho nessa janela. Escolha um dia e salve a sessão no editor.</p>
-      : <ul className="max-h-80 space-y-2 overflow-y-auto">{drafts.data?.map(draft => <li key={draft.id} className="flex flex-wrap items-center justify-between gap-2 rounded border p-2"><span>{draft.workout_date} · {draft.title}</span><Button variant="ghost" disabled={busy} onClick={() => onEdit(draft.workout_date)}>Revisar</Button></li>)}</ul>}
-    <label className="flex gap-2 text-sm"><input type="checkbox" checked={reviewed === fingerprint} disabled={busy || !items.length} onChange={event => setReviewed(event.target.checked ? fingerprint : "")} /> Revisei os {items.length} rascunhos desta janela.</label>
+    {view.state === "loading" ? <p>Carregando rascunhos…</p>
+      : view.state === "unread" ? <p role="alert">Leitura dos rascunhos não confirmada. Isso não significa que não há sessões nesta janela.{" "}
+        <Button variant="outline" onClick={() => void drafts.refetch()}>Tentar novamente</Button>
+      </p>
+      : <>
+        {view.state === "stale" && <p role="alert">Não foi possível atualizar. A última leitura confirmada continua na tela.{" "}
+          <Button variant="outline" onClick={() => void drafts.refetch()}>Tentar novamente</Button>
+        </p>}
+        {!view.value.length ? <p className="text-sm text-muted-foreground">Nenhum rascunho nessa janela. Escolha um dia e salve a sessão no editor.</p>
+          : <ul className="max-h-80 space-y-2 overflow-y-auto">{view.value.map(draft => <li key={draft.id} className="flex flex-wrap items-center justify-between gap-2 rounded border p-2"><span>{draft.workout_date} · {draft.title}</span><Button variant="ghost" disabled={busy} onClick={() => onEdit(draft.workout_date)}>Revisar</Button></li>)}</ul>}
+      </>}
+    <label className="flex gap-2 text-sm"><input type="checkbox" checked={reviewed === fingerprint} disabled={busy || view.state !== "ready" || !items.length} onChange={event => setReviewed(event.target.checked ? fingerprint : "")} /> {view.state === "ready" ? `Revisei os ${items.length} rascunhos desta janela.` : "A lista de rascunhos ainda não está confirmada para publicação."}</label>
     <Button disabled={busy || !items.length || reviewed !== fingerprint || drafts.isFetching || drafts.isError || start < businessDate()} onClick={() => void publish()}>{busy ? "Publicando…" : "Publicar sessões revisadas"}</Button>
   </section>;
 }
