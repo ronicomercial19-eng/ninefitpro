@@ -1,5 +1,7 @@
-// Run from the repo root with @electric-sql/pglite 0.6.3 installed beside this script in an isolated test folder. No remote DB is used.
-import { PGlite } from "@electric-sql/pglite";
+// Matches the PGlite resolution used by the payment regression suite.
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { PGlite } = require(process.env.PGLITE_MODULE || "./qa-db/node_modules/@electric-sql/pglite");
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const db = new PGlite();
