@@ -20,6 +20,11 @@ export function exerciseSessionPhase(value: unknown): SessionPhase {
 export function phaseExerciseIndexes(exercises: readonly unknown[], phase: SessionPhase): number[] {
   return exercises.flatMap((exercise, index) => exerciseSessionPhase(exercise) === phase ? [index] : []);
 }
+/** Keep the Today preview and guided player on the same day of a weekly assignment. */
+export function sessionExercisesForDay<T extends { training_day?: string }>(exercises: T[], day: string): T[] {
+  const matching = exercises.filter(exercise => exercise.training_day === day);
+  return matching.length ? matching : exercises;
+}
 export function phaseProgress(exercises: readonly { sets?: unknown }[], indexes: readonly number[], completed: Record<string, boolean[]>) {
   const total = indexes.reduce((n, index) => n + (Number(exercises[index].sets) || 0), 0);
   const done = indexes.reduce((n, index) => n + Array.from({ length: Number(exercises[index].sets) || 0 }, (_, set) => completed[String(index)]?.[set] === true ? 1 : 0).reduce((a, b) => a + b, 0), 0);
