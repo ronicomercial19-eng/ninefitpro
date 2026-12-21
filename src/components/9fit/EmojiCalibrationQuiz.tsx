@@ -122,6 +122,7 @@ export function EmojiCalibrationQuiz({ onComplete, showReadiness = true }: { onC
     onComplete?.(null);
     toast.success('Calibração salva. Atualizando a Sync em todas as telas.');
     window.dispatchEvent(new Event("9fit:sync_updated"));
+    window.dispatchEvent(new Event("9fit:user-state-invalidated"));
   };
 
   if (completedToday || done) {
@@ -156,8 +157,8 @@ export function EmojiCalibrationQuiz({ onComplete, showReadiness = true }: { onC
           <p className="font-display text-lg mb-4">{q.label}</p>
           <div className="grid grid-cols-5 gap-1.5 p-1">
             {q.emojis.map((opt) => (
-              <button key={opt.v} disabled={saving} onClick={() => handlePick(q, opt.v)}
-                className="min-w-0 min-h-16 flex flex-col items-center justify-center gap-1 px-1 py-2 rounded-xl border border-white/10 hover:border-primary/60 hover:bg-primary/10 transition disabled:opacity-50">
+              <button type="button" key={q.key + opt.v} disabled={saving} onClick={() => handlePick(q, opt.v)}
+                className="min-w-0 min-h-16 flex flex-col items-center justify-center gap-1 px-1 py-2 rounded-xl border border-white/10 focus-visible:border-primary active:bg-primary/10 [@media(hover:hover)]:hover:border-primary/60 transition disabled:opacity-50">
                 <span className="text-2xl">{opt.e}</span>
                 <span className="w-full break-words text-center text-[10px] leading-snug text-muted-foreground">{opt.l}</span>
               </button>

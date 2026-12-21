@@ -4,6 +4,8 @@ import {
   RON_HISTORY_UNREAD,
   RON_REPLY_MISSING,
   ronCoachReply,
+  ronDisplayText,
+  notificationText,
   ronHistoryStatus,
 } from "../../components/9fit/ronConversation";
 
@@ -31,4 +33,14 @@ describe("conversa do RON", () => {
     assert.throws(() => ronCoachReply(null), { message: RON_REPLY_MISSING });
     assert.doesNotMatch(RON_REPLY_MISSING, /Entendido/);
   });
+});
+
+it("traduz sinais na exibição e preserva destinos de links", () => {
+  assert.equal(ronDisplayText("Sono: not_collected"), "Sono: ainda não registrado hoje");
+  assert.match(ronDisplayText("insufficient_daily_signals"), /poucos sinais/);
+  assert.equal(ronDisplayText("status_desconhecido"), "registrando seus sinais de hoje");
+  const link = "[Abrir](/9fit/meu_treino) https://example.org/meu_treino";
+  assert.equal(ronDisplayText(link), link);
+  assert.equal(notificationText("ron_chat"), "Conversa com o RON");
+  assert.equal(notificationText(null), "");
 });

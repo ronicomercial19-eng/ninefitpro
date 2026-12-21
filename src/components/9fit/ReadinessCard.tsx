@@ -1,3 +1,4 @@
+import { answerSuffix } from "@/lib/readinessAnswer";
 import { businessDate } from "@/services/dailyContextRules";
 import { withAthlete } from "@/lib/professorWorkspace";
 import { PDIWizard } from "./PDIWizard";
@@ -175,7 +176,7 @@ export function ReadinessCard({
         )
         .slice(0, 2)
         .map(
-          (r) => `${r.message || labels[r.signal] || r.signal} (${r.answer}/5)`
+          (r) => `${r.message || labels[r.signal] || "Sinal do dia"}${answerSuffix(r.answer)}`
         )
         .join(" · ");
 
@@ -388,7 +389,7 @@ export function ReadinessCard({
                         className="flex items-center justify-between gap-3 py-2 text-xs"
                       >
                         <dt className="text-muted-foreground">
-                          {labels[k] || k}
+                          {labels[k] || "Informação complementar"}
                         </dt>
                         <dd className="font-mono tabular-nums text-foreground">
                           {v == null

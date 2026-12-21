@@ -632,7 +632,7 @@ export default function NineFitTrain() {
         )}
         <StudentSectionHeader
           kicker="9FIT // TREINO"
-          title={flow === "HOME" ? "TRAIN" : "Visão geral da sessão"}
+          title={flow === "HOME" ? "Treino" : "Visão geral da sessão"}
           description={
             flow === "HOME"
               ? "Seu ritmo. Sua evolução."

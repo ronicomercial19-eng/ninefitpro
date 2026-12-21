@@ -1,3 +1,4 @@
+import { notificationText } from "@/components/9fit/ronConversation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bell, ChevronRight, CheckCheck } from "lucide-react";
@@ -139,8 +140,8 @@ export default function NineFitNotificacoes() {
           >
             {!n.is_read && <span className="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0" />}
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-display text-foreground">{tituloEmFrase(n.title)}</p>
-              {n.message && <p className="text-[11px] text-muted-foreground mt-0.5">{n.message}</p>}
+              <p className="text-sm font-display text-foreground">{tituloEmFrase(notificationText(n.title))}</p>
+              {n.message && <p className="text-[11px] text-muted-foreground mt-0.5">{notificationText(n.message)}</p>}
               <p className="text-[10px] text-muted-foreground/70 mt-1">
                 {formatDistanceToNow(new Date(n.created_at), { addSuffix: true, locale: ptBR })}
               </p>

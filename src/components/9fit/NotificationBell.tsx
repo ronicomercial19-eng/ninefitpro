@@ -1,3 +1,4 @@
+import { notificationText } from "@/components/9fit/ronConversation";
 import { useRef, useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -135,8 +136,8 @@ export function NotificationBell() {
                 className={`w-full border-b p-3 text-left ${n.is_read ? "" : "bg-primary/5"}`}
                 onClick={() => void read(n)}
               >
-                <strong className="text-sm">{n.title}</strong>
-                <p className="text-xs text-muted-foreground">{n.message}</p>
+                <strong className="text-sm">{notificationText(n.title)}</strong>
+                <p className="text-xs text-muted-foreground">{notificationText(n.message)}</p>
                 <p className="mt-1 text-[10px] text-muted-foreground">
                   {new Date(n.created_at).toLocaleString("pt-BR", {
                     timeZone: "America/Sao_Paulo",

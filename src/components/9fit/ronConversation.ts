@@ -48,3 +48,20 @@ export function ronCoachReply(content: unknown): string {
   }
   return unwrapJsonEnvelope(content);
 }
+
+export function notificationText(text?: string | null): string {
+  return (text ?? "").replace(/\bron_chat\b/gi, "Conversa com o RON");
+}
+
+// Alter display copy only. Keep URLs, Markdown destinations and saved messages intact.
+export function ronDisplayText(text: string): string {
+  return text.replace(/https?:\/\/[^\s)]+|\]\([^)]+\)|\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/gi, token => {
+    if (token.includes("/") || token.startsWith("](")) return token;
+    switch (token.toLowerCase()) {
+      case "not_collected": return "ainda não registrado hoje";
+      case "insufficient_daily_signals": return "poucos sinais de hoje para calibrar. Registre sono, água e treino para eu ajustar";
+      case "ron_chat": return "Conversa com o RON";
+      default: return "registrando seus sinais de hoje";
+    }
+  });
+}

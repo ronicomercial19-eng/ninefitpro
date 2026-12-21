@@ -1,3 +1,4 @@
+import { ronDisplayText } from "./ronConversation";
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { requestRonChat } from '@/services/ronChat';
@@ -23,7 +24,7 @@ export function WorkoutRonAssistance({level,onLevelChange,trainingName,exercise,
     {level>0&&<p className="text-sm leading-relaxed">{exercise.name} · {completedSets.filter(Boolean).length}/{exercise.sets??'—'} séries registradas. {repsLabel}{restLabel}{tempoLabel}</p>}
     {level===2&&<p className="text-xs text-muted-foreground">Informe a dificuldade para receber uma orientação contextual. O RON não altera sua prescrição automaticamente.</p>}
     <div className="flex flex-wrap gap-2"><button className={style} disabled={busy} onClick={()=>void ask('Como executar este exercício de acordo com a prescrição?')}>Como executar?</button>{level>0&&<button className={style} disabled={busy} onClick={()=>void ask('Explique a cadência e o descanso prescritos para esta série.')}>Cadência e descanso</button>}{level===2&&<button className={style} disabled={busy} onClick={()=>void ask('Esta série está difícil. Ajude a avaliar a dificuldade e a preparar uma revisão, sem modificar a prescrição.')}>Está difícil</button>}<button className="rounded-[14px] border border-rose-500/40 px-3 py-2 text-xs text-rose-300" onClick={onPain}>Senti dor · pausar</button></div>
-    {busy&&<p role="status" className="text-xs">RON está analisando o exercício atual…</p>}{error&&<p role="alert" className="text-xs text-rose-300">{error}</p>}{reply&&<p className="whitespace-pre-wrap text-sm leading-relaxed">{reply}</p>}
+    {busy&&<p role="status" className="text-xs">RON está analisando o exercício atual…</p>}{error&&<p role="alert" className="text-xs text-rose-300">{error}</p>}{reply&&<p className="whitespace-pre-wrap text-sm leading-relaxed">{ronDisplayText(reply)}</p>}
     {paused&&<div role="alert" className="space-y-2"><p className="text-sm">Registro de séries pausado após relato de dor. Abra a revisão do treino ou procure apoio profissional.</p><button className={style} onClick={()=>navigate('/9fit/ajuste-treino?source=workout_pain')}>Revisar treino</button><button className={style} onClick={()=>navigate('/9fit/staff')}>Apoio profissional</button><button className={style} onClick={onReviewed}>Já revisei · retomar registro</button></div>}
   </section>;
 }

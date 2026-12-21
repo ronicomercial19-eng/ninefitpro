@@ -41,12 +41,15 @@
    const [playing, setPlaying] = useState(autoPlay);
  
    useEffect(() => {
+     let active = true;
+     setPlaying(autoPlay);
      const fetchVideo = async () => {
        setLoading(true);
        setError(false);
        
        try {
          const data = await getExerciseVideo(exerciseId);
+         if (!active) return;
          
          if (data) {
            setVideoUrl(data.video_url || null);
@@ -55,17 +58,19 @@
            setError(true);
          }
        } catch (err) {
+         if (!active) return;
          console.error('Error loading video:', err);
          setError(true);
        } finally {
-         setLoading(false);
+         if (active) setLoading(false);
        }
      };
  
      if (exerciseId) {
        fetchVideo();
      }
-   }, [exerciseId]);
+     return () => { active = false; };
+   }, [exerciseId, autoPlay]);
  
    if (loading) {
      return (
@@ -139,6 +144,7 @@
          <video
            src={videoUrl}
            controls
+           playsInline
            autoPlay={autoPlay}
            loop
            muted

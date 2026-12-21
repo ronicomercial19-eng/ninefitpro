@@ -293,7 +293,7 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
       <Button
         onClick={onStart}
         disabled={!isExecutableTraining(training)}
-        className="w-full nine-pro-gradient nine-pro-clip text-primary-foreground font-black uppercase py-6 text-base hover:opacity-90 transition-opacity"
+        className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 w-full nine-pro-gradient nine-pro-clip text-primary-foreground font-black uppercase py-6 text-base hover:opacity-90 transition-opacity"
       >
         <Play className="w-5 h-5 mr-2" />
         {isExecutableTraining(training) ? "Iniciar treino" : "Prescrição em preparação"}

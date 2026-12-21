@@ -139,22 +139,12 @@ export function WorkoutHome({
                 )}
               </div>
             )}
-            <button
-              type="button"
-              onClick={() =>
-                executable && activeWorkout
-                  ? onSelectWorkout(activeWorkout, phase)
-                  : navigate(activeWorkout ? "/9fit/protocolo" : "/9fit/staff")
-              }
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-neutral-100 px-5 text-sm font-semibold text-neutral-950 transition-colors hover:bg-white sm:w-auto"
-            >
-              <Play size={17} aria-hidden="true" />
-              {executable
-                ? "Conferir e iniciar sessão"
-                : activeWorkout
-                ? "Consultar meu protocolo"
-                : "Encontrar orientação profissional"}
-            </button>
+            {!executable && (
+              <button type="button" className="min-h-12 w-full rounded-2xl bg-neutral-100 px-5 text-sm font-semibold text-neutral-950"
+                onClick={() => navigate(activeWorkout ? "/9fit/protocolo" : "/9fit/staff")}>
+                {activeWorkout ? "Consultar meu protocolo" : "Encontrar orientação profissional"}
+              </button>
+            )}
             {!activeWorkout && (
               <button
                 type="button"
@@ -290,6 +280,12 @@ export function WorkoutHome({
           )}
         </div>
       </StudentDetailGroup>
+      {executable && activeWorkout && (
+        <button type="button" onClick={() => onSelectWorkout(activeWorkout, phase)}
+          className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 min-h-12 w-full rounded-2xl bg-primary px-5 text-sm font-bold text-primary-foreground shadow-lg">
+          Treinar · conferir sessão
+        </button>
+      )}
       <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
         <DialogContent className="fitpro-orange max-h-[90dvh] overflow-y-auto rounded-3xl">
           <DialogHeader>

@@ -572,7 +572,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
     return `${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
   };
 
-  const totalSets=exercises.reduce((n,e)=>n+(e.sets||3),0);
+  const totalSets=exercises.reduce((n,e)=>n+(Number(e.sets)||3),0);
   const doneSets=exercises.reduce((n,e,idx)=>n+Array.from({length:e.sets||3},(_,i)=>completedSets[String(idx)]?.[i]===true).filter(Boolean).length,0);
   const nextSet=Array.from({length:currentExercise?.sets||3},(_,i)=>i).find(i=>!completedSets[String(currentIdx)]?.[i]);
   const currentWeight = weights[currentIdx] ?? 0;
@@ -1023,7 +1023,9 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
               <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">Todos os exercícios</p>
               {exercises.map((ex, idx: number) => {
                 if (!visibleIndexes.includes(idx)) return null;
-                const allDone = Array.from({length:ex.sets||3},(_,i)=>completedSets[String(idx)]?.[i]===true).every(Boolean);
+                const series = Number(ex.sets) || 3;
+                const completed = completedSets[String(idx)]?.slice(0, series).filter(Boolean).length ?? 0;
+                const allDone = completed === series;
                 return (
                   <button
                     key={idx}
@@ -1034,7 +1036,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
                   >
                     <span className="w-5 text-xs font-bold">{idx + 1}.</span>
                     <span className="flex-1 truncate">{ex.name}</span>
-                    <span className="text-xs">{ex.sets}x{ex.reps}</span>
+                    <span className="text-xs tabular-nums">{completed}/{series} séries{ex.reps ? ` · ${ex.reps} rep.` : ""}</span>
                     {allDone && <Check className="w-3 h-3 text-primary" />}
                   </button>
                 );
@@ -1173,7 +1175,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
         <DialogContent className="max-w-2xl">
           <DialogHeader><DialogTitle>Ver execução · {currentExercise?.name}</DialogTitle></DialogHeader>
           {showVideo && currentExercise && (currentExercise.exercise_id ? (
-            <ExerciseVideoPlayer exerciseId={currentExercise.exercise_id} exerciseName={currentExercise.name} className="aspect-video w-full" showGif />
+            <ExerciseVideoPlayer exerciseId={currentExercise.exercise_id} exerciseName={currentExercise.name} className="aspect-video w-full" autoPlay showGif />
           ) : currentExercise.video_url ? (
             getYoutubeEmbedUrl(currentExercise.video_url) ? <iframe title={currentExercise.name || 'Execução'} src={getYoutubeEmbedUrl(currentExercise.video_url)!} className="aspect-video w-full" allowFullScreen /> : <video controls playsInline src={currentExercise.video_url} className="aspect-video w-full" />
           ) : currentExercise.gif_url ? <img src={currentExercise.gif_url} alt={currentExercise.name || 'Execução'} className="max-h-96 w-full object-contain" /> : <p className="text-sm text-muted-foreground">Ainda não há demonstração disponível para este exercício.</p>)}
