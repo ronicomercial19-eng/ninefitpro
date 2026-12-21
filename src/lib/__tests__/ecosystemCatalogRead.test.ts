@@ -1,3 +1,4 @@
+import { canonicalCatalogKey } from "../../components/9fit/ecosystemCatalogRead";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -76,4 +77,9 @@ describe("leitura do catálogo do ecossistema", () => {
     assert.equal(other.confirmed, null);
     assert.deepEqual(other.statusByKey, {});
   });
+});
+
+it("agrupa variantes de SmartTreino sem mesclar o periodizador", () => {
+  const keys = ["smarttreino", "Smart_Treino", "smart-treino", "smart_periodizer"].map(canonicalCatalogKey);
+  assert.deepEqual([...new Set(keys)], ["smarttreino", "smart_periodizer"]);
 });

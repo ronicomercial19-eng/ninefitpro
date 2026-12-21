@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
 import { ExternalLink, Users, Loader2 } from "lucide-react";
@@ -7,15 +9,17 @@ import { Button } from "@/components/ui/button";
 import { COMMUNITY_URL } from "@/lib/communityUrl";
 
 export default function Community() {
+  const { user } = useAuth();
   const feed = useQuery({
-    queryKey: ["student-community-feed"],
+    queryKey: ["student-community-feed", user?.id],
+    enabled: !!user?.id,
     queryFn: async () => {
       const { data, error } = await supabase.functions.invoke(
         "community-proxy?action=feed&limit=20",
         { method: "GET" },
       );
       if (error) throw error;
-      if (!Array.isArray(data?.items)) return [];
+      if (!Array.isArray(data?.items)) throw new Error("Resposta da comunidade indisponível");
       return data.items as Array<{ id: string; content: string; created_at: string }>;
     },
     retry: 1,
@@ -26,8 +30,8 @@ export default function Community() {
       <div className="px-4 pt-6 pb-3">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-label">9FIT • COMMUNITY</p>
-            <h1 className="text-display text-2xl mt-1">Tribos & Feed</h1>
+            <p className="text-label">9FIT • COMUNIDADE</p>
+            <h1 className="text-display text-2xl mt-1">Comunidade</h1>
           </div>
           <a
             href={COMMUNITY_URL}
@@ -35,14 +39,15 @@ export default function Community() {
             rel="noreferrer"
             className="text-xs text-muted-foreground hover:text-primary flex items-center gap-1"
           >
-            <ExternalLink className="w-3 h-3" /> abrir
+            <ExternalLink className="w-3 h-3" /> Abrir comunidade
           </a>
         </div>
       </div>
 
       <div className="flex-1 px-4 space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold">Feed</h2>
+          <h2 className="text-sm font-semibold">Publicações</h2>
+          <Link className="text-sm text-primary underline" to="/9fit/events">Eventos</Link>
           <Button
             size="sm"
             variant="outline"

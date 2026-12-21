@@ -85,3 +85,7 @@ export function configuredCountLabel(active: number, total: number, unread: bool
   if (unread) return "CATÁLOGO AINDA NÃO CONFIRMADO";
   return `${active} DE ${total} DESTINOS CONFIGURADOS`;
 }
+
+export function canonicalCatalogKey(key: string) {
+  return /^smart[-_ ]?treino$/i.test(key.trim()) ? "smarttreino" : key;
+}

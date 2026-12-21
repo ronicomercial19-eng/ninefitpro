@@ -28,6 +28,7 @@ import { moduleRoute, STAFF_FLOW_ROUTE } from "@/lib/moduleRoute";
 import {
   cardStatusCopy,
   catalogAfterRead,
+  canonicalCatalogKey,
   configuredCountLabel,
   hologramStatusCopy,
   type ConfirmedCatalog,
@@ -365,7 +366,10 @@ export function EcosystemGrid({ category, variant = "grid", showHeader = true, s
         // Add canonical items first as base
         CANONICAL_MODULES.forEach((mod) => mergedMap.set(mod.key, mod));
         // Overwrite or append with live DB data
-        dbItems.forEach((mod) => mergedMap.set(mod.key, { ...mergedMap.get(mod.key), ...mod }));
+        dbItems.forEach((mod) => {
+          const key = canonicalCatalogKey(mod.key);
+          mergedMap.set(key, { ...mergedMap.get(key), ...mod, key });
+        });
 
         let list = Array.from(mergedMap.values());
         if (category) {
@@ -505,7 +509,7 @@ export function EcosystemGrid({ category, variant = "grid", showHeader = true, s
     );
 
   const destination = (m: PhysioModule) =>
-    moduleRoute(m) || fallbackRoutes[m.key] || (m.cta_route?.startsWith("/") ? m.cta_route : null);
+    m.key === "events" ? "/9fit/community" : moduleRoute(m) || fallbackRoutes[m.key] || (m.cta_route?.startsWith("/") ? m.cta_route : null);
 
   const openModule = (m: PhysioModule) => {
     if (onModuleSelect) {

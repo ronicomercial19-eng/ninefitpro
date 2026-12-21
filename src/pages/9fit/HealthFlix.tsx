@@ -8,7 +8,7 @@ import { useAthleteId } from "@/hooks/useAthleteId";
 import { Play, Film, Loader2, X, ExternalLink } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import { matchesCatalog, type CatalogFilters } from "@/services/catalogFilters";
+import { facetLabels, matchesCatalog, type CatalogFilters } from "@/services/catalogFilters";
 import { TrackedLibraryVideo } from "@/components/9fit/TrackedLibraryVideo";
 import { loadHealthFlixHomeCatalog } from "@/services/healthFlixCatalog";
 
@@ -270,7 +270,7 @@ export default function NineFitHealthFlix() {
   const categories = useMemo(() => {
     const set = new Set<string>();
     catalogItems.forEach((i) => i.category && set.add(String(i.category)));
-    return Array.from(new Set([...categoryFacets.map(entry => entry.value), ...set]));
+    return facetLabels([...categoryFacets.map(entry => entry.value), ...set]);
   }, [catalogItems, home.facets]);
 
   const filtered = useMemo(
@@ -279,8 +279,7 @@ export default function NineFitHealthFlix() {
   );
   useEffect(() => setVisibleCount(24), [filters]);
   const options = (key: "level" | "objective" | "equipment") =>
-    Array.from(
-      new Set(
+    facetLabels(
         [...(key === "equipment" ? [] : facetOptions(home.facets, key).map(entry => entry.value)), ...catalogItems.flatMap((item) =>
           key === "equipment" && Array.isArray(item.equipment)
             ? item.equipment
@@ -288,7 +287,6 @@ export default function NineFitHealthFlix() {
               ? [String(item[key])]
               : [],
         )],
-      ),
     );
   const field = "rounded-lg border border-white/15 bg-background p-2 text-xs";
 
@@ -330,7 +328,7 @@ export default function NineFitHealthFlix() {
             >
               <option value="">Todas</option>
               {categories.map((value) => (
-                <option key={value} value={value}>{value}{categoryFacets.find(entry => entry.value === value)?.count != null ? ` (${categoryFacets.find(entry => entry.value === value)?.count})` : ""}</option>
+                <option key={value} value={value}>{value}</option>
               ))}
               <option value="__unknown">Não informada</option>
             </select>

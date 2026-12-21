@@ -1,3 +1,4 @@
+import { House, Dumbbell, Crown, LayoutGrid, UserRound } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useBlockingOverlay } from "@/hooks/useBlockingOverlay";
 
@@ -6,11 +7,11 @@ import { useBlockingOverlay } from "@/hooks/useBlockingOverlay";
  * Início (OS) · Treino · Prime (destaque central) · Hub · Perfil
  */
 const navItems = [
-  { emoji: "🏠", label: "INÍCIO", path: "/9fit/os" },
-  { emoji: "💪", label: "TREINO", path: "/9fit/train" },
-  { emoji: "👑", label: "PRIME", path: "/9fit/primepass", center: true },
-  { emoji: "🌐", label: "HUB", path: "/9fit/hub" },
-  { emoji: "⚙️", label: "PERFIL", path: "/9fit/profile" },
+  { icon: House, label: "INÍCIO", path: "/9fit/os" },
+  { icon: Dumbbell, label: "TREINO", path: "/9fit/train" },
+  { icon: Crown, label: "PRIME", path: "/9fit/primepass", center: true },
+  { icon: LayoutGrid, label: "HUB", path: "/9fit/hub" },
+  { icon: UserRound, label: "PERFIL", path: "/9fit/profile" },
 ];
 const ARIA_LABELS: Record<string, string> = {
   "INÍCIO": "Início",
@@ -33,7 +34,7 @@ export function BottomNavigation() {
     <nav data-bottom-nav aria-label="Navegação do aluno" className="fixed bottom-3 left-3 right-3 z-40 pb-safe">
       <div className="mx-auto max-w-md rounded-[22px] border border-white/10 bg-[#151618]/95 shadow-[0_18px_48px_rgba(0,0,0,.55)] backdrop-blur-xl">
         <div className="grid grid-cols-4 items-center h-[68px] px-1">
-          {navItems.filter(item => SHOW_CENTER_PRIME || !item.center).map(({ emoji, label, path, center }) => {
+          {navItems.filter(item => SHOW_CENTER_PRIME || !item.center).map(({ icon: Icon, label, path, center }) => {
             const premium = center;
             const isActive =
               location.pathname === path ||
@@ -62,11 +63,12 @@ export function BottomNavigation() {
                     }`}
                     style={{ boxShadow: "0 0 28px -6px hsl(var(--primary) / 0.55)" }}
                   >
-                    <span aria-hidden="true" className="text-[28px] leading-none select-none">{emoji}</span>
+                    <Icon aria-hidden="true" size={22} strokeWidth={1.7} />
                   </div>
                 ) : (
-                  <span aria-hidden="true" className="text-[28px] leading-none select-none">{emoji}</span>
+                  <Icon aria-hidden="true" size={22} strokeWidth={1.7} />
                 )}
+                <span className="text-[11px] font-medium">{ARIA_LABELS[label]}</span>
               </button>
             );
           })}

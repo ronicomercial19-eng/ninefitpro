@@ -35,8 +35,8 @@ export default function NineFitModules() {
         }
       />
 
-      <main className="mx-auto max-w-5xl px-4 sm:px-6 mt-5">
-        <EcosystemGrid showHeader={false} showAll variant="hologram" />
+      <main className="mx-auto max-w-5xl px-4 sm:px-6 mt-5 pb-[calc(7rem+env(safe-area-inset-bottom))]">
+        <EcosystemGrid showHeader={false} showAll variant="grid" />
       </main>
 
       <BottomNavigation />
