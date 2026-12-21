@@ -29,7 +29,7 @@ import { useSendZap, useZapMessages, useZapThread, useZapOutbox } from "@/hooks/
 import { detectPain } from "@/services/pain/detectPain";
 import { STATE_LABEL, STATE_COLOR, STATE_INSIGHT } from "@/services/adaptiveState";
 import { executeRonAction, RonAction } from "@/services/ronOperationalCore";
-import { RON_HISTORY_UNREAD, ronCoachReply, type RonHistoryStatus } from "@/components/9fit/ronConversation";
+import { RON_HISTORY_UNREAD, ronDisplayText, ronCoachReply, type RonHistoryStatus } from "@/components/9fit/ronConversation";
 import { toast } from "sonner";
 import { RonCalendarModal } from "./RonCalendarModal";
 import ReactMarkdown from "react-markdown";
@@ -81,7 +81,7 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
 
   const { user, profile } = useAuth();
   const { athleteId } = useAthleteId();
-  const { remaining, withCredit } = useCredits(athleteId);
+  const { remaining, loading: creditLoading, error: creditError } = useCredits(athleteId);
   const { data: scoreSnapshot } = useAthleteScores(athleteId);
   const syncScore = scoreSnapshot?.sync.value;
   const { state } = useUserState();
@@ -336,11 +336,8 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
         return;
       }
 
-      const data = await withCredit("ron_chat", () => requestRonChat(message, history));
-      if (!data) {
-        addAssistant("Você precisa de fichas para enviar uma pergunta ao RON.");
-        return;
-      }
+      if (!athleteId) throw new Error("Aguarde a identificação do perfil antes de perguntar.");
+      const data = await requestRonChat(message, history, { athleteId, requestId: crypto.randomUUID() });
 
       let botReply = ronCoachReply(data.content);
       const actions: RonAction[] = [...(data.actions || [])];
@@ -552,7 +549,7 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
                     <div className="flex items-center gap-3 shrink-0 text-muted-foreground">
                       <span>Prontidão: <b className="text-white">{syncScore == null ? "Sem leitura" : `${syncScore}%`}</b></span>
                       <span>·</span>
-                      <span className="flex items-center gap-1"><Zap className="w-3 h-3 text-primary" />{remaining}</span>
+                      <span className="flex items-center gap-1"><Zap className="w-3 h-3 text-primary" />{creditLoading ? "…" : creditError ? "—" : remaining}</span>
                       <span>·</span>
                       <button
                         onClick={() => (googleToken ? setCalendarModalOpen(true) : void handleGoogleConnect())}
@@ -590,7 +587,7 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
                         >
                           {msg.role === "user" ? <p className="whitespace-pre-wrap">{msg.content}</p> : (
                             <div className="break-words space-y-2 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_a]:text-primary [&_a]:underline [&_pre]:overflow-x-auto">
-                              <ReactMarkdown skipHtml components={{ a: ({ children, href }) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a> }}>{normalizeRonMarkdown(msg.content)}</ReactMarkdown>
+                              <ReactMarkdown skipHtml components={{ a: ({ children, href }) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a> }}>{normalizeRonMarkdown(ronDisplayText(msg.content))}</ReactMarkdown>
                             </div>
                           )}
                           {msg.actions && msg.actions.length > 0 && (

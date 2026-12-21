@@ -182,6 +182,19 @@ serve(withPaidAccess(async (req) => {
       );
     }
     const professional = body.audience === "professional";
+    // Older clients already consume a credit before invoking this endpoint.
+    const chargeId = body.credit_request_id;
+    let chargedAthlete: string | null = null;
+    if (chargeId !== undefined) {
+      if (mode !== "chat" || professional || typeof chargeId !== "string" ||
+          !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(chargeId)) {
+        return apiError("INVALID_REQUEST", "Pedido de conversa inválido.", 400);
+      }
+      const identity = await authClient.rpc("fn_current_athlete_id");
+      if (identity.error || !identity.data || identity.data !== body.credit_athlete_id)
+        return apiError("ATHLETE_ACCESS_DENIED", "Confira o perfil ativo antes de continuar.", 403);
+      chargedAthlete = identity.data;
+    }
     let professionalContext: any = null;
     if (professional) {
       if (!requestedAthleteId)
@@ -288,6 +301,18 @@ serve(withPaidAccess(async (req) => {
       if(professional && runtimeSkills.length) {
         const logged=await authClient.from('skill_events').insert(runtimeSkills.map(skill=>({skill_id:skill.id,user_id:userId,event_type:'complete',payload:{athlete_id:requestedAthleteId,mode,version:skill.version}})));
         if(logged.error) console.error('Skill audit unavailable',logged.error.code);
+      }
+      if (chargedAthlete) {
+        if (typeof payload?.content !== "string" || !payload.content.trim())
+          return apiError("EMPTY_REPLY", "Resposta indisponível. Nenhuma ficha foi debitada.", 502);
+        const debit = await authClient.rpc("fn_ron_charge_reply", {
+          p_athlete_id: chargedAthlete, p_request_id: chargeId,
+        });
+        if (debit.error) return apiError("CREDIT_ERROR", "Não foi possível confirmar a ficha. Consulte o saldo.", 503);
+        if (debit.data?.error === "insufficient_credits")
+          return apiError("INSUFFICIENT_CREDITS", "Você precisa de fichas para enviar uma pergunta ao RON.", 402);
+        if (!debit.data?.ok) return apiError("DUPLICATE_REQUEST", "Pergunta já processada. Consulte a conversa.", 409);
+        payload.credit_request_id = chargeId;
       }
       return apiResponse({...payload,skills_applied:runtimeSkills.map(skill=>({id:skill.id,slug:skill.slug,version:skill.version}))});
     }
