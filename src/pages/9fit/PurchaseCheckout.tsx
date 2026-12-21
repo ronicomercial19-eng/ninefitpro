@@ -1,4 +1,4 @@
-import { MeasurementChoice, checkoutAttribution } from "@/components/9fit/MeasurementChoice";
+import { MeasurementChoice, checkoutAttribution, recordCheckout } from "@/components/9fit/MeasurementChoice";
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -34,7 +34,9 @@ export function PurchaseCheckout({ period }: { period: 'basic'|'annual' }) {
       if (!result.order_id) throw new Error('Não foi possível identificar seu pedido.');
       rememberPayment({ order_nsu: result.order_id });
       if (result.status === 'paid') { try { sessionStorage.removeItem(`9fit:checkout-request:${user.id}:${period}`); } catch { /* Optional. */ } navigate('/9fit/pagamento/retorno'); return; }
-      window.location.assign(checkoutUrl(result.url));
+      const destination = checkoutUrl(result.url);
+      recordCheckout(user.id, request.current, period);
+      window.location.assign(destination);
     } catch (e) { if (revision === generation.current) setError((e as Error).message); }
     finally { if (revision === generation.current) setBusy(false); }
   }

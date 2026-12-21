@@ -22,3 +22,14 @@ test("conversão usa o total anual e exclui dados extras", () => {
   assert.throws(()=>saleEvent({...row,period:"core_monthly"}));
   assert.throws(()=>saleEvent({...row,fbc:""}));
 });
+
+import { pixelRequest } from "../metaPixel";
+test("Pixel não gera requisição sem consentimento e exclui dados da página", () => {
+  assert.equal(pixelRequest("123456",false,"PageView","page-1"),null);
+  assert.equal(pixelRequest("123456",true,"Purchase","purchase-1"),null);
+  const url = new URL(pixelRequest("123456",true,"Purchase","purchase-1","annual")!);
+  assert.equal(url.searchParams.get("cd[value]"),"997");
+  assert.equal(url.searchParams.get("cd[currency]"),"BRL");
+  assert.equal(url.searchParams.get("eid"),"purchase-1");
+  assert.deepEqual([...url.searchParams.keys()],["id","ev","eid","noscript","cd[content_ids]","cd[value]","cd[currency]"]);
+});

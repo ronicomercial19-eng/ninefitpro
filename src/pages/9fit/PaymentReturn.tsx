@@ -1,3 +1,4 @@
+import { recordPaidOrder } from "@/components/9fit/MeasurementChoice";
 import { appUpdate } from "@/lib/appUpdate";
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -31,6 +32,8 @@ export default function PaymentReturn() {
         const result = await paymentOperation({ action: reference.transaction_nsu && reference.slug ? 'verify' : 'status', ...reference });
         if (!active) return;
         if (result.status === 'paid') {
+          if (result.order_id && (result.period === 'basic' || result.period === 'annual'))
+            void recordPaidOrder(user.id, result.order_id, result.period);
           window.dispatchEvent(new Event('9fit:access-updated'));
           if (result.period === 'basic' || result.period === 'annual') { try { sessionStorage.removeItem(`9fit:checkout-request:${user.id}:${result.period}`); } catch { /* Optional. */ } }
           clearPayment(); clearEntry(entryStorage());
