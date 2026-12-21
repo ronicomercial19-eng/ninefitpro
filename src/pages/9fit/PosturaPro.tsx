@@ -12,18 +12,27 @@ const SIDES = ["front", "back", "left", "right"] as const;
 type Side = (typeof SIDES)[number];
 
 export default function NineFitPosturaPro() {
+  const { user } = useAuth();
+  return <PostureSession key={user?.id ?? "guest"} />;
+}
+
+function PostureSession() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [files, setFiles] = useState<Partial<Record<Side, File>>>({});
+  const [readState, setReadState] = useState<"loading" | "error" | "ready">("loading");
   const [scans, setScans] = useState<any[]>([]);
+  const selected = SIDES.filter(side => files[side]).length;
   const [saving, setSaving] = useState(false);
 
   async function load() {
-    if (!user) return;
+    if (!user) return setReadState("error");
+    setReadState("loading");
     const { data: athleteId, error: identityError } = await supabase.rpc(
       "fn_current_athlete_id",
     );
     if (identityError) {
+      setReadState("error");
       toast.error("Não foi possível confirmar seu perfil.");
       return;
     }
@@ -37,12 +46,16 @@ export default function NineFitPosturaPro() {
       .order("created_at", { ascending: false })
       .limit(20);
     if (error) {
+      setReadState("error");
       toast.error("Não foi possível carregar suas análises.");
       return;
     }
     setScans((data as any[]) || []);
+    setReadState("ready");
   }
   useEffect(() => {
+    setFiles({});
+    setScans([]);
     void load();
   }, [user?.id]);
 
@@ -55,7 +68,7 @@ export default function NineFitPosturaPro() {
       const urls: Record<string, string> = {};
       for (const side of SIDES) {
         const file = files[side]!;
-        const path = `${user.id}/${Date.now()}_${side}_${file.name}`;
+        const path = `${user.id}/${crypto.randomUUID()}_${side}.${file.name.split(".").pop()?.replace(/[^a-z0-9]/gi, "").slice(0, 6) || "jpg"}`;
         const { error } = await supabase.storage
           .from("assessments")
           .upload(path, file, { upsert: true });
@@ -78,7 +91,7 @@ export default function NineFitPosturaPro() {
       await load();
     } catch (error: any) {
       await load();
-      toast.error(error?.message || "Não foi possível enviar a análise");
+      toast.error("Não foi possível confirmar a análise. Consulte o histórico antes de repetir.");
     } finally {
       setSaving(false);
     }
@@ -103,7 +116,11 @@ export default function NineFitPosturaPro() {
         </div>
       </div>
       <p className="px-4 mt-2 text-sm text-muted-foreground">
-        Envie quatro fotos para receber sua análise postural.
+        1. Enquadre o corpo inteiro, com boa iluminação e fundo livre.
+        Use a mesma distância da câmera nos quatro ângulos.
+      </p>
+      <p className="px-4 mt-3 text-sm" role="status">
+        2. Selecione as fotos · {selected} de {SIDES.length} prontas. Toque em uma foto para substituí-la.
       </p>
       <div className="mx-4 mt-6 grid grid-cols-2 gap-3">
         {SIDES.map((side) => (
@@ -127,6 +144,7 @@ export default function NineFitPosturaPro() {
               </p>
             )}
             <input
+              disabled={saving}
               type="file"
               accept="image/*"
               className="hidden"
@@ -143,15 +161,18 @@ export default function NineFitPosturaPro() {
       </div>
       <button
         onClick={submit}
-        disabled={saving}
+        disabled={saving || selected !== SIDES.length}
         className="mx-4 mt-5 w-[calc(100%-2rem)] rounded-2xl bg-primary py-4 text-primary-foreground font-semibold flex items-center justify-center gap-2"
       >
         {saving ? <Loader2 className="animate-spin" /> : <Activity />}{" "}
         {saving ? "Enviando…" : "Analisar postura"}
       </button>
       <div className="mx-4 mt-8">
-        <h2 className="text-xl font-display mb-3">Minhas análises</h2>
-        {scans.length === 0 ? (
+        <h2 className="text-xl font-display mb-3">3. Acompanhe o resultado</h2>
+        <button type="button" className="mb-3 text-sm text-primary underline" disabled={saving} onClick={() => void load()}>Atualizar análises</button>
+        {readState === "loading" ? <p role="status">Consultando suas análises…</p>
+          : readState === "error" ? <p role="alert">Não foi possível consultar o histórico. Tente atualizar.</p>
+          : scans.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             Nenhuma análise realizada.
           </p>
@@ -243,9 +264,7 @@ export default function NineFitPosturaPro() {
               {(scan.status === "error" || scan.status === "unavailable") && (
                 <div className="mt-3 space-y-2">
                   <p className="text-xs text-amber-300">
-                    {typeof scan.result?.error === "string"
-                      ? scan.result.error
-                      : "A análise não foi concluída; nenhum resultado foi inferido."}
+                    A análise não foi concluída. Nenhum resultado foi inferido.
                   </p>
                   <p className="text-xs text-muted-foreground">
                     Suas fotos continuam associadas ao registro. Envie uma nova
