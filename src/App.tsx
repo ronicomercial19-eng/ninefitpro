@@ -133,6 +133,8 @@ const queryClient = new QueryClient({
   },
 });
 
+const AdsOverview = lazy(() => import("./pages/AdsOverview"));
+
 function RouteReady() {
   useEffect(() => { removeRecoveryMarker(); }, []);
   return null;
@@ -394,6 +396,9 @@ const App = () => (
             <Route path="/9fit/staff/fluxo" element={<NineFitLayout><NineFitStaffFlow /></NineFitLayout>} />
             <Route path="/9fit/native-system" element={<NineFitLayout><NineFitNativeSystem /></NineFitLayout>} />
 
+            <Route path="/app/anuncios" element={
+              <PrivateRoute allowedRoles={["admin", "super_admin"]}><AppLayout><AdsOverview /></AppLayout></PrivateRoute>
+            } />
             <Route path="/app/monetizacao" element={
               <PrivateRoute allowedRoles={["admin", "super_admin"]}><AppLayout><MonetizacaoPage /></AppLayout></PrivateRoute>
             } />

@@ -73,6 +73,7 @@ const menuItems = [
   { title: "RON", url: "/app/ron", icon: Bot },
   { title: "NEXUS", url: "/app/nexus", icon: Atom },
   { title: "Skills", url: "/app/skills", icon: Brain },
+  { title: "Anúncios", url: "/app/anuncios", icon: CreditCard },
   { title: "Monetização", url: "/app/monetizacao", icon: CreditCard },
   { title: "Modelos 9FIT", url: "/app/modelos-ninefit", icon: FolderOpen },
   { title: "Estatísticas", url: "/app/estatisticas", icon: BarChart3 },
@@ -87,7 +88,7 @@ const libraryPaths = ["/app/exercicios", "/app/super-series", "/app/series-refer
 const groups = [
   { id: "training", label: "Treinamento", paths: ["/app/smart-periodizer", "/app/assistente-ia", "/app/smart-treino", ...libraryPaths] },
   { id: "analysis", label: "Avaliação e análise", paths: ["/app/avaliacoes", "/app/postura-pro", "/app/estatisticas", "/app/relatorios"] },
-  { id: "content", label: "Conteúdo", paths: ["/app/healthflix", "/app/community", "/app/monetizacao"] },
+  { id: "content", label: "Conteúdo", paths: ["/app/healthflix", "/app/community", "/app/monetizacao", "/app/anuncios"] },
   { id: "tools", label: "Ferramentas", paths: ["/app/ron", "/app/fit-copilot", "/app/skills", "/app/nexus", "/app/roadmap"] },
 ];
 
@@ -110,7 +111,7 @@ export function AppSidebar() {
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const renderItem = (path: string) => {
     const item = menuItems.find(candidate => candidate.url === path);
-    if (!item || (!isAdmin && path === "/app/monetizacao")) return null;
+    if (!item || (!isAdmin && ["/app/monetizacao", "/app/anuncios"].includes(path))) return null;
     return <SidebarMenuItem key={path}><SidebarMenuButton asChild>
       <NavLink end={path !== "/app/avaliacoes"} to={workspace.link(path)} onClick={() => setOpenMobile(false)} aria-label={item.title} title={item.title} data-nine-core-transition="module" className="nine-core-nav-link min-h-10">
         <item.icon aria-hidden="true" />{!collapsed && <span>{item.title}</span>}
