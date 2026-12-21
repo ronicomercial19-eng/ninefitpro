@@ -1,3 +1,4 @@
+import { appUpdate } from "@/lib/appUpdate";
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -7,6 +8,7 @@ import { paymentOperation } from '@/services/infinitepayCheckout';
 import { rememberProfessionalReturn } from '@/lib/professionalReturn';
 
 export default function ProfessorPaymentReturn() {
+  useEffect(() => appUpdate.hold(), []);
   const { user, loading } = useAuth();
   const location = useLocation();
   const queryClient = useQueryClient();

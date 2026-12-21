@@ -1,3 +1,4 @@
+import { appUpdate } from "@/lib/appUpdate";
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -5,6 +6,7 @@ import { CHECKOUT_READY, SUPPORT_EMAIL } from '@/config/commercialOffer';
 import { trackMonetizationEvent } from '@/services/monetization';
 import { PurchaseCheckout } from './PurchaseCheckout';
 export default function NineFitCheckout() {
+  useEffect(() => appUpdate.hold(), []);
   const { offerId } = useParams<{ offerId: string }>();
   return offerId === 'basic' || offerId === 'annual' ? <PurchaseCheckout period={offerId} /> : <LegacyCheckout />;
 }

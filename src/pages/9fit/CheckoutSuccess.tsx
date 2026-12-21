@@ -1,3 +1,4 @@
+import { appUpdate } from "@/lib/appUpdate";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Clock3, Crown, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
@@ -10,6 +11,7 @@ import { BillingCard, BillingShell } from '@/components/9fit/BillingShell';
 type VerificationStatus = "checking" | "active" | "pending" | "error";
 
 export default function NineFitCheckoutSuccess() {
+  useEffect(() => appUpdate.hold(), []);
   const [params] = useSearchParams();
   const offerId = params.get("offer");
   const [status, setStatus] = useState<VerificationStatus>("checking");

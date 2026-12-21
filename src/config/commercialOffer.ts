@@ -1,3 +1,4 @@
+import { CHECKOUT_PRODUCTS } from '../lib/checkoutProducts';
 // One product, two billing periods. A click never confirms payment.
 export const SUPPORT_EMAIL = '9fit.nine@gmail.com';
 // Enable only after a verified payment creates the correct subscription.
@@ -9,9 +10,19 @@ export const OFFER_BENEFITS = [
   'Ajustes de treino conforme o contexto informado',
   'Suporte pelo app, com resposta por e-mail em até 24 horas',
 ];
+function studentPlan<T extends 'basic' | 'annual'>(id: T, link: string) {
+  const { amountCents, currency, months } = CHECKOUT_PRODUCTS[id];
+  const price = (amountCents / 100).toLocaleString('pt-BR', { style: 'currency', currency }).replace(/\s/g, ' ');
+  return {
+    id, amountCents, currency, months, link, price,
+    name: id === 'basic' ? '9FIT PRO · Mensal' : '9FIT PRO · Anual',
+    period: months === 1 ? '/1 mês de acesso' : `/${months} meses de acesso`,
+  } as const;
+}
+
 export const COMMERCIAL_PLANS = [
-  { id: 'basic', name: '9FIT PRO · Mensal', price: 'R$ 97,00', period: '/1 mês de acesso', link: 'https://checkout.infinitepay.io/ronynapoleao/2utdwtAthR' },
-  { id: 'annual', name: '9FIT PRO · Anual', price: 'R$ 997,00', period: '/12 meses de acesso', link: 'https://checkout.infinitepay.io/ronynapoleao/y7bJTioTMm' },
+  studentPlan('basic', 'https://checkout.infinitepay.io/ronynapoleao/2utdwtAthR'),
+  studentPlan('annual', 'https://checkout.infinitepay.io/ronynapoleao/y7bJTioTMm'),
 ] as const;
 export const OFFER_SCOPE = 'Profissionais são contratados separadamente via Staff, conforme disponibilidade e condições de cada serviço. A assinatura não inclui consultas, acompanhamento individual humano ou atendimento de urgência.';
 
@@ -28,13 +39,12 @@ export const PAYWALL_BENEFITS = [
   'Avaliação guiada com histórico de medidas',
 ] as const;
 
-const PLAN_MONTHS: Record<CommercialPlan['id'], number> = { basic: 1, annual: 12 };
-const priceValue = (plan: CommercialPlan) => Number(plan.price.replace(/[^\d,]/g, '').replace(',', '.'));
+const priceValue = (plan: CommercialPlan) => plan.amountCents / 100;
 const brl = (value: number) => `R$ ${Math.round(value).toLocaleString('pt-BR')}`;
 
 /** Rótulos derivados do preço do plano: nada de valor duplicado à mão. */
 export function planInsights(plan: CommercialPlan) {
-  const months = PLAN_MONTHS[plan.id];
+  const months = plan.months;
   const base = COMMERCIAL_PLANS.find(p => p.id === 'basic')!;
   const savings = priceValue(base) * months - priceValue(plan);
   return {

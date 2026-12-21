@@ -1,3 +1,4 @@
+import { CHECKOUT_PRODUCTS } from '../lib/checkoutProducts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { COMMERCIAL_PLANS, OFFER_BENEFITS, OFFER_SCOPE, SUPPORT_EMAIL, commercialPlanHref } from './commercialOffer';
@@ -34,4 +35,17 @@ test('a compra inicia um pedido vinculado ao período sem enviar ao link compart
     assert.equal(link, `/9fit/checkout/${plan.id}`);
     assert.doesNotMatch(link, /assessment/);
   }
+});
+
+test('oferta e pagamento usam os mesmos valores em centavos, períodos e moeda', () => {
+  for (const plan of COMMERCIAL_PLANS) {
+    const product = CHECKOUT_PRODUCTS[plan.id];
+    assert.equal(product.product, 'ninefitpro');
+    assert.equal(product.currency, 'BRL');
+    assert.equal(plan.amountCents, product.amountCents);
+    assert.equal(plan.months, product.months);
+    assert.equal(plan.currency, product.currency);
+  }
+  assert.equal(COMMERCIAL_PLANS[1].amountCents, 99700);
+  assert.equal(CHECKOUT_PRODUCTS.core_monthly.product, 'ninecore');
 });

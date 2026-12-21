@@ -1,3 +1,4 @@
+import { appUpdate } from "@/lib/appUpdate";
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -9,6 +10,7 @@ import { paymentOperation } from '@/services/infinitepayCheckout';
 import { BillingCard, BillingShell } from '@/components/9fit/BillingShell';
 
 export default function PaymentReturn() {
+  useEffect(() => appUpdate.hold(), []);
   const { user, loading } = useAuth();
   const location = useLocation(), qc = useQueryClient();
   const reference = useMemo(() => parsePaymentReturn(location.search) || pendingPayment(), [location.search]);
