@@ -12,6 +12,10 @@ import { PeriodizationAssignDialog } from "@/components/students/PeriodizationAs
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  PERIODIZER_STALE,
+  confirmedRead,
+} from "@/lib/periodizerRead";
 import AgendaPage from "./AgendaPage";
 import ProfessorMessagesPage from "./ProfessorMessagesPage";
 import TrainingAdjustmentsPage from "./TrainingAdjustmentsPage";
@@ -76,13 +80,21 @@ function AssignedPlans({ athleteId }: { athleteId: string }) {
       return data;
     },
   });
+  const view = confirmedRead(plans.data, plans.isPending, plans.isError);
 
   return <section className="space-y-2 rounded-xl border bg-card p-4">
     <h2 className="font-semibold">Periodizações atribuídas</h2>
-    {plans.isPending ? <p>Carregando periodizações…</p>
-      : plans.isError ? <Button variant="outline" onClick={() => void plans.refetch()}>Tentar carregar novamente</Button>
-      : plans.data.length === 0 ? <p className="text-sm text-muted-foreground">Nenhuma periodização atribuída.</p>
-      : <ul className="space-y-2">{plans.data.map(plan => <li key={plan.id} className="flex flex-wrap justify-between gap-2 text-sm"><span>{plan.training_name}</span><span className="text-muted-foreground">{plan.start_date} · {plan.is_active ? "Ativa" : "Inativa"}</span></li>)}</ul>}
+    {view.state === "loading" ? <p>Carregando periodizações…</p>
+      : view.state === "unread" ? <p role="alert">Leitura das periodizações não confirmada. Isso não significa que não há periodização atribuída.{" "}
+        <Button variant="outline" onClick={() => void plans.refetch()}>Tentar novamente</Button>
+      </p>
+      : <>
+        {view.state === "stale" && <p role="alert">{PERIODIZER_STALE}{" "}
+          <Button variant="outline" onClick={() => void plans.refetch()}>Tentar novamente</Button>
+        </p>}
+        {view.value.length === 0 ? <p className="text-sm text-muted-foreground">Nenhuma periodização atribuída.</p>
+          : <ul className="space-y-2">{view.value.map(plan => <li key={plan.id} className="flex flex-wrap justify-between gap-2 text-sm"><span>{plan.training_name}</span><span className="text-muted-foreground">{plan.start_date} · {plan.is_active ? "Ativa" : "Inativa"}</span></li>)}</ul>}
+      </>}
   </section>;
 }
 
@@ -99,17 +111,25 @@ function AnnualPlan({ athleteId }: { athleteId: string }) {
       return data;
     },
   });
+  const view = confirmedRead(plan.data, plan.isPending, plan.isError);
 
   return <section className="space-y-2 rounded-xl border bg-card p-4">
     <h2 className="font-semibold">Plano anual ativo</h2>
-    {plan.isPending ? <p>Carregando plano anual…</p>
-      : plan.isError ? <Button variant="outline" onClick={() => void plan.refetch()}>Tentar carregar novamente</Button>
-      : !plan.data ? <p className="text-sm text-muted-foreground">Nenhum plano anual ativo para este aluno.</p>
-      : <dl className="grid gap-2 text-sm sm:grid-cols-3">
-          <div><dt>Objetivo</dt><dd>{plan.data.annual_goal || "Não informado"}</dd></div>
-          <div><dt>Fases</dt><dd>{Array.isArray(plan.data.macrocycles) ? plan.data.macrocycles.length : "Não informado"}</dd></div>
-          <div><dt>Mesociclos</dt><dd>{Array.isArray(plan.data.mesocycles) ? plan.data.mesocycles.length : "Não informado"}</dd></div>
+    {view.state === "loading" ? <p>Carregando plano anual…</p>
+      : view.state === "unread" ? <p role="alert">Leitura do plano anual não confirmada. Isso não significa que não há plano anual ativo.{" "}
+        <Button variant="outline" onClick={() => void plan.refetch()}>Tentar novamente</Button>
+      </p>
+      : <>
+        {view.state === "stale" && <p role="alert">{PERIODIZER_STALE}{" "}
+          <Button variant="outline" onClick={() => void plan.refetch()}>Tentar novamente</Button>
+        </p>}
+        {!view.value ? <p className="text-sm text-muted-foreground">Nenhum plano anual ativo para este aluno.</p>
+          : <dl className="grid gap-2 text-sm sm:grid-cols-3">
+          <div><dt>Objetivo</dt><dd>{view.value.annual_goal || "Não informado"}</dd></div>
+          <div><dt>Fases</dt><dd>{Array.isArray(view.value.macrocycles) ? view.value.macrocycles.length : "Não informado"}</dd></div>
+          <div><dt>Mesociclos</dt><dd>{Array.isArray(view.value.mesocycles) ? view.value.mesocycles.length : "Não informado"}</dd></div>
         </dl>}
+      </>}
   </section>;
 }
 
@@ -127,6 +147,8 @@ function ConnectedPlan({ athleteId, onAssignTraining }: { athleteId: string; onA
       return data;
     },
   });
+  const view = confirmedRead(plan.data, plan.isPending, plan.isError);
+  const shown = view.state === "ready" || view.state === "stale" ? view.value : null;
 
   async function syncPlan() {
     setSyncing(true);
@@ -156,22 +178,25 @@ function ConnectedPlan({ athleteId, onAssignTraining }: { athleteId: string; onA
     <section className="nine-core-overview rounded-md border bg-card">
       <div className="space-y-2 md:col-span-2">
         <p className="nine-core-kicker">SmartPeriodizer · Plano em uso</p>
-        {plan.isPending ? <p role="status">Carregando planejamento…</p>
-          : plan.isError ? <p role="alert">Não foi possível carregar o planejamento deste aluno.</p>
-          : !plan.data?.plan_id ? <p className="text-muted-foreground">Nenhum planejamento ativo para este aluno.</p>
+        {view.state === "loading" ? <p role="status">Carregando planejamento…</p>
+          : view.state === "unread" ? <p role="alert">Leitura do planejamento não confirmada. Isso não significa que não há plano ativo.</p>
           : <>
-            <h2 className="text-xl font-semibold">{plan.data.plan_name || "Plano ativo"}</h2>
+            {view.state === "stale" && <p role="alert">{PERIODIZER_STALE}</p>}
+            {!shown?.plan_id ? <p className="text-muted-foreground">Nenhum planejamento ativo para este aluno.</p>
+              : <>
+            <h2 className="text-xl font-semibold">{shown.plan_name || "Plano ativo"}</h2>
             <p className="text-sm text-muted-foreground">
-              {plan.data.current_phase || "Fase não informada"}
-              {plan.data.current_week_index != null && <> · Semana {plan.data.current_week_index}</>}
-              {" · "}{plan.data.source === "periodization_plans_remote" ? "SmartPeriodizer" : "Planejamento FitPro"}
+              {shown.current_phase || "Fase não informada"}
+              {shown.current_week_index != null && <> · Semana {shown.current_week_index}</>}
+              {" · "}{shown.source === "periodization_plans_remote" ? "SmartPeriodizer" : "Planejamento FitPro"}
             </p>
+          </>}
           </>}
         {feedback && <p role={feedback.error ? "alert" : "status"} className="text-sm">{feedback.message}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {plan.data?.plan_id && <Button onClick={onAssignTraining}>Atribuir e revisar treinos do ciclo</Button>}
-        <Button variant="outline" disabled={syncing || plan.isPending} onClick={() => void syncPlan()}>
+        {shown?.plan_id && <Button onClick={onAssignTraining}>Atribuir e revisar treinos do ciclo</Button>}
+        <Button variant="outline" disabled={syncing || view.state === "loading"} onClick={() => void syncPlan()}>
           {syncing ? "Sincronizando…" : "Sincronizar planejamento"}
         </Button>
       </div>

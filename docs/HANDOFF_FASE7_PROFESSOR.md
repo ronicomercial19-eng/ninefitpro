@@ -1,7 +1,7 @@
 # Handoff — Fase 7 · Painel do professor
 
 Data: 2026-12-14
-Revisão: 2026-12-20
+Revisão: 2026-12-21
 Repositório: ronicomercial19-eng/ninefitpro
 Branch: main
 
@@ -16,6 +16,7 @@ Branch: main
 - Uma atualização que falhava escondia o catálogo já confirmado e trocava a grade pelo erro.
 - No SmartTreino, a primeira falha da janela de 7, 30 ou 365 dias e do histórico de cargas trocava a lista por um botão seco. Um refresh que falhava escondia rascunhos e o gráfico já lidos. O checkbox ainda podia dizer "0 rascunhos" antes da confirmação.
 - No editor usado pelo SmartTreino, a falha da nova busca de exercícios escondia o acervo já confirmado. A primeira falha dizia só "Catálogo indisponível", no mesmo lugar em que uma busca vazia confirmada diz "Nenhum exercício encontrado."
+- No SmartPeriodizer, a primeira falha de periodizações, plano anual, plano em uso, ciclos publicados ou modelos caía no mesmo lugar do vazio confirmado, ou só num botão seco. Um refresh que falhava escondia a lista e o plano já lidos. A consulta de modelos ignorava o erro e gravava lista vazia, então a aba dizia "Nenhum modelo cadastrado."
 
 ## O que foi feito
 
@@ -37,11 +38,14 @@ Branch: main
 - Janela revisada (`ReviewedTrainingWindow`): antes da primeira resposta, "Carregando rascunhos…". Primeira falha: "Leitura dos rascunhos não confirmada", sem "Nenhum rascunho" e sem "0 rascunhos". Janela confirmada vazia continua "Nenhum rascunho nessa janela". Refresh que falha mantém a lista. Publicar continua bloqueado enquanto a atualização não volta.
 - Histórico de cargas: primeira falha não diz que o aluno não tem séries. Refresh que falha mantém o gráfico e a lista de exercícios. Zero confirmado continua "Este aluno ainda não tem séries concluídas com carga registrada."
 - Busca de exercício no editor: primeira falha diz que o catálogo indisponível não significa acervo vazio. Refresh que falha mantém os exercícios já lidos. "Nenhum exercício encontrado" só depois de uma busca confirmada vazia. Gravar, gerar rascunho e publicar a sessão não mudaram. O mesmo editor abre em outros módulos; só a leitura do acervo mudou.
+- Em 21/12/2026 a mesma separação entrou no SmartPeriodizer. A regra está em `src/lib/periodizerRead.ts`.
+- Plano em uso, plano anual, periodizações atribuídas e ciclos publicados: antes da primeira resposta, o texto continua de carga. Primeira falha diz que a leitura não foi confirmada e que isso não significa ausência. Vazio confirmado continua "Nenhum planejamento ativo", "Nenhum plano anual ativo", "Nenhuma periodização atribuída" e "Nenhum ciclo nativo publicado". Refresh que falha mantém a última leitura. Sincronizar, atribuir PDF/HTML e publicar o ciclo não mudaram. O botão de revisar o ciclo só aparece com um plano já lido.
+- Modelos da atribuição: erro da consulta não grava lista vazia. "Nenhum modelo cadastrado." só depois de uma leitura confirmada vazia. Modelos já lidos permanecem se a consulta seguinte falha. A frase de ciclo vazio no planejamento do aluno não mudou; o que mudou é a falha não esconder um ciclo já mostrado.
 
 ## O que não foi mexido
 
-- Hub, Train do aluno, Início, Perfil, RON e o catálogo do aluno (fases 1 a 6). A página `/9fit/healthflix` não foi reaberta. O player e a publicação de sessão do Train não mudaram.
-- Agenda, alunos, prescrição além da leitura do acervo, Comunidade, Postura Pro, SmartPeriodizer, FitCopilot, Skills, monetização e migrações.
+- Hub, Train do aluno, Início, Perfil, RON e o catálogo do aluno (fases 1 a 6). A página `/9fit/healthflix` não foi reaberta. O player e a publicação de sessão do Train não mudaram. O Hub foi revisto em 21/12/2026 e o selo, o brief e o resumo semanal continuam fechados.
+- Agenda, alunos, prescrição além da leitura do acervo, Comunidade, Postura Pro, FitCopilot, Skills, monetização e migrações. O editor de semana do ciclo (`ProfessorCycleBuilder`) não foi reaberto: publicar e aprovar o dia continuam como estavam.
 - Proxies, Vault, RLS e os repositórios externos. `smartreino-proxy` continua igual. Eles continuam sendo a fonte de cada módulo.
 
 ## Como conferir
@@ -61,11 +65,17 @@ Branch: main
 - Com rascunhos ou cargas já na tela, falhar a atualização não esconde a lista nem o gráfico. Publicar a janela continua desligado até a atualização voltar.
 - Busca de exercício, antes da resposta: "Buscando…". Primeira falha não diz "Nenhum exercício encontrado." Com resultados já lidos, a falha da atualização não esconde a lista.
 - Teste: `node --import tsx --test src/lib/__tests__/smartTreinoRead.test.ts`.
+- No SmartPeriodizer, antes da resposta: "Carregando planejamento…", "Carregando plano anual…", "Carregando periodizações…" e "Carregando ciclos…", sem "Nenhum".
+- Falha na primeira consulta: "Leitura … não confirmada", não "Nenhum planejamento", não "Nenhum plano anual", não "Nenhuma periodização" e não "Nenhum ciclo".
+- Consulta vazia confirmada continua com essas frases de ausência.
+- Com plano, lista ou ciclo já na tela, falhar a atualização não esconde o que já foi lido. Sincronizar continua disponível depois da primeira carga.
+- Na aba de modelos, antes da resposta: "Carregando modelos...". Primeira falha não diz "Nenhum modelo cadastrado." Com modelos já lidos, a falha da atualização não esconde a lista.
+- Teste: `node --import tsx --test src/lib/__tests__/periodizerRead.test.ts`.
 
 ## O que a Fase 7 ainda não fecha
 
-O painel do professor não está completo nesta entrega. Continuam abertos, sem reabrir o Nexus, o HealthFlix do professor, o SmartTreino nem as fases 1 a 6:
+O painel do professor não está completo nesta entrega. Continuam abertos, sem reabrir o Nexus, o HealthFlix do professor, o SmartTreino, o SmartPeriodizer nem as fases 1 a 6:
 
-- Operar os módulos restantes com a API do repositório correspondente (SmartPeriodizer, Comunidade, Postura Pro, Progress, FitCopilot), sem tratar provedor indisponível como catálogo vazio.
+- Operar os módulos restantes com a API do repositório correspondente (Comunidade, Postura Pro, Progress, FitCopilot), sem tratar provedor indisponível como catálogo vazio.
 - Comunidade e Postura Pro seguem com a dependência externa de [auditoria-integracoes-professor-2026-11-01.md](auditoria-integracoes-professor-2026-11-01.md).
 - Fase 8, o passo final aluno/professor, continua depois que o restante do painel estiver funcional.

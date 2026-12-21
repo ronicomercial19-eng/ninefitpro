@@ -1,7 +1,7 @@
 # Handoff final — NineFitPro
 
 A main contém os blocos 1–6 executados.
-Última correção de consistência: SmartTreino do professor, 20/12/2026. A Fase 1 está em [HANDOFF_FASE1_HUB.md](HANDOFF_FASE1_HUB.md). A Fase 2 permanece em [HANDOFF_FASE2_TRAIN.md](HANDOFF_FASE2_TRAIN.md). A Fase 3 está em [HANDOFF_FASE3_INICIO.md](HANDOFF_FASE3_INICIO.md). A Fase 4 está em [HANDOFF_FASE4_PERFIL.md](HANDOFF_FASE4_PERFIL.md). A Fase 5 está em [HANDOFF_FASE5_RON.md](HANDOFF_FASE5_RON.md). A Fase 6 está em [HANDOFF_FASE6_ECOSSISTEMA.md](HANDOFF_FASE6_ECOSSISTEMA.md). A Fase 7 está em [HANDOFF_FASE7_PROFESSOR.md](HANDOFF_FASE7_PROFESSOR.md): Nexus, HealthFlix e SmartTreino do professor não mentem mais o zero. O restante do painel ainda não fecha.
+Última correção de consistência: SmartPeriodizer do professor, 21/12/2026. A Fase 1 está em [HANDOFF_FASE1_HUB.md](HANDOFF_FASE1_HUB.md). A Fase 2 permanece em [HANDOFF_FASE2_TRAIN.md](HANDOFF_FASE2_TRAIN.md). A Fase 3 está em [HANDOFF_FASE3_INICIO.md](HANDOFF_FASE3_INICIO.md). A Fase 4 está em [HANDOFF_FASE4_PERFIL.md](HANDOFF_FASE4_PERFIL.md). A Fase 5 está em [HANDOFF_FASE5_RON.md](HANDOFF_FASE5_RON.md). A Fase 6 está em [HANDOFF_FASE6_ECOSSISTEMA.md](HANDOFF_FASE6_ECOSSISTEMA.md). A Fase 7 está em [HANDOFF_FASE7_PROFESSOR.md](HANDOFF_FASE7_PROFESSOR.md): Nexus, HealthFlix, SmartTreino e SmartPeriodizer do professor não mentem mais o zero. O restante do painel ainda não fecha.
 
 ## Publicação Lovable
 1. Sincronizar a branch main.
@@ -25,6 +25,11 @@ A main contém os blocos 1–6 executados.
 18. No resumo semanal do Hub, falha ao contar treinos, recordes ou scores não pode abrir um card como se a semana estivesse vazia ou incompleta com zero. Também não pode gravar `9fit_weekly_recap_shown` nessa falha. Score nulo não entra na média como 0.
 19. Em `/app/healthflix`, antes da leitura e na primeira falha, não pode aparecer "Nenhum vídeo disponível no catálogo." nem "0 conteúdos locais". Provedor indisponível não confirma catálogo vazio. Com vídeos já lidos, uma atualização que falha não esconde a grade.
 20. No SmartTreino, antes da leitura e na primeira falha, a janela não pode dizer "Nenhum rascunho" nem "0 rascunhos", e as cargas não podem dizer que o aluno ainda não tem séries. Com lista já lida, uma atualização que falha não esconde rascunhos nem o gráfico. "Nenhum exercício encontrado" só depois de uma busca confirmada vazia.
+21. No SmartPeriodizer, antes da leitura e na primeira falha, não pode aparecer "Nenhum planejamento ativo", "Nenhum plano anual ativo", "Nenhuma periodização atribuída", "Nenhum ciclo nativo publicado" nem "Nenhum modelo cadastrado." Com leitura já confirmada, uma atualização que falha não esconde o plano, a lista nem os modelos.
+
+## O que entrou em 21/12/2026 no painel do professor
+- `confirmedRead` e `modelCatalogAfterRead` separam a primeira falha de uma atualização que falha no SmartPeriodizer.
+- Plano em uso, plano anual, periodizações, ciclos e modelos mantêm a última leitura. Sincronizar e atribuir PDF ou HTML continuam iguais. Publicar o ciclo não foi reaberto.
 
 ## O que entrou em 20/12/2026 no painel do professor
 - `confirmedRead` separa a primeira falha de uma atualização que falha no SmartTreino.
@@ -72,7 +77,7 @@ A main contém os blocos 1–6 executados.
 - `coverageReadState` mantém o ritmo de 7 dias já lido durante um refresh que falha.
 
 ## Pendências conhecidas
-- Fase 7 segue aberta depois do Nexus (14/12/2026), do HealthFlix do professor (18/12/2026) e do SmartTreino (20/12/2026). SmartPeriodizer, Comunidade, Postura Pro, Progress e FitCopilot ainda não podem tratar provedor indisponível como catálogo vazio. A Fase 8 desta rodada também continua aberta.
+- Fase 7 segue aberta depois do Nexus (14/12/2026), do HealthFlix do professor (18/12/2026), do SmartTreino (20/12/2026) e do SmartPeriodizer (21/12/2026). Comunidade, Postura Pro, Progress e FitCopilot ainda não podem tratar provedor indisponível como catálogo vazio. A Fase 8 desta rodada também continua aberta.
 - O redesign Nine Core do painel do professor (05/11/2026) não foi reaberto aqui.
 - 5 módulos em atenção/configuração.
 - 5 tabelas RLS sem política.

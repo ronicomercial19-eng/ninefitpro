@@ -1,5 +1,5 @@
 import { localDate } from "@/lib/assignedProtocols";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -18,6 +18,11 @@ import { toast } from "sonner";
 import PeriodizationPreviewDialog, {
   type PeriodizationModelPreview,
 } from "./PeriodizationPreviewDialog";
+import {
+  PERIODIZER_STALE,
+  modelCatalogAfterRead,
+  type CatalogRead,
+} from "@/lib/periodizerRead";
 
 interface Props {
   inline?: boolean;
@@ -48,6 +53,10 @@ export function PeriodizationAssignDialog({
 
   // Models
   const [models, setModels] = useState<PeriodizationModelPreview[]>([]);
+  const [catalog, setCatalog] = useState<CatalogRead<PeriodizationModelPreview>>(
+    () => modelCatalogAfterRead(null, true, null),
+  );
+  const confirmedModels = useRef<PeriodizationModelPreview[] | null>(null);
   const [selectedModel, setSelectedModel] = useState<string>("");
   const [loadingModels, setLoadingModels] = useState(false);
 
@@ -56,17 +65,34 @@ export function PeriodizationAssignDialog({
   const [confirmingAssign, setConfirmingAssign] = useState(false);
 
   useEffect(() => {
-    if (open) {
-      setLoadingModels(true);
-      supabase
-        .from("periodization_models")
-        .select("id, title, goal, duration, description, recommended_for, macrocycle, detailed_mesocycles")
-        .limit(100)
-        .then(({ data }) => {
-          setModels((data as any) || []);
-          setLoadingModels(false);
-        });
-    }
+    if (!open) return;
+    let alive = true;
+    setLoadingModels(true);
+    supabase
+      .from("periodization_models")
+      .select("id, title, goal, duration, description, recommended_for, macrocycle, detailed_mesocycles")
+      .limit(100)
+      .then(({ data, error }) => {
+        if (!alive) return;
+        const next = error
+          ? modelCatalogAfterRead(confirmedModels.current, true, null)
+          : modelCatalogAfterRead(confirmedModels.current, false, (data as PeriodizationModelPreview[] | null) ?? []);
+        confirmedModels.current = next.confirmed;
+        setCatalog(next);
+        setModels(next.models ?? []);
+        setLoadingModels(false);
+      })
+      .catch(() => {
+        if (!alive) return;
+        const next = modelCatalogAfterRead(confirmedModels.current, true, null);
+        confirmedModels.current = next.confirmed;
+        setCatalog(next);
+        setModels(next.models ?? []);
+        setLoadingModels(false);
+      });
+    return () => {
+      alive = false;
+    };
   }, [open]);
 
   const reset = () => {
@@ -319,15 +345,26 @@ export function PeriodizationAssignDialog({
           </TabsContent>
 
           <TabsContent value="model" className="space-y-4 pt-4">
-            {loadingModels ? (
+            {loadingModels && catalog.unread ? (
               <p className="text-center text-muted-foreground py-4">
                 Carregando modelos...
               </p>
-            ) : models.length === 0 ? (
-              <p className="text-center text-muted-foreground py-4">
-                Nenhum modelo cadastrado.
+            ) : catalog.unread ? (
+              <p className="text-center text-muted-foreground py-4" role="alert">
+                Leitura dos modelos não confirmada. Isso não significa que não há modelo cadastrado.
               </p>
             ) : (
+              <>
+                {catalog.stale && (
+                  <p className="text-sm text-muted-foreground" role="alert">
+                    {PERIODIZER_STALE}
+                  </p>
+                )}
+                {models.length === 0 ? (
+                  <p className="text-center text-muted-foreground py-4">
+                    Nenhum modelo cadastrado.
+                  </p>
+                ) : (
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {models.map((m) => (
                   <button
@@ -347,6 +384,8 @@ export function PeriodizationAssignDialog({
                   </button>
                 ))}
               </div>
+                )}
+              </>
             )}
             <Button
               onClick={handleModelAssign}

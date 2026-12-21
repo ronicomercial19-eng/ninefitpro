@@ -1,7 +1,7 @@
 # Handoff — Fase 1 · Hub
 
 Data: 2026-10-27
-Revisão: 2026-12-11
+Revisão: 2026-12-21
 Repositório: ronicomercial19-eng/ninefitpro
 Branch: main
 
@@ -78,4 +78,4 @@ Branch: main
 
 ## Próximo passo
 
-Não reabrir o selo de ciclo, o brief semanal nem o resumo semanal. As fases 2 a 6 já têm handoff. A Fase 7 começou pelo Nexus do painel do professor, em [HANDOFF_FASE7_PROFESSOR.md](HANDOFF_FASE7_PROFESSOR.md). O restante do painel continua aberto.
+Não reabrir o selo de ciclo, o brief semanal nem o resumo semanal. Em 21/12/2026 o Hub foi revisto de novo: essas leituras continuam separando carga, falha e zero confirmado. Nada do Hub foi alterado nessa passagem. A Fase 7 seguiu no SmartPeriodizer, em [HANDOFF_FASE7_PROFESSOR.md](HANDOFF_FASE7_PROFESSOR.md). Comunidade, Postura Pro, Progress e FitCopilot continuam abertos.
