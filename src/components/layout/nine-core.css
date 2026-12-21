@@ -1,8 +1,8 @@
 /* Professor workspace. The scope is set by AppLayout and also covers its portals. */
 html:root[data-ninefit-surface="professor"] {
-  --background: 210 9% 4%;
-  --foreground: 0 0% 100%;
-  --card: 210 8% 8%;
+  --background: 0 0% 4%;
+  --foreground: 40 14% 94%;
+  --card: 0 0% 7%;
   --card-foreground: 0 0% 100%;
   --popover: 210 8% 8%;
   --popover-foreground: 0 0% 100%;
@@ -10,20 +10,20 @@ html:root[data-ninefit-surface="professor"] {
   --muted-foreground: 210 6% 69%;
   --accent: 210 7% 14%;
   --accent-foreground: 0 0% 100%;
-  --primary: 16 100% 56%;
+  --primary: 42 15% 94%;
   --primary-foreground: 210 9% 4%;
   --border: 210 6% 21%;
   --input: 210 6% 25%;
-  --ring: 16 100% 56%;
-  --ninefit-accent: #ff5a1f;
-  --ninefit-card-radius: .5rem;
+  --ring: 40 47% 60%;
+  --ninefit-accent: #C9A86A;
+  --ninefit-card-radius: 1.25rem;
   --ninefit-button-radius: .375rem;
   --sidebar-background: 210 8% 6%;
   --sidebar-foreground: 0 0% 96%;
   --sidebar-accent: 210 7% 12%;
   --sidebar-accent-foreground: 0 0% 100%;
   --sidebar-border: 210 6% 21%;
-  --sidebar-ring: 16 100% 56%;
+  --sidebar-ring: 40 47% 60%;
 }
 
 html:root[data-ninefit-surface="professor"] :where(button, a).bg-primary:not(:disabled) {
@@ -33,7 +33,7 @@ html:root[data-ninefit-surface="professor"] :where(button, a).bg-primary:not(:di
 
 .nine-core-header { background: hsl(var(--background)); }
 .nine-core-main { width: 100%; max-width: 100rem; margin-inline: auto; }
-.nine-core-brand h2 { font-family: var(--font-display); letter-spacing: -.025em; }
+.nine-core-brand h2 { font-family: "Playfair Display", Georgia, serif; letter-spacing: .05em; }
 .nine-core-mark {
   display: grid;
   place-items: center;
@@ -47,16 +47,16 @@ html:root[data-ninefit-surface="professor"] :where(button, a).bg-primary:not(:di
 }
 html[data-ninefit-surface="professor"] .nine-core-nav-link { border-inline-start: 2px solid transparent; border-radius: 0; }
 html[data-ninefit-surface="professor"] .nine-core-nav-link[aria-current="page"] {
-  border-inline-start-color: hsl(var(--primary));
+  border-inline-start-color: var(--ninefit-accent);
   background: hsl(var(--sidebar-accent));
-  color: hsl(var(--sidebar-accent-foreground));
+  color: var(--ninefit-accent);
   font-weight: 650;
 }
 .nine-core-context {
   border-radius: .375rem;
   border-inline-start: 2px solid hsl(var(--primary));
 }
-.nine-core .nine-core-title { font: 750 clamp(1.75rem, 3vw, 3rem)/1.05 var(--font-display); letter-spacing: -.045em; }
+.nine-core .nine-core-title { font: 700 clamp(1.6rem, 3vw, 2.75rem)/1.15 "Playfair Display", Georgia, serif; letter-spacing: .035em; text-transform: uppercase; overflow-wrap: anywhere; }
 .nine-core-overview { display: grid; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); }
 .nine-core-overview > div { min-width: 0; padding: clamp(1rem, 2vw, 1.75rem); }
 .nine-core-overview > div + div { border-block-start: 1px solid hsl(var(--border)); }
