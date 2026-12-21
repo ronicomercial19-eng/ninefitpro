@@ -139,7 +139,7 @@ export default function NineFitMove() {
     enabled: !!user?.id && runMode === 'guided',
     queryFn: async () => {
       const now = Date.now();
-      const { data, error } = await withTimeout((supabase as any).from('bio_activity_logs')
+      const { data, error } = await withTimeout<{ data: GuidedHistoryRow[] | null; error: unknown }>((supabase as any).from('bio_activity_logs')
         .select('distance_m,duration_seconds,recorded_at').eq('user_id', user!.id).eq('source', 'move_gps')
         .gte('recorded_at', new Date(now - 30 * 86400000).toISOString()).lte('recorded_at', new Date(now).toISOString()), 8000);
       if (error) throw error;

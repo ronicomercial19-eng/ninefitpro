@@ -68,10 +68,10 @@ export function PeriodizationAssignDialog({
     if (!open) return;
     let alive = true;
     setLoadingModels(true);
-    supabase
+    Promise.resolve(supabase
       .from("periodization_models")
       .select("id, title, goal, duration, description, recommended_for, macrocycle, detailed_mesocycles")
-      .limit(100)
+      .limit(100))
       .then(({ data, error }) => {
         if (!alive) return;
         const next = error
