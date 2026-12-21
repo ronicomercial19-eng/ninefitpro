@@ -1,3 +1,4 @@
+import { MoveRoutePreview } from '@/components/9fit/MoveRoutePreview';
 /// <reference types="google.maps" />
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import {
@@ -40,14 +41,14 @@ import { ProgressGraph } from "@/components/9fit/ProgressGraph";
 import { RunShareSheet } from "@/components/9fit/RunShareCard";
 import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
 
-import { moveElapsedSeconds, moveDistanceMeters, moveCoordinateDelta, moveWindowSpeed, moveDopplerSpeedKmh, moveSmoothSpeed, movePace, isSuspectMove, type MoveSample } from "@/lib/moveMetrics";
+import { moveElapsedSeconds, moveDistanceMeters, moveCoordinateDelta, createRunSpeedFilter, movePace, isSuspectMove } from "@/lib/moveMetrics";
 
 type LatLng = { lat: number; lng: number };
 
 // Fixes worse than this are dropped; the distance threshold already scales with accuracy.
 const MAX_FIX_ACCURACY_M = 35;
 // A pause in GPS fixes longer than this (screen sleep, tunnel) must not feed speed calculations.
-const GPS_GAP_MS = 15000;
+
 
 const LOCAL_SIMULATION_WAYPOINTS: LatLng[] = [
   { lat: -23.56149, lng: -46.65588 }, 
@@ -98,16 +99,16 @@ export default function NineFitMove() {
   const pauseStartedAtRef = useRef<number | null>(null);
   const isPausedRef = useRef(false);
   const distanceKmRef = useRef(0);
-  const speedSamplesRef = useRef<MoveSample[]>([]);
+  const speedFilter = useRef(createRunSpeedFilter());
   const previousFixRef = useRef<{ coordinate: LatLng; timestamp: number } | null>(null);
   const frozenSecondsRef = useRef<number | null>(null);
   const simProgressRef = useRef(0);
-  const speedKmhRef = useRef(0);
+  const speedKmhRef = useRef<number | null>(null);
   const lastAcceptedFixAtRef = useRef<number | null>(null);
   useEffect(() => { isPausedRef.current = isPaused; }, [isPaused]);
   const [distanceKm, setDistanceKm] = useState(0);
-  const [currentSpeedKmh, setCurrentSpeedKmh] = useState(0);
-  const [maxSpeedKmh, setMaxSpeedKmh] = useState(0);
+  const [currentSpeedKmh, setCurrentSpeedKmh] = useState<number | null>(null);
+  const [maxSpeedKmh, setMaxSpeedKmh] = useState<number | null>(null);
   const [currentStreet, setCurrentStreet] = useState("Aguardando sinal GPS...");
   const [currentNeighborhood, setCurrentNeighborhood] = useState("");
   const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
@@ -380,9 +381,9 @@ export default function NineFitMove() {
     if (!running || isPaused) return;
     const interval = window.setInterval(() => {
       const lastFix = lastAcceptedFixAtRef.current;
-      if (lastFix !== null && Date.now() - lastFix > 10000 && speedKmhRef.current !== 0) {
-        speedKmhRef.current = 0;
-        setCurrentSpeedKmh(0);
+      if (lastFix !== null && Date.now() - lastFix > 10000 && speedKmhRef.current !== null) {
+        speedKmhRef.current = null;
+        setCurrentSpeedKmh(null);
       }
     }, 2000);
     return () => window.clearInterval(interval);
@@ -441,29 +442,17 @@ export default function NineFitMove() {
         if (delta === null) return;
         deltaMeters = delta;
       }
-      const samples = speedSamplesRef.current;
-      if (samples.length && timestamp <= samples[samples.length - 1].timestamp) return;
-      // After a long silence (screen sleep, tunnel) the straight line to this fix says nothing about
-      // current speed: keep the distance, but restart the speed window so no spike is displayed.
-      if (previousFix && timestamp - previousFix.timestamp > GPS_GAP_MS) {
-        samples.length = 0;
-        speedKmhRef.current = 0;
-      }
       previousFixRef.current = { coordinate: currentLatLng, timestamp };
       lastAcceptedFixAtRef.current = Date.now();
       distanceKmRef.current += deltaMeters / 1000;
       setDistanceKm(distanceKmRef.current);
-      samples.push({ timestamp, distanceMeters: distanceKmRef.current * 1000 });
-      // Prefer the chip's Doppler speed; fall back to the ten-second distance window.
-      const windowSpeed = moveWindowSpeed(samples, timestamp);
-      const dopplerSpeed = moveDopplerSpeedKmh(speedMps, accuracy);
-      const rawSpeed = dopplerSpeed !== null && !(dopplerSpeed === 0 && windowSpeed >= 3) ? dopplerSpeed : windowSpeed;
-      const smoothedSpeed = moveSmoothSpeed(speedKmhRef.current, rawSpeed);
-      speedKmhRef.current = smoothedSpeed;
-      setCurrentSpeedKmh(smoothedSpeed);
-      if (startedAtRef.current !== null
+      const measured = speedFilter.current(currentLatLng, timestamp, accuracy, speedMps);
+      const smoothedSpeed = measured ?? 0;
+      speedKmhRef.current = measured;
+      setCurrentSpeedKmh(measured);
+      if (measured !== null && startedAtRef.current !== null
         && moveElapsedSeconds(Date.now(), startedAtRef.current, pausedMsRef.current, pauseStartedAtRef.current) >= 5) {
-        setMaxSpeedKmh(previous => Math.max(previous, smoothedSpeed));
+        setMaxSpeedKmh(previous => Math.max(previous ?? 0, smoothedSpeed));
       }
 
       // Guidance consumes the accepted GPS series; never changes its distance or clock.
@@ -556,8 +545,8 @@ export default function NineFitMove() {
     frozenSecondsRef.current = null;
     isPausedRef.current = false;
     distanceKmRef.current = 0;
-    speedSamplesRef.current = [];
-    speedKmhRef.current = 0;
+    speedFilter.current = createRunSpeedFilter();
+    speedKmhRef.current = null;
     lastAcceptedFixAtRef.current = Date.now();
     previousFixRef.current = null;
     lastCoordinateAtRef.current = null;
@@ -565,8 +554,9 @@ export default function NineFitMove() {
     setSavedAsSuspect(false);
     setDistanceKm(0);
     setSeconds(0);
-    setCurrentSpeedKmh(0);
-    setMaxSpeedKmh(0);
+    setCurrentSpeedKmh(null);
+    setMaxSpeedKmh(null);
+    setStaticMapUrl(null);
     pathCoordinatesRef.current = [];
     lastCoordRef.current = null;
     lastCoordinateAtRef.current = null;
@@ -652,8 +642,8 @@ export default function NineFitMove() {
     frozenSecondsRef.current = null;
     isPausedRef.current = false;
     distanceKmRef.current = 0;
-    speedSamplesRef.current = [];
-    speedKmhRef.current = 0;
+    speedFilter.current = createRunSpeedFilter();
+    speedKmhRef.current = null;
     lastAcceptedFixAtRef.current = Date.now();
     previousFixRef.current = null;
     lastCoordinateAtRef.current = null;
@@ -661,8 +651,9 @@ export default function NineFitMove() {
     setSavedAsSuspect(false);
     setDistanceKm(0);
     setSeconds(0);
-    setCurrentSpeedKmh(0);
-    setMaxSpeedKmh(0);
+    setCurrentSpeedKmh(null);
+    setMaxSpeedKmh(null);
+    setStaticMapUrl(null);
     setIsSimulationMode(true);
     setRunning(true);
     setIsPaused(false);
@@ -715,10 +706,10 @@ export default function NineFitMove() {
     }
     lastCoordRef.current = null;
     lastCoordinateAtRef.current = null;
-    speedSamplesRef.current = [];
-    speedKmhRef.current = 0;
+    speedFilter.current = createRunSpeedFilter();
+    speedKmhRef.current = null;
     lastAcceptedFixAtRef.current = now;
-    setCurrentSpeedKmh(0);
+    setCurrentSpeedKmh(null);
     previousFixRef.current = null;
     isPausedRef.current = next;
     setIsPaused(next);
@@ -764,7 +755,7 @@ export default function NineFitMove() {
       if (suspect) toast.warning('Atividade fora do padrão: salva como suspeita e fora do seu histórico.');
       else toast.success('Atividade registrada no seu histórico. Calorias são uma estimativa.');
       const map=await generateStaticMapUrl(pathCoordinatesRef.current);
-      if(currentUserRef.current===session.userId)setStaticMapUrl(map);
+      if(currentUserRef.current===session.userId && sessionRef.current?.id===session.id)setStaticMapUrl(map);
     }catch(error){
       if(currentUserRef.current===session.userId){setSaveFailed(true);toast.error('Não foi possível confirmar a gravação. Sua atividade continua nesta tela para tentar novamente.');}
     }finally{savingRef.current=false;setSavingActivity(false);}
@@ -782,7 +773,7 @@ export default function NineFitMove() {
     return distanceKm > 0 && seconds > 0 ? movePace(distanceKm / (seconds / 3600), 0) : '—';
   }, [distanceKm, seconds]);
 
-  const livePace = movePace(currentSpeedKmh);
+  const livePace = movePace(currentSpeedKmh ?? 0);
 
   const formattedTime = useMemo(() => {
     const hrs = Math.floor(seconds / 3600);
@@ -798,7 +789,7 @@ export default function NineFitMove() {
 
   const currentSegment = activePlan ? segmentAt(activePlan, distanceKm) : null;
   const targetPace = currentSegment?.paceSecPerKm;
-  const livePaceSeconds = currentSpeedKmh >= 1 ? 3600 / currentSpeedKmh : null;
+  const livePaceSeconds = currentSpeedKmh !== null && currentSpeedKmh >= 1 ? 3600 / currentSpeedKmh : null;
   const paceMarker = targetPace != null && livePaceSeconds != null
     ? Math.max(0, Math.min(100, (livePaceSeconds - targetPace + 40) / 80 * 100)) : null;
   const guidedButtonClass = 'min-h-11 rounded-xl border border-primary/30 px-4 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40 disabled:cursor-not-allowed';
@@ -980,7 +971,7 @@ export default function NineFitMove() {
             <div>
               <span className="text-[9px] font-mono text-muted-foreground uppercase block">VELOCIDADE</span>
               <span className="text-base font-bold font-mono text-white">
-                {currentSpeedKmh.toFixed(1)} <span className="text-[10px] text-primary">km/h</span>
+                {currentSpeedKmh?.toFixed(1) ?? '—'} <span className="text-[10px] text-primary">km/h</span>
               </span>
             </div>
           </div>
@@ -1034,7 +1025,7 @@ export default function NineFitMove() {
           </div>
           <p className="text-[9px] font-mono tracking-widest text-muted-foreground uppercase">VELOC. MÁX</p>
           <p className="mt-0.5 text-xl font-extrabold font-mono text-white">
-            {maxSpeedKmh.toFixed(1)}
+            {maxSpeedKmh?.toFixed(1) ?? '—'}
             <span className="text-[10px] text-neutral-400 ml-0.5">km/h</span>
           </p>
         </div>
@@ -1088,11 +1079,8 @@ export default function NineFitMove() {
 
         {activitySaved && (
           <div className="pt-2 flex flex-col gap-2">
-            {staticMapUrl && (
-              <div className="rounded-xl overflow-hidden border border-white/10 mb-2">
-                <img src={staticMapUrl} alt="Mapa da rota" className="w-full h-auto" />
-              </div>
-            )}
+            <MoveRoutePreview path={pathCoordinatesRef.current} url={staticMapUrl}
+              totals={`${distanceKm.toFixed(2)} km · ${formattedTime}`} />
             <ProgressGraph />
             {!savedAsSuspect && distanceKm >= 0.05 && (
               <RunShareSheet path={pathCoordinatesRef.current} distanceKm={distanceKm} seconds={seconds} recordedAt={sessionRef.current?.recordedAt} />

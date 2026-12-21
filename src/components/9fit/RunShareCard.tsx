@@ -1,3 +1,4 @@
+import { projectRoute } from '@/lib/projectRoute';
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import html2canvas from 'html2canvas';
 import { Camera, Download, Share2 } from 'lucide-react';
@@ -10,25 +11,6 @@ const CARD_H = 1350;
 const ORANGE = '#EF7A45';
 const ROUTE_W = 900;
 const ROUTE_H = 560;
-
-/** Projeta o trajeto num retângulo, mantendo a proporção. Retorna null se não houve deslocamento. */
-function projectRoute(path: ShareLatLng[], width: number, height: number) {
-  if (path.length < 2) return null;
-  const step = Math.max(1, Math.floor(path.length / 240));
-  const pts = path.filter((_, i) => i % step === 0 || i === path.length - 1);
-  const lat0 = pts.reduce((sum, p) => sum + p.lat, 0) / pts.length;
-  const kx = Math.cos((lat0 * Math.PI) / 180);
-  const xs = pts.map((p) => p.lng * kx);
-  const ys = pts.map((p) => -p.lat);
-  const minX = Math.min(...xs), maxX = Math.max(...xs);
-  const minY = Math.min(...ys), maxY = Math.max(...ys);
-  const spanX = maxX - minX, spanY = maxY - minY;
-  if (spanX < 1e-6 && spanY < 1e-6) return null;
-  const scale = Math.min(width / Math.max(spanX, 1e-9), height / Math.max(spanY, 1e-9));
-  const offX = (width - spanX * scale) / 2;
-  const offY = (height - spanY * scale) / 2;
-  return xs.map((x, i) => ({ x: offX + (x - minX) * scale, y: offY + (ys[i] - minY) * scale }));
-}
 
 const clock = (total: number) => {
   const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = Math.floor(total % 60);

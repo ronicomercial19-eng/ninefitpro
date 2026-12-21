@@ -62,3 +62,36 @@ export function movePace(speedKmh: number, minimumSpeedKmh = 1) {
 export function isSuspectMove(distanceKm: number, seconds: number) {
   return seconds < 30 || distanceKm < 0.05 || distanceKm / (seconds / 3600) > 25;
 }
+
+// The speed window owns its distance. Never change the recorded route or totals.
+export function createRunSpeedFilter() {
+  const samples: MoveSample[] = [];
+  const estimates: number[] = [];
+  let previous: MovePoint | undefined;
+  return (point: MovePoint, timestamp: number, accuracy?: number | null, speedMps?: number | null) => {
+    if (accuracy == null || !Number.isFinite(accuracy) || accuracy < 0 || accuracy > 30) return null;
+    const last = samples.at(-1);
+    let distanceMeters = 0;
+    if (last && previous) {
+      const seconds = (timestamp - last.timestamp) / 1000;
+      if (seconds <= 0) return null;
+      if (seconds > 10) {
+        samples.length = 0;
+        estimates.length = 0;
+      } else {
+        const delta = moveDistanceMeters(previous, point);
+        if (!Number.isFinite(delta) || delta * 3.6 / seconds > 25) return null;
+        const sensor = moveDopplerSpeedKmh(speedMps, accuracy);
+        const useSensor = sensor !== null && sensor <= 25 && (sensor > 0 || delta / seconds < 1);
+        distanceMeters = last.distanceMeters + (useSensor ? sensor * seconds / 3.6 : delta);
+      }
+    }
+    previous = point;
+    samples.push({ timestamp, distanceMeters });
+    const speed = moveWindowSpeed(samples, timestamp);
+    if (samples.length < 3 || timestamp - samples[0].timestamp < 5000) return null;
+    estimates.push(speed);
+    if (estimates.length > 3) estimates.shift();
+    return estimates.length === 3 ? [...estimates].sort((a, b) => a - b)[1] : null;
+  };
+}

@@ -17,7 +17,10 @@ export function guidedHistoryMetrics(rows: GuidedHistoryRow[], now: number) {
     && Number.isFinite(Number(row.duration_seconds)) && Number(row.duration_seconds) > 0
     && Number.isFinite(Date.parse(row.recorded_at)) && Date.parse(row.recorded_at) <= now);
   const paces = valid.filter(row => Date.parse(row.recorded_at) >= now - 30 * 86400000)
-    .map(row => Number(row.duration_seconds) / (Number(row.distance_m) / 1000)).sort((a, b) => a - b);
+    .map(row => Number(row.duration_seconds) / (Number(row.distance_m) / 1000))
+    // Only suggest running targets from 4–25 km/h. Keep slower sessions in weekly volume.
+    .filter(pace => pace >= 3600 / 25 && pace <= 3600 / 4)
+    .sort((a, b) => a - b);
   const middle = Math.floor(paces.length / 2);
   const comfortablePaceSecPerKm = paces.length ? (paces.length % 2 ? paces[middle] : (paces[middle - 1] + paces[middle]) / 2) : null;
   const weeklyKm = valid.filter(row => Date.parse(row.recorded_at) >= now - 28 * 86400000)
