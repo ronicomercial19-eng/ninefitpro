@@ -16,3 +16,7 @@ test("Destinos oficiais são aceitos sem credenciais", () => {
   }
   assert.equal(safeExternalAppUrl("https://eventosnine.lovable.app.evil.com"), null);
 });
+
+test("Nexus do aluno não incorpora a área administrativa", () => {
+  assert.equal(moduleRoute({ key: "nexus", cta_route: "/app/nexus" }), "/9fit/nexus");
+});

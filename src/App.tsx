@@ -107,6 +107,7 @@ const PosturaProPage = lazy(() => import("./pages/admin/PosturaProPage"));
 const ProfessorAssessmentsPage = lazy(() => import("./pages/ProfessorAssessmentsPage"));
 const CommunityAdminPage = lazy(() => import("./pages/admin/CommunityAdminPage"));
 const AcademyPage = lazy(() => import("./pages/admin/AcademyPage"));
+const StudentNexus = lazy(() => import("./pages/9fit/StudentNexus"));
 const NexusPage = lazy(() => import("./pages/admin/NexusPage"));
 const RonProfessorPage = lazy(() => import("./pages/admin/RonProfessorPage"));
 const HealthFlixAdminPage = lazy(() => import("./pages/admin/HealthFlixAdminPage"));
@@ -345,6 +346,7 @@ const App = () => (
             <Route path="/9fit/foods" element={<NineFitLayout><NineFitFoods /></NineFitLayout>} />
             <Route path="/9fit/acompanhamento" element={<NineFitLayout><StudentCarePage /></NineFitLayout>} />
             <Route path="/9fit/mensagens" element={<NineFitLayout><NineFitMensagens /></NineFitLayout>} />
+            <Route path="/9fit/nexus" element={<NineFitLayout><StudentNexus /></NineFitLayout>} />
             <Route path="/9fit/notificacoes" element={<NineFitLayout><NineFitNotificacoes /></NineFitLayout>} />
             <Route path="/9fit/social" element={<NineFitLayout><NineFitSocial /></NineFitLayout>} />
             <Route path="/9fit/community" element={<NineFitLayout><NineFitCommunity /></NineFitLayout>} />
