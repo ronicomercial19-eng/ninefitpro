@@ -25,7 +25,7 @@ export async function providerRequest(path: '/links' | '/payment_check', body: u
 }
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version' };
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
-type Dependencies = { db: any; authenticate: (authorization: string) => Promise<{ id: string; is_anonymous?: boolean } | null>; fetcher: typeof fetch; apiKey?: string };
+type Dependencies = { measurement?: boolean; db: any; authenticate: (authorization: string) => Promise<{ id: string; is_anonymous?: boolean } | null>; fetcher: typeof fetch; apiKey?: string };
 async function readBody(req: Request) {
   if (Number(req.headers.get('content-length')) > 16000) throw new Error('invalid_body');
   const reader = req.body?.getReader();
@@ -107,6 +107,19 @@ export function createPaymentHandler(deps: Dependencies, webhook = false) {
         if (order.status === 'paid') return json({ status: 'paid', order_id: order.id, period: order.period });
         if (order.checkout_url) return json({ status: 'ready', order_id: order.id, url: checkoutUrl(order.checkout_url) });
         if (!order.claimed) return json({ error: 'Seu checkout está sendo preparado. Aguarde alguns segundos e tente novamente.' }, 409);
+        const ads = input.attribution;
+        if (deps.measurement && product.product === 'ninefitpro' && typeof ads?.campaign === 'string'
+          && /^[a-z0-9_-]{1,80}$/.test(ads.campaign)) {
+          // Attribution failure must never prevent a legitimate purchase.
+          try {
+            const result = await deps.db.rpc('fn_attach_ads_context', {
+              p_order: order.id, p_owner: user.id, p_campaign: ads.campaign,
+              p_creative: typeof ads.creative === 'string' ? ads.creative : null,
+              p_fbc: typeof ads.fbc === 'string' ? ads.fbc : null,
+            });
+            if (result.error) console.warn('ads_attribution_unavailable');
+          } catch { console.warn('ads_attribution_unavailable'); }
+        }
         const generated = await providerRequest('/links', {
           handle: INFINITEPAY_HANDLE, order_nsu: order.id,
           items: [{ quantity: 1, price: order.amount_cents, description: `${product.name} — ${product.months} ${product.months === 1 ? 'mês' : 'meses'} de acesso, pagamento único` }],

@@ -1,3 +1,4 @@
+import { MeasurementChoice, checkoutAttribution } from "@/components/9fit/MeasurementChoice";
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -28,7 +29,7 @@ export function PurchaseCheckout({ period }: { period: 'basic'|'annual' }) {
     try {
       if (!request.current) request.current = crypto.randomUUID();
       try { sessionStorage.setItem(`9fit:checkout-request:${user.id}:${period}`, request.current); } catch { /* Retry remains stable in this view. */ }
-      const result = await paymentOperation({ action: 'create', period, request_id: request.current });
+      const result = await paymentOperation({ action: 'create', period, request_id: request.current, attribution: checkoutAttribution(user.id) });
       if (revision !== generation.current) return;
       if (!result.order_id) throw new Error('Não foi possível identificar seu pedido.');
       rememberPayment({ order_nsu: result.order_id });
@@ -46,6 +47,7 @@ export function PurchaseCheckout({ period }: { period: 'basic'|'annual' }) {
         </div>
         <div className="mt-5 grid gap-2 border-t border-white/[0.08] pt-4 text-sm text-muted-foreground"><p>Pagamento único, sem renovação automática.</p><p>O acesso é liberado depois da confirmação do provedor.</p></div>
       </BillingCard>
+      <MeasurementChoice />
       <BillingCard className="space-y-4">
         {loading ? <p role="status" className="text-sm text-muted-foreground">Carregando sua conta…</p> : !user ? <>
           <div><h2 className="font-display text-xl">Vincule o pagamento à sua conta</h2><p className="mt-1 text-sm text-muted-foreground">Use sua conta para receber o acesso automaticamente após a confirmação. O plano escolhido fica salvo enquanto você entra.</p></div>

@@ -1,3 +1,4 @@
+import { MeasurementChoice } from "@/components/9fit/MeasurementChoice";
 import { STAFF_FLOW_ROUTE } from "@/lib/moduleRoute";
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -39,6 +40,7 @@ export default function NineFitPrimePass() {
         <PlansHeroBackdrop size="lg" />
         <div className="relative">
           <h1 className="text-3xl font-display font-black italic tracking-tight">Seu treino organizado. Sua evolução registrada.</h1>
+          <MeasurementChoice />
           <p className="text-sm text-muted-foreground mt-2">9FIT PRO: um produto digital, com os mesmos benefícios no mensal e no anual.</p>
         </div>
       </header>
