@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { SUPPORT_EMAIL } from "@/config/commercialOffer";
 import { PlansGlow } from "@/components/9fit/PlansHero";
@@ -27,6 +27,9 @@ const cta = "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl b
 
 export default function Sales() {
   const [screenIndex, setScreenIndex] = useState(0);
+  const location = useLocation();
+  // Existing 9FIT Store links use this fragment for student plans.
+  if (location.hash === "#planos") return <Navigate replace to={{ pathname: "/treinar", hash: "#planos" }} />;
   const screen = coreScreens[screenIndex];
   const moveScreen = (offset: number) =>
     setScreenIndex(current => (current + offset + coreScreens.length) % coreScreens.length);
@@ -139,7 +142,7 @@ export default function Sales() {
 
         <aside className="my-10 flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-white/10 bg-[#151719] p-6 sm:p-8" aria-label="Acesso do aluno">
           <div><p className="text-xs font-semibold uppercase tracking-widest text-[#ff7848]">Quer treinar?</p><h2 className="mt-2 text-xl font-bold">Conheça o app do aluno</h2><p className="mt-2 max-w-xl text-sm text-white/70">Os planos do NINE PRO são para uso individual. O acesso profissional ao NINE CORE tem contratação própria.</p></div>
-          <Link className={cta} to="/#planos">Ver planos do aluno <ArrowUpRight aria-hidden="true" size={18} /></Link>
+          <Link className={cta} to="/treinar#planos">Ver planos do aluno <ArrowUpRight aria-hidden="true" size={18} /></Link>
         </aside>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 py-6 text-sm text-white/70">

@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ClipboardList, BarChart3, RefreshCw } from 'lucide-react';
 import { COMMERCIAL_PLANS, OFFER_SCOPE, SUPPORT_EMAIL, commercialPlanHref } from '@/config/commercialOffer';
@@ -13,6 +14,10 @@ const steps = [
 
 /** Página de venda do aluno (pública): benefícios, planos e CTA direto para o checkout. */
 export default function Treinar() {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === '#planos') document.getElementById('planos')?.scrollIntoView({ block: 'start' });
+  }, [hash]);
   return (
     <main className="relative isolate min-h-screen overflow-x-hidden bg-[#070708] text-white">
       <Helmet>
