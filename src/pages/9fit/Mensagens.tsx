@@ -23,7 +23,7 @@ export default function NineFitMensagens() {
   });
   return (
     <div className="mx-auto min-h-screen max-w-3xl space-y-5 p-5 pt-16 pb-28">
-      <h1 className="text-2xl font-display">Mensagens</h1>
+      <h1 className="text-2xl font-display">9ZAP · Mensagens</h1>
       <div className="flex flex-wrap gap-4 text-sm">
         <Link to="/9fit/acompanhamento" className="text-primary underline">
           Solicitações e devolutivas
@@ -46,14 +46,14 @@ export default function NineFitMensagens() {
         </p>
       ) : q.data?.available ? (
         <ProfessionalMessages
-          key={q.data.athlete_id}
+          key={user?.id + ":" + q.data.athlete_id}
           athleteId={q.data.athlete_id}
           name={q.data.coach_name ?? undefined}
         />
       ) : (
         <p>
           Não há profissional vinculado disponível. Fale com a equipe para
-          conferir seu acompanhamento.
+          conferir seu acompanhamento.{" "}<Link to="/9fit/staff" className="text-primary underline">Encontrar profissional</Link>
         </p>
       )}
       <BottomNavigation />

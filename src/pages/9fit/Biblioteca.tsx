@@ -1,3 +1,4 @@
+import { librarySection } from "@/lib/librarySection";
 import { withTimeout } from '@/lib/withTimeout';
 import { useEffect, useState } from "react";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
@@ -30,7 +31,7 @@ const sections = ["videos", "infoproducts", "apps", "nineMethods", "challenges",
 const labels: Record<string, string> = { videos: "Vídeos", infoproducts: "Infoprodutos", apps: "Apps", nineMethods: "Métodos", challenges: "Desafios", assessments: "Avaliações", certifications: "Certificações" };
 
 export default function NineFitBiblioteca() {
-  const { athleteId, loading: identityLoading, error: athleteError } = useAthleteId();
+  const { athleteId, loading: identityLoading, error: athleteError, retry } = useAthleteId();
   const [items, setItems] = useState<LibItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -39,7 +40,9 @@ export default function NineFitBiblioteca() {
   const [tier, setTier] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!athleteId) { setLoading(identityLoading); setError(!!athleteError); return; }
+    setItems([]);
+    setTier(null);
+    if (!athleteId) { setLoading(identityLoading); setError(!identityLoading); return; }
     let active = true;
     (async () => {
       setLoading(true);
@@ -48,9 +51,9 @@ export default function NineFitBiblioteca() {
         const { data, error: invokeError } = await withTimeout(supabase.functions.invoke(`library-full-proxy?student_external_id=${encodeURIComponent(athleteId)}&section=${activeSection}`, { method: "GET" }));
         if (invokeError) throw invokeError;
         if (!active) return;
-        const payload = data as any;
-        setTier(payload?.userTier || payload?.student?.tier || null);
-        setItems(payload?.sections?.[activeSection]?.items || []);
+        const section = librarySection(data, activeSection);
+        setTier(section.tier);
+        setItems(section.items);
       } catch (e: any) {
         if (!active) return;
         setError(true);
@@ -86,7 +89,7 @@ export default function NineFitBiblioteca() {
           <div className="col-span-2 glass-mission rounded-xl p-6 flex flex-col items-center text-center">
             <BookOpen className="w-6 h-6 text-destructive mb-2" />
             <p className="text-xs text-muted-foreground">Não foi possível carregar sua biblioteca.</p>
-            <button onClick={() => setReloadKey((k) => k + 1)} className="mt-3 rounded-lg border border-primary/40 px-4 py-2 text-xs text-primary">Tentar novamente</button>
+            <button onClick={() => athleteId ? setReloadKey((k) => k + 1) : void retry()} className="mt-3 rounded-lg border border-primary/40 px-4 py-2 text-xs text-primary">Tentar novamente</button>
           </div>
         )}
         {!loading && !error && items.length === 0 && (

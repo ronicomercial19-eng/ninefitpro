@@ -130,9 +130,15 @@ export function ProfessionalMessages({
             aria-live="polite"
           >
             {messages.length === 0 && (
-              <p className="text-sm text-muted-foreground">
-                Nenhuma mensagem nesta conversa.
-              </p>
+              <div className="space-y-3 rounded-xl border p-4 text-sm">
+                <p>{professional ? "Inicie a conversa com seu aluno." : "Escreva para seu profissional. Você pode editar a mensagem antes de enviar."}</p>
+                {!professional && !text && (
+                  <Button type="button" variant="outline" disabled={busy} onClick={() =>
+                    setText("Olá! Pode me orientar sobre o próximo treino?")}>
+                    Preparar uma pergunta sobre o treino
+                  </Button>
+                )}
+              </div>
             )}
             {[...messages].reverse().map((m) => (
               <article
