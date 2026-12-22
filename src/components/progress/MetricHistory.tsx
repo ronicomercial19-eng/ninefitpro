@@ -1,3 +1,5 @@
+import { assessmentPeriod } from "../../lib/assessmentPeriod";
+import { imc } from "../../lib/guidedAssessment";
 import React, { useState } from 'react';
 import { ArrowUpRight, Activity, Layers3 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -8,16 +10,16 @@ import type { AssessmentHub } from '@/services/assessmentHubService';
 export function MetricHistory({ hub, assessmentPath, capacityOnly = false }: { hub: AssessmentHub; assessmentPath: string; capacityOnly?: boolean }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [period, setPeriod] = useState(0);
-  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - period);
-  const rows = [...hub.assessments].filter(row => !period || row.data_avaliacao.slice(0, 10) >= cutoff.toISOString().slice(0, 10)).sort(assessmentOrder);
+  const inPeriod = assessmentPeriod(period);
+  const rows = hub.assessments.filter(row => inPeriod(row.data_avaliacao)).sort(assessmentOrder);
   const metrics = assessmentMetrics.filter(metric => (!capacityOnly || metric.pillar !== 'composicao') && rows.some(row => metricValue(row, metric.key) !== null));
   const metric = metrics.find(item => item.key === selected);
   const points = metric ? rows.filter(row => metricValue(row, metric.key) !== null) : [];
   const latestPeso = [...rows].reverse().find(row => metricValue(row, 'peso') !== null);
   const latestAltura = [...rows].reverse().find(row => metricValue(row, 'altura') !== null);
-  const imcAtual = latestPeso && latestAltura ? (() => { const a = metricValue(latestAltura, 'altura')!; const m = a < 3 ? a : a / 100; return metricValue(latestPeso, 'peso')! / (m * m); })() : null;
+  const imcAtual = latestPeso && latestAltura ? imc(metricValue(latestPeso, 'peso'), metricValue(latestAltura, 'altura')) : null;
   return <>
-    <div className="pa-section-heading"><div><p className="pa-kicker">SUAS MEDIDAS</p><h3>Explore por área</h3></div><div className="aw-chips" aria-label="Período">{[[0, 'Tudo'], [30, '30 dias'], [90, '90 dias']].map(([days, label]) => <button key={days} type="button" aria-pressed={period === days} onClick={() => setPeriod(Number(days))}>{label}</button>)}</div></div>
+    <div className="pa-section-heading"><div><p className="pa-kicker">{assessmentPath.startsWith("/app/") ? "MEDIDAS DO ALUNO" : "SUAS MEDIDAS"}</p><h3>Explore por área</h3></div><div className="aw-chips" aria-label="Período">{[[0, 'Tudo'], [7, '7 dias'], [30, '30 dias'], [90, '90 dias']].map(([days, label]) => <button key={days} type="button" aria-pressed={period === days} onClick={() => setPeriod(Number(days))}>{label}</button>)}</div></div>
     <div className="pa-metric-sections">
       {(['composicao','forca','resistencia','core','cardio','mobilidade'] as const).map(pillar => {
         const group=metrics.filter(item=>item.pillar===pillar);

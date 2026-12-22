@@ -1,3 +1,4 @@
+import { assessmentPeriod } from "../../lib/assessmentPeriod";
 import { CheckinCorporalCard } from '@/components/9fit/CheckinCorporalCard';
 import { StrengthReferenceHints } from './StrengthReferenceHints';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -28,7 +29,7 @@ const masterDateOf=(rows:AssessmentRow[])=>rows.filter(r=>weightOf(r)>=1).map(r=
 export function TrustBadge({ trust, self = false }: { trust:Trust; self?:boolean }) { return <span className={`aw-trust aw-trust-${trust.toLowerCase()}`}>{self && trust==='CONFIRMADO'?'Informado por você':trustLabels[trust]}</span>; }
 export function DeltaChip({ value, unit = 'pts' }: { value:number|null; unit?:string }) { return value===null?<span className="aw-muted">Sem comparação</span>:<span className="aw-delta">{value>0?'+':''}{fmt(value)} {unit}</span>; }
 export function CompareToggle({ value, onChange }: { value:'primeira'|'anterior'; onChange:(v:'primeira'|'anterior')=>void }) { return <div className="aw-compare"><span>Comparar com</span>{(['primeira','anterior'] as const).map(v=><button type="button" aria-pressed={value===v} key={v} onClick={()=>onChange(v)}>{v==='primeira'?'Primeira':'Anterior'}</button>)}</div>; }
-export function PeriodChips({ value,onChange }: {value:number;onChange:(value:number)=>void}) {return <div className="aw-chips" aria-label="Período">{[[30,'30 dias'],[90,'90 dias'],[0,'Tudo']].map(([days,label])=><button type="button" key={days} aria-pressed={value===days} onClick={()=>onChange(Number(days))}>{label}</button>)}</div>}
+export function PeriodChips({ value,onChange }: {value:number;onChange:(value:number)=>void}) {return <div className="aw-chips" aria-label="Período">{[[7,'7 dias'],[30,'30 dias'],[90,'90 dias'],[0,'Tudo']].map(([days,label])=><button type="button" key={days} aria-pressed={value===days} onClick={()=>onChange(Number(days))}>{label}</button>)}</div>}
 export function TabBarProgresso({value,onChange}:{value:View;onChange:(view:View)=>void}) { return <nav className="aw-tabs" aria-label="Minhas avaliações">{([['resumo','Resumo'],['capacidades','Capacidades'],['historico','Histórico']] as const).map(([id,label])=><button type="button" aria-current={value===id?'page':undefined} key={id} onClick={()=>onChange(id)}>{label}</button>)}</nav> }
 function Card({children,className=''}:{children:ReactNode;className?:string}) {return <section className={`aw-card ${className}`}>{children}</section>}
 function Empty({children}:{children:ReactNode}) {return <div className="aw-empty">{children}</div>}
@@ -112,11 +113,11 @@ export function AssessmentWorkspace({athleteId,initialView='resumo',basePath='/9
  useEffect(()=>setViewState(initialView),[initialView]);
  const setView=(next:View)=>{setViewState(next);routerNavigate(next==='resumo'?basePath:`${basePath}/${next}`)};
  const rows=hub?.assessments??[],official=officialRows(rows),current=official.at(-1)??null,previous=current?compareRow(official,current,compare):null;
- const cutoff=useMemo(()=>{const d=new Date();d.setDate(d.getDate()-period);return d.toISOString().slice(0,10)},[period]);
- const shown=rows.filter(r=>(!period||r.data_avaliacao>=cutoff)&&(filter==='todas'||(filter==='professor'?!isSelf(r):isSelf(r))));
- const scoreRows=official.filter(r=>(!period||r.data_avaliacao>=cutoff)&&(!current||compatibleMetric(current,r,'score_global')));
+ const inPeriod=assessmentPeriod(period);
+ const shown=rows.filter(r=>(inPeriod(r.data_avaliacao))&&(filter==='todas'||(filter==='professor'?!isSelf(r):isSelf(r))));
+ const scoreRows=official.filter(r=>(inPeriod(r.data_avaliacao))&&(!current||compatibleMetric(current,r,'score_global')));
  // Score ponderado: todas as avaliações com peso > 0 (professor + autoavaliação válida), na ordem cronológica.
- const weightedRows=rows.filter(r=>weightOf(r)>0&&(!period||r.data_avaliacao>=cutoff));
+ const weightedRows=rows.filter(r=>weightOf(r)>0&&(inPeriod(r.data_avaliacao)));
  const combined=hub?.weighted_score as {score:number|null;professor_count:number;self_count:number;master_date:string|null}|null;
  const weighted=combined?.score!=null?{value:Number(combined.score),prof:combined.professor_count,self:combined.self_count}:null;
  const masterDate=combined?.master_date??masterDateOf(rows);
