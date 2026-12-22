@@ -96,6 +96,7 @@ export default function NineFitTrain() {
     daily_workout_id: string | null;
     assignment_id: string | null;
   } | null>(null);
+  const [sessionCheckedFor, setSessionCheckedFor] = useState<string | null>(null);
   const [sessionBusy, setSessionBusy] = useState(false);
   useEffect(() => {
     if (!athleteId) {
@@ -103,8 +104,11 @@ export default function NineFitTrain() {
       return;
     }
     let active = true;
-    const refreshOpenSession = () =>
-      supabase
+    let read = 0;
+    const refreshOpenSession = () => {
+      const current = ++read;
+      setSessionCheckedFor(null);
+      return supabase
         .from("workout_executions")
         .select("id,workout_date,daily_workout_id,assignment_id")
         .eq("athlete_id", athleteId)
@@ -114,8 +118,11 @@ export default function NineFitTrain() {
         .limit(1)
         .maybeSingle()
         .then(({ data, error }) => {
-          if (active && !error) setPreviousSession(data);
+          if (!active || current !== read || error) return;
+          setPreviousSession(data);
+          setSessionCheckedFor(athleteId);
         });
+    };
     void refreshOpenSession();
     window.addEventListener("9fit:open-workout-conflict", refreshOpenSession);
     return () => {
@@ -288,6 +295,7 @@ export default function NineFitTrain() {
       previousAthlete.current !== null && previousAthlete.current !== athleteId;
     previousAthlete.current = athleteId;
     if (!changed) return;
+    setPreviousSession(null);
     setTrainings([]);
     setSelectedTraining(null);
     setFlow("HOME");
@@ -586,6 +594,11 @@ export default function NineFitTrain() {
     }
   };
 
+  const directStart = athleteId && sessionCheckedFor === athleteId && !previousSession &&
+    !sessionBusy && !loading && !athleteLoading && !loadError && !prescriptionIssue &&
+    !templateWarning && flow === "HOME" && subTab === "train"
+      ? trainings.find(isExecutableTraining) : undefined;
+
   // Execution mode - fullscreen, no bottom nav
   if (flow === "EXECUTION" && selectedTraining && athleteId) {
     return (
@@ -649,6 +662,23 @@ export default function NineFitTrain() {
           }
         />
 
+        {directStart && (
+          <div className="px-4 mb-4 space-y-2">
+            <button type="button"
+              className="min-h-12 w-full rounded-2xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground"
+              onClick={() => {
+                setSelectedTraining(directStart);
+                setInitialPhase("preparation");
+                setFlow("EXECUTION");
+              }}>
+              Iniciar treino · {directStart.training_name}
+            </button>
+            <button type="button" className="min-h-11 w-full text-sm underline underline-offset-4"
+              onClick={() => handleSelectWorkout(directStart)}>
+              Conferir exercícios e fases
+            </button>
+          </div>
+        )}
         {athleteId && flow === "HOME" && (
           <div className="px-4 mb-4">
             <OpticStage id="train-preparation" next={{id:"train-session",label:"Sua sessão"}}>
