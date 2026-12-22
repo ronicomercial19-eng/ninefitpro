@@ -4,7 +4,7 @@ import { withTimeout } from '@/lib/withTimeout';
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useRealtimeTable } from '@/hooks/useRealtimeTable';
-import { AssignedTraining, isAvailableTraining, trainingMedia } from '@/lib/assignedProtocols';
+import { AssignedTraining, isAvailableTraining, localDate, trainingMedia } from '@/lib/assignedProtocols';
 import { AssignedTrainingViewer } from './AssignedTrainingViewer';
 import { ProtocolListItem, ProtocolViewer } from './ProtocolViewer';
 import { Button } from '@/components/ui/button';
@@ -17,13 +17,14 @@ export function AssignedProtocols({ athleteId }: { athleteId: string | null }) {
   const requested = params.get('assignment');
   const requestRef = useRef(0);
   const [trainings, setTrainings] = useState<AssignedTraining[]>([]);
+  const [expired, setExpired] = useState<AssignedTraining[]>([]);
   const [library, setLibrary] = useState<any[]>([]);
   const [selected, setSelected] = useState<{ source: 'training' | 'library'; row: any } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const load = useCallback(async () => {
     const request = ++requestRef.current;
-    if (!athleteId) { setTrainings([]); setLibrary([]); setLoading(false); return; }
+    if (!athleteId) { setTrainings([]); setExpired([]); setLibrary([]); setLoading(false); return; }
     setLoading(true); setError(false);
     try {
     const [training, contents] = await withTimeout(Promise.all([
@@ -32,7 +33,7 @@ export function AssignedProtocols({ athleteId }: { athleteId: string | null }) {
     ]));
     if (request !== requestRef.current) return;
     if (training.error || contents.error) setError(true);
-    else { setTrainings((training.data || []).map(row => ({ ...row, training_data: row.training_data && typeof row.training_data === 'object' && !Array.isArray(row.training_data) ? row.training_data : null })).filter(row => isAvailableTraining(row))); setLibrary((contents.data || []).filter(row => row.status !== 'cancelled')); }
+    else { const rows = (training.data || []).map(row => ({ ...row, training_data: row.training_data && typeof row.training_data === 'object' && !Array.isArray(row.training_data) ? row.training_data : null })); setTrainings(rows.filter(row => isAvailableTraining(row))); setExpired(rows.filter(row => row.is_active && row.end_date && row.end_date < localDate())); setLibrary((contents.data || []).filter(row => row.status !== 'cancelled')); }
     } catch { if (request === requestRef.current) setError(true); } finally { if (request === requestRef.current) setLoading(false); }
   }, [athleteId]);
   useEffect(() => { setSelected(null); void load(); return () => { ++requestRef.current; }; }, [load]);
@@ -57,7 +58,7 @@ export function AssignedProtocols({ athleteId }: { athleteId: string | null }) {
   if (opened) return <ProtocolViewer key={opened.id} assignment={opened} onBack={close} onComplete={() => { close(); void load(); }} />;
   if (loading) return <p role="status">Carregando protocolos…</p>;
   if (error) return <div role="alert" className="surface-card p-4"><p>Não foi possível consultar seus protocolos.</p><Button onClick={() => void load()}>Tentar novamente</Button></div>;
-  if (!trainings.length && !library.length) return <div className="surface-card p-6 text-center"><p>Nenhum protocolo atribuído.</p><p className="text-sm text-muted-foreground">Quando seu coach enviar um conteúdo, ele aparecerá aqui.</p></div>;
+  if (!trainings.length && !expired.length && !library.length) return <div className="surface-card p-6 text-center"><p>Nenhum protocolo atribuído.</p><p className="text-sm text-muted-foreground">Quando seu coach enviar um conteúdo, ele aparecerá aqui.</p></div>;
 
   const activeLibrary = library.filter(row => !row.completed_at);
   const doneLibrary = library.filter(row => !!row.completed_at);
@@ -74,6 +75,20 @@ export function AssignedProtocols({ athleteId }: { athleteId: string | null }) {
         <div className="protocol-tile-action"><span>{group.kind==='pending'?'Consultar planejamento':group.kind==='files'?'Abrir arquivo':'Ver prescrição'}</span><ArrowUpRight size={20} aria-hidden="true"/></div>
       </button>)}</div>
     </section>)}
+    {expired.length > 0 && (
+      <section aria-label="Protocolos vencidos" className="space-y-2">
+        <p className="text-label">PROTOCOLOS VENCIDOS — RENOVAR ({expired.length})</p>
+        {expired.map(row => (
+          <div key={row.id} className="rounded-2xl border border-amber-400/30 bg-amber-400/[0.06] p-4">
+            <p className="font-semibold">{row.training_name}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Venceu em {new Date(`${row.end_date}T12:00:00`).toLocaleDateString('pt-BR')}. Este protocolo não está válido para iniciar uma sessão; peça a renovação ao seu profissional para voltar a treinar com ele.
+            </p>
+            <a className="mt-2 inline-block min-h-11 py-2 text-sm font-semibold text-primary underline" href="/9fit/staff">Pedir renovação</a>
+          </div>
+        ))}
+      </section>
+    )}
     {activeLibrary.length > 0 && (
       <div>
         <p className="text-label mb-2">CONTEÚDOS E INFOPRODUTOS ({activeLibrary.length})</p>

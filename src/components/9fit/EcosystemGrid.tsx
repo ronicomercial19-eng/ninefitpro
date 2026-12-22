@@ -140,6 +140,18 @@ const MODULE_META: Record<
     color: "#10B981",
     defaultRoute: "/9fit/mensagens",
   },
+  community: {
+    icon: Users,
+    category: "COMUNIDADE",
+    color: "#EF7A45",
+    defaultRoute: "/9fit/community",
+  },
+  nexus: {
+    icon: Brain,
+    category: "SINCRONIZAÇÃO",
+    color: "#EF7A45",
+    defaultRoute: "/9fit/nexus",
+  },
   events: {
     icon: Calendar,
     category: "EVENTOS",
@@ -178,7 +190,7 @@ const CANONICAL_MODULES: PhysioModule[] = [
     id: "mod-primepass",
     key: "prime_pass",
     name: "Assinatura do app",
-    description: "Benefícios exclusivos e acesso VIP",
+    description: "Seu acesso ao 9FIT PRO: plano, preço e estado da assinatura",
     hero_image: null,
     cta_label: "Acessar",
     cta_route: "/9fit/planos",
@@ -213,7 +225,7 @@ const CANONICAL_MODULES: PhysioModule[] = [
   {
     id: "mod-progress",
     key: "progress",
-    name: "Progress",
+    name: "Minha evolução",
     description: "Avaliações e histórico de resultados",
     hero_image: null,
     cta_label: "Ver progresso",
@@ -226,7 +238,7 @@ const CANONICAL_MODULES: PhysioModule[] = [
     id: "mod-foods",
     key: "foods",
     name: "Foods",
-    description: "Minha dieta e planejamento nutricional",
+    description: "Dieta nativa sincronizada; 9Foods externo explicado dentro",
     hero_image: null,
     cta_label: "Acessar",
     cta_route: "/9fit/foods",
@@ -238,7 +250,7 @@ const CANONICAL_MODULES: PhysioModule[] = [
     id: "mod-store",
     key: "store",
     name: "Store",
-    description: "Produtos, suplementos e acessórios oficiais",
+    description: "Loja oficial externa e planos do app com preço confirmado",
     hero_image: null,
     cta_label: "Visitar",
     cta_route: "/9fit/native-system?app=store",
@@ -274,7 +286,7 @@ const CANONICAL_MODULES: PhysioModule[] = [
     id: "mod-zap",
     key: "zap",
     name: "9Zap",
-    description: "Comunicação e avisos inteligentes",
+    description: "Conversa com seu profissional e histórico das mensagens",
     hero_image: null,
     cta_label: "Acessar",
     cta_route: "/9fit/mensagens",
@@ -285,14 +297,38 @@ const CANONICAL_MODULES: PhysioModule[] = [
   {
     id: "mod-events",
     key: "events",
-    name: "Events",
-    description: "Workshops e encontros da comunidade",
+    name: "Eventos",
+    description: "Agenda de eventos e encontros da Nine",
     hero_image: null,
     cta_label: "Ver eventos",
     cta_route: "/9fit/events",
     category: "EVENTOS",
     display_order: 120,
     connector_key: "events",
+  },
+  {
+    id: "mod-community",
+    key: "community",
+    name: "Comunidade",
+    description: "Publicações e conversa com outros alunos",
+    hero_image: null,
+    cta_label: "Abrir",
+    cta_route: "/9fit/community",
+    category: "EVENTOS",
+    display_order: 130,
+    connector_key: null,
+  },
+  {
+    id: "mod-nexus",
+    key: "nexus",
+    name: "Nexus",
+    description: "Seu Sync único e avisos neste aparelho",
+    hero_image: null,
+    cta_label: "Abrir",
+    cta_route: "/9fit/nexus",
+    category: "PERFORMANCE",
+    display_order: 140,
+    connector_key: null,
   },
 ];
 
@@ -313,7 +349,7 @@ const moduleActions: Record<string, string> = {
   prime_pass: "Ver plano e acesso", biblioteca: "Ver materiais",
   ron: "Perguntar ao RON", progress: "Ver evolução", foods: "Abrir 9Foods",
   store: "Ver produtos", healthflix: "Buscar aula", habitflow: "Ver hábitos",
-  zap: "Abrir mensagens", events: "Abrir comunidade",
+  zap: "Abrir mensagens", events: "Ver eventos", community: "Abrir comunidade", nexus: "Ver meu Sync",
 };
 
 export function EcosystemGrid({ category, variant = "grid", showHeader = true, showAll = false, onModuleSelect }: Props) {
@@ -453,8 +489,10 @@ export function EcosystemGrid({ category, variant = "grid", showHeader = true, s
   const fallbackRoutes: Record<string, string> = {
     staff: "/9fit/staff",
     smarttreino: "/9fit/train",
-    prime_pass: "/9fit/planos",
-    primepass: "/9fit/planos",
+    prime_pass: "/9fit/primepass",
+    primepass: "/9fit/primepass",
+    community: "/9fit/community",
+    nexus: "/9fit/nexus",
     biblioteca: "/9fit/biblioteca",
     ron: "/9fit/ron",
     progress: "/9fit/progresso",
@@ -509,7 +547,7 @@ export function EcosystemGrid({ category, variant = "grid", showHeader = true, s
     );
 
   const destination = (m: PhysioModule) =>
-    m.key === "events" ? "/9fit/community" : moduleRoute(m) || fallbackRoutes[m.key] || (m.cta_route?.startsWith("/") ? m.cta_route : null);
+    moduleRoute(m) || fallbackRoutes[m.key] || (m.cta_route?.startsWith("/") ? m.cta_route : null);
 
   const openModule = (m: PhysioModule) => {
     if (onModuleSelect) {
@@ -530,7 +568,7 @@ export function EcosystemGrid({ category, variant = "grid", showHeader = true, s
     <ModuleHologram modules={visibleItems.map(m => {
       const meta = MODULE_META[m.key];
       const status = statusByKey[m.key];
-      return { id: m.id, name: m.key === "events" ? "Comunidade" : m.key === "progress" ? "Minha evolução" : m.name,
+      return { id: m.id, name: m.key === "progress" ? "Minha evolução" : m.key === "events" ? "Eventos" : m.name,
         description: m.description, category: meta?.category || m.category,
         icon: meta?.icon || Sparkles,
         color: ({ staff: "#ac9cf5", smarttreino: "#f68a59", ron: "#a7a4ff", progress: "#7abcf4", progresso: "#7abcf4", biblioteca: "#e9ba7c" } as Record<string,string>)[m.key] || meta?.color || "#70d8e8",
@@ -552,7 +590,7 @@ export function EcosystemGrid({ category, variant = "grid", showHeader = true, s
     return (
       <EcosystemModuleCard
         key={m.id}
-        m={{ ...m, name: m.key === "events" ? "Comunidade" : m.key === "progress" ? "Minha evolução" : m.name }}
+        m={{ ...m, name: m.key === "progress" ? "Minha evolução" : m.key === "events" ? "Eventos" : m.name }}
         src={m.hero_image || MODULE_IMAGES[m.key] || null}
         online={online}
         label={label}
@@ -731,13 +769,11 @@ function EcosystemModuleCard({
 
           {/* Nome e Categoria em tipografia oficial do print */}
           <div className="min-w-0 flex-1">
-            <p className="font-display font-black text-sm sm:text-base text-white group-hover:text-primary transition-colors tracking-tight truncate">
+            <p className="font-display font-black text-sm sm:text-base text-white group-hover:text-primary transition-colors tracking-tight break-words">
               {m.name}
             </p>
               <span className="block text-xs font-semibold text-primary">{canOpen ? accessibilityLabel : blockedLabel}</span>
-            <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-neutral-400 group-hover:text-neutral-300 truncate mt-0.5 font-semibold">
-              {meta.category || m.category || "PERFORMANCE"}
-            </p>
+            <p className="text-[11px] leading-snug text-neutral-300 mt-0.5">{m.description}</p>
             <p className="text-[11px] text-white/45 truncate mt-0.5">{label}</p>
           </div>
         </div>
@@ -795,13 +831,11 @@ function EcosystemModuleCard({
 
       <div className="p-4 flex items-center justify-between gap-3 relative z-10">
         <div className="min-w-0">
-          <p className="font-display font-black text-sm leading-tight text-white group-hover:text-primary transition-colors truncate">
+          <p className="font-display font-black text-sm leading-tight text-white group-hover:text-primary transition-colors break-words">
             {m.name}
           </p>
             <span className="block text-xs font-semibold text-primary">{canOpen ? accessibilityLabel : blockedLabel}</span>
-          <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-neutral-400 truncate mt-0.5 font-semibold">
-            {meta.category || m.category}
-          </p>
+          <p className="text-[11px] leading-snug text-neutral-300 mt-0.5">{m.description}</p>
         </div>
         <div className="w-7 h-7 rounded-lg flex items-center justify-center border border-white/10 bg-white/[0.03] group-hover:border-primary/50 group-hover:bg-primary/10 transition-all shrink-0">
           <ChevronRight className="w-4 h-4 text-neutral-400 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />

@@ -1,6 +1,6 @@
 import { isExecutableTraining } from '@/lib/executableTraining';
 import { useState, useMemo } from "react";
-import { formatWorkoutDose } from '@/lib/workoutDose';
+import { formatWorkoutDose, normalizeExerciseDisplayName, exerciseDisplayNotes } from '@/lib/workoutDose';
 import { 
   ArrowLeft, Play, Clock, Target, Dumbbell, Zap, FileText, Globe, Code2, Video
 } from "lucide-react";
@@ -105,7 +105,7 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
   }, [exercises]);
 
   const getTypeIcon = () => {
-    if (training.training_type === 'link') return <Globe className="w-5 h-5 text-[#5BC8E8]" />;
+    if (training.training_type === 'link') return <Globe className="w-5 h-5 text-primary" />;
     if (training.training_type === 'html') {
       if (training.training_data?.source === 'html_code_paste') return <Code2 className="w-5 h-5 text-primary" />;
       return <FileText className="w-5 h-5 text-primary" />;
@@ -123,8 +123,8 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
         </div>
       )}
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-foreground break-words">{ex.name}</p>
-        {ex.notes && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{ex.notes}</p>}
+        <p className="text-sm font-medium text-foreground break-words">{normalizeExerciseDisplayName(ex.name)}</p>
+        {exerciseDisplayNotes(ex.notes) && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{exerciseDisplayNotes(ex.notes)}</p>}
         <div className="flex items-center gap-2 mt-0.5 flex-wrap">
           <Badge variant="outline" className="text-[10px] px-1.5 py-0">{ex.sets} × {formatWorkoutDose(ex)}</Badge>
           {ex.rest_seconds && (
@@ -132,7 +132,7 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
           )}
           {ex.override_locked && (
             <Badge variant="outline" className="text-[10px] px-1 py-0 bg-primary/10 text-primary border-primary/30">
-              🔒 Prof.
+              Do profissional
             </Badge>
           )}
         </div>
@@ -160,10 +160,19 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
         {getTypeIcon()}
       </div>
 
+      <Button
+        onClick={onStart}
+        disabled={!isExecutableTraining(training)}
+        className="w-full nine-pro-gradient nine-pro-clip text-primary-foreground font-black uppercase py-6 text-base hover:opacity-90 transition-opacity"
+      >
+        <Play className="w-5 h-5 mr-2" />
+        {isExecutableTraining(training) ? "Iniciar treino" : "Prescrição em preparação"}
+      </Button>
+
       {/* Protocol Card */}
       {protocol && (
         <div className="bg-gradient-to-br from-primary/10 to-card border border-primary/30 rounded-sm p-4">
-          <p className="text-[10px] text-primary uppercase tracking-widest font-bold mb-2">📋 Protocolo</p>
+          <p className="text-[10px] text-primary uppercase tracking-widest font-bold mb-2">Protocolo</p>
           <div className="grid grid-cols-2 gap-2 mb-2">
             <div>
               <p className="text-[10px] text-muted-foreground">Objetivo</p>

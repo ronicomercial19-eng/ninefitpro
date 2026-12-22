@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { useAthleteScores } from "@/hooks/useAthleteScores";
+import { useSyncScore } from "@/hooks/useSyncScore";
 import { useAthleteId } from "@/hooks/useAthleteId";
 import { useCredits } from "@/hooks/useCredits";
 import { goBackOrHome } from "@/lib/ninefitNavigation";
@@ -81,9 +81,9 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
 
   const { user, profile } = useAuth();
   const { athleteId } = useAthleteId();
-  const { remaining, loading: creditLoading, error: creditError } = useCredits(athleteId);
-  const { data: scoreSnapshot } = useAthleteScores(athleteId);
-  const syncScore = scoreSnapshot?.sync.value;
+  const { remaining, loading: creditLoading, error: creditError, confirmed: creditConfirmed, stale: creditStale } = useCredits(athleteId);
+  // Sync da mesma fonte única do Início/Hub/Nexus.
+  const syncScore = useSyncScore(athleteId).value;
   const { state } = useUserState();
   const location = useLocation();
   const navigate = useNavigate();
@@ -549,7 +549,7 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
                     <div className="flex items-center gap-3 shrink-0 text-muted-foreground">
                       <span>Prontidão: <b className="text-white">{syncScore == null ? "Sem leitura" : `${syncScore}%`}</b></span>
                       <span>·</span>
-                      <span className="flex items-center gap-1"><Zap className="w-3 h-3 text-primary" />{creditLoading ? "…" : creditError ? "—" : remaining}</span>
+                      <span className="flex items-center gap-1"><Zap className="w-3 h-3 text-primary" />{creditLoading && !creditConfirmed ? "…" : creditError && !creditConfirmed ? "—" : `${remaining}${creditStale ? " (última leitura)" : ""} fichas`}</span>
                       <span>·</span>
                       <button
                         onClick={() => (googleToken ? setCalendarModalOpen(true) : void handleGoogleConnect())}

@@ -1,22 +1,33 @@
-import { STAFF_FLOW_ROUTE } from "@/lib/moduleRoute";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { goBackOrHome } from "@/lib/ninefitNavigation";
 import { ArrowLeft, ExternalLink, MessageCircle, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { safeExternalAppUrl } from "@/lib/externalApps";
 import { getEmbeddedApp } from "@/data/ecosystemApps";
+import { COMMERCIAL_PLANS, commercialPlanHref } from "@/config/commercialOffer";
+import { useEffect, useState } from "react";
 
 export default function NineFitNativeSystem() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const appKey = params.get("app") ?? "fitness-place";
   const app = getEmbeddedApp(appKey);
-  if (appKey === "staff") return <Navigate to={STAFF_FLOW_ROUTE} replace />;
+  if (appKey === "staff") return <Navigate to="/9fit/staff" replace />;
   if (!app) return <div className="p-6"><p>Módulo não encontrado.</p><Link to="/9fit/hub">Voltar ao início</Link></div>;
 
   // Sem URL nativa ainda → mostra fallback operacional + WhatsApp
   const externalUrl = safeExternalAppUrl(app.url);
   const showFallback = !externalUrl;
+  // Loja/iframe externo: carregamento e falha visíveis, nunca tela muda.
+  const [frameAttempt, setFrameAttempt] = useState(0);
+  const [frameLoaded, setFrameLoaded] = useState(false);
+  const [frameSlow, setFrameSlow] = useState(false);
+  useEffect(() => {
+    setFrameLoaded(false); setFrameSlow(false);
+    if (!externalUrl) return;
+    const timer = window.setTimeout(() => setFrameSlow(true), 12000);
+    return () => window.clearTimeout(timer);
+  }, [externalUrl, frameAttempt]);
 
   return (
     <div className="fixed inset-0 bg-background flex flex-col z-50">
@@ -36,7 +47,25 @@ export default function NineFitNativeSystem() {
         )}
       </header>
 
-      {appKey === "store" && <section className="flex flex-wrap items-center justify-between gap-3 border-b border-primary/20 bg-card px-4 py-4"><div><h1 className="font-display text-xl font-bold">Loja 9FIT</h1><p className="text-sm text-muted-foreground">Seus produtos, carrinho e checkout na loja oficial.</p></div><a href="https://ninefit.lovable.app" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground">Comprar na loja oficial <ExternalLink size={16} /></a></section>}
+      {appKey === "store" && (
+        <section className="space-y-3 border-b border-primary/20 bg-card px-4 py-4" aria-label="Loja 9FIT">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="font-display text-xl font-bold">Loja 9FIT</h1>
+              <p className="text-sm text-muted-foreground">Produtos e checkout ficam na loja oficial externa. Se o catálogo aparecer vazio ou o pagamento não abrir, isso é da loja — recarregue abaixo ou abra em nova aba; nada é cobrado sem você confirmar no provedor.</p>
+            </div>
+            <a href="https://ninefit.lovable.app" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground">Comprar na loja oficial <ExternalLink size={16} /></a>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {COMMERCIAL_PLANS.map((plan) => (
+              <Link key={plan.id} to={commercialPlanHref(plan)} className="inline-flex min-h-11 items-center rounded-xl border border-primary/40 px-4 py-2 text-sm font-semibold text-primary">
+                {plan.name} · {plan.price}{plan.period}
+              </Link>
+            ))}
+            <span className="self-center text-xs text-muted-foreground">Plano do app é comprado aqui dentro, com preço confirmado antes do pagamento.</span>
+          </div>
+        </section>
+      )}
 
       <p className="px-4 py-2 text-xs text-muted-foreground">Você está na interface oficial deste serviço. Use Voltar para retomar sua rotina no 9FIT. O parceiro pode pedir um acesso próprio; os registros feitos aqui não confirmam atualização no 9FIT.</p>
       {showFallback ? (
@@ -62,12 +91,29 @@ export default function NineFitNativeSystem() {
           )}
         </div>
       ) : (
-        <iframe
-          src={externalUrl!}
-          title={app.label}
-          className="flex-1 w-full border-0 bg-black"
-          allow={app.allow ?? "clipboard-write; fullscreen"}
-        />
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs" role="status">
+            <span className="text-muted-foreground">
+              {frameLoaded
+                ? `${app.label} carregado. Confira produto e total antes de pagar.`
+                : frameSlow
+                  ? `A ${app.label} está demorando ou não respondeu. Recarregue ou abra em nova aba — nenhuma compra foi feita.`
+                  : `Carregando ${app.label}…`}
+            </span>
+            <button type="button" className="min-h-10 font-semibold text-primary underline" onClick={() => setFrameAttempt((v) => v + 1)}>
+              Recarregar
+            </button>
+          </div>
+          <iframe
+            key={externalUrl + ":" + frameAttempt}
+            src={externalUrl!}
+            title={app.label}
+            className="flex-1 w-full border-0 bg-black"
+            allow={app.allow ?? "clipboard-write; fullscreen"}
+            onLoad={() => { setFrameLoaded(true); setFrameSlow(false); }}
+            onError={() => setFrameSlow(true)}
+          />
+        </>
       )}
     </div>
   );

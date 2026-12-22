@@ -16,6 +16,7 @@ export function NutritionTodaySummary({ interactive = false, date }: {interactiv
   const [form,setForm]=useState(false),[editing,setEditing]=useState<Tables<'nutrition_logs'>|null>(null);
   const [waterAmount,setWaterAmount]=useState('250'),[savingWater,setSavingWater]=useState(false);
   const [waterEditing,setWaterEditing]=useState<string|null>(null);
+  const [removingWater,setRemovingWater]=useState(false);
   useEffect(()=>{setForm(false);setEditing(null);setWaterEditing(null);setWaterAmount('250');},[athleteId]);
   async function saveWater(){
     const amount=Number(waterAmount);
@@ -27,6 +28,21 @@ export function NutritionTodaySummary({ interactive = false, date }: {interactiv
       const {error}=await query.select('id').single();if(error)throw error;
       setWaterEditing(null);setWaterAmount('250');window.dispatchEvent(new Event('9fit:hydration-updated'));window.dispatchEvent(new Event('9fit:water-updated'));window.dispatchEvent(new Event('9fit:sync_updated'));toast.success('Hidratação atualizada');
     }catch{toast.error('Não foi possível salvar a hidratação.');}finally{setSavingWater(false);}
+  }
+  async function removeWater(id?: string){
+    if(!athleteId || removingWater)return;
+    if(!window.confirm(id ? 'Excluir este registro de água?' : 'Zerar toda a água registrada neste dia?'))return;
+    setRemovingWater(true);
+    try{
+      let query=supabase.from('hydration_logs').delete().eq('athlete_id',athleteId);
+      query = id ? query.eq('id',id) : query.eq('log_date',date || businessDate());
+      const {data:removed,error}=await query.select('id');
+      if(error || !removed?.length)throw error ?? new Error('not_removed');
+      if(waterEditing && (!id || waterEditing===id)){setWaterEditing(null);setWaterAmount('250');}
+      window.dispatchEvent(new Event('9fit:hydration-updated'));window.dispatchEvent(new Event('9fit:water-updated'));window.dispatchEvent(new Event('9fit:sync_updated'));
+      toast.success(id ? 'Registro de água excluído' : 'Água do dia zerada');
+    }catch{toast.error('Não foi possível excluir o registro de água. Tente novamente.');}
+    finally{setRemovingWater(false);}
   }
   const button='rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-semibold text-primary';
   const read = nutritionRead(data.loading, data.error, data.updatedAt != null);
@@ -55,7 +71,7 @@ export function NutritionTodaySummary({ interactive = false, date }: {interactiv
         <div className="flex gap-2"><input aria-label="Quantidade de água em mililitros" type="number" min="1" max="5000" value={waterAmount} onChange={e=>setWaterAmount(e.target.value)} className="min-w-0 w-24 rounded-lg bg-card border border-border p-2 text-sm"/><span className="self-center text-sm">ml</span><button className={button} onClick={()=>void saveWater()}>{savingWater?'Salvando…':waterEditing?'Salvar':'Registrar'}</button></div>
         {waterEditing&&<button className="text-xs" onClick={()=>{setWaterEditing(null);setWaterAmount('250');}}>Cancelar edição</button>}
       </fieldset>
-      {!data.loading && showNumbers && <div className="space-y-2"><h4 className="text-sm font-semibold">Registros de hoje</h4>{data.meals.length===0&&data.water.length===0&&<p className="text-xs text-muted-foreground">Nenhum registro ainda.</p>}{data.meals.map(m=><div key={m.id} className="flex items-center justify-between gap-3 rounded-lg bg-white/5 p-3"><div><p className="text-sm">{m.meal_name}</p><p className="text-xs text-muted-foreground">{Math.round(Number(m.calories??0))} kcal · {Number(m.protein??0)} g proteína · {Number(m.carbs??0)} g carboidrato{m.adherence_status==='off_plan'?' · fora do plano':m.adherence_status==='on_plan'?' · dentro do plano':''}</p></div><button className="text-xs text-primary" onClick={()=>{setEditing(m);setForm(true);}}>Editar</button></div>)}{data.water.map(w=><div key={w.id} className="flex justify-between rounded-lg bg-white/5 p-3 text-xs"><span>Água · {w.amount_ml} ml</span><button className="text-primary" onClick={()=>{setWaterEditing(w.id);setWaterAmount(String(w.amount_ml));}}>Editar</button></div>)}</div>}
+      {!data.loading && showNumbers && <div className="space-y-2"><h4 className="text-sm font-semibold">Registros de hoje</h4>{data.meals.length===0&&data.water.length===0&&<p className="text-xs text-muted-foreground">Nenhum registro ainda.</p>}{data.meals.map(m=><div key={m.id} className="flex items-center justify-between gap-3 rounded-lg bg-white/5 p-3"><div><p className="text-sm">{m.meal_name}</p><p className="text-xs text-muted-foreground">{Math.round(Number(m.calories??0))} kcal · {Number(m.protein??0)} g proteína · {Number(m.carbs??0)} g carboidrato{m.adherence_status==='off_plan'?' · fora do plano':m.adherence_status==='on_plan'?' · dentro do plano':''}</p></div><button className="text-xs text-primary" onClick={()=>{setEditing(m);setForm(true);}}>Editar</button></div>)}{data.water.map(w=><div key={w.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/5 p-3 text-xs"><span>Água · {w.amount_ml} ml</span><span className="flex gap-3"><button className="min-h-8 text-primary" onClick={()=>{setWaterEditing(w.id);setWaterAmount(String(w.amount_ml));}}>Editar</button><button className="min-h-8 text-destructive" disabled={removingWater} onClick={()=>void removeWater(w.id)}>Excluir</button></span></div>)}{data.water.length>0&&<button className="min-h-9 text-xs font-semibold text-destructive underline" disabled={removingWater} onClick={()=>void removeWater()}>Zerar água do dia</button>}</div>}
       <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>window.dispatchEvent(new CustomEvent('9fit:open-ron-concierge',{detail:{prompt:`Quero revisar minha alimentação e discutir um ajuste. ${nutritionReviewFacts(read,{dietName:data.diet?.diet_name,meals:data.meals.length,calories:data.totals.calories,protein:data.totals.protein,waterMl:data.waterMl,goals:data.goals})} Ajude a preparar a revisão, sem alterar a prescrição nem inventar metas.`}}))}>Revisar com RON</button><button className={button} onClick={()=>navigate('/9fit/staff?context=diet_review',{state:{nutritionReview:{dietName:showNumbers?(data.diet?.diet_name || 'Sem dieta ativa'):'Leitura não confirmada',summary:nutritionReviewFacts(read,{dietName:data.diet?.diet_name,meals:data.meals.length,calories:data.totals.calories,protein:data.totals.protein,waterMl:data.waterMl,goals:data.goals})}}})}>Buscar ajuste profissional</button></div>
       <p className="text-xs text-muted-foreground">A dieta completa contém as refeições prescritas. Mudanças na prescrição precisam de revisão profissional.</p>
       <NutritionLogForm open={form} onClose={()=>setForm(false)} athleteId={athleteId} meal={editing} onSaved={()=>void data.refresh()}/>

@@ -14,7 +14,7 @@ export default function StudentNexus() {
     <h1 className="text-3xl font-display">Nexus</h1>
     <section className="space-y-3 rounded-2xl border bg-card p-5">
       <h2 className="text-lg font-semibold">Sincronização do dia</h2>
-      <p className="text-sm text-muted-foreground">O aplicativo consulta seus indicadores quando você registra o check-in ou atualiza o treino.</p>
+      <p className="text-sm text-muted-foreground">Este é o mesmo Sync do Início e do Hub — uma leitura só, atualizada quando você registra check-in, treino, água ou alimentação. Se a atualização falhar, mostramos a última leitura confirmada, sem trocar o número.</p>
       <p role="status">{profile.loading ? "Buscando perfil…" : !profile.athleteId ? "Perfil de aluno indisponível." :
         scores.status === "loading" ? "Consultando indicadores…" : scores.status === "error" ? "Não foi possível atualizar os indicadores." :
         scores.value == null ? "Sync em calibração." :

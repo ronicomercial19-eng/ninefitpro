@@ -122,7 +122,7 @@ export function ModuleHologram({ modules }: { modules: HologramModule[] }) {
         {paused ? "Retomar efeito" : "Pausar efeito"}
       </button>
       <p className="holo-hint">
-        Deslize o holograma ou use as setas para explorar.
+        Toque num módulo para abrir. Use as setas para explorar antes.
       </p>
       <nav className="holo-selector" aria-label="Escolher módulo">
         {modules.map((item, i) => {
@@ -132,7 +132,8 @@ export function ModuleHologram({ modules }: { modules: HologramModule[] }) {
               type="button"
               key={item.id}
               aria-pressed={current === i}
-              onClick={() => setIndex(i)}
+              aria-label={`Abrir ${item.name}`}
+              onClick={() => { setIndex(i); if (item.available) item.onOpen(); }}
             >
               <ItemIcon size={19} strokeWidth={1.5} aria-hidden="true" />
               <span>{item.name}</span>

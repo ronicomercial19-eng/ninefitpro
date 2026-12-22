@@ -55,7 +55,7 @@ interface MenuItem {
   label: string;
   sub: string;
   route?: string;
-  action?: "ficha";
+  action?: "ficha" | "termos";
 }
 
 interface AthleteBio {
@@ -115,6 +115,7 @@ export default function NineFitProfile() {
   const [bioLoading, setBioLoading] = useState(true);
   const [bioReload, setBioReload] = useState(0);
   const [weightMeta, setWeightMeta] = useState<WeightMeta | null>(null);
+  const [termosOpen, setTermosOpen] = useState(false);
 
   useEffect(() => {
     if (!athleteId) {
@@ -210,8 +211,20 @@ export default function NineFitProfile() {
         {
           icon: Shield,
           label: "Meus dados",
+          sub: "Nome, idade, altura e sua ficha pessoal",
+          action: "ficha",
+        },
+        {
+          icon: Shield,
+          label: "Fontes de dados",
           sub: "Fontes e compartilhamento",
           route: "/9fit/progresso/fontes",
+        },
+        {
+          icon: Shield,
+          label: "Termos e segurança",
+          sub: "Condições do acesso e segurança da conta",
+          action: "termos",
         },
       ],
     },
@@ -263,6 +276,10 @@ export default function NineFitProfile() {
       setFichaOpen(true);
       return;
     }
+    if (it.action === "termos") {
+      setTermosOpen(true);
+      return;
+    }
     if (it.route) navigate(it.route);
   };
 
@@ -275,7 +292,6 @@ export default function NineFitProfile() {
           title="O plano começa por você."
           description="Mantenha seus dados e preferências alinhados à sua rotina."
         />
-        <div className="mt-5"><ReferralCard /></div>
 
         {/* Identidade e contexto; pontos ficam em uma camada secundária. */}
         <section className="px-4 mt-5">
@@ -360,6 +376,8 @@ export default function NineFitProfile() {
               </p>
             )}
         </section>
+
+        <div className="mt-5 px-4"><ReferralCard /></div>
 
         {fichaNotice === "ready" && (
           <section className="mt-6 px-4">
@@ -447,6 +465,51 @@ export default function NineFitProfile() {
                 <DynamicPDI />
               </Suspense>
             )}
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={termosOpen} onOpenChange={setTermosOpen}>
+          <DialogContent className="fitpro-orange max-h-[90dvh] overflow-y-auto rounded-2xl sm:max-w-2xl">
+            <DialogHeader className="border-b border-border/15 pb-3">
+              <DialogTitle>Termos e segurança</DialogTitle>
+              <DialogDescription>
+                Condições do seu acesso e como proteger sua conta.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 text-sm leading-relaxed">
+              <section className="space-y-1">
+                <h3 className="font-semibold">Seu acesso 9FIT PRO</h3>
+                <p className="text-muted-foreground">
+                  O pagamento é único por período de acesso, sem renovação
+                  automática. Ao fim do período, a recompra é manual e seu
+                  histórico permanece na conta. O acesso é liberado após a
+                  confirmação do pagamento pelo provedor.
+                </p>
+              </section>
+              <section className="space-y-1">
+                <h3 className="font-semibold">Segurança da conta</h3>
+                <p className="text-muted-foreground">
+                  Nunca compartilhe sua senha. Se suspeitar de acesso
+                  indevido, troque a senha e fale com o suporte.
+                </p>
+                <div className="flex flex-wrap gap-4 pt-1">
+                  <button type="button" className="min-h-11 font-semibold text-primary underline" onClick={() => navigate("/forgot-password")}>
+                    Trocar minha senha
+                  </button>
+                  <button type="button" className="min-h-11 font-semibold text-primary underline" onClick={() => navigate("/suporte")}>
+                    Falar com o suporte
+                  </button>
+                </div>
+              </section>
+              <section className="space-y-1">
+                <h3 className="font-semibold">Seus dados</h3>
+                <p className="text-muted-foreground">
+                  Você confere e atualiza seus dados pessoais em Meus dados e
+                  controla fontes e compartilhamento em Fontes de dados,
+                  nesta mesma tela de perfil.
+                </p>
+              </section>
+            </div>
           </DialogContent>
         </Dialog>
       </div>

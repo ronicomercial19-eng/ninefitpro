@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AssignedTraining, trainingMedia } from "@/lib/assignedProtocols";
+import { formatWorkoutDose, normalizeExerciseDisplayName } from "@/lib/workoutDose";
 
 export function AssignedTrainingViewer({
   training,
@@ -155,8 +156,8 @@ export function AssignedTrainingViewer({
                 <li key={i} className="grid grid-cols-[auto_1fr] gap-3 py-3">
                   <span className="text-sm font-semibold tabular-nums text-primary" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                   <div className="min-w-0">
-                    <p className="font-semibold">{ex.name || "Exercício"}</p>
-                    <p className="text-sm tabular-nums text-muted-foreground">{ex.sets} séries · {ex.reps ?? ex.reps_range} repetições</p>
+                    <p className="font-semibold">{normalizeExerciseDisplayName(ex.name)}</p>
+                    <p className="text-sm tabular-nums text-muted-foreground">{ex.sets} séries · {formatWorkoutDose(ex)}</p>
                   </div>
                 </li>
               ))}

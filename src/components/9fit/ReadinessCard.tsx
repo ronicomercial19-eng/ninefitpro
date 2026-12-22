@@ -162,12 +162,12 @@ export function ReadinessCard({
     : d.status === "shadow"
     ? `Proposta de ${d.volume_pct_total}% de volume registrada. O treino original foi mantido.`
     : d.status === "skipped_locked"
-    ? "Seu treino está iniciado ou protegido pelo professor. A Sync fica como orientação, sem alterar a sessão."
+    ? coach ? "A sessão do aluno já foi iniciada ou está protegida. A Sync fica como orientação, sem alterar a sessão." : "Seu treino está iniciado ou protegido pelo professor. A Sync fica como orientação, sem alterar a sessão."
     : d.status === "skipped_review"
     ? "Esta sessão pede revisão do professor antes de aplicar ajustes."
     : d.status === "skipped_changed"
     ? "O professor modificou esta prescrição. Revise com ele antes de aplicar outro ajuste."
-    : "Sua Sync está registrada. O ajuste será considerado quando houver treino disponível.";
+    : coach ? "Sync do aluno registrada. O ajuste será considerado quando houver treino disponível." : "Sua Sync está registrada. O ajuste será considerado quando houver treino disponível.";
   const reasonsText = !d
     ? ""
     : d.reasons
@@ -202,7 +202,9 @@ export function ReadinessCard({
               compact ? "hidden" : ""
             } mt-3 max-w-sm font-display text-xl font-semibold leading-tight tracking-tight text-foreground sm:text-2xl`}
           >
-            {!state?.preferences?.enabled
+            {coach
+              ? "Como o aluno chega para treinar hoje"
+              : !state?.preferences?.enabled
               ? "Seu momento. Seu ritmo."
               : !d
               ? "Como você chega para treinar hoje?"

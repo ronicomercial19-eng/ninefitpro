@@ -460,7 +460,7 @@ export default function NineFitMove() {
         const sample: GuideSample = {
           elapsedSec: moveElapsedSeconds(Date.now(), startedAtRef.current, pausedMsRef.current, pauseStartedAtRef.current),
           distanceKm: distanceKmRef.current,
-          livePaceSecPerKm: smoothedSpeed >= 1 ? 3600 / smoothedSpeed : null,
+          livePaceSecPerKm: smoothedSpeed >= 4 ? 3600 / smoothedSpeed : null,
         };
         const result = crossedRunSplits(activePlanRef.current, splitSampleRef.current, sample, splitsRef.current, splitBoundaryRef.current);
         splitSampleRef.current = sample;
@@ -577,7 +577,7 @@ export default function NineFitMove() {
     setIsSimulationMode(false);
     setRunning(true);
     setIsPaused(false);
-    toast.success("GPS ligado! Rastreamento em tempo real ativado.");
+    // Sem confirmar sucesso antes da permissão/primeira leitura: evita "GPS ligado" + "permissão negada" juntos.
 
     const options: PositionOptions = {
       enableHighAccuracy: true,
@@ -620,7 +620,7 @@ export default function NineFitMove() {
           watchIdRef.current = null;
         }
         // A timeout only means no new fix arrived yet; the watch keeps running, so do not spam toasts.
-        if (err.code !== err.TIMEOUT) toast.warning(msg);
+        // Mensagem única na tela (gpsError/currentStreet), sem toast duplicado.
       },
       options
     );
@@ -770,7 +770,7 @@ export default function NineFitMove() {
   };
 
   const formattedPace = useMemo(() => {
-    return distanceKm > 0 && seconds > 0 ? movePace(distanceKm / (seconds / 3600), 0) : '—';
+    return distanceKm >= 0.05 && seconds > 0 ? movePace(distanceKm / (seconds / 3600)) : '—';
   }, [distanceKm, seconds]);
 
   const livePace = movePace(currentSpeedKmh ?? 0);
@@ -789,7 +789,7 @@ export default function NineFitMove() {
 
   const currentSegment = activePlan ? segmentAt(activePlan, distanceKm) : null;
   const targetPace = currentSegment?.paceSecPerKm;
-  const livePaceSeconds = currentSpeedKmh !== null && currentSpeedKmh >= 1 ? 3600 / currentSpeedKmh : null;
+  const livePaceSeconds = currentSpeedKmh !== null && currentSpeedKmh >= 4 ? 3600 / currentSpeedKmh : null;
   const paceMarker = targetPace != null && livePaceSeconds != null
     ? Math.max(0, Math.min(100, (livePaceSeconds - targetPace + 40) / 80 * 100)) : null;
   const guidedButtonClass = 'min-h-11 rounded-xl border border-primary/30 px-4 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40 disabled:cursor-not-allowed';
@@ -840,7 +840,9 @@ export default function NineFitMove() {
         <p className="mt-2 font-mono text-xl tabular-nums text-neutral-300">{livePace} /km</p>
         <p className="mt-10 text-sm text-neutral-500">{isPaused ? 'Pausado · ' : ''}Segure 2 s para destravar</p>
       </div>}
-      <StudentSectionHeader kicker="9FIT // MOVE · GPS" title="Move" description="Rastreamento de corrida e caminhada em tempo real com Google Maps." actions={<div className="flex items-center gap-2"><span className="hidden rounded-md border border-[#5BC8E8]/30 bg-[#5BC8E8]/15 px-2 py-1 text-[9px] font-data uppercase tracking-wider text-[#5BC8E8] sm:inline">Google Maps</span><button type="button" onClick={() => setVoiceAudio(!voiceAudio)} className="rounded-lg border border-white/10 bg-white/[0.03] p-2 text-muted-foreground transition hover:border-primary/40 hover:text-primary" title={voiceAudio ? "Áudio ativo" : "Áudio silenciado"}>{voiceAudio ? <Volume2 className="h-4 w-4 text-primary" /> : <VolumeX className="h-4 w-4" />}</button></div>} />
+      <StudentSectionHeader kicker="9FIT // MOVE · GPS" title="Move" description="Rastreamento de corrida e caminhada em tempo real com Google Maps." actions={<div className="flex items-center gap-2"><span className="hidden rounded-md border border-primary/30 bg-primary/15 px-2 py-1 text-[9px] font-data uppercase tracking-wider text-primary sm:inline">Google Maps</span><button type="button" onClick={() => setVoiceAudio(!voiceAudio)} className="rounded-lg border border-white/10 bg-white/[0.03] p-2 text-muted-foreground transition hover:border-primary/40 hover:text-primary" title={voiceAudio ? "Áudio ativo" : "Áudio silenciado"}>{voiceAudio ? <Volume2 className="h-4 w-4 text-primary" /> : <VolumeX className="h-4 w-4" />}</button></div>} />
+
+      {gpsError && <p role="alert" className="mx-5 mb-4 rounded-2xl border border-amber-400/30 bg-amber-400/[0.06] p-4 text-sm">{gpsError} Ative a localização do aparelho e toque em iniciar novamente.</p>}
 
       {!running && !savingActivity && !saveFailed && <section className="mx-5 mb-4 rounded-[22px] border border-primary/20 bg-card p-4" aria-label="Modo de corrida">
         <div className="grid grid-cols-2 gap-2" role="group" aria-label="Livre ou Guiada">
@@ -905,7 +907,7 @@ export default function NineFitMove() {
 
         <div className="flex flex-col items-end shrink-0">
           <span className="text-[9px] font-mono text-neutral-400 uppercase">PRECISÃO</span>
-          <span className="text-xs font-mono font-bold text-[#5BC8E8]">
+          <span className="text-xs font-mono font-bold text-primary">
             {isSimulationMode ? 'Simulação' : gpsError ? 'Sem sinal' : gpsAccuracy !== null ? `±${gpsAccuracy} m` : 'Aguardando sinal'}
           </span>
         </div>
@@ -940,13 +942,15 @@ export default function NineFitMove() {
         <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-black/75 backdrop-blur-md px-3 py-1.5 border border-white/10 text-xs shadow-md">
           <span
             className={`w-2.5 h-2.5 rounded-full ${
-              running ? "bg-[#5BC8E8] animate-ping" : "bg-neutral-500"
+              running && !gpsError ? "bg-primary animate-ping" : "bg-neutral-500"
             }`}
           />
           <span className="font-mono text-[11px] font-bold text-neutral-200">
             {running
               ? isPaused
                 ? "PAUSADO"
+                : gpsError
+                ? "SEM SINAL DE GPS"
                 : isSimulationMode
                 ? "SIMULAÇÃO GPS ATIVA"
                 : gpsAccuracy === null ? "AGUARDANDO SINAL" : "GPS REAL ATIVO"

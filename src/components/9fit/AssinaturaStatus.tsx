@@ -16,6 +16,16 @@ export function AssinaturaStatus() {
     {subscription?.plan_id && <p className="text-sm">Plano registrado: {subscription.plan_id === 'ninefitpro' ? '9FIT PRO' : subscription.plan_id}</p>}
     {subscription?.plan_id === 'ninefitpro' && <p className="text-sm">Pagamento único. Renovação manual, sem cobranças automáticas.</p>}
     {subscription?.expires_at && <p className="text-sm">Validade do acesso: {new Date(subscription.expires_at).toLocaleDateString('pt-BR')}</p>}
+    {(() => {
+      const expiresAt = subscription?.expires_at || access.access?.expires_at;
+      if (!expiresAt) return null;
+      const daysLeft = Math.ceil((Date.parse(expiresAt) - Date.now()) / 86400000);
+      if (daysLeft > 5) return null;
+      return <div role="status" className="rounded-xl border border-amber-400/30 bg-amber-400/[0.06] p-3 text-sm">
+        <p>{daysLeft <= 0 ? 'Seu período de acesso terminou. Recompre para continuar treinando; seu histórico permanece na conta.' : daysLeft <= 2 ? `Faltam ${daysLeft} ${daysLeft === 1 ? 'dia' : 'dias'} para o fim do seu acesso. A recompra é manual, sem cobrança automática.` : `Seu acesso termina em ${daysLeft} dias. A recompra é manual, sem cobrança automática; seu histórico permanece na conta.`}</p>
+        {daysLeft <= 0 && <a href="/9fit/checkout/basic" className="mt-2 inline-block min-h-11 py-2 font-semibold text-primary underline">Recomprar 9FIT PRO — R$ 97</a>}
+      </div>;
+    })()}
     <p className="text-xs text-muted-foreground">Validade do acesso e data de cobrança são informações diferentes. Consulte o provedor para conferir renovação, cobrança e benefícios contratados.</p>
     <a href="https://infinitepay.io/login" target="_blank" rel="noopener noreferrer" className="inline-block text-sm text-primary">Consultar pagamentos no provedor</a>
   </section>;

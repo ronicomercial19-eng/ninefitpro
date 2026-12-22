@@ -8,7 +8,7 @@ import { useAthleteId } from "@/hooks/useAthleteId";
 import { Play, Film, Loader2, X, ExternalLink } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import { facetLabels, matchesCatalog, type CatalogFilters } from "@/services/catalogFilters";
+import { facetLabel, facetLabels, matchesCatalog, type CatalogFilters } from "@/services/catalogFilters";
 import { TrackedLibraryVideo } from "@/components/9fit/TrackedLibraryVideo";
 import { loadHealthFlixHomeCatalog } from "@/services/healthFlixCatalog";
 
@@ -445,10 +445,10 @@ export default function NineFitHealthFlix() {
               )}
             </div>
             <div className="px-2 py-2">
-              <p className="text-xs text-foreground line-clamp-2">{v.title}</p>
+              <p className="text-xs text-foreground break-words">{v.title}</p>
               {v.category && (
                 <p className="text-[9px] text-muted-foreground mt-0.5 uppercase tracking-widest">
-                  {v.category}
+                  {facetLabel(v.category)}
                 </p>
               )}
               {Number(v.progress_percent) > 0 && (
@@ -481,7 +481,7 @@ export default function NineFitHealthFlix() {
           <div className="w-full max-w-5xl h-[78dvh] rounded-3xl border border-primary/30 bg-[#0f0f0f] shadow-2xl overflow-hidden flex flex-col">
             <div className="flex items-center justify-between gap-3 border-b border-primary/20 px-4 py-3 bg-[#0f0f0f]">
               <div className="min-w-0">
-                <p className="text-sm font-semibold truncate text-white">
+                <p className="text-sm font-semibold break-words text-white">
                   {selected.title}
                 </p>
                 <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">

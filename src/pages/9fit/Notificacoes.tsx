@@ -7,6 +7,7 @@ import { ptBR } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
+import { safeExternalAppUrl } from "@/lib/externalApps";
 
 import { toast } from "sonner";
 import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
@@ -92,7 +93,17 @@ export default function NineFitNotificacoes() {
   useEffect(() => { setItems([]); void load(); }, [load]);
 
   const grouped = useMemo(() => agruparDuplicadas(items), [items]);
-  const unread = grouped.filter((i) => !i.is_read).length;
+  // Contagem bruta (mesma leitura do badge do topo); agrupadas são só exibição.
+  const [unreadTotal, setUnreadTotal] = useState<number | null>(null);
+  useEffect(() => {
+    if (!user?.id) { setUnreadTotal(null); return; }
+    let active = true;
+    void supabase.from("notifications").select("id", { count: "exact", head: true })
+      .eq("user_id", user.id).eq("is_read", false)
+      .then(({ count }) => { if (active) setUnreadTotal(count ?? null); });
+    return () => { active = false; };
+  }, [user?.id, items]);
+  const unread = unreadTotal ?? items.filter((i) => !i.is_read).length;
 
   const markRead = async (ids?: string[]) => {
     if (!user || writing.current) return false;
@@ -109,9 +120,28 @@ export default function NineFitNotificacoes() {
     } catch { if (owner.current === uid) toast.error("Não foi possível marcar a leitura. Tente novamente."); return false; }
     finally { writing.current = false; }
   };
+  const destino = (n: Grouped): string | null => {
+    const url = n.action_url?.trim();
+    if (url?.startsWith("/9fit/") && !url.includes("\\")) return url;
+    if (url?.startsWith("/")) return "/9fit/hub";
+    if (url && safeExternalAppUrl(url)) return safeExternalAppUrl(url);
+    const texto = normalizar(`${n.type} ${n.title} ${n.message ?? ""}`);
+    if (/treino|periodiza|protocolo|sessao/.test(texto)) return "/9fit/train";
+    if (/dieta|refeicao|nutri|agua|hidrat/.test(texto)) return "/9fit/dieta";
+    if (/mensagem|profissional|equipe|zap/.test(texto)) return "/9fit/mensagens";
+    if (/biblioteca|video|aula|healthflix|conteudo/.test(texto)) return "/9fit/biblioteca";
+    if (/plano|assinatura|pagamento|renova|ficha/.test(texto)) return "/9fit/planos";
+    if (/comunidade|evento/.test(texto)) return "/9fit/community";
+    if (/postura|avaliacao|medida|progresso/.test(texto)) return "/9fit/progresso";
+    return "/9fit/hub";
+  };
   const open = async (n: Grouped) => {
-    if (!n.is_read && !await markRead(n.ids)) return;
-    if (n.action_url?.startsWith("/9fit/") && !n.action_url.includes("\\")) navigate(n.action_url);
+    // Marcar lida não pode travar o destino: tenta, avisa se falhar, e abre.
+    if (!n.is_read) await markRead(n.ids);
+    const alvo = destino(n);
+    if (!alvo) return;
+    if (alvo.startsWith("https://")) window.open(alvo, "_blank", "noopener,noreferrer");
+    else navigate(alvo);
   };
   const markAll = () => { if(unread) void markRead(); };
 
@@ -146,7 +176,7 @@ export default function NineFitNotificacoes() {
                 {formatDistanceToNow(new Date(n.created_at), { addSuffix: true, locale: ptBR })}
               </p>
             </div>
-            {n.action_url && n.action_url.startsWith("/") && <ChevronRight className="w-4 h-4 text-primary mt-1" />}
+            <ChevronRight className="w-4 h-4 text-primary mt-1 shrink-0" aria-hidden="true" />
           </button>
         ))}
       </div>
