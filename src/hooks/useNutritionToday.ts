@@ -10,10 +10,12 @@ export function useNutritionToday(athleteId: string | null, selectedDate?: strin
   const [diet,setDiet]=useState<Tables<'student_diet_assignments'> | null>(null);
   const [loading,setLoading]=useState(true), [error,setError]=useState(false), [updatedAt,setUpdatedAt]=useState<Date|null>(null);
   const request=useRef(0);
+  const confirmedKey=useRef<string|null>(null);
   const refresh=useCallback(async()=>{
     const id=++request.current;
-    if(!athleteId){setLoading(false);setError(false);setMeals([]);setWater([]);setDiet(null);setUpdatedAt(null);return;}
+    if(!athleteId){confirmedKey.current=null;setLoading(false);setError(false);setMeals([]);setWater([]);setDiet(null);setUpdatedAt(null);return;}
     const today=selectedDate || businessDate();
+    const key=`${athleteId}:${today}`;
     try {
       const [m,w,d]=await Promise.all([
         supabase.from('nutrition_logs').select('*').eq('athlete_id',athleteId).eq('date',today).order('created_at'),
@@ -22,19 +24,23 @@ export function useNutritionToday(athleteId: string | null, selectedDate?: strin
       ]);
       if(id!==request.current)return;
       if(m.error || w.error || d.error){setError(true);setLoading(false);return;}
-      setMeals(m.data ?? []);setWater(w.data ?? []);setDiet(d.data);setUpdatedAt(new Date());setError(false);setLoading(false);
+      confirmedKey.current=key;setMeals(m.data ?? []);setWater(w.data ?? []);setDiet(d.data);setUpdatedAt(new Date());setError(false);setLoading(false);
     } catch {
       if(id!==request.current)return;
       setError(true);setLoading(false);
     }
   },[athleteId, selectedDate]);
   useEffect(()=>{
-    setLoading(true);setError(false);setMeals([]);setWater([]);setDiet(null);setUpdatedAt(null);void refresh();
+    // Refresh do mesmo dia mantém a última leitura confirmada na tela;
+    // só troca de aluno/dia limpa (senão a água oscila 500 -> 0 a cada foco).
+    const key=athleteId?`${athleteId}:${selectedDate || businessDate()}`:null;
+    if(confirmedKey.current!==key){setMeals([]);setWater([]);setDiet(null);setUpdatedAt(null);}
+    setLoading(confirmedKey.current!==key);setError(false);void refresh();
     const events=['9fit:nutrition-updated','9fit:hydration-updated'];events.forEach(e=>window.addEventListener(e,refresh));
     const focus=()=>void refresh();window.addEventListener('focus',focus);
     const channel=athleteId ? supabase.channel(`nutrition-panel-${athleteId}-${Math.random()}`).on('postgres_changes',{event:'*',schema:'public',table:'nutrition_logs',filter:`athlete_id=eq.${athleteId}`},refresh).on('postgres_changes',{event:'*',schema:'public',table:'hydration_logs',filter:`athlete_id=eq.${athleteId}`},refresh).on('postgres_changes',{event:'*',schema:'public',table:'student_diet_assignments',filter:`student_id=eq.${athleteId}`},refresh).subscribe():null;
     return()=>{request.current++;events.forEach(e=>window.removeEventListener(e,refresh));window.removeEventListener('focus',focus);if(channel)void supabase.removeChannel(channel);};
-  },[athleteId,refresh]);
+  },[athleteId,selectedDate,refresh]);
   const totals=meals.reduce((sum,m)=>({calories:sum.calories+Number(m.calories ?? 0),protein:sum.protein+Number(m.protein ?? 0),carbs:sum.carbs+Number(m.carbs ?? 0)}),{calories:0,protein:0,carbs:0});
   const goals=dietGoals((diet?.diet_data ?? {}) as Record<string,unknown>);
   return {meals,water,diet,totals,goals,waterMl:water.reduce((sum,w)=>sum+w.amount_ml,0),loading,error,updatedAt,refresh};

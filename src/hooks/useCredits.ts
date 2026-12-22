@@ -14,12 +14,15 @@ export function useCredits(athleteId?: string | null) {
   const [state, setState] = useState<CreditState>(empty);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  // Último saldo confirmado: refresh/realtime não apaga o número da tela.
+  const [confirmed, setConfirmed] = useState(false);
+  const confirmedFor = useRef<string | null>(null);
 
   const revision = useRef(0);
   const refresh = useCallback(async () => {
     const request = ++revision.current;
-    if (!athleteId) { setState(empty); setError(false); setLoading(false); return; }
-    setLoading(true);
+    if (!athleteId) { confirmedFor.current = null; setConfirmed(false); setState(empty); setError(false); setLoading(false); return; }
+    if (confirmedFor.current !== athleteId) { setConfirmed(false); setLoading(true); }
     const { data, error: readError } = await supabase
       .from("athlete_credits" as any)
       .select("credits_total, credits_used, credits_remaining, plan_type")
@@ -27,14 +30,21 @@ export function useCredits(athleteId?: string | null) {
       .maybeSingle();
     if (request !== revision.current) return;
     const row: any = data;
-    setError(!!readError || row?.credits_remaining == null);
-    if (row) setState({
-      total: row.credits_total ?? 0,
-      used: row.credits_used ?? 0,
-      remaining: row.credits_remaining ?? 0,
-      plan_type: row.plan_type ?? "base_2990",
-    });
-    else setState(empty);
+    if (!readError && row?.credits_remaining != null) {
+      confirmedFor.current = athleteId;
+      setConfirmed(true);
+      setError(false);
+      setState({
+        total: row.credits_total ?? 0,
+        used: row.credits_used ?? 0,
+        remaining: row.credits_remaining ?? 0,
+        plan_type: row.plan_type ?? "base_2990",
+      });
+    } else {
+      // Falha de leitura não vira saldo zero: mantém o último confirmado (stale).
+      setError(true);
+      if (confirmedFor.current !== athleteId) setState(empty);
+    }
     setLoading(false);
   }, [athleteId]);
 
@@ -60,5 +70,5 @@ export function useCredits(athleteId?: string | null) {
     return () => { supabase.removeChannel(ch); };
   }, [athleteId, refresh]);
 
-  return { ...state, loading, error, refresh };
+  return { ...state, loading, error, confirmed, stale: error && confirmed, refresh };
 }

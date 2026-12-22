@@ -58,7 +58,8 @@ export function buildRunPlan(input: RunPlanInput): RunPlan | null {
   let target: number | null = null;
   if (input.goalSeconds && input.goalSeconds > 0) target = input.goalSeconds / distanceKm;
   else if (input.comfortablePaceSecPerKm && input.comfortablePaceSecPerKm > 0) target = input.comfortablePaceSecPerKm;
-  if (target == null || !Number.isFinite(target)) return null;
+  // Faixa plausível de corrida: 2:24–15:00/km. Fora disso é erro de entrada/histórico, não plano.
+  if (target == null || !Number.isFinite(target) || target < 144 || target > 900) return null;
   target = Math.round(target);
   const goalSeconds = input.goalSeconds && input.goalSeconds > 0 ? Math.round(input.goalSeconds) : Math.round(target * distanceKm);
   const finalFrom = Math.max(WARMUP_KM, distanceKm - FINAL_FREE_KM);

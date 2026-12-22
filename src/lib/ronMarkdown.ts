@@ -32,6 +32,28 @@ export function stripRonJsonEnvelope(content: string): string {
   return prefix ? `${prefix}\n\n${text}` : text;
 }
 
+/** Códigos internos nunca aparecem na tela do aluno (ron_chat, safety: review_required, snake_case solto). */
+export function stripRonInternalCodes(content: string): string {
+  return content
+    .replace(/\bsafety:\s*review_required\b/gi, "revisão de segurança")
+    .replace(/\bron_chat\b/gi, "Conversa com o RON")
+    .replace(/\binsufficient_credits\b/gi, "fichas insuficientes")
+    .replace(/\bnot_collected\b/gi, "ainda não registrado hoje")
+    .replace(/\binsufficient_daily_signals\b/gi, "poucos sinais de hoje para calibrar");
+}
+
 export function normalizeRonMarkdown(content: string): string {
-  return stripRonJsonEnvelope(content).replace(/\\{1,2}([*#_`])/g, '$1');
+  if (typeof content !== "string") return "";
+  return stripRonInternalCodes(stripRonJsonEnvelope(content))
+    .replace(/\\{1,2}([*#_`])/g, '$1')
+    // Marcadores internos do serviço nunca são texto para o professor/aluno.
+    .split("\n")
+    .filter((line) => !/^\s*(safety|ron_chat|review_required)\b/i.test(line) && !/\bsafety:\s*review_required\b/i.test(line))
+    .join("\n")
+    .trim();
+}
+
+/** Resposta legada pode vir em HTML ou Markdown; HTML de verdade tem tags de bloco. */
+export function ronContentIsHtml(content: string): boolean {
+  return typeof content === "string" && /<(p|ul|ol|li|h[1-6]|strong|em|table|blockquote)[\s>]/i.test(content);
 }

@@ -31,10 +31,11 @@ const labels = new Map(Object.entries({
   strength: "Força", strength_training: "Treino de força", mobility: "Mobilidade",
   weight_loss: "Emagrecimento", stretching: "Alongamento", bodyweight: "Peso corporal",
   full_body: "Corpo inteiro", no_equipment: "Sem equipamento", dumbbells: "Halteres",
-  hiit: "HIIT", yoga: "Yoga", pilates: "Pilates", cardio: "Cardio",
+  hiit: "HIIT", yoga: "Yoga", pilates: "Pilates", cardio: "Cardio", forca: "Força",
+  running: "Corrida", flexibility: "Flexibilidade", balance: "Equilíbrio", core: "Core",
 }));
 
-function facetLabel(value?: string | null) {
+export function facetLabel(value?: string | null) {
   const text = String(value ?? "").trim();
   if (!text || text === "__unknown") return "";
   const slug = text.toLowerCase().replace(/[ _-]+/g, "_");
@@ -50,7 +51,12 @@ export function facetLabels(values: string[]) {
   const result = new Map<string, string>();
   for (const value of values) {
     const key = facetKey(value);
-    if (key && !result.has(key)) result.set(key, facetLabel(value));
+    if (!key) continue;
+    const label = facetLabel(value);
+    const current = result.get(key);
+    // Forca/Força são a mesma categoria: fica o rótulo acentuado em PT.
+    if (!current || (/[^\x00-\x7F]/.test(label) && !/[^\x00-\x7F]/.test(current)))
+      result.set(key, label);
   }
   return [...result.values()];
 }

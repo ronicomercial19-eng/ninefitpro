@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ArrowRight, ArrowLeft, MessageCircle, User, Target, Clock, Heart } from "lucide-react";
+import { ArrowRight, ArrowLeft, User, Target, Clock, Heart } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 interface AssessmentData {
@@ -48,36 +48,6 @@ export const AssessmentForm = () => {
       ? data.goals.filter(g => g !== goal)
       : [...data.goals, goal];
     setData({ ...data, goals: newGoals });
-  };
-
-  const generateWhatsAppMessage = () => {
-    const message = `
-🔥 *AVALIAÇÃO FITNESS COMPLETA*
-
-👤 *Dados Pessoais:*
-• Nome: ${data.name}
-• Idade: ${data.age}
-• Gênero: ${data.gender}
-
-🎯 *Objetivos:*
-${data.goals.map(goal => `• ${goal}`).join('\n')}
-
-💪 *Experiência:* ${data.experience}
-
-⏰ *Disponibilidade:* ${data.availability}
-
-💰 *Investimento:* ${data.budget}
-
-❤️ *Saúde:* ${data.health}
-
-🚀 *Motivação:* ${data.motivation}
-
----
-Quero receber meu plano personalizado!
-    `.trim();
-
-    const whatsappUrl = `https://wa.me/5511999999999?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank');
   };
 
   const completeAssessment = () => {
