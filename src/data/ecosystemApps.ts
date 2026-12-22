@@ -18,7 +18,7 @@ export const EMBEDDED_APPS: Record<string, EmbeddedApp> = {
   store: {
     key: "store",
     label: "Store",
-    url: "https://ninefit.lovable.app",
+    url: "",
     description: "Catálogo e ofertas da 9FIT Store",
     allow: "clipboard-write; fullscreen; payment",
   },

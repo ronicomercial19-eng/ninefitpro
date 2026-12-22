@@ -16,11 +16,11 @@ export function BackButton() {
 
   return (
     <>
-      <div aria-hidden="true" className="h-11 shrink-0" />
+      
       <button
         onClick={() => goBackOrHome(navigate)}
         aria-label="Voltar"
-        className="fixed left-3 top-[calc(env(safe-area-inset-top,0px)+64px)] z-40 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/10 bg-background/80 px-3 py-1.5 text-xs font-data uppercase tracking-widest text-foreground/90 backdrop-blur hover:border-primary/60 hover:text-primary transition"
+        className="relative z-40 ml-3 mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/10 bg-background/80 px-3 py-1.5 text-xs font-data uppercase tracking-widest text-foreground/90 backdrop-blur hover:border-primary/60 hover:text-primary transition"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         Voltar

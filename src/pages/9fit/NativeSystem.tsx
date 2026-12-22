@@ -52,9 +52,8 @@ export default function NineFitNativeSystem() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="font-display text-xl font-bold">Loja 9FIT</h1>
-              <p className="text-sm text-muted-foreground">Produtos e checkout ficam na loja oficial externa. Se o catálogo aparecer vazio ou o pagamento não abrir, isso é da loja — recarregue abaixo ou abra em nova aba; nada é cobrado sem você confirmar no provedor.</p>
+              <p className="text-sm text-muted-foreground">Planos e checkout dentro do app, com preço confirmado antes do pagamento. Drops de produtos aparecem aqui quando abrirem.</p>
             </div>
-            <a href="https://ninefit.lovable.app" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground">Comprar na loja oficial <ExternalLink size={16} /></a>
           </div>
           <div className="flex flex-wrap gap-2">
             {COMMERCIAL_PLANS.map((plan) => (
@@ -68,7 +67,9 @@ export default function NineFitNativeSystem() {
       )}
 
       <p className="px-4 py-2 text-xs text-muted-foreground">Você está na interface oficial deste serviço. Use Voltar para retomar sua rotina no 9FIT. O parceiro pode pedir um acesso próprio; os registros feitos aqui não confirmam atualização no 9FIT.</p>
-      {showFallback ? (
+      {appKey === "store" ? (
+        <div className="flex-1 px-4 py-6 text-sm text-muted-foreground">Escolha um plano acima para comprar sem sair do app.</div>
+      ) : showFallback ? (
         <div className="flex-1 flex flex-col items-center justify-center gap-6 px-8 text-center">
           <div className="w-20 h-20 rounded-full border border-primary/40 grid place-items-center">
             <Sparkles className="w-8 h-8 text-primary" />
