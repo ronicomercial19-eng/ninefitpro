@@ -7,6 +7,7 @@ import { ProfessorCycleBuilder } from "@/components/students/ProfessorCycleBuild
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import TrainingAdjustmentsPage from "./TrainingAdjustmentsPage";
+import { SectionBoundary } from "@/components/system/SectionBoundary";
 
 export default function SmartTreinoPage() {
   const location = useLocation();
@@ -24,16 +25,16 @@ export default function SmartTreinoPage() {
         <TabsTrigger className="min-h-11" value="plan">Ciclo</TabsTrigger>
         <TabsTrigger className="min-h-11" value="loads">Cargas</TabsTrigger>
       </TabsList>
-      <TabsContent value="prescribe"><ProfessorPrescription embedded /></TabsContent>
-      {([7, 30, 365] as const).map(days => <TabsContent key={days} value={String(days)}><ReviewedTrainingWindow days={days} onEdit={date => setReview({ date })} /></TabsContent>)}
-      <TabsContent value="adjust"><TrainingAdjustmentsPage embedded onReview={(date, recommendation) => setReview({ date, recommendation })} /></TabsContent>
-      <TabsContent value="loads"><TrainingLoadHistory /></TabsContent>
-      <TabsContent value="plan"><ProfessorCycleBuilder /></TabsContent>
+      <TabsContent value="prescribe"><SectionBoundary label="Prescrever 1 dia"><ProfessorPrescription embedded /></SectionBoundary></TabsContent>
+      {([7, 30, 365] as const).map(days => <TabsContent key={days} value={String(days)}><SectionBoundary label={`Janela de ${days} dias`}><ReviewedTrainingWindow days={days} onEdit={date => setReview({ date })} /></SectionBoundary></TabsContent>)}
+      <TabsContent value="adjust"><SectionBoundary label="Ajustes"><TrainingAdjustmentsPage embedded onReview={(date, recommendation) => setReview({ date, recommendation })} /></SectionBoundary></TabsContent>
+      <TabsContent value="loads"><SectionBoundary label="Cargas"><TrainingLoadHistory /></SectionBoundary></TabsContent>
+      <TabsContent value="plan"><SectionBoundary label="Ciclo"><ProfessorCycleBuilder /></SectionBoundary></TabsContent>
     </Tabs>
     <Dialog open={!!review} onOpenChange={open => { if (!open) setReview(null); }}>
       <DialogContent className="max-h-[85dvh] max-w-4xl overflow-y-auto">
         <DialogTitle>Revisar sessão</DialogTitle>
-        {review && <ProfessorPrescription embedded initialDate={review.date} initialRecommendation={review.recommendation} />}
+        {review && <SectionBoundary label="Revisar sessão"><ProfessorPrescription embedded initialDate={review.date} initialRecommendation={review.recommendation} /></SectionBoundary>}
       </DialogContent>
     </Dialog>
   </div>;

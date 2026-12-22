@@ -25,7 +25,7 @@ function sanitizeRows(raw: unknown): PrescriptionExercise[] {
     if (!item || typeof item !== "object") continue;
     const e = item as Record<string, unknown>;
     const exerciseId = typeof e.exercise_id === "string" ? e.exercise_id : "";
-    if (!exerciseId) continue;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(exerciseId)) continue;
     const sets = Number(e.sets), rest = Number(e.rest_seconds);
     rows.push({
       exercise_id: exerciseId,
@@ -146,7 +146,7 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
         q = q.ilike("name", `%${search.trim().replace(/[%_]/g, "")}%`);
       const { data, error } = await q;
       if (error) throw error;
-      return data ?? [];
+      return Array.isArray(data) ? data : [];
     },
   });
   const catalogView = confirmedRead(catalog.data, catalog.isPending, catalog.isError);
@@ -497,15 +497,14 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
       </div>
       {loading ? (
         <p>Carregando sessão…</p>
-      ) : loadError ? (
-        <div role="alert">
-          Falha ao carregar a sessão.{" "}
-          <Button onClick={() => setReload((v) => v + 1)}>
-            Tentar novamente
-          </Button>
-        </div>
       ) : (
         <>
+          {loadError && (
+            <div role="alert" className="rounded-lg border p-3 text-sm">
+              Não foi possível ler a sessão já publicada desta data. Monte e publique uma nova prescrição abaixo; se já existir sessão nesta data, a publicação é recusada sem sobrescrever nada.{" "}
+              <Button variant="outline" onClick={() => setReload((v) => v + 1)}>Tentar ler novamente</Button>
+            </div>
+          )}
           {isAthleteId(templateId) && (
             <Button
               variant="outline"
@@ -583,10 +582,10 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
                     <button onClick={() => void catalog.refetch()}>Tentar novamente</button>
                   </p>
                 )}
-                {!catalogView.value.filter((e) => e && typeof e.id === "string" && typeof e.name === "string" && e.name.trim()).length ? (
+                {!(Array.isArray(catalogView.value) ? catalogView.value : []).filter((e) => e && typeof e.id === "string" && typeof e.name === "string" && e.name.trim()).length ? (
                   <p className="p-3">Nenhum exercício encontrado.</p>
                 ) : (
-                  catalogView.value.filter((e) => e && typeof e.id === "string" && typeof e.name === "string" && e.name.trim()).map((e) => (
+                  (Array.isArray(catalogView.value) ? catalogView.value : []).filter((e) => e && typeof e.id === "string" && typeof e.name === "string" && e.name.trim()).map((e) => (
                     <button
                       key={e.id}
                       type="button"
