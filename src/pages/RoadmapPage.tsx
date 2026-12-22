@@ -38,7 +38,7 @@ const modules = [
     "Rascunhos semanais revisados → ciclo publicado → planejamento do aluno.",
   ],
   [
-    "FitCopilot",
+    "Copiloto de treino",
     "/app/fit-copilot",
     "Analisar o contexto, revisar ajustes e acompanhar a entrega nativa.",
   ],
@@ -119,9 +119,9 @@ const modules = [
     "admin",
   ],
   [
-    "Skills",
+    "Habilidades do professor",
     "/app/skills",
-    "Gravar skill e ativação global na mesma transação.",
+    "Gravar habilidade e ativação global na mesma transação.",
     "admin",
   ],
   [

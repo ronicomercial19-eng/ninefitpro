@@ -72,6 +72,7 @@ export function MetasSection() {
     }
     if (saving) return;
     if (form.metrica === 'carga' && !form.exercicio) return toast.error('Selecione o teste de força desta meta');
+    if (form.metrica !== 'distancia' && /\b(correr|corrida|km|quil[ôo]metros?)\b/i.test(form.titulo)) return toast.error('Meta de corrida usa km: selecione o tipo Corrida / distância');
     const valorInicial = Number(form.valor_inicial.replace(",", "."));
     const valorMeta = Number(form.valor_meta.replace(",", "."));
     if (![valorInicial,valorMeta].every(Number.isFinite) || valorInicial < 0 || valorMeta <= 0 || valorInicial === valorMeta) return toast.error("Informe valores válidos e uma meta diferente do valor inicial");
@@ -84,7 +85,7 @@ export function MetasSection() {
       valor_inicial: valorInicial,
       valor_atual: valorInicial,
       valor_meta: valorMeta,
-      unidade: form.unidade,
+      unidade: form.metrica === 'distancia' ? 'km' : form.metrica === 'gordura' ? '%' : 'kg',
       status: "ativa",
     });
     setSaving(false);

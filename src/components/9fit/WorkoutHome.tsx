@@ -1,7 +1,7 @@
 import { OpticStage } from "./OpticStage";
 import { WorkoutPhaseGrid } from './WorkoutPhaseGrid';
 import { phaseExerciseIndexes, SESSION_PHASES, type SessionPhase } from '@/lib/workoutPhases';
-import { formatWorkoutDose } from '@/lib/workoutDose';
+import { formatWorkoutDose, normalizeExerciseDisplayName } from '@/lib/workoutDose';
 import { isExecutableTraining } from "@/lib/executableTraining";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
@@ -139,6 +139,12 @@ export function WorkoutHome({
                 )}
               </div>
             )}
+            {executable && activeWorkout && (
+              <button type="button" onClick={() => onSelectWorkout(activeWorkout, phase)}
+                className="min-h-12 w-full rounded-2xl bg-primary px-5 text-sm font-bold text-primary-foreground shadow-lg">
+                Treinar · conferir sessão
+              </button>
+            )}
             {!executable && (
               <button type="button" className="min-h-12 w-full rounded-2xl bg-neutral-100 px-5 text-sm font-semibold text-neutral-950"
                 onClick={() => navigate(activeWorkout ? "/9fit/protocolo" : "/9fit/staff")}>
@@ -162,7 +168,7 @@ export function WorkoutHome({
         <WorkoutPhaseGrid exercises={phaseExercises} phase={phase} onChange={setPhase} />
         <div className="workout-phase-preview" aria-live="polite">
           <h3>{SESSION_PHASES.find(item => item.key === phase)?.title}</h3>
-          {indexes.length ? <ul>{indexes.map(index => <li key={index}><strong>{phaseExercises[index].name}</strong><p>{phaseExercises[index].sets} séries · {formatWorkoutDose(phaseExercises[index])}{phaseExercises[index].rest_seconds != null ? ` · ${phaseExercises[index].rest_seconds} s de descanso` : ''}</p></li>)}</ul> : <p>Seu profissional ainda não publicou etapas desta fase para esta sessão. Consulte as orientações do protocolo.</p>}
+          {indexes.length ? <ul>{indexes.map(index => <li key={index}><strong>{normalizeExerciseDisplayName(phaseExercises[index].name)}</strong><p>{phaseExercises[index].sets} séries · {formatWorkoutDose(phaseExercises[index])}{phaseExercises[index].rest_seconds != null ? ` · ${phaseExercises[index].rest_seconds} s de descanso` : ''}</p></li>)}</ul> : <p>Seu profissional ainda não publicou etapas desta fase para esta sessão. Consulte as orientações do protocolo.</p>}
           <button type="button" className="mt-4 min-h-11 text-sm font-semibold text-[#ef7a45] underline underline-offset-4" onClick={() => navigate('/9fit/protocolo')}>Ver protocolo e orientações</button>
         </div>
       </section>}
@@ -280,12 +286,6 @@ export function WorkoutHome({
           )}
         </div>
       </StudentDetailGroup>
-      {executable && activeWorkout && (
-        <button type="button" onClick={() => onSelectWorkout(activeWorkout, phase)}
-          className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 min-h-12 w-full rounded-2xl bg-primary px-5 text-sm font-bold text-primary-foreground shadow-lg">
-          Treinar · conferir sessão
-        </button>
-      )}
       <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
         <DialogContent className="fitpro-orange max-h-[90dvh] overflow-y-auto rounded-3xl">
           <DialogHeader>

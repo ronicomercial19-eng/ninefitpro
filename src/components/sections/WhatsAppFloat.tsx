@@ -6,12 +6,10 @@ export const WhatsAppFloat = () => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
 
-  const whatsappNumber = "5511999999999"; // [SEU NÚMERO DO WHATSAPP]
-  const message = "Olá! Quero saber mais sobre os planos de treino da FitEvolution 💪";
-
+  // Sem número real configurado: nunca apontar para placeholder.
+  // Estado ativo honesto: leva aos planos, onde a compra e o suporte existem.
   const handleWhatsAppClick = () => {
-    const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-    window.open(url, '_blank');
+    window.location.assign("/treinar#planos");
   };
 
   if (!isVisible) return null;
@@ -21,7 +19,7 @@ export const WhatsAppFloat = () => {
       {isExpanded && (
         <div className="mb-4 bg-white rounded-lg shadow-xl p-4 max-w-xs animate-in slide-in-from-bottom duration-300">
           <div className="flex justify-between items-start mb-2">
-            <h4 className="font-semibold text-gray-800">💬 Fale Conosco</h4>
+            <h4 className="font-semibold text-gray-800">Fale conosco</h4>
             <Button
               size="sm"
               variant="ghost"
@@ -32,14 +30,14 @@ export const WhatsAppFloat = () => {
             </Button>
           </div>
           <p className="text-sm text-gray-600 mb-3">
-            Dúvidas sobre nossos planos? Fale direto com nosso time!
+            O atendimento por WhatsApp está em ativação. Veja os planos e os canais de suporte disponíveis.
           </p>
           <Button
             onClick={handleWhatsAppClick}
             className="w-full bg-green-500 hover:bg-green-600 text-white"
             size="sm"
           >
-            Conversar no WhatsApp
+            Ver planos e suporte
           </Button>
         </div>
       )}

@@ -115,7 +115,7 @@ export function StudentDetailedView({
           rows.find((row) => row.athlete_id === student.id) ?? null,
         ),
       )
-      .catch((error) => console.warn("Performance summary unavailable", error));
+      .catch(() => setPerformance(null));
   }, [student.id]);
 
   const calculateAge = (birthDate: string | undefined) => {
@@ -314,11 +314,11 @@ Bons treinos! 🎯`;
         <Card>
           <CardContent className="grid grid-cols-2 md:grid-cols-5 gap-4 p-4">
             <div>
-              <p className="text-xs text-muted-foreground">SYNC · prontidão de hoje</p>
+              <p className="text-xs text-muted-foreground">SYNC · prontidão de hoje (0–100)</p>
               <p className="text-xl font-semibold">
                 {performance.sync_score ?? "—"}
               </p>
-              <p className="text-xs text-muted-foreground">Engajamento: {performance.engagement_score ?? "—"}</p>
+              <p className="text-xs text-muted-foreground">Engajamento (0–100): {performance.engagement_score ?? "—"}</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Plano</p>
@@ -341,7 +341,7 @@ Bons treinos! 🎯`;
               </p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">RPE médio</p>
+              <p className="text-xs text-muted-foreground">Esforço médio relatado (1–10)</p>
               <p className="text-xl font-semibold">
                 {performance.avg_rpe ?? "—"}
               </p>

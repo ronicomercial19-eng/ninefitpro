@@ -15,15 +15,18 @@ export interface CoachOverviewRow {
   }>;
 }
 export function summarizeOverview(rows: CoachOverviewRow[], today: string) {
-  const unique = [...new Map(rows.map((row) => [row.id, row])).values()];
+  const unique = [...new Map((Array.isArray(rows) ? rows : []).filter((row) => row && row.id).map((row) => [row.id, row])).values()];
+  const active = unique.filter((r) => r.active).length;
   return {
     students: unique.length,
-    active: unique.filter((r) => r.active).length,
-    completed: unique.reduce((n, r) => n + r.completed_workouts, 0),
-    prescribed: unique.reduce((n, r) => n + r.prescribed_sessions, 0),
+    active,
+    // ativos + bloqueados = total, sempre a partir da mesma lista
+    blocked: unique.length - active,
+    completed: unique.reduce((n, r) => n + (Number(r.completed_workouts) || 0), 0),
+    prescribed: unique.reduce((n, r) => n + (Number(r.prescribed_sessions) || 0), 0),
     ...trainingFollowUp(
       unique.map((r) => r.id),
-      unique.flatMap((r) => r.assignments),
+      unique.flatMap((r) => (Array.isArray(r.assignments) ? r.assignments : [])),
       today,
     ),
   };

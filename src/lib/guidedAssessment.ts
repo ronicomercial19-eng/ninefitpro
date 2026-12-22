@@ -60,8 +60,11 @@ export function brzycki1RM(cargaKg: number | null, reps: number | null): number 
 }
 
 export function imc(pesoKg: number | null, alturaCm: number | null): number | null {
-  if (!pesoKg || !alturaCm) return null;
-  return Math.round((pesoKg / Math.pow(alturaCm / 100, 2)) * 10) / 10;
+  if (!pesoKg || !alturaCm || pesoKg < 20 || pesoKg > 400) return null;
+  // Aceita altura gravada em metros (ex.: 1,74) ou em cm (ex.: 174).
+  const alturaM = alturaCm < 3 ? alturaCm : alturaCm / 100;
+  if (alturaM < 0.8 || alturaM > 2.5) return null;
+  return Math.round((pesoKg / Math.pow(alturaM, 2)) * 10) / 10;
 }
 
 export function imcFaixa(v: number): string {

@@ -1,8 +1,10 @@
-import { MeasurementChoice } from "@/components/9fit/MeasurementChoice";
 import { STAFF_FLOW_ROUTE } from "@/lib/moduleRoute";
+import { MeasurementChoice } from "@/components/9fit/MeasurementChoice";
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { usePrimeState } from "@/hooks/usePrimeState";
+import { useAthleteId } from "@/hooks/useAthleteId";
+import { useSyncScore } from "@/hooks/useSyncScore";
 import { AssinaturaStatus } from "@/components/9fit/AssinaturaStatus";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
 import { PlansHeroBackdrop } from "@/components/9fit/PlansHero";
@@ -32,16 +34,24 @@ export default function NineFitPrimePass() {
     if (anchor) document.getElementById(anchor)?.scrollIntoView({ block: 'start' });
   }, [location.hash]);
   const {data:prime,isLoading,error,refetch}=usePrimeState();
+  const { athleteId } = useAthleteId();
+  const sync = useSyncScore(athleteId);
   if (!user) return null;
 
   return (
     <div className="min-h-screen bg-background pb-40 text-foreground">
-      <header className="relative overflow-hidden px-4 pb-6 pt-52">
+      <header className="relative overflow-hidden px-4 pb-6 pt-10">
         <PlansHeroBackdrop size="lg" />
         <div className="relative">
           <h1 className="text-3xl font-display font-black italic tracking-tight">Seu treino organizado. Sua evolução registrada.</h1>
           <MeasurementChoice />
           <p className="text-sm text-muted-foreground mt-2">9FIT PRO: um produto digital, com os mesmos benefícios no mensal e no anual.</p>
+          <p className="mt-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm text-muted-foreground">
+            <span className="font-semibold text-foreground">Prime Pass: </span>
+            {prime?.entitlement === "active" || prime?.entitlement === "trial"
+              ? "seu acesso está ativo neste plano. Não há benefício extra de Prime Pass além do acesso contratado — profissionais e serviços são à parte, via Staff."
+              : "é o acesso ao 9FIT PRO pelos planos abaixo. Não prometemos benefício de parceiro, desconto ou acesso VIP além do que está escrito nesta página."}
+          </p>
         </div>
       </header>
 
@@ -53,7 +63,7 @@ export default function NineFitPrimePass() {
         <p className="border-l-2 border-primary/60 pl-3 text-sm leading-relaxed text-muted-foreground">{prime?.entitlement === "active" || prime?.entitlement === "trial" ? "Você já tem acesso. Consulte as condições de alteração antes de contratar outro plano." : "Ofertas disponíveis. O acesso só é confirmado após o registro da contratação."} Valores, renovação e cobrança são confirmados pelo provedor de pagamento.</p>
 
         <AssinaturaStatus />
-        <BillingCard><div className="mb-4 flex items-center justify-between gap-3"><div><p className="text-label text-primary">Leitura do sistema</p><h2 className="mt-1 font-display text-xl">Sua performance</h2></div><span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_14px_hsl(var(--primary))]" /></div>{isLoading ? <p className="text-sm text-muted-foreground">Carregando…</p> : error ? <button className="text-sm text-primary underline" onClick={()=>void refetch()}>Não foi possível atualizar. Tentar novamente</button> : <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[['SYNC', prime?.syncScore == null ? '—' : `${prime.syncScore}%`], ['PROTOCOLO', prime?.activeProtocol || 'Sem protocolo'], ['PRÓXIMO', prime?.nextWorkout ? friendlyDates(prime.nextWorkout) : 'Sem prescrição'], ['RECUPERAÇÃO', prime?.recovery == null ? '—' : `${prime.recovery}%`]].map(([label, value]) => <div key={label} className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3"><p className="text-[9px] font-bold tracking-[0.16em] text-muted-foreground">{label}</p><p className="mt-2 truncate font-data text-sm font-semibold text-foreground">{value}</p></div>)}</div>}</BillingCard>
+        <BillingCard><div className="mb-4 flex items-center justify-between gap-3"><div><p className="text-label text-primary">Leitura do sistema</p><h2 className="mt-1 font-display text-xl">Sua performance</h2></div><span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_14px_hsl(var(--primary))]" /></div>{isLoading ? <p className="text-sm text-muted-foreground">Carregando…</p> : error ? <button className="text-sm text-primary underline" onClick={()=>void refetch()}>Não foi possível atualizar. Tentar novamente</button> : <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[['SYNC', sync.value == null ? '—' : `${sync.value}/100`], ['PROTOCOLO', prime?.activeProtocol || 'Sem protocolo'], ['PRÓXIMO', prime?.nextWorkout ? friendlyDates(prime.nextWorkout) : 'Sem prescrição'], ['RECUPERAÇÃO', prime?.recovery == null ? '—' : `${prime.recovery}%`]].map(([label, value]) => <div key={label} className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3"><p className="text-[9px] font-bold tracking-[0.16em] text-muted-foreground">{label}</p><p className="mt-2 truncate font-data text-sm font-semibold text-foreground">{value}</p></div>)}</div>}</BillingCard>
       </div>
 
       <section className="m-4 rounded-xl border border-border p-4 space-y-3"><h2 className="font-bold">O que está incluído — e o que é contratado à parte</h2><p className="text-sm text-muted-foreground">{OFFER_SCOPE}</p><p className="text-sm text-muted-foreground">Autoavaliações e estimativas são identificadas. Não prometemos resultados físicos nem substituímos acompanhamento profissional.</p><Link to={STAFF_FLOW_ROUTE} className="text-primary underline">Conhecer profissionais via Staff</Link></section>

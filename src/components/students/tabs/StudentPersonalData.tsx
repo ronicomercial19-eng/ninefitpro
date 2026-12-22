@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { goalLabel } from "@/lib/athleteGoal";
 type Student = {
   id: string;
   nome: string;
@@ -146,7 +147,13 @@ export function StudentPersonalData({
               />
             ) : (
               <p className="mt-1 rounded bg-muted/30 p-2">
-                {student[key] ?? "Não informado"}
+                {student[key] == null || student[key] === ""
+                  ? "Ainda não preenchido — use Editar cadastro"
+                  : key === "data_nascimento"
+                    ? String(student[key]).split("-").reverse().join("/")
+                    : key === "objetivo"
+                      ? goalLabel(String(student[key]))
+                      : student[key]}
               </p>
             )}
           </label>

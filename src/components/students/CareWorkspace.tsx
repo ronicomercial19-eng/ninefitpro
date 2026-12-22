@@ -194,7 +194,13 @@ export function CareWorkspace({
                 )}
               </button>
             ))}
-            {!q.data?.rows.length && <p>Nenhum acompanhamento neste filtro.</p>}
+            {!q.data?.rows.length && !q.isLoading && !q.isError && (
+            <div className="space-y-2 rounded-xl border p-4 text-sm">
+              <p>Nenhum acompanhamento neste filtro. Isso não significa aluno sem treino: significa nenhuma solicitação ou devolutiva registrada aqui.</p>
+              <p className="text-muted-foreground">Próximo passo: {professional ? (athleteId ? "inicie uma orientação ao aluno selecionado ou troque o filtro para Todos." : "selecione um aluno para iniciar uma orientação, ou troque o filtro para Todos.") : "solicite orientação ao seu profissional."}</p>
+              {filter !== "all" && <Button variant="outline" onClick={() => { setFilter("all"); setPage(0); }}>Ver todos os acompanhamentos</Button>}
+            </div>
+          )}
           </div>
           <div className="flex gap-2">
             <Button

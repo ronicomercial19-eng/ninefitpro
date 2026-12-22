@@ -63,7 +63,7 @@ export function HubQuickRecords({
     const [water, nutrition, workouts, quick, diet] = await Promise.all([
       supabase
         .from("hydration_logs")
-        .select("log_date,amount_ml")
+        .select("id,log_date,amount_ml")
         .eq("athlete_id", athleteId)
         .gte("log_date", start)
         .lte("log_date", date),
@@ -103,6 +103,7 @@ export function HubQuickRecords({
     setLoadError(false);
     const records: Entry[] = [
       ...(water.data ?? []).map((row) => ({
+        hydrationId: row.id,
         category: "Água" as const,
         date: row.log_date,
         label: row.amount_ml + " ml",
@@ -251,7 +252,7 @@ export function HubQuickRecords({
   const [deleteError, setDeleteError] = useState(false);
   async function remove(entry: Entry) {
     if (
-      !entry.quickId ||
+      (!entry.quickId && !entry.hydrationId) ||
       locked.current ||
       !window.confirm("Excluir este registro?")
     )
@@ -260,14 +261,22 @@ export function HubQuickRecords({
     setBusy(entry.category);
     setDeleteError(false);
     try {
-      const { data, error } = await supabase
-        .from("master_registry")
-        .delete()
-        .eq("id", entry.quickId)
-        .eq("user_id", userId)
-        .eq("source", source)
-        .select("id")
-        .maybeSingle();
+      const { data, error } = entry.hydrationId
+        ? await supabase
+            .from("hydration_logs")
+            .delete()
+            .eq("id", entry.hydrationId)
+            .eq("athlete_id", athleteId)
+            .select("id")
+            .maybeSingle()
+        : await supabase
+            .from("master_registry")
+            .delete()
+            .eq("id", entry.quickId!)
+            .eq("user_id", userId)
+            .eq("source", source)
+            .select("id")
+            .maybeSingle();
       if (error || !data) throw error ?? new Error("Registro não encontrado.");
       await refresh();
       window.dispatchEvent(new Event("9fit:sync_updated"));
@@ -482,13 +491,13 @@ export function HubQuickRecords({
                 {explored.map((row, index) => (
                   <li
                     className="flex flex-wrap items-center justify-between gap-2 border-b border-border/10 py-2"
-                    key={row.quickId ?? index}
+                    key={row.quickId ?? row.hydrationId ?? index}
                   >
                     <span className="min-w-0 break-words">
                       {row.date.split("-").reverse().join("/")} · {row.category}{" "}
                       · {row.label}
                     </span>
-                    {row.quickId && (
+                    {(row.quickId || row.hydrationId) && (
                       <Button
                         variant="ghost"
                         disabled={!!busy}

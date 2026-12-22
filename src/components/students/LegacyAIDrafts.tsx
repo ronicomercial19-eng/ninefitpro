@@ -19,7 +19,7 @@ export function LegacyAIDrafts() {
       if (w.athleteId) query = query.eq("athlete_id", w.athleteId);
       const { data, error } = await query;
       if (error) throw error;
-      return data as any[];
+      return (Array.isArray(data) ? data : []).filter((d) => d && typeof d === "object") as any[];
     },
   });
   return (
@@ -42,13 +42,13 @@ export function LegacyAIDrafts() {
         q.data.map((d) => (
           <details key={d.id} className="border-t p-3">
             <summary>
-              {d.student_name} ·{" "}
-              {new Date(d.created_at).toLocaleDateString("pt-BR")}
+              {typeof d.student_name === "string" && d.student_name.trim() ? d.student_name : "Aluno não identificado"} ·{" "}
+              {Number.isFinite(Date.parse(d.created_at)) ? new Date(d.created_at).toLocaleDateString("pt-BR") : "data não registrada"}
             </summary>
             <div
               className="prose prose-sm dark:prose-invert"
               dangerouslySetInnerHTML={{
-                __html: DOMPurify.sanitize(d.html ?? ""),
+                __html: DOMPurify.sanitize(typeof d.html === "string" ? d.html : ""),
               }}
             />
           </details>

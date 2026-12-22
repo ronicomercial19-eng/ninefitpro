@@ -27,7 +27,18 @@ const ROLE_LABEL: Record<string, string> = {
   trainer: "Treinador pessoal",
   professor: "Professor",
   nutritionist: "Nutricionista",
+  entry: "Entrada e avaliação",
+  cat: "Categorias de atendimento",
+  met: "Métodos de treino",
+  eng: "Engajamento e acompanhamento",
+  journey: "Jornada do aluno",
+  coach: "Treinador",
+  physio: "Fisioterapeuta",
+  physiotherapist: "Fisioterapeuta",
 };
+/** Papel vindo da API nunca aparece como código cru (ENTRY/CAT/MET/ENG/JOURNEY). */
+const roleLabel = (role?: string | null) =>
+  ROLE_LABEL[String(role ?? "").trim().toLowerCase()] || "Profissional Staff";
 
 const SERVICES_BY_ROLE: Record<string, { key: string; name: string; desc: string; icon: any }[]> = {
   default: [
@@ -195,7 +206,7 @@ export default function NineFitStaff() {
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-display uppercase text-foreground truncate">{pro.name}</p>
                         <p className="text-[10px] text-muted-foreground truncate">
-                          {pro.role} · {pro.location || "Local a combinar"}
+                          {roleLabel(pro.role)} · {pro.location || "Local a combinar"}
                         </p>
                         <p className="mt-1 text-[10px] text-primary">Solicitar reserva →</p>
                       </div>
@@ -252,7 +263,7 @@ export default function NineFitStaff() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-display uppercase text-foreground truncate">{p.full_name}</p>
-                    <p className="text-[10px] text-muted-foreground">{ROLE_LABEL[p.role] || p.role}</p>
+                    <p className="text-[10px] text-muted-foreground">{roleLabel(p.role)}</p>
                   </div>
                   <ChevronRight className="w-4 h-4 text-primary" />
                 </button>
@@ -313,7 +324,7 @@ export default function NineFitStaff() {
               <SheetHeader>
                 <SheetTitle className="font-display uppercase tracking-wider">{selected.full_name}</SheetTitle>
                 <SheetDescription className="text-xs uppercase tracking-widest text-primary/80">
-                  {ROLE_LABEL[selected.role] || selected.role} · Serviços disponíveis
+                  {roleLabel(selected.role)} · Serviços disponíveis
                 </SheetDescription>
               </SheetHeader>
               <div className="mt-4 space-y-2">

@@ -6,6 +6,7 @@ import type { ProgressionPoint } from "@/services/training/loadProgression";
 import "./planejamento-pro.css";
 import { businessDate } from '@/services/dailyContextRules';
 import { aggregatePlanningSessions, planningWeeks, type PlanningDay } from '@/services/planningModel';
+import { withTimeout } from '@/lib/withTimeout';
 
 /**
  * Planejamento do aluno — dinâmico + interativo, padrão Nine Pro (brandbook).
@@ -87,11 +88,14 @@ export default function PlanejamentoPro({ athleteId, reloadKey = 0, plannedDates
     if (!athleteId) return;
     const token=++planRequest.current;
     setLoading(true);
-    const { data, error } = await supabase
-      .from("vw_athlete_periodizacao_ativa" as any)
-      .select("macrocycle, waves, current_phase, current_week_index, rpe_cap, reps_range, sets_range, intensity_pct_1rm, weekly_split, macro_weeks, meso_weeks")
-      .eq("athlete_id", athleteId)
-      .maybeSingle();
+    let data: any = null; let error: any = null;
+    try {
+      ({ data, error } = await withTimeout(supabase
+        .from("vw_athlete_periodizacao_ativa" as any)
+        .select("macrocycle, waves, current_phase, current_week_index, rpe_cap, reps_range, sets_range, intensity_pct_1rm, weekly_split, macro_weeks, meso_weeks")
+        .eq("athlete_id", athleteId)
+        .maybeSingle()));
+    } catch (e) { error = e; }
     if(token!==planRequest.current)return;
     if (error) { console.error("[PlanejamentoPro] loadPlan:", error); setLoadError(true); setLoading(false); return; }
     setLoadError(false);
@@ -105,17 +109,25 @@ export default function PlanejamentoPro({ athleteId, reloadKey = 0, plannedDates
     const token=++presenceRequest.current;
     setPresenceLoading(true);
     const since = format(new Date(Math.min(subDays(today,84).getTime(),startOfMonth(visibleMonth).getTime())), "yyyy-MM-dd");
-    const { data, error } = await supabase
-      .from("workout_executions")
-      .select("id, workout_date, avg_rpe, rpe, total_volume_kg, duration_minutes")
-      .eq("athlete_id", athleteId)
-      .eq("status", "completed")
-      .gte("workout_date", since).lte('workout_date',businessDate()).order('workout_date').limit(10000);
+    let data: any[] | null = null; let error: any = null;
+    try {
+      ({ data, error } = await withTimeout(supabase
+        .from("workout_executions")
+        .select("id, workout_date, avg_rpe, rpe, total_volume_kg, duration_minutes")
+        .eq("athlete_id", athleteId)
+        .eq("status", "completed")
+        .gte("workout_date", since).lte('workout_date',businessDate()).order('workout_date').limit(10000)));
+    } catch (e) { error = e; }
     if(token!==presenceRequest.current)return;
     setPresenceError(!!error);
     setPresenceLoading(false);
     setExecs(error?{}:aggregatePlanningSessions(data??[]));
   }
+
+  useEffect(() => {
+    if (!athleteId) { setLoading(false); setPresenceLoading(false); return; }
+    loadPresence();
+  }, [athleteId, visibleMonth]);
 
   useEffect(() => {
     setPlan(null);setExecs({});setPickedDay(null);setLoadError(false);setPresenceError(false);
@@ -132,7 +144,7 @@ export default function PlanejamentoPro({ athleteId, reloadKey = 0, plannedDates
       .on("postgres_changes", { event: "*", schema: "public", table: "workout_executions", filter: `athlete_id=eq.${athleteId}` }, () => loadPresence())
       .subscribe();
     return () => { planRequest.current++;presenceRequest.current++;window.removeEventListener("9fit:workout-updated", onWorkoutUpdated); supabase.removeChannel(channel); };
-  }, [athleteId, reloadKey, visibleMonth]);
+  }, [athleteId, reloadKey]);
 
   // ---------- Plano: semanas reais do macrociclo ----------
   const macros = useMemo(() => (Array.isArray(plan?.macrocycle) ? plan!.macrocycle! : []), [plan]);
@@ -334,7 +346,8 @@ export default function PlanejamentoPro({ athleteId, reloadKey = 0, plannedDates
   return (
     <div className="np-plan">
       {loadError && <div className="np-empty" style={{ borderColor: "#C21E6B", color: "#ff8fb0" }}>Não foi possível carregar seu plano agora. Tente novamente em instantes.</div>}
-      {loading&&<p className="np-empty" role="status">Carregando planejamento…</p>}
+      {loading&&!hasPlan&&<p className="np-empty" role="status">Carregando planejamento…</p>}
+      {loading&&hasPlan&&<p className="np-soft" role="status">Atualizando planejamento…</p>}
       {presenceError&&<div className="np-empty" role="alert">Não foi possível carregar a presença. <button type="button" onClick={()=>void loadPresence()}>Tentar novamente</button></div>}
       {hasPlan&&plan?.macro_weeks!=null&&plan?.meso_weeks!=null&&plan.macro_weeks!==plan.meso_weeks&&<p className="np-empty">O calendário de fases e o de cargas têm durações diferentes. O mapa mantém a duração do plano; as semanas sem prescrição de carga ficam sem valor. Confirme o alinhamento com seu professor.</p>}
 

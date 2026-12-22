@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useProfessorWorkspace } from "@/contexts/ProfessorWorkspace";
 import { professorAI } from "@/services/professorAI";
 import { toast } from "sonner";
+import { normalizeRonMarkdown, ronContentIsHtml } from "@/lib/ronMarkdown";
 type Message = { role: "user" | "assistant"; content: string; html?: boolean };
 export function ProfessorConversation({
   analysisOnly = false,
@@ -167,9 +168,9 @@ function Conversation({
   return (
     <section className="space-y-4 rounded-xl border bg-card p-5">
       <div>
-        <h1 className="text-2xl font-bold">
+        <h2 className="text-2xl font-bold">
           {analysisOnly ? "Análise do aluno" : "RON · Professor"}
-        </h1>
+        </h2>
         <p className="text-sm text-muted-foreground">
           Contexto de {name}. Sugestões precisam de revisão; esta conversa não
           altera o treino nem aparece no chat pessoal do aluno.
@@ -227,7 +228,7 @@ function Conversation({
             <p className="mb-2 text-xs font-semibold">
               {m.role === "user" ? "Professor" : "RON · sugestão"}
             </p>
-            {m.html ? (
+            {m.html && ronContentIsHtml(m.content) ? (
               <div
                 className="prose prose-sm dark:prose-invert"
                 dangerouslySetInnerHTML={{
@@ -236,7 +237,7 @@ function Conversation({
               />
             ) : (
               <div className="prose prose-sm dark:prose-invert">
-                <ReactMarkdown>{m.content}</ReactMarkdown>
+                <ReactMarkdown skipHtml>{normalizeRonMarkdown(m.content)}</ReactMarkdown>
               </div>
             )}
           </article>

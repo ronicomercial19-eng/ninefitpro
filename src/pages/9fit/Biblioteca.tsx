@@ -88,14 +88,23 @@ export default function NineFitBiblioteca() {
         {!loading && error && (
           <div className="col-span-2 glass-mission rounded-xl p-6 flex flex-col items-center text-center">
             <BookOpen className="w-6 h-6 text-destructive mb-2" />
-            <p className="text-xs text-muted-foreground">Não foi possível carregar sua biblioteca.</p>
-            <button onClick={() => athleteId ? setReloadKey((k) => k + 1) : void retry()} className="mt-3 rounded-lg border border-primary/40 px-4 py-2 text-xs text-primary">Tentar novamente</button>
+            <p className="text-sm font-semibold text-foreground">Biblioteca indisponível agora</p>
+            <p className="mt-1 text-xs text-muted-foreground">O acervo não respondeu nesta tentativa. Isso não apaga seus conteúdos: tente de novo ou continue pelo HealthFlix e pelos protocolos abaixo.</p>
+            <button onClick={() => athleteId ? setReloadKey((k) => k + 1) : void retry()} className="mt-3 min-h-11 rounded-lg border border-primary/40 px-4 py-2 text-xs font-semibold text-primary">Tentar novamente{reloadKey > 0 ? ` (tentativa ${reloadKey + 1})` : ""}</button>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <a href="/9fit/healthflix" className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground">Abrir HealthFlix</a>
+              <a href="/9fit/protocols" className="rounded-lg border border-white/15 px-4 py-2 text-xs">Ver protocolos</a>
+            </div>
           </div>
         )}
         {!loading && !error && items.length === 0 && (
           <div className="col-span-2 glass-mission rounded-xl p-6 flex flex-col items-center text-center">
             <BookOpen className="w-6 h-6 text-primary mb-2" />
-            <p className="text-xs text-muted-foreground">Sem conteúdos atribuídos ainda.</p>
+            <p className="text-xs text-muted-foreground">Sem conteúdos atribuídos ainda nesta seção.</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <a href="/9fit/healthflix" className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground">Abrir HealthFlix</a>
+              <a href="/9fit/protocols" className="rounded-lg border border-white/15 px-4 py-2 text-xs">Ver protocolos</a>
+            </div>
           </div>
         )}
         {!loading && !error && items.map((it, i) => {
@@ -106,7 +115,7 @@ export default function NineFitBiblioteca() {
           return (
             <motion.a
               key={(it.id || title) + i}
-              href={locked ? "/9fit/planos" : url || "#"}
+              href={locked ? "/9fit/planos" : url || (activeSection === "videos" ? "/9fit/healthflix" : "/9fit/protocols")}
               target={!locked && url ? "_blank" : undefined}
               rel="noopener noreferrer"
               initial={{ opacity: 0, y: 10 }}
@@ -122,9 +131,9 @@ export default function NineFitBiblioteca() {
                 )}
               </div>
               <div className="px-2 py-2">
-                <p className="text-xs text-foreground line-clamp-2">{title}</p>
+                <p className="text-xs text-foreground break-words">{title}</p>
                 <p className="text-[9px] text-muted-foreground mt-0.5 uppercase tracking-widest flex items-center gap-1">
-                  {locked ? `Disponível no plano ${it.tier || "superior"}` : it.assigned ? <><CheckCircle2 className="w-2.5 h-2.5 text-primary" /> Atribuído</> : it.category || it.type || "conteúdo"} {!locked && url && <ExternalLink className="w-2.5 h-2.5" />}
+                  {locked ? "Disponível com acesso ativo ao plano" : it.assigned ? <><CheckCircle2 className="w-2.5 h-2.5 text-primary" /> Atribuído</> : url ? (it.category || it.type || "conteúdo") : "Abrir no acervo interno"} {!locked && url && <ExternalLink className="w-2.5 h-2.5" />}
                 </p>
               </div>
             </motion.a>

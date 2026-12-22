@@ -49,8 +49,8 @@ export function BillingShell({
                   <div className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-[10px] font-bold transition ${complete ? 'border-primary bg-primary text-primary-foreground' : current ? 'border-primary bg-primary/15 text-primary' : 'border-white/15 text-muted-foreground'}`}>
                     {complete ? <Check className="h-3.5 w-3.5" /> : index + 1}
                   </div>
-                  <span className={`truncate text-[10px] font-semibold uppercase tracking-[0.14em] ${current ? 'text-foreground' : 'text-muted-foreground'}`}>{item.label}</span>
-                  {index < steps.length - 1 && <div className={`h-px min-w-3 flex-1 ${index < activeIndex ? 'bg-primary/70' : 'bg-white/10'}`} />}
+                  <span className={`whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.06em] sm:tracking-[0.14em] ${current ? 'text-foreground' : 'text-muted-foreground'}`}>{item.label}</span>
+                  {index < steps.length - 1 && <div className={`h-px min-w-1 flex-1 ${index < activeIndex ? 'bg-primary/70' : 'bg-white/10'}`} />}
                 </div>
               );
             })}

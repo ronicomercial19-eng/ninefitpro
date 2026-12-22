@@ -19,8 +19,19 @@ export default function Community() {
         { method: "GET" },
       );
       if (error) throw error;
-      if (!Array.isArray(data?.items)) throw new Error("Resposta da comunidade indisponível");
-      return data.items as Array<{ id: string; content: string; created_at: string }>;
+      // Envelope do proxy varia (items/posts/feed/data); lista vazia é feed vazio, não erro.
+      const raw = Array.isArray(data) ? data : data?.items ?? data?.posts ?? data?.feed ?? data?.data;
+      if (!Array.isArray(raw)) throw new Error("Resposta da comunidade indisponível");
+      return raw.flatMap((post: any) => {
+        const content = post?.content ?? post?.text ?? post?.body ?? post?.title;
+        if (typeof content !== "string" || !content.trim()) return [];
+        return [{
+          id: String(post.id ?? `${content.slice(0, 24)}-${post.created_at ?? ""}`),
+          content,
+          created_at: typeof post.created_at === "string" ? post.created_at : new Date().toISOString(),
+          author: typeof (post.author_name ?? post.author) === "string" ? (post.author_name ?? post.author) : null,
+        }];
+      });
     },
     retry: 1,
   });
@@ -67,21 +78,27 @@ export default function Community() {
             <Users className="mx-auto mb-3 w-8 h-8 text-primary" />
             <h2 className="font-semibold">Comunidade indisponível</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Não foi possível carregar o feed agora. Você pode abrir o app da comunidade.
+              O feed não respondeu agora. Tente de novo aqui ou abra o app da comunidade para ler e publicar — seu acesso continua o mesmo.
             </p>
-            <a
-              href={COMMUNITY_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-4 inline-flex items-center gap-2 text-sm text-primary underline"
-            >
-              <ExternalLink className="w-3 h-3" /> Abrir comunidade
-            </a>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+              <Button size="sm" variant="outline" disabled={feed.isFetching} onClick={() => void feed.refetch()}>
+                Tentar novamente
+              </Button>
+              <a
+                href={COMMUNITY_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 text-sm text-primary underline"
+              >
+                <ExternalLink className="w-3 h-3" /> Abrir comunidade
+              </a>
+            </div>
           </div>
         ) : feed.data && feed.data.length > 0 ? (
           feed.data.map((post) => (
             <article key={post.id} className="rounded-xl border bg-card p-4">
-              <p className="whitespace-pre-wrap text-sm">{post.content}</p>
+              {post.author && <p className="mb-1 text-xs font-semibold text-primary">{post.author}</p>}
+              <p className="whitespace-pre-wrap break-words text-sm">{post.content}</p>
               <p className="mt-2 text-[11px] text-muted-foreground">
                 {new Date(post.created_at).toLocaleString("pt-BR")}
               </p>
@@ -92,7 +109,7 @@ export default function Community() {
             <Users className="mx-auto mb-3 w-8 h-8 text-primary" />
             <h2 className="font-semibold">Nenhuma publicação ainda</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Quando houver posts na comunidade, eles aparecem aqui.
+              Quando houver posts na comunidade, eles aparecem aqui. Para publicar, abra o app da comunidade.
             </p>
             <a
               href={COMMUNITY_URL}

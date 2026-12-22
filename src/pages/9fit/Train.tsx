@@ -603,7 +603,7 @@ export default function NineFitTrain() {
     <div className="optic-page fitpro-orange min-h-screen bg-[#08090b] text-neutral-100 pb-28 selection:bg-primary selection:text-black relative">
       <div className="optic-content mx-auto max-w-5xl">
         {previousSession && (
-          <section className="mx-4 mt-16 rounded-2xl border border-primary/40 bg-primary/10 p-4 space-y-3">
+          <section className="mx-4 mt-4 rounded-2xl border border-primary/40 bg-primary/10 p-4 space-y-3">
             <h2 className="font-bold">Você tem um treino em andamento</h2>
             <p className="text-sm">
               Há uma sessão de{" "}
@@ -644,7 +644,7 @@ export default function NineFitTrain() {
               onClick={() => navigate("/9fit/move")}
               className="min-h-11 rounded-xl border border-primary/25 bg-primary/15 px-3 py-2 text-xs font-bold uppercase tracking-[0.08em] text-primary transition-colors hover:bg-primary/25"
             >
-              Move GPS
+              Corrida GPS
             </button>
           }
         />

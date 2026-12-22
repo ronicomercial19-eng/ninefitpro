@@ -53,7 +53,8 @@ export function moveSmoothSpeed(previousKmh: number, nextKmh: number, alpha = 0.
   return Math.round((previousKmh + alpha * (nextKmh - previousKmh)) * 10) / 10;
 }
 
-export function movePace(speedKmh: number, minimumSpeedKmh = 1) {
+// Abaixo de 4 km/h o ritmo exibido vira número implausível (ex.: 24'36"/km): mostra —.
+export function movePace(speedKmh: number, minimumSpeedKmh = 4) {
   if (!Number.isFinite(speedKmh) || speedKmh <= 0 || speedKmh < minimumSpeedKmh) return '—';
   const totalSeconds = Math.round(3600 / speedKmh);
   return `${Math.floor(totalSeconds / 60)}'${String(totalSeconds % 60).padStart(2, '0')}"`;

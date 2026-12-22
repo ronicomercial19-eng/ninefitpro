@@ -48,8 +48,12 @@ export default function ProfessorAssessmentsPage() {
   }
   if (!w.athleteId || !w.selected) {
     return (
-      <State icon={UserSearch} title="Selecione um aluno">
-        Escolha um aluno no seletor acima para ver histórico, métricas e detalhes das avaliações físicas. Só aparecem alunos vinculados a você.
+      <State icon={UserSearch} title="Selecione um aluno para avaliar">
+        Escolha um aluno no seletor acima para ver histórico, métricas e detalhes das avaliações físicas. Só aparecem alunos vinculados a você. Para registrar uma medida nova, abra a ficha do aluno na aba Medidas.
+        <div className="mt-3 flex justify-center gap-3">
+          <Link to="/app/alunos" className="min-h-11 rounded-lg border border-border px-4 py-2 text-foreground">Abrir carteira de alunos</Link>
+          <Link to="/app/acompanhamento" className="min-h-11 rounded-lg border border-border px-4 py-2 text-foreground">Ver acompanhamento</Link>
+        </div>
       </State>
     );
   }
@@ -65,7 +69,7 @@ export default function ProfessorAssessmentsPage() {
         <p className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground">
           <ClipboardCheck className="h-4 w-4 text-primary" /> Avaliação e análise
         </p>
-        <Link to={registerPath} className="text-sm text-primary underline-offset-4 hover:underline">Abrir ficha do aluno</Link>
+        <Link to={registerPath} className="text-sm text-primary underline-offset-4 hover:underline">Registrar medida na ficha do aluno</Link>
       </div>
       {id ? (
         <AssessmentDetailView

@@ -37,10 +37,11 @@ export function PurchaseCheckout({ period }: { period: 'basic'|'annual' }) {
       const destination = checkoutUrl(result.url);
       recordCheckout(user.id, request.current, period);
       window.location.assign(destination);
-    } catch (e) { if (revision === generation.current) setError((e as Error).message); }
+    } catch (e) { if (revision === generation.current) setError((e as Error)?.message || 'Não foi possível iniciar o pagamento. Nenhuma cobrança foi feita. Tente novamente.'); }
     finally { if (revision === generation.current) setBusy(false); }
   }
-  return <BillingShell step="checkout" title="Confirme seu acesso" backTo="/#planos">
+  const fromDiagnostico = (() => { try { return sessionStorage.getItem("9fit:diagnostico-resultado") === "1"; } catch { return false; } })();
+  return <BillingShell step="checkout" title="Confirme seu acesso" backTo={fromDiagnostico ? "/whatsapp-redirect" : "/9fit/planos"} backLabel={fromDiagnostico ? "Voltar ao resultado" : "Voltar aos planos"}>
     <div className="space-y-4">
       <BillingCard>
         <div className="flex items-start justify-between gap-4">

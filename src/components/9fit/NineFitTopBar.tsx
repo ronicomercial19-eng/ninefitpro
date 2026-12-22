@@ -12,8 +12,8 @@ export function NineFitTopBar() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { athleteId } = useAthleteId();
-  const { remaining, loading: creditsLoading, error: creditsError, refresh: refreshCredits } = useCredits(athleteId);
-  const creditsUnavailable = !athleteId || creditsError;
+  const { remaining, loading: creditsLoading, error: creditsError, confirmed: creditsConfirmed, stale: creditsStale, refresh: refreshCredits } = useCredits(athleteId);
+  const creditsUnavailable = !athleteId || (creditsError && !creditsConfirmed);
   const [unread, setUnread] = useState(0);
   const [showCredits, setShowCredits] = useState(false);
   const [snapshot, setSnapshot] = useState<PrimeSnapshot | null>(null);
@@ -75,22 +75,22 @@ export function NineFitTopBar() {
                 ? "border-primary/50 text-primary"
                 : "border-white/10 text-foreground hover:text-primary"
             }`}
-            aria-label={creditsLoading ? "Consultando fichas 9FIT" : creditsUnavailable ? "Saldo de fichas indisponível" : `Fichas 9FIT: ${remaining} disponíveis`}
+            aria-label={creditsLoading && !creditsConfirmed ? "Consultando fichas 9FIT" : creditsUnavailable ? "Saldo de fichas indisponível" : `Fichas 9FIT: ${remaining} disponíveis${creditsStale ? " (última leitura confirmada)" : ""}`}
             aria-expanded={showCredits}
             title={creditsLoading ? "Consultando fichas" : creditsUnavailable ? "Não foi possível consultar as fichas" : `${remaining} fichas disponíveis`}
           >
             <Coins className="w-3.5 h-3.5" />
-            <span className="text-[10px] font-data tabular-nums">{creditsLoading ? "…" : creditsUnavailable ? "?" : remaining}</span>
+            <span className="text-[10px] font-data tabular-nums">{creditsLoading && !creditsConfirmed ? "…" : creditsUnavailable ? "?" : remaining}</span>
           </button>
           <button
             onClick={() => navigate("/9fit/notificacoes")}
             className="relative w-11 h-11 rounded-xl flex items-center justify-center text-foreground hover:bg-white/5 hover:text-primary transition"
-            aria-label="Notificações"
+            aria-label={unread > 0 ? `Notificações: ${unread} não lida(s)` : "Notificações"}
           >
             <Bell className="w-5 h-5" />
             {unread > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-primary text-[9px] font-bold text-primary-foreground flex items-center justify-center glow-neon">
-                {unread > 9 ? "9+" : unread}
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full tabular-nums bg-primary text-[9px] font-bold text-primary-foreground flex items-center justify-center glow-neon">
+                {unread}
               </span>
             )}
           </button>
@@ -99,10 +99,11 @@ export function NineFitTopBar() {
       {showCredits && (
         <div className="absolute right-3 top-14 z-50 w-64 rounded-2xl border border-white/10 bg-card p-4 shadow-xl" role="dialog" aria-label="Saldo de fichas">
           <p className="text-sm font-semibold">Fichas 9FIT</p>
-          <p className="mt-1 text-sm text-muted-foreground">{creditsLoading ? "Consultando saldo…" : creditsUnavailable ? "Não foi possível consultar seu saldo." : `${remaining} disponíveis para recursos de IA.`}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{creditsLoading && !creditsConfirmed ? "Consultando saldo…" : creditsUnavailable ? "Não foi possível consultar seu saldo." : creditsStale ? `${remaining} disponíveis (última leitura confirmada; a atualização falhou).` : `${remaining} disponíveis para recursos de IA.`}</p>
           {athleteId && creditsError && <button onClick={() => void refreshCredits()} className="mt-2 text-sm font-semibold text-primary underline">Tentar novamente</button>}
-          <p className="mt-2 text-xs text-muted-foreground">A compra de fichas ainda não está disponível no aplicativo.</p>
-          <button onClick={() => { setShowCredits(false); navigate('/9fit/native-system?app=staff'); }} className="mt-3 text-sm font-semibold text-primary underline">Consultar equipe</button>
+          <p className="mt-2 text-xs text-muted-foreground">Compra avulsa de fichas ainda não está aberta no aplicativo. Seu acesso ao plano continua em Planos; para fichas, fale com a equipe sem sair do app.</p>
+          <button onClick={() => { setShowCredits(false); navigate('/9fit/planos'); }} className="mt-3 text-sm font-semibold text-primary underline">Ver meu plano</button>
+          <button onClick={() => { setShowCredits(false); navigate('/9fit/mensagens'); }} className="ml-4 text-sm font-semibold text-primary underline">Falar com a equipe</button>
           <button onClick={() => setShowCredits(false)} className="ml-4 text-sm text-muted-foreground">Fechar</button>
         </div>
       )}

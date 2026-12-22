@@ -137,6 +137,9 @@ export default function StudentsPage() {
   useEffect(()=>{if(rosterPage.data&&page>=pageCount)setPage(pageCount-1);},[rosterPage.data,page,pageCount]);
   const currentPage = Math.min(page, pageCount - 1);
   const visibleStudents = students.filter(student=>pageIds.includes(student.id));
+  const duplicateKey = (s: Student) => (s.email || s.nome || "").trim().toLocaleLowerCase("pt-BR");
+  const duplicateCount = (s: Student) => visibleStudents.filter((o) => duplicateKey(o) === duplicateKey(s)).length;
+  const pageActive = visibleStudents.filter((s) => s.ativo).length;
 
   const handleStudentAdded = () => {
     setShowAddForm(false);
@@ -209,9 +212,10 @@ export default function StudentsPage() {
         <CardContent className="pt-6">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-4">
+              <label className="text-sm">Situação do aluno
               <Select value={filter} onValueChange={setFilter}>
-                <SelectTrigger className="w-48">
-                  <SelectValue placeholder="Bloqueados/desbloqueados" />
+                <SelectTrigger className="w-48" aria-label="Filtrar por situação do aluno">
+                  <SelectValue placeholder="Todos" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Mostrar todos</SelectItem>
@@ -219,12 +223,14 @@ export default function StudentsPage() {
                   <SelectItem value="active">Ativos</SelectItem>
                 </SelectContent>
               </Select>
+              </label>
             </div>
 
             <div className="relative flex-1 max-w-md">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
               <Input
-                placeholder="Pesquisar..."
+                aria-label="Buscar aluno por nome ou e-mail"
+                placeholder="Buscar por nome ou e-mail"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -250,7 +256,7 @@ export default function StudentsPage() {
 
       {!loading && !hasError && totalStudents > 0 && (
         <nav aria-label="Páginas de alunos" className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm text-muted-foreground">{totalStudents} alunos · página {currentPage + 1} de {pageCount}</span>
+          <span className="text-sm text-muted-foreground">{totalStudents} alunos neste filtro · nesta página: {pageActive} ativos + {visibleStudents.length - pageActive} bloqueados = {visibleStudents.length} · página {currentPage + 1} de {pageCount}</span>
           <div className="flex gap-2">
             <Button variant="outline" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Anterior</Button>
             <Button variant="outline" disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)}>Próxima</Button>
@@ -274,7 +280,7 @@ export default function StudentsPage() {
                         />
                       ) : (
                         <span className="text-lg font-semibold">
-                          {getInitials(student.nome)}
+                          {getInitials(student.nome || "?")}
                         </span>
                       )}
                     </div>
@@ -287,11 +293,23 @@ export default function StudentsPage() {
 
                   <div className="text-center space-y-1">
                     <h3 className="font-medium text-sm text-foreground">
-                      {student.nome}
+                      {student.nome || "Aluno sem nome"}
                     </h3>
                     <p className="text-xs text-muted-foreground break-all">
-                      {student.email}
+                      {student.email || "E-mail não informado"}
                     </p>
+                    <p className="text-xs">
+                      <Badge variant={student.ativo ? "secondary" : "outline"}>{student.ativo ? "Ativo" : "Bloqueado"}</Badge>
+                    </p>
+                    {(student.objetivo || student.nivel_experiencia) && (
+                      <p className="text-xs text-muted-foreground">{[student.objetivo, student.nivel_experiencia].filter(Boolean).join(" · ")}</p>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      Cadastro {student.id.slice(0, 8)}{Number.isFinite(Date.parse(student.created_at)) ? ` · desde ${new Date(student.created_at).toLocaleDateString("pt-BR")}` : ""}
+                    </p>
+                    {duplicateCount(student) > 1 && (
+                      <p className="text-xs text-amber-600">{duplicateCount(student)} cadastros com este {student.email ? "e-mail" : "nome"} nesta página — confira o código do cadastro antes de abrir.</p>
+                    )}
                   </div>
 
                   {student.status_pagamento === "atrasado" && (

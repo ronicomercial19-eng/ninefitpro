@@ -138,7 +138,8 @@ export function ProfessorStudentBar() {
   const search=w.search, setSearch=w.searchStudents;
   const matches = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-BR');
-    return term ? w.students.filter(student => student.name.toLocaleLowerCase('pt-BR').includes(term)) : w.students;
+    const unique = [...new Map(w.students.filter((s) => s && s.id).map((s) => [s.id, s])).values()];
+    return term ? unique.filter(student => (student.name || '').toLocaleLowerCase('pt-BR').includes(term)) : unique;
   }, [search, w.students]);
   const options = matches.slice(0, 100);
   if (w.selected && !options.some(student => student.id === w.selected?.id)) options.unshift(w.selected);
@@ -169,8 +170,9 @@ export function ProfessorStudentBar() {
           <option value="">Visão geral da carteira</option>
           {options.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.name}
-              {!s.active ? " · inativo" : ""}
+              {s.name || "Aluno sem nome"}
+              {options.filter((o) => o.name === s.name).length > 1 ? ` · cadastro ${s.id.slice(0, 8)}` : ""}
+              {!s.active ? " · bloqueado" : ""}
             </option>
           ))}
         </select>

@@ -148,17 +148,22 @@ export default function PosturaProPage({ studentId }: { studentId?: string } = {
       }
       return;
     }
-    const rows = await Promise.all(
-      (data ?? []).map(async (row) => ({
-        ...row,
-        front_url: row.front_url
-          ? await signedAssessmentUrl(row.front_url)
-          : null,
-      })),
-    );
-    if (request === revision.current) {
-      setScanHistory({ athleteId, scans: rows as Scan[] });
-      setLoading(false);
+    try {
+      const rows = await Promise.all(
+        (data ?? []).map(async (row) => ({
+          ...row,
+          front_url: row.front_url
+            ? await signedAssessmentUrl(row.front_url).catch(() => null)
+            : null,
+        })),
+      );
+      if (request === revision.current) {
+        setScanHistory({ athleteId, scans: rows as Scan[] });
+      }
+    } catch {
+      if (request === revision.current) setLoadError(true);
+    } finally {
+      if (request === revision.current) setLoading(false);
     }
   }
   useEffect(() => {
@@ -207,7 +212,7 @@ export default function PosturaProPage({ studentId }: { studentId?: string } = {
     if (writing.current) return;
     const missing = SIDES.filter((s) => !files[s]);
     if (missing.length)
-      return toast.error(`Faltam fotos: ${missing.join(", ")}`);
+      return toast.error(`Faltam fotos: ${missing.map((s) => SIDE_LABELS[s]).join(", ")}`);
 
     writing.current = true;
     setUploading(true);
@@ -257,7 +262,7 @@ export default function PosturaProPage({ studentId }: { studentId?: string } = {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-display uppercase tracking-tight flex items-center gap-3">
-          <Activity className="w-7 h-7 text-primary" /> Postura Pro Analyzer
+          <Activity className="w-7 h-7 text-primary" /> Postura Pro
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
           Envie 4 fotos (frente, costas, lado esquerdo, lado direito) — a
@@ -268,7 +273,7 @@ export default function PosturaProPage({ studentId }: { studentId?: string } = {
 
       {!studentId && <ApiConnectorCard
         moduleKey="postura_pro"
-        title="Postura Pro Analyzer API"
+        title="Serviço de análise postural"
         description="Conecte o serviço externo de análise postural para laudos completos."
         icon={ScanLine}
         endpointPlaceholder="https://api.posturapro.example.com/v1"
@@ -277,7 +282,7 @@ export default function PosturaProPage({ studentId }: { studentId?: string } = {
 
       <Card className="border-primary/30">
         <CardContent className="p-6 space-y-4">
-          <h3 className="font-display text-lg">Novo Scan</h3>
+          <h3 className="font-display text-lg">Nova avaliação postural</h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {SIDES.map((side) => (
               <label
@@ -327,7 +332,7 @@ export default function PosturaProPage({ studentId }: { studentId?: string } = {
             ) : (
               <ScanLine className="w-4 h-4 mr-2" />
             )}
-            {running ? "Processando IA postural..." : "Analisar postura"}
+            {running ? "Processando análise postural…" : "Analisar postura"}
           </Button>
         </CardContent>
       </Card>
@@ -339,14 +344,14 @@ export default function PosturaProPage({ studentId }: { studentId?: string } = {
           Histórico
         </h3>
         {loadError ? (
-          <p role="alert">
-            Não foi possível carregar as análises.{" "}
-            <button onClick={() => void load()}>Tentar novamente</button>
-          </p>
+          <div role="alert" className="space-y-2 rounded-xl border bg-card p-4">
+            <p>Não foi possível carregar o histórico de análises deste aluno. O envio de novas fotos continua disponível acima.</p>
+            <Button variant="outline" onClick={() => void load()}>Tentar carregar o histórico novamente</Button>
+          </div>
         ) : loading ? (
           <p>Carregando análises…</p>
         ) : scans.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nenhum scan ainda.</p>
+          <p className="text-sm text-muted-foreground">Nenhuma avaliação ainda. Envie as 4 fotos acima para gerar a primeira análise deste aluno.</p>
         ) : (
           scans.map((s) => (
             <Card key={s.id}>
@@ -363,7 +368,7 @@ export default function PosturaProPage({ studentId }: { studentId?: string } = {
                     <Badge
                       variant={s.status === "done" ? "default" : "outline"}
                     >
-                      {s.status}
+                      {s.status === "done" ? "Concluída" : s.status === "pending" ? "Pendente" : s.status === "processing" ? "Processando" : "Não concluída"}
                     </Badge>
                     <span className="text-xs text-muted-foreground">
                       {new Date(s.created_at).toLocaleString("pt-BR")}
@@ -371,7 +376,7 @@ export default function PosturaProPage({ studentId }: { studentId?: string } = {
                     {s.status === "done" &&
                       typeof s.result?.score === "number" && (
                         <Badge className="bg-emerald-500/15 text-emerald-400">
-                          Score {s.result.score}
+                          Pontuação {s.result.score}
                         </Badge>
                       )}
                   </div>
@@ -403,7 +408,7 @@ export default function PosturaProPage({ studentId }: { studentId?: string } = {
                         .slice(0, 3)
                         .map((f: any, i: number) => (
                           <li key={i}>
-                            • <b>{f.region}:</b> {f.note} ({f.severity})
+                            • <b>{f.region}:</b> {f.note} ({f.severity === "high" ? "atenção alta" : f.severity === "medium" ? "atenção média" : f.severity === "low" ? "atenção baixa" : f.severity})
                           </li>
                         ))}
                     </ul>

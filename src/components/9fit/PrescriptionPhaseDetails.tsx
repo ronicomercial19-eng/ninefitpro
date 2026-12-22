@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { WorkoutPhaseGrid } from './WorkoutPhaseGrid';
 import { phaseExerciseIndexes, SESSION_PHASES, type SessionPhase } from '@/lib/workoutPhases';
-import { formatWorkoutDose } from '@/lib/workoutDose';
+import { formatWorkoutDose, normalizeExerciseDisplayName, exerciseDisplayNotes } from '@/lib/workoutDose';
 import { isExecutableTraining } from '@/lib/executableTraining';
 import type { AssignedTraining } from '@/lib/assignedProtocols';
 
@@ -20,7 +20,7 @@ export function PrescriptionPhaseDetails({ training }: { training: AssignedTrain
       <h3 className="text-lg font-semibold">Da prescrição à prática</h3><p className="mt-1 text-sm text-muted-foreground">Consulte cada fase, com as doses e orientações publicadas.</p>
       <WorkoutPhaseGrid exercises={exercises} phase={phase} onChange={setPhase} />
       <div className="workout-phase-preview" aria-live="polite"><h3>{SESSION_PHASES.find(item => item.key === phase)?.title}</h3>
-        {indexes.length ? <ol>{indexes.map(index => {const ex=exercises[index];return <li key={index}><strong>{ex.name || ex.exercise_name}</strong><p>{ex.sets} séries · {formatWorkoutDose(ex)}{ex.rest_seconds != null ? ` · descanso ${ex.rest_seconds} s` : ''}{ex.tempo ? ` · cadência ${ex.tempo}` : ''}</p>{ex.notes && <p className="whitespace-pre-wrap">{ex.notes}</p>}</li>;})}</ol> : <p>Não há etapas publicadas nesta fase. O treino não adiciona movimentos automaticamente.</p>}
+        {indexes.length ? <ol>{indexes.map(index => {const ex=exercises[index];return <li key={index}><strong>{normalizeExerciseDisplayName(ex.name || ex.exercise_name)}</strong><p>{ex.sets} séries · {formatWorkoutDose(ex)}{ex.rest_seconds != null ? ` · descanso ${ex.rest_seconds} s` : ''}{ex.tempo ? ` · cadência ${ex.tempo}` : ''}</p>{exerciseDisplayNotes(ex.notes) && <p className="whitespace-pre-wrap">{exerciseDisplayNotes(ex.notes)}</p>}</li>;})}</ol> : <p>Não há etapas publicadas nesta fase. O treino não adiciona movimentos automaticamente.</p>}
         {isExecutableTraining(training) && <Link className="mt-5 flex min-h-12 items-center justify-center rounded-xl bg-[#ef7a45] px-4 text-sm font-semibold text-[#241007]" to={`/9fit/train?assignment=${encodeURIComponent(training.id)}&phase=${phase}`}>Conferir e iniciar esta prescrição</Link>}
       </div>
     </div>}

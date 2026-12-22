@@ -1,6 +1,6 @@
 export const rhythmCategories = ["Água", "Nutrição", "Treino", "Mente"] as const;
 export type RhythmCategory = typeof rhythmCategories[number];
-export type RhythmEntry = { quickId?: string; category: RhythmCategory; date: string; label: string; amountMl?: number };
+export type RhythmEntry = { quickId?: string; hydrationId?: string; category: RhythmCategory; date: string; label: string; amountMl?: number };
 export type RhythmPoint = { date: string; value: number; records: number; selfReported: number };
 
 /** Calendar arithmetic stays in UTC; the end date comes from businessDate in São Paulo. */
