@@ -39,7 +39,27 @@ export default function ProfessorBillingPage() {
   }
   return <div className="space-y-6 max-w-4xl">
     <header><p className="font-mono text-xs uppercase text-primary">NINE CORE · Profissional</p><h1 className="text-3xl font-bold italic">Pagamento e assinatura</h1></header>
-    {subscriptions.isPending ? <p role="status">Conferindo sua assinatura…</p> : subscriptions.isError ? <div role="alert" className="space-y-2"><p>Não foi possível carregar sua assinatura. Seu acesso atual não muda por causa desta falha de leitura.</p><Button variant="outline" onClick={() => void subscriptions.refetch()}><RefreshCw className="mr-2 h-4 w-4" />Tentar novamente</Button></div> : active ? <div className="rounded-xl border bg-card p-4"><p className="font-semibold">Assinatura vigente{active.expires_at ? ` até ${new Date(active.expires_at).toLocaleDateString('pt-BR')}` : ' · sem vencimento registrado'}.</p><p className="text-sm text-muted-foreground">Pagamento único por período, sem renovação automática. Ao vencer, você escolhe se renova.</p></div> : <div className="rounded-xl border bg-card p-4 space-y-1"><p className="font-semibold">Conta com acesso liberado, sem assinatura vigente.</p><p className="text-sm text-muted-foreground">Você está usando o NINE CORE com acesso liberado (cortesia/conta interna) e nenhuma assinatura paga vigente. Nada é cobrado automaticamente. Se quiser formalizar, escolha um período abaixo; o acesso pago passa a valer a partir da confirmação do pagamento.</p></div>}
+    {subscriptions.isPending ? <p role="status">Conferindo sua assinatura…</p> : subscriptions.isError ? (
+      <div role="alert" className="space-y-2">
+        <p>Não foi possível carregar sua assinatura. Seu acesso atual não muda por causa desta falha de leitura.</p>
+        <Button variant="outline" onClick={() => void subscriptions.refetch()}>
+          <RefreshCw className="mr-2 h-4 w-4" />Tentar novamente
+        </Button>
+      </div>
+    ) : active ? (
+      <div className="rounded-xl border bg-card p-4">
+        <p className="font-semibold">
+          {active.status === "trialing" ? "Período de teste vigente" : "Assinatura vigente"}
+          {active.expires_at ? ` até ${new Date(active.expires_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : " · sem vencimento registrado"}.
+        </p>
+        <p className="text-sm text-muted-foreground">Os planos abaixo têm pagamento único por período, sem renovação automática.</p>
+      </div>
+    ) : (
+      <div className="rounded-xl border bg-card p-4 space-y-1">
+        <p className="font-semibold">Nenhuma assinatura vigente do NINE CORE encontrada.</p>
+        <p className="text-sm text-muted-foreground">Se você já tem acesso pela sua equipe, confirme as condições com o responsável antes de contratar um plano.</p>
+      </div>
+    )}
     <div className="grid gap-4 sm:grid-cols-2">{(['core_monthly', 'core_quarterly'] as const).map(period => {
       const plan = CHECKOUT_PRODUCTS[period];
       return <Card key={period}><CardHeader><CardTitle>{plan.name}</CardTitle></CardHeader><CardContent className="space-y-4"><p className="text-3xl font-bold italic">{(plan.amountCents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p><p className="text-sm text-muted-foreground">{plan.months === 1 ? 'Período de 1 mês' : 'Período de 3 meses'} de acesso · pagamento único de {(plan.amountCents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}, sem renovação automática.{plan.months > 1 ? ` Equivale a ${(plan.amountCents / 100 / plan.months).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/mês.` : ''}</p><Button className="w-full" disabled={busy !== null || subscriptions.isPending || subscriptions.isError || active?.expires_at === null} onClick={() => void start(period)}>{busy === period ? 'Preparando pagamento…' : 'Continuar para InfinitePay'}<ArrowRight className="ml-2 h-4 w-4" /></Button></CardContent></Card>;
@@ -54,6 +74,6 @@ export default function ProfessorBillingPage() {
       </table></div>
     </section>
     {error && <p role="alert" className="text-destructive">{error}</p>}
-    <section><h2 className="mb-3 text-lg font-semibold">Histórico de assinaturas</h2>{subscriptions.data?.length === 0 ? <p className="text-muted-foreground">Seu histórico começa após o primeiro pagamento confirmado.</p> : <ul className="divide-y divide-border">{subscriptions.data?.map(s => <li key={s.id} className="flex flex-wrap justify-between gap-2 py-3"><span>{subscriptionActive(s) ? 'Ativa' : s.status === 'suspended' ? 'Pagamento não confirmado' : 'Sem acesso vigente'}</span><span className="text-muted-foreground">{s.expires_at ? `Até ${new Date(s.expires_at).toLocaleDateString('pt-BR')}` : 'Sem vencimento registrado'}</span></li>)}</ul>}</section>
+    <section><h2 className="mb-3 text-lg font-semibold">Histórico de assinaturas</h2>{subscriptions.data?.length === 0 ? <p className="text-muted-foreground">Seu histórico começa após o primeiro pagamento confirmado.</p> : <ul className="divide-y divide-border">{subscriptions.data?.map(s => <li key={s.id} className="flex flex-wrap justify-between gap-2 py-3"><span>{subscriptionActive(s) ? (s.status === 'trialing' ? 'Em teste' : 'Ativa') : s.status === 'suspended' ? 'Pagamento não confirmado' : 'Sem acesso vigente'}</span><span className="text-muted-foreground">{s.expires_at ? `Até ${new Date(s.expires_at).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}` : 'Sem vencimento registrado'}</span></li>)}</ul>}</section>
   </div>;
 }
