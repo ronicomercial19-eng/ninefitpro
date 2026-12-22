@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
 import { useAthleteId } from "@/hooks/useAthleteId";
-import { useAthleteScores } from "@/hooks/useAthleteScores";
+import { useSyncScore } from "@/hooks/useSyncScore";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 
 export default function StudentNexus() {
   const profile = useAthleteId();
-  const scores = useAthleteScores(profile.athleteId);
+  const scores = useSyncScore(profile.athleteId);
   const push = usePushNotifications();
   const action = "min-h-11 rounded-xl border border-primary/50 px-4 py-2 text-sm font-semibold text-primary disabled:opacity-60";
   return <main className="mx-auto min-h-screen max-w-xl space-y-5 bg-background px-5 pb-32 pt-10">
@@ -16,10 +16,10 @@ export default function StudentNexus() {
       <h2 className="text-lg font-semibold">Sincronização do dia</h2>
       <p className="text-sm text-muted-foreground">O aplicativo consulta seus indicadores quando você registra o check-in ou atualiza o treino.</p>
       <p role="status">{profile.loading ? "Buscando perfil…" : !profile.athleteId ? "Perfil de aluno indisponível." :
-        scores.loading ? "Consultando indicadores…" : scores.error ? "Não foi possível atualizar os indicadores." :
-        scores.data?.sync.value == null ? "Sync em calibração." :
-        (scores.status === "stale" ? "Último Sync disponível" : "Sync") + " · " + scores.data.sync.value + "/100"}</p>
-      <button className={action} disabled={profile.loading || scores.loading}
+        scores.status === "loading" ? "Consultando indicadores…" : scores.status === "error" ? "Não foi possível atualizar os indicadores." :
+        scores.value == null ? "Sync em calibração." :
+        (scores.status === "stale" || scores.status === "offline" ? "Último Sync disponível" : "Sync") + " · " + scores.value + "/100"}</p>
+      <button className={action} disabled={profile.loading || scores.status === "loading"}
         onClick={() => profile.athleteId ? void scores.refresh() : void profile.retry()}>Atualizar indicadores</button>
     </section>
     <section className="space-y-3 rounded-2xl border bg-card p-5">

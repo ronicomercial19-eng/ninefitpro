@@ -1065,6 +1065,12 @@ export default function AgendaPage() {
                               <Badge variant="outline">
                                 {getLabel(apt.appointment_type)}
                               </Badge>
+                              <Button
+                                size="sm"
+                                onClick={() => handleUpdateStatus(apt.id, "completed")}
+                              >
+                                Marcar sessão concluída
+                              </Button>
                             </div>
                           </div>
                           {apt.status !== "cancelled" &&
@@ -1184,9 +1190,7 @@ export default function AgendaPage() {
                     Próximos Eventos
                   </h3>
                   {appointments.filter(
-                    (a) =>
-                      a.status !== "cancelled" &&
-                      new Date(a.scheduled_at) >= new Date(),
+                    (a) => a.status !== "cancelled" && a.status !== "completed",
                   ).length === 0 ? (
                     <div className="text-center py-12">
                       <CalendarDays className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
@@ -1205,9 +1209,7 @@ export default function AgendaPage() {
                     <div className="space-y-2">
                       {appointments
                         .filter(
-                          (a) =>
-                            a.status !== "cancelled" &&
-                            new Date(a.scheduled_at) >= new Date(),
+                          (a) => a.status !== "cancelled" && a.status !== "completed",
                         )
                         .slice(0, 10)
                         .map((apt) => (

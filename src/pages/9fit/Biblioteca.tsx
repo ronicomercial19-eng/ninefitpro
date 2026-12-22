@@ -90,12 +90,20 @@ export default function NineFitBiblioteca() {
             <BookOpen className="w-6 h-6 text-destructive mb-2" />
             <p className="text-xs text-muted-foreground">Não foi possível carregar sua biblioteca.</p>
             <button onClick={() => athleteId ? setReloadKey((k) => k + 1) : void retry()} className="mt-3 rounded-lg border border-primary/40 px-4 py-2 text-xs text-primary">Tentar novamente</button>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <a href="/9fit/healthflix" className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground">Abrir HealthFlix</a>
+              <a href="/9fit/protocols" className="rounded-lg border border-white/15 px-4 py-2 text-xs">Ver protocolos</a>
+            </div>
           </div>
         )}
         {!loading && !error && items.length === 0 && (
           <div className="col-span-2 glass-mission rounded-xl p-6 flex flex-col items-center text-center">
             <BookOpen className="w-6 h-6 text-primary mb-2" />
-            <p className="text-xs text-muted-foreground">Sem conteúdos atribuídos ainda.</p>
+            <p className="text-xs text-muted-foreground">Sem conteúdos atribuídos ainda nesta seção.</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <a href="/9fit/healthflix" className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground">Abrir HealthFlix</a>
+              <a href="/9fit/protocols" className="rounded-lg border border-white/15 px-4 py-2 text-xs">Ver protocolos</a>
+            </div>
           </div>
         )}
         {!loading && !error && items.map((it, i) => {
