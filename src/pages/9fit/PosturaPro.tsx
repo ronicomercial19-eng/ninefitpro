@@ -7,7 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { goBackOrHome } from "@/lib/ninefitNavigation";
-import { analyzePostureLocally, persistLocalPostureResult, mergeLocalPosture } from "@/lib/posturaLocalAnalysis";
+import { analyzePostureLocally, persistLocalPostureResult } from "@/lib/posturaLocalAnalysis";
 
 const SIDES = ["front", "back", "left", "right"] as const;
 type Side = (typeof SIDES)[number];
@@ -51,7 +51,7 @@ function PostureSession() {
       toast.error("Não foi possível carregar suas análises.");
       return;
     }
-    setScans(mergeLocalPosture((data as any[]) || []));
+    setScans((data as any[]) || []);
     setReadState("ready");
   }
   useEffect(() => {
@@ -91,7 +91,16 @@ function PostureSession() {
         const result = await analyzePostureLocally(files as Record<Side, Blob>);
         await persistLocalPostureResult(supabase, scanId, result);
       }
-      toast.success("Análise postural concluída");
+      const { data: confirmed, error: readError } = await supabase.from("postura_scans" as any)
+        .select("status,result").eq("id", scanId).single();
+      const savedScan = confirmed as unknown as { status: string; result?: { source?: string } };
+      if (readError || savedScan?.status !== "done" || !savedScan.result) {
+        toast.info("Análise ainda sem confirmação. Acompanhe pelo histórico.");
+      } else {
+        toast.success(savedScan.result.source === "local_client_fallback"
+          ? "Triagem local salva no histórico. Confirme com seu profissional."
+          : "Análise postural concluída");
+      }
       setFiles({});
       await load();
     } catch (error: any) {

@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import { analyzePostureLocally, persistLocalPostureResult, mergeLocalPosture } from "@/lib/posturaLocalAnalysis";
+import { analyzePostureLocally, persistLocalPostureResult } from "@/lib/posturaLocalAnalysis";
 
 interface Scan {
   id: string;
@@ -159,7 +159,7 @@ export default function PosturaProPage({ studentId }: { studentId?: string } = {
         })),
       );
       if (request === revision.current) {
-        setScanHistory({ athleteId, scans: mergeLocalPosture(rows as Scan[]) });
+        setScanHistory({ athleteId, scans: rows as Scan[] });
       }
     } catch {
       if (request === revision.current) setLoadError(true);

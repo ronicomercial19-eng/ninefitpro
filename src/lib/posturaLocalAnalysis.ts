@@ -66,22 +66,8 @@ export async function analyzePostureLocally(files: Record<PostureSide, Blob>) {
     },
   };
 }
-const KEY = (id: string) => `9fit:postura-local:${id}`;
 export async function persistLocalPostureResult(supabase: any, scanId: string, result: unknown) {
-  try {
-    const { error } = await supabase.rpc("fn_postura_save_local_result", { p_scan_id: scanId, p_result: result });
-    if (!error) return true;
-  } catch { /* migration ainda nao aplicada: fica neste aparelho */ }
-  try { localStorage.setItem(KEY(scanId), JSON.stringify(result)); } catch { /* opcional */ }
-  return false;
-}
-export function readLocalPostureResult(scanId: string) {
-  try { const raw = localStorage.getItem(KEY(scanId)); return raw ? JSON.parse(raw) : null; } catch { return null; }
-}
-export function mergeLocalPosture<T extends { id: string; status: string; result: any }>(rows: T[]): T[] {
-  return rows.map((row) => {
-    if (row.status === "done" && row.result) return row;
-    const local = readLocalPostureResult(row.id);
-    return local ? { ...row, status: "done", result: local } : row;
-  });
+  const { data, error } = await supabase.rpc("fn_postura_save_local_result", { p_scan_id: scanId, p_result: result });
+  if (error) throw error;
+  if (data?.saved !== true) throw new Error("Consulte o resultado confirmado no histórico.");
 }
