@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useProfessorWorkspace } from "@/contexts/ProfessorWorkspace";
 import { professorAI } from "@/services/professorAI";
 import { toast } from "sonner";
-import { normalizeRonMarkdown, ronContentIsHtml } from "@/lib/ronMarkdown";
+import { normalizeRonMarkdown, ronContentIsHtml, RON_MARKDOWN_CLASS } from "@/lib/ronMarkdown";
 type Message = { role: "user" | "assistant"; content: string; html?: boolean };
 export function ProfessorConversation({
   analysisOnly = false,
@@ -230,13 +230,13 @@ function Conversation({
             </p>
             {m.html && ronContentIsHtml(m.content) ? (
               <div
-                className="prose prose-sm dark:prose-invert"
+                className={RON_MARKDOWN_CLASS}
                 dangerouslySetInnerHTML={{
                   __html: DOMPurify.sanitize(m.content),
                 }}
               />
             ) : (
-              <div className="prose prose-sm dark:prose-invert">
+              <div className={RON_MARKDOWN_CLASS}>
                 <ReactMarkdown skipHtml>{normalizeRonMarkdown(m.content)}</ReactMarkdown>
               </div>
             )}

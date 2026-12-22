@@ -29,6 +29,10 @@ export const assessmentMetrics: Metric[] = [
 export function extra(row: AssessmentRow): Record<string, unknown> { return row.dados_adicionais && typeof row.dados_adicionais==='object' && !Array.isArray(row.dados_adicionais) ? row.dados_adicionais as Record<string,unknown> : {}; }
 export function metricValue(row: AssessmentRow | null | undefined,key:string): number | null {
   if (!row) return null;
+  if (key === 'imc') {
+    const peso = metricValue(row, 'peso'), altura = metricValue(row, 'altura');
+    if (peso && altura) { const m = altura < 3 ? altura : altura / 100; return peso / (m * m); }
+  }
   const raw=(row as unknown as Record<string,unknown>)[key] ?? extra(row)[key];
   return raw===null || raw===undefined || raw==='' || !Number.isFinite(Number(raw)) ? null : Number(raw);
 }

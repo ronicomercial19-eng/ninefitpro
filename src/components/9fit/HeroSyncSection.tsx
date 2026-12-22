@@ -68,7 +68,7 @@ export function HeroSyncSection({
       ? "Lendo seus registros…"
       : value === null
       ? "Responda como você está para começar a leitura do dia."
-      : "Check-in e registros confirmados compõem este resumo. Confira no Treino se houve um ajuste na sessão.";
+      : "Análise de hoje registrada: check-in e registros compõem este número, o mesmo que decide o ajuste no Treino.";
   return (
     <section aria-label="Resumo SYNC" className="min-w-0 space-y-3">
       <SyncScoreRing
@@ -117,7 +117,7 @@ export function HeroSyncSection({
           </button>
         )}
         <span className="text-[11px] text-muted-foreground">
-          {updated ? `Leitura de ${updated}` : "Aguardando leitura confirmada"}
+          {updated ? `Leitura de ${updated}` : value !== null ? "Leitura de hoje confirmada" : "Aguardando leitura confirmada"}
         </span>
       </div>
       <Dialog open={checkin} onOpenChange={setCheckin}>

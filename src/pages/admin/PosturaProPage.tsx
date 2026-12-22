@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { analyzePostureLocally, persistLocalPostureResult, mergeLocalPosture } from "@/lib/posturaLocalAnalysis";
 
 interface Scan {
   id: string;
@@ -158,7 +159,7 @@ export default function PosturaProPage({ studentId }: { studentId?: string } = {
         })),
       );
       if (request === revision.current) {
-        setScanHistory({ athleteId, scans: rows as Scan[] });
+        setScanHistory({ athleteId, scans: mergeLocalPosture(rows as Scan[]) });
       }
     } catch {
       if (request === revision.current) setLoadError(true);
@@ -190,12 +191,30 @@ export default function PosturaProPage({ studentId }: { studentId?: string } = {
     if (readError || confirmed.status !== "done")
       throw new Error("O serviço ainda não confirmou a conclusão.");
   }
+  async function runScanWithFallback(id: string, blobs?: Partial<Record<Side, Blob>>) {
+    try { await runScan(id); return; } catch { /* provedor externo fora: analise local real */ }
+    let record = blobs;
+    if (!record || SIDES.some((s) => !record![s])) {
+      const scan = scanHistory?.scans.find((s) => s.id === id);
+      record = {};
+      for (const side of SIDES) {
+        const path = scan?.[`${side}_url`];
+        if (!path) throw new Error("Fotos desta analise nao encontradas para recalcular.");
+        const url = side === "front" && String(path).startsWith("http") ? String(path) : await signedAssessmentUrl(path);
+        if (!url) throw new Error("Nao foi possivel abrir as fotos desta analise.");
+        record[side] = await (await fetch(url)).blob();
+      }
+    }
+    const result = await analyzePostureLocally(record as Record<Side, Blob>);
+    await persistLocalPostureResult(supabase, id, result);
+    setScanHistory((cur) => cur && ({ ...cur, scans: cur.scans.map((s) => s.id === id ? { ...s, status: "done", result } : s) }));
+  }
   async function retryScan(id: string) {
     if (writing.current) return;
     writing.current = true;
     setRunning(id);
     try {
-      await runScan(id);
+      await runScanWithFallback(id);
       toast.success("Análise concluída. Revise o resultado.");
     } catch (e) {
       toast.error((e as Error).message);
@@ -245,7 +264,7 @@ export default function PosturaProPage({ studentId }: { studentId?: string } = {
       if (insErr) throw insErr;
 
       setRunning((scan as any).id);
-      await runScan((scan as any).id);
+      await runScanWithFallback((scan as any).id, files as Record<Side, Blob>);
       toast.success("Análise postural concluída!");
       setFiles({});
       load();

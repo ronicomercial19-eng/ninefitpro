@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { businessDate, fetchDailyContext } from '@/services/dailyContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
+import { refreshReadiness } from '@/services/readiness';
 
 type Q = { key: string; label: string; emojis: { e: string; v: number; l: string }[] };
 
@@ -108,6 +109,7 @@ export function EmojiCalibrationQuiz({ onComplete, showReadiness = true }: { onC
       return;
     }
 
+    try { await refreshReadiness(owner); } catch { /* decisão recalcula ao abrir o Treino */ }
     try {
       const context = await fetchDailyContext();
       if(actor.current!==owner)return;

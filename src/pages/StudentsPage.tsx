@@ -136,9 +136,10 @@ export default function StudentsPage() {
   const pageCount = Math.max(1, Math.ceil(totalStudents / 50));
   useEffect(()=>{if(rosterPage.data&&page>=pageCount)setPage(pageCount-1);},[rosterPage.data,page,pageCount]);
   const currentPage = Math.min(page, pageCount - 1);
-  const visibleStudents = students.filter(student=>pageIds.includes(student.id));
+  const visibleAll = students.filter(student=>pageIds.includes(student.id));
   const duplicateKey = (s: Student) => (s.email || s.nome || "").trim().toLocaleLowerCase("pt-BR");
-  const duplicateCount = (s: Student) => visibleStudents.filter((o) => duplicateKey(o) === duplicateKey(s)).length;
+  const duplicateCount = (s: Student) => visibleAll.filter((o) => duplicateKey(o) === duplicateKey(s)).length;
+  const visibleStudents = [...new Map(visibleAll.map((s) => [duplicateKey(s) || s.id, s])).values()];
   const pageActive = visibleStudents.filter((s) => s.ativo).length;
 
   const handleStudentAdded = () => {

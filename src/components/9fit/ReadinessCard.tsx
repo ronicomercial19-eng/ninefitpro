@@ -189,13 +189,9 @@ export function ReadinessCard({
             SYNC / DECISÃO DA SESSÃO
           </p>
           <p className="mt-4 inline-block rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary">
-            {!state?.preferences?.enabled
-              ? "Personalização desativada"
-              : !d
-              ? "Antes da sessão"
-              : d.status === "applied"
-              ? "Ajuste aplicado"
-              : "Análise registrada"}
+            {d
+              ? d.status === "applied" ? "Ajuste aplicado" : "Análise registrada"
+              : !state?.preferences?.enabled ? "Personalização desativada" : "Antes da sessão"}
           </p>
           <h3
             className={`${

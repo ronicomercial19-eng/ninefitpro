@@ -45,7 +45,8 @@ export function stripRonInternalCodes(content: string): string {
 export function normalizeRonMarkdown(content: string): string {
   if (typeof content !== "string") return "";
   return stripRonInternalCodes(stripRonJsonEnvelope(content))
-    .replace(/\\{1,2}([*#_`])/g, '$1')
+    .replace(/\\{1,2}([*#_`\-])/g, '$1')
+    .replace(/^\s*•\s+/gm, '- ')
     // Marcadores internos do serviço nunca são texto para o professor/aluno.
     .split("\n")
     .filter((line) => !/^\s*(safety|ron_chat|review_required)\b/i.test(line) && !/\bsafety:\s*review_required\b/i.test(line))
@@ -57,3 +58,5 @@ export function normalizeRonMarkdown(content: string): string {
 export function ronContentIsHtml(content: string): boolean {
   return typeof content === "string" && /<(p|ul|ol|li|h[1-6]|strong|em|table|blockquote)[\s>]/i.test(content);
 }
+
+export const RON_MARKDOWN_CLASS = "break-words space-y-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:my-1 [&_a]:text-primary [&_a]:underline [&_pre]:overflow-x-auto";

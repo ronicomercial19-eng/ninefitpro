@@ -124,7 +124,7 @@ export default function TrainingAdjustmentsPage({
               </p>
             ))}
           </div>
-          {q.data.recommendations.map((r: any) => (
+          {(Array.isArray(q.data.recommendations) ? q.data.recommendations : []).map((r: any) => (
             <article
               key={r.id}
               className="rounded-xl border bg-card p-4 space-y-3"
@@ -195,7 +195,7 @@ export default function TrainingAdjustmentsPage({
                         Antes → depois, apenas nas sessões ainda não iniciadas:
                       </p>
                       <ul className="max-h-60 overflow-auto text-sm">
-                        {preview.changes.map((c: any) => (
+                        {(Array.isArray(preview.changes) ? preview.changes : []).map((c: any) => (
                           <li key={c.row_id}>
                             {c.date} · {c.name}: {c.old_sets} → {c.new_sets}{" "}
                             séries

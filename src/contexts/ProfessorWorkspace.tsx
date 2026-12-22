@@ -109,7 +109,7 @@ export function ProfessorWorkspaceProvider({
   return (
     <Context.Provider
       value={{
-        students: query.data?.students ?? EMPTY_STUDENTS,
+        students: [...new Map((query.data?.students ?? EMPTY_STUDENTS).filter((s) => s && s.id).map((s) => [s.user_id ? `u:${s.user_id}` : `n:${(s.name || "").trim().toLocaleLowerCase("pt-BR")}`, s])).values()],
         selected,
         athleteId,
         loading: query.isLoading || search!==debouncedSearch,

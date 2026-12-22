@@ -2,7 +2,9 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
-import { ExternalLink, Users, Loader2 } from "lucide-react";
+import { ExternalLink, Users, Loader2, Heart, Send } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
@@ -10,31 +12,48 @@ import { COMMUNITY_URL } from "@/lib/communityUrl";
 
 export default function Community() {
   const { user } = useAuth();
+  const [draft, setDraft] = useState("");
+  const [publishing, setPublishing] = useState(false);
   const feed = useQuery({
     queryKey: ["student-community-feed", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
-      const { data, error } = await supabase.functions.invoke(
-        "community-proxy?action=feed&limit=20",
-        { method: "GET" },
-      );
+      const { data, error } = await supabase.from("community_posts" as any)
+        .select("id,user_id,content,cheer_count,created_at")
+        .order("created_at", { ascending: false }).limit(50);
       if (error) throw error;
-      // Envelope do proxy varia (items/posts/feed/data); lista vazia é feed vazio, não erro.
-      const raw = Array.isArray(data) ? data : data?.items ?? data?.posts ?? data?.feed ?? data?.data;
-      if (!Array.isArray(raw)) throw new Error("Resposta da comunidade indisponível");
-      return raw.flatMap((post: any) => {
-        const content = post?.content ?? post?.text ?? post?.body ?? post?.title;
-        if (typeof content !== "string" || !content.trim()) return [];
-        return [{
-          id: String(post.id ?? `${content.slice(0, 24)}-${post.created_at ?? ""}`),
-          content,
-          created_at: typeof post.created_at === "string" ? post.created_at : new Date().toISOString(),
-          author: typeof (post.author_name ?? post.author) === "string" ? (post.author_name ?? post.author) : null,
-        }];
-      });
+      const rows = (data as any[]) ?? [];
+      const ids = [...new Set(rows.map((r) => r.user_id).filter(Boolean))];
+      let names = new Map<string, string>();
+      if (ids.length) {
+        const { data: profs } = await supabase.from("profiles" as any)
+          .select("user_id,full_name").in("user_id", ids);
+        names = new Map(((profs as any[]) ?? []).map((pr) => [pr.user_id, pr.full_name]));
+      }
+      return rows.map((r) => ({
+        id: String(r.id), content: String(r.content ?? ""),
+        created_at: r.created_at, author: names.get(r.user_id) ?? "Aluno 9FIT",
+        cheer_count: Number(r.cheer_count ?? 0),
+      })).filter((r) => r.content.trim());
     },
     retry: 1,
   });
+  const publish = async () => {
+    const content = draft.trim();
+    if (!content || !user?.id || publishing) return;
+    setPublishing(true);
+    const { error } = await supabase.from("community_posts" as any)
+      .insert({ user_id: user.id, content });
+    setPublishing(false);
+    if (error) { toast.error("Não foi possível publicar. Tente novamente."); return; }
+    setDraft(""); toast.success("Publicado na comunidade."); void feed.refetch();
+  };
+  const cheer = async (postId: string) => {
+    if (!user?.id) return;
+    const { error } = await supabase.from("community_cheers" as any)
+      .insert({ post_id: postId, user_id: user.id });
+    if (!error) void feed.refetch();
+  };
 
   return (
     <div className="min-h-screen bg-background pb-28 flex flex-col">
@@ -69,6 +88,14 @@ export default function Community() {
           </Button>
         </div>
 
+        <div className="rounded-2xl border bg-card p-4 space-y-3">
+          <label className="text-sm font-semibold" htmlFor="community-draft">Compartilhe com a comunidade</label>
+          <textarea id="community-draft" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} rows={3}
+            placeholder="Como foi seu treino hoje?" className="w-full rounded-xl border bg-background p-3 text-sm" />
+          <Button size="sm" disabled={!draft.trim() || publishing} onClick={() => void publish()}>
+            <Send className="w-4 h-4 mr-2" />{publishing ? "Publicando…" : "Publicar"}
+          </Button>
+        </div>
         {feed.isLoading ? (
           <div className="flex items-center justify-center py-12 text-muted-foreground">
             <Loader2 className="w-5 h-5 animate-spin mr-2" /> Carregando feed…
@@ -76,9 +103,9 @@ export default function Community() {
         ) : feed.isError ? (
           <div className="rounded-2xl border border-primary/20 bg-card p-6 text-center">
             <Users className="mx-auto mb-3 w-8 h-8 text-primary" />
-            <h2 className="font-semibold">Comunidade indisponível</h2>
+            <h2 className="font-semibold">Não foi possível ler o feed</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              O feed não respondeu agora. Tente de novo aqui ou abra o app da comunidade para ler e publicar — seu acesso continua o mesmo.
+              A leitura do feed falhou nesta tentativa. Tente de novo aqui mesmo.
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
               <Button size="sm" variant="outline" disabled={feed.isFetching} onClick={() => void feed.refetch()}>
@@ -99,9 +126,12 @@ export default function Community() {
             <article key={post.id} className="rounded-xl border bg-card p-4">
               {post.author && <p className="mb-1 text-xs font-semibold text-primary">{post.author}</p>}
               <p className="whitespace-pre-wrap break-words text-sm">{post.content}</p>
-              <p className="mt-2 text-[11px] text-muted-foreground">
-                {new Date(post.created_at).toLocaleString("pt-BR")}
-              </p>
+              <div className="mt-2 flex items-center justify-between">
+                <p className="text-[11px] text-muted-foreground">{new Date(post.created_at).toLocaleString("pt-BR")}</p>
+                <button type="button" onClick={() => void cheer(post.id)} className="inline-flex min-h-9 items-center gap-1 text-xs text-primary" aria-label="Apoiar publicação">
+                  <Heart className="w-4 h-4" />{post.cheer_count > 0 ? post.cheer_count : "Apoiar"}
+                </button>
+              </div>
             </article>
           ))
         ) : (
@@ -109,7 +139,7 @@ export default function Community() {
             <Users className="mx-auto mb-3 w-8 h-8 text-primary" />
             <h2 className="font-semibold">Nenhuma publicação ainda</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Quando houver posts na comunidade, eles aparecem aqui. Para publicar, abra o app da comunidade.
+              Seja o primeiro: publique acima e o post aparece aqui para todos os alunos.
             </p>
             <a
               href={COMMUNITY_URL}
