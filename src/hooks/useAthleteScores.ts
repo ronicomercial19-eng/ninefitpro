@@ -1,13 +1,20 @@
 import { supabase } from "@/integrations/supabase/client";
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { normalizeDailyContext, type DailyContext } from '@/services/dailyContext';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { withTimeout } from '@/lib/withTimeout';
 import { reportClientError } from '@/lib/clientErrorReport';
+import {
+  HUB_SNAPSHOT_GC_MS,
+  HUB_SNAPSHOT_STALE_MS,
+  hubSnapshotQueryKey,
+  resolveHubScoreStatus,
+  type HubScoreStatus,
+} from '@/lib/hubSnapshotRead';
 
 export type HubMetricStatus = "not_collected" | "available" | "stale" | "error" | "offline";
-export type HubScoreStatus = "loading" | "available" | "calibrating" | "stale" | "error" | "offline";
+export type { HubScoreStatus };
 
 export interface HubMetric {
   value: number | null;
@@ -134,72 +141,61 @@ function scoreStatus(snapshot: HubSnapshot | null): HubScoreStatus {
 export const useAthleteScores = (athleteId: string | undefined | null) => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
-  const [data, setData] = useState<HubSnapshot | null>(null);
-  const [status, setStatus] = useState<HubScoreStatus>("loading");
-  const [error, setError] = useState<string | null>(null);
-  const dataRef = useRef<HubSnapshot | null>(null);
-  const userIdRef = useRef<string | null>(null);
-  const requestRef = useRef(0);
+  const [online, setOnline] = useState(
+    () => typeof navigator === "undefined" || navigator.onLine,
+  );
+  const queryKey = hubSnapshotQueryKey(user?.id, athleteId);
 
-  const fetchScores = useCallback(async () => {
-    const request = ++requestRef.current;
-    if (!athleteId) {
-      dataRef.current = null;
-      setData(null);
-      setStatus("calibrating");
-      setError(null);
-      return;
-    }
-    if (typeof navigator !== "undefined" && !navigator.onLine) {
-      setStatus("offline");
-      setError("Sem conexão. Exibindo o último estado disponível.");
-      return;
-    }
-
-    if (!dataRef.current) setStatus("loading");
-    try {
-      const { data: result, error: rpcError } = await withTimeout(supabase.rpc("fn_get_hub_snapshot" as any));
-      if (request !== requestRef.current) return;
+  // Cache compartilhado (Início, Hub, Compartilhar, Ajuste): voltar para a
+  // tela mostra o último snapshot confirmado na hora e atualiza em segundo
+  // plano. Sem reset no mount, sem zero falso enquanto carrega.
+  const query = useQuery({
+    queryKey,
+    enabled: !!athleteId && !!user?.id,
+    staleTime: HUB_SNAPSHOT_STALE_MS,
+    gcTime: HUB_SNAPSHOT_GC_MS,
+    retry: 1,
+    refetchOnWindowFocus: false,
+    queryFn: async (): Promise<HubSnapshot | null> => {
+      const { data: result, error: rpcError } = await withTimeout(
+        supabase.rpc("fn_get_hub_snapshot" as any),
+      );
       if (rpcError) throw rpcError;
-
       const mapped = mapPayload(result);
-      if (mapped?.context && user?.id) queryClient.setQueryData(['daily-context', user.id], mapped.context);
-      dataRef.current = mapped;
-      setData(mapped);
-      setStatus(scoreStatus(mapped));
-      setError(null);
-    } catch (err: any) {
-      if (request !== requestRef.current) return;
-      console.error("[useAthleteScores] error:", err);
-      reportClientError('hub_snapshot', crypto.randomUUID());
-      setStatus(dataRef.current ? "stale" : "error");
-      setError(err?.message ?? "Não foi possível carregar o Hub.");
-    }
-  }, [athleteId, queryClient, user?.id]);
+      if (mapped?.context && user?.id) {
+        queryClient.setQueryData(['daily-context', user.id], mapped.context);
+      }
+      return mapped;
+    },
+  });
 
   useEffect(() => {
-    dataRef.current = null;
-    setData(null);
-    userIdRef.current = null;
-    fetchScores();
-    if (!athleteId || !user?.id) return;
+    if (query.isError) reportClientError('hub_snapshot', crypto.randomUUID());
+  }, [query.isError, query.errorUpdatedAt]);
 
+  const refresh = useCallback(async () => {
+    await queryClient.invalidateQueries({ queryKey });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queryClient, user?.id, athleteId]);
+
+  useEffect(() => {
+    if (!athleteId || !user?.id) return;
     let cancelled = false;
+    const userIdRef = { current: null as string | null };
     void supabase.auth.getUser().then(({ data: authData }) => {
-      if (cancelled) return;
-      userIdRef.current = authData.user?.id ?? null;
+      if (!cancelled) userIdRef.current = authData.user?.id ?? null;
     });
 
     let refreshTimer: number | undefined;
     const scheduleFetch = () => {
       window.clearTimeout(refreshTimer);
-      refreshTimer = window.setTimeout(() => void fetchScores(), 250);
+      refreshTimer = window.setTimeout(() => void refresh(), 250);
     };
-    const onOffline = () => { window.clearTimeout(refreshTimer); ++requestRef.current; setStatus("offline"); };
-    const onOnline = () => scheduleFetch();
+    const onOffline = () => { window.clearTimeout(refreshTimer); setOnline(false); };
+    const onOnline = () => { setOnline(true); scheduleFetch(); };
     const onVisible = () => { if (document.visibilityState === "visible") scheduleFetch(); };
     const refreshEvents = ["9fit:sync_updated", "9fit:workout-updated", "9fit:protocol_completed", "9fit:nutrition-updated", "9fit:water-updated", "9fit:vitals-updated", "9fit:hydration-updated", "9fit:user-state-invalidated", "9fit:profile-updated", "9fit:day-reviewed"];
-    refreshEvents.forEach(event => window.addEventListener(event, onOnline));
+    refreshEvents.forEach(event => window.addEventListener(event, scheduleFetch));
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("offline", onOffline);
     window.addEventListener("online", onOnline);
@@ -235,16 +231,30 @@ export const useAthleteScores = (athleteId: string | undefined | null) => {
     return () => {
       cancelled = true;
       window.clearTimeout(refreshTimer);
-      ++requestRef.current;
-      refreshEvents.forEach(event => window.removeEventListener(event, onOnline));
+      refreshEvents.forEach(event => window.removeEventListener(event, scheduleFetch));
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("offline", onOffline);
       window.removeEventListener("online", onOnline);
       void supabase.removeChannel(channel);
     };
-  }, [athleteId, fetchScores, user?.id]);
+  }, [athleteId, refresh, user?.id]);
 
-  return { data, status, loading: status === "loading", error, refresh: fetchScores };
+  const data = query.data ?? null;
+  const status = resolveHubScoreStatus({
+    online,
+    hasAthlete: !!athleteId,
+    isPending: query.isPending,
+    isError: query.isError,
+    hasData: data != null,
+    snapshotStatus: scoreStatus(data),
+  });
+  const error = query.isError
+    ? ((query.error as Error | null)?.message ?? "Não foi possível carregar o Hub.")
+    : !online
+      ? "Sem conexão. Exibindo o último estado disponível."
+      : null;
+
+  return { data, status, loading: status === "loading", error, refresh };
 };
 
 export const getAthleteScores = async (): Promise<HubSnapshot | null> => {
