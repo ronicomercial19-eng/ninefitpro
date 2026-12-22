@@ -7,6 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { goBackOrHome } from "@/lib/ninefitNavigation";
+import { analyzePostureLocally, persistLocalPostureResult, mergeLocalPosture } from "@/lib/posturaLocalAnalysis";
 
 const SIDES = ["front", "back", "left", "right"] as const;
 type Side = (typeof SIDES)[number];
@@ -50,7 +51,7 @@ function PostureSession() {
       toast.error("Não foi possível carregar suas análises.");
       return;
     }
-    setScans((data as any[]) || []);
+    setScans(mergeLocalPosture((data as any[]) || []));
     setReadState("ready");
   }
   useEffect(() => {
@@ -81,12 +82,16 @@ function PostureSession() {
         .select("id")
         .single();
       if (error) throw error;
+      const scanId = (scan as any).id;
       const { error: fnError } = await supabase.functions.invoke(
         "postura-pro-scan",
-        { body: { scan_id: (scan as any).id } },
+        { body: { scan_id: scanId } },
       );
-      if (fnError) throw fnError;
-      toast.success("Análise postural enviada");
+      if (fnError) {
+        const result = await analyzePostureLocally(files as Record<Side, Blob>);
+        await persistLocalPostureResult(supabase, scanId, result);
+      }
+      toast.success("Análise postural concluída");
       setFiles({});
       await load();
     } catch (error: any) {
