@@ -3,7 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
 import { ExternalLink, Users, Loader2, Heart, Send } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -132,6 +132,7 @@ export default function Community() {
                   <Heart className="w-4 h-4" />{post.cheer_count > 0 ? post.cheer_count : "Apoiar"}
                 </button>
               </div>
+              {user?.id && <PostComments key={user.id} postId={post.id} viewer={user.id} />}
             </article>
           ))
         ) : (
@@ -139,7 +140,7 @@ export default function Community() {
             <Users className="mx-auto mb-3 w-8 h-8 text-primary" />
             <h2 className="font-semibold">Nenhuma publicação ainda</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Seja o primeiro: publique acima e o post aparece aqui para todos os alunos.
+              Seja o primeiro: publique acima e o post aparece para quem tem acesso a esta comunidade.
             </p>
             <a
               href={COMMUNITY_URL}
@@ -154,6 +155,73 @@ export default function Community() {
       </div>
 
       <BottomNavigation />
+    </div>
+  );
+}
+
+type CommentRow = { id: string; user_id: string; created_at: string; content: string };
+
+function PostComments({ postId, viewer }: { postId: string; viewer: string }) {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
+  const locked = useRef(false);
+  const comments = useQuery({
+    queryKey: ["community-comments", viewer, postId],
+    enabled: open,
+    refetchOnMount: "always",
+    queryFn: async () => {
+      const { data, error } = await supabase.from("community_comments" as any)
+        .select("id,user_id,content,created_at").eq("post_id", postId)
+        .order("created_at", { ascending: false }).limit(50);
+      if (error) throw error;
+      return (data ?? []) as unknown as CommentRow[];
+    },
+  });
+
+  async function send() {
+    const content = draft.trim();
+    if (!content || locked.current) return;
+    locked.current = true;
+    setSending(true);
+    try {
+      const { error } = await supabase.from("community_comments" as any)
+        .insert({ post_id: postId, content }).select("id").single();
+      if (error) throw error;
+      setDraft("");
+      toast.success("Comentário publicado.");
+      await comments.refetch();
+    } catch {
+      toast.error("Não foi possível confirmar o comentário. Confira a lista antes de tentar novamente.");
+    } finally {
+      locked.current = false;
+      setSending(false);
+    }
+  }
+
+  return (
+    <div className="mt-2 border-t border-white/10">
+      <button type="button" className="min-h-11 text-sm font-semibold text-primary"
+        aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? "Fechar comentários" : "Ver comentários ou comentar"}
+      </button>
+      {open && <div className="space-y-3">
+        <form className="space-y-2" onSubmit={event => { event.preventDefault(); void send(); }}>
+          <textarea aria-label="Seu comentário" className="w-full rounded-xl border bg-background p-3 text-sm"
+            maxLength={1000} rows={2} placeholder="Escreva um comentário" disabled={sending}
+            value={draft} onChange={event => setDraft(event.target.value)} />
+          <Button type="submit" disabled={sending || !draft.trim()}>{sending ? "Enviando…" : "Comentar"}</Button>
+        </form>
+        {comments.isPending ? <p role="status">Carregando comentários…</p>
+          : comments.isError ? <Button variant="outline" onClick={() => void comments.refetch()}>Tentar carregar comentários novamente</Button>
+          : !comments.data.length ? <p className="text-sm">Ainda não há comentários.</p>
+          : <ul aria-label="Últimos 50 comentários" className="space-y-3">
+            {comments.data.map(row => <li key={row.id} className="rounded-xl bg-muted/40 p-3">
+              <p className="text-xs text-muted-foreground">{row.user_id === viewer ? "Você" : "Participante"} · {new Date(row.created_at).toLocaleString("pt-BR")}</p>
+              <p className="mt-1 whitespace-pre-wrap break-words text-sm">{row.content}</p>
+            </li>)}
+          </ul>}
+      </div>}
     </div>
   );
 }
