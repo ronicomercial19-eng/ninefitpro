@@ -1,3 +1,4 @@
+import { AppRelease } from "@/components/AppRelease";
 import { useState, useEffect, useRef } from "react";
 import {
   Card,
@@ -171,6 +172,7 @@ export default function SettingsPage() {
         </p>
       </div>
 
+      <AppRelease />
       <Tabs defaultValue="profile" className="w-full">
         <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:inline-grid">
           <TabsTrigger value="profile" className="flex items-center gap-2">

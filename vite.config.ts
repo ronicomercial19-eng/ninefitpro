@@ -1,18 +1,26 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from 'vite-plugin-pwa';
 
-// https://vitejs.dev/config/
+const release = process.env.GITHUB_SHA || process.env.VERCEL_GIT_COMMIT_SHA || new Date().toISOString();
+
 export default defineConfig(async ({ mode, command }) => ({
   define: {
-    __APP_RELEASE__: JSON.stringify(process.env.GITHUB_SHA || process.env.VERCEL_GIT_COMMIT_SHA || new Date().toISOString()),
+    __APP_RELEASE__: JSON.stringify(release),
   },
   server: {
     host: "0.0.0.0",
     port: 3000,
   },
   plugins: [
+    {
+      name: "app-release",
+      apply: "build",
+      generateBundle() {
+        this.emitFile({ type: "asset", fileName: "release.json", source: JSON.stringify({ release }) });
+      },
+    } satisfies Plugin,
     // SWC provides fast refresh in development. Production TSX is transformed
     // by Vite/esbuild, avoiding a native SWC dependency in the release build.
     command === 'serve' && (await import("@vitejs/plugin-react-swc")).default(),
