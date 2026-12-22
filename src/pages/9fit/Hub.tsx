@@ -9,7 +9,7 @@ import { reportClientError } from '@/lib/clientErrorReport';
 import { withTimeout } from "@/lib/withTimeout";
 import { lazy, Suspense, useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { ChevronRight } from "lucide-react";
+
 import { useAuth } from "@/contexts/AuthContext";
 import { useAthleteId } from "@/hooks/useAthleteId";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,7 +17,7 @@ import { BottomNavigation } from "@/components/9fit/BottomNavigation";
 import { HeroSyncSection } from "@/components/9fit/HeroSyncSection";
 import { HubRonCard } from "@/components/9fit/HubRonCard";
 import { useUserState } from "@/hooks/useUserState";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useRealtimeTable } from "@/hooks/useRealtimeTable";
 import { useAthleteScores } from "@/hooks/useAthleteScores";
 import { useOnboardingCheck } from "@/hooks/useOnboardingCheck";
@@ -44,6 +44,9 @@ const SyncScoreDiagnosisModal = lazy(() =>
 
 const FitOSConsoleDock = lazy(() =>
   import("@/components/9fit/FitOSConsoleDock").then((module) => ({ default: module.FitOSConsoleDock }))
+);
+const HubModules = lazy(() =>
+  import("@/components/9fit/EcosystemGrid").then(({ EcosystemGrid }) => ({ default: EcosystemGrid }))
 );
 const HubSequentialCarousel = lazy(() =>
   import("@/components/9fit/HubSequentialCarousel").then((module) => ({ default: module.HubSequentialCarousel }))
@@ -88,7 +91,7 @@ export default function NineFitHub() {
     error: identityError,
     retry: retryIdentity,
   } = useAthleteId();
-  const navigate = useNavigate();
+
   const { invalidate } = useUserState();
   const [showDiagnosis, setShowDiagnosis] = useState(false);
   const { data: liveScores, status: snapshotStatus, refresh: refreshScores } =
@@ -317,6 +320,20 @@ export default function NineFitHub() {
             </Link>
           }
         />
+        <div id="ecosystem-grid" className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold tracking-tight">Módulos</h2>
+            <a href="#hub-sync" className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-muted-foreground">
+              Ir ao Sync
+            </a>
+            <Link to="/9fit/modules?view=grid" className="inline-flex min-h-11 items-center text-sm text-primary">
+              Ver em grade
+            </Link>
+          </div>
+          <Suspense fallback={<div role="status" className="min-h-[38rem] rounded-3xl bg-card p-5">Carregando módulos…</div>}>
+            <HubModules showHeader={false} showAll variant="hologram" />
+          </Suspense>
+        </div>
         <OpticStage
           id="hub-sync"
           next={{ id: "hub-records", label: "Registre seu dia" }}
@@ -401,27 +418,6 @@ export default function NineFitHub() {
               protocolCount={protocolCount}
             /></Suspense>
           </StudentDetailGroup>
-
-          {/* Explorar ecossistema: os 2 cards de destaque (Staff e SmartTreino) saíram do grid.
-            Fica só a entrada para a tela de módulos. */}
-          <motion.div variants={hubStaggerItem} id="ecosystem-grid">
-            <button
-              type="button"
-              onClick={() => navigate("/9fit/modules")}
-              aria-label="Abrir tela com todos os módulos"
-              className="optic-ecosystem-entry w-full rounded-3xl border border-white/10 bg-[#191c20] p-5 text-left flex items-center justify-between gap-3"
-            >
-              <div>
-                <h2 className="text-lg font-semibold tracking-tight text-white">
-                  Precisa de outro serviço?
-                </h2>
-                <p className="font-mono text-[11px] text-primary mt-2">
-                  Explorar módulos e serviços
-                </p>
-              </div>
-              <ChevronRight className="w-5 h-5 text-primary shrink-0" />
-            </button>
-          </motion.div>
 
           <StudentDetailGroup
             title="Explorar novidades"

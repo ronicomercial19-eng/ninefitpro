@@ -507,6 +507,13 @@ export function EcosystemGrid({ category, variant = "grid", showHeader = true, s
     habitflow: "/9fit/habitflow",
   };
 
+  if (loading && items.length === 0 && variant === "hologram")
+    return (
+      <div role="status" className="module-hologram grid min-h-[38rem] place-items-center text-sm text-muted-foreground">
+        Carregando módulos…
+      </div>
+    );
+
   if (loading && items.length === 0)
     return (
       <section className="space-y-4" aria-busy="true">

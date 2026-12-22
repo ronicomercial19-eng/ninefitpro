@@ -1,11 +1,13 @@
 import { ArrowLeft, CircleUserRound } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
 import { EcosystemGrid } from "@/components/9fit/EcosystemGrid";
 import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
 
 export default function NineFitModules() {
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const grid = params.get("view") === "grid";
 
   return (
     <div className="min-h-screen bg-background pb-32">
@@ -36,7 +38,21 @@ export default function NineFitModules() {
       />
 
       <main className="mx-auto max-w-5xl px-4 sm:px-6 mt-5 pb-[calc(7rem+env(safe-area-inset-bottom))]">
-        <EcosystemGrid showHeader={false} showAll variant="grid" />
+        <div className="mb-4 flex justify-end">
+          <button
+            type="button"
+            className="min-h-11 rounded-full border border-white/15 px-4 text-sm text-primary"
+            onClick={() => {
+              const next = new URLSearchParams(params);
+              if (grid) next.delete("view");
+              else next.set("view", "grid");
+              setParams(next, { replace: true });
+            }}
+          >
+            {grid ? "Ver holograma" : "Ver em grade"}
+          </button>
+        </div>
+        <EcosystemGrid showHeader={false} showAll variant={grid ? "grid" : "hologram"} />
       </main>
 
       <BottomNavigation />
