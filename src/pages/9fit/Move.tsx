@@ -412,6 +412,11 @@ export default function NineFitMove() {
 
   const handleNewCoordinate = useCallback(
     (lat: number, lng: number, speedMps?: number | null, accuracy?: number | null, timestamp = Date.now()) => {
+      if (accuracy != null && Number.isFinite(accuracy) && accuracy > MAX_FIX_ACCURACY_M) {
+        setGpsAccuracy(Math.round(accuracy));
+        setGpsError(`Sinal fraco (±${Math.round(accuracy)} m). Vá para área aberta, longe de prédios.`);
+        return;
+      }
       setLastFixAt(Date.now());
       setGpsError(null);
       const center = { lat: Math.round(lat * 1000) / 1000, lng: Math.round(lng * 1000) / 1000 };
@@ -538,6 +543,7 @@ export default function NineFitMove() {
       return;
     }
 
+    if (watchIdRef.current !== null) { navigator.geolocation.clearWatch(watchIdRef.current); watchIdRef.current = null; }
     if (!prepareGuidance()) return;
     startedAtRef.current = Date.now();
     pausedMsRef.current = 0;
@@ -609,9 +615,9 @@ export default function NineFitMove() {
           timestamp: Date.now()
         });
         setGpsAccuracy(null);
-        let msg = "Aguardando sinal GPS.";
-        if (err.code === err.PERMISSION_DENIED) msg = "Permissão de localização negada.";
-        if (err.code === err.POSITION_UNAVAILABLE) msg = "Sinal de GPS indisponível.";
+        let msg = "Aguardando sinal GPS… continue em área aberta.";
+        if (err.code === err.PERMISSION_DENIED) msg = "Permissão de localização negada. Libere a localização nas configurações do navegador/app e toque em iniciar novamente.";
+        if (err.code === err.POSITION_UNAVAILABLE) msg = "Sem sinal de GPS. Vá para área aberta e toque em iniciar novamente.";
         setGpsError(msg);
         setCurrentStreet(msg);
         if (err.code === err.PERMISSION_DENIED) {
@@ -773,7 +779,7 @@ export default function NineFitMove() {
     return distanceKm >= 0.05 && seconds > 0 ? movePace(distanceKm / (seconds / 3600)) : '—';
   }, [distanceKm, seconds]);
 
-  const livePace = movePace(currentSpeedKmh ?? 0);
+  const livePace = currentSpeedKmh !== null && currentSpeedKmh >= 4 ? movePace(currentSpeedKmh) : formattedPace;
 
   const formattedTime = useMemo(() => {
     const hrs = Math.floor(seconds / 3600);
@@ -842,7 +848,7 @@ export default function NineFitMove() {
       </div>}
       <StudentSectionHeader kicker="9FIT // MOVE · GPS" title="Move" description="Rastreamento de corrida e caminhada em tempo real com Google Maps." actions={<div className="flex items-center gap-2"><span className="hidden rounded-md border border-primary/30 bg-primary/15 px-2 py-1 text-[9px] font-data uppercase tracking-wider text-primary sm:inline">Google Maps</span><button type="button" onClick={() => setVoiceAudio(!voiceAudio)} className="rounded-lg border border-white/10 bg-white/[0.03] p-2 text-muted-foreground transition hover:border-primary/40 hover:text-primary" title={voiceAudio ? "Áudio ativo" : "Áudio silenciado"}>{voiceAudio ? <Volume2 className="h-4 w-4 text-primary" /> : <VolumeX className="h-4 w-4" />}</button></div>} />
 
-      {gpsError && <p role="alert" className="mx-5 mb-4 rounded-2xl border border-amber-400/30 bg-amber-400/[0.06] p-4 text-sm">{gpsError} Ative a localização do aparelho e toque em iniciar novamente.</p>}
+      {gpsError && <p role="alert" className="mx-5 mb-4 rounded-2xl border border-amber-400/30 bg-amber-400/[0.06] p-4 text-sm">{gpsError}</p>}
 
       {!running && !savingActivity && !saveFailed && <section className="mx-5 mb-4 rounded-[22px] border border-primary/20 bg-card p-4" aria-label="Modo de corrida">
         <div className="grid grid-cols-2 gap-2" role="group" aria-label="Livre ou Guiada">

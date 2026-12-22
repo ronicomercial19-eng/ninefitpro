@@ -63,7 +63,7 @@ export function ProfessionalMessages({
           }
         : undefined,
   });
-  const messages = query.data?.pages.flat() ?? [];
+  const messages = [...new Map((query.data?.pages.flat() ?? []).map((m: any) => [m.id, m])).values()];
   async function send() {
     if (writing.current || !text.trim()) return;
     writing.current = true;
