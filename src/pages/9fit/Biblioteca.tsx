@@ -1,10 +1,8 @@
-import { librarySection } from "@/lib/librarySection";
 import { withTimeout } from '@/lib/withTimeout';
 import { useEffect, useState } from "react";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
 import { useAthleteId } from "@/hooks/useAthleteId";
 import { BookOpen, Loader2, ExternalLink, Lock, Play, CheckCircle2 } from "lucide-react";
-import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
@@ -31,43 +29,58 @@ const sections = ["videos", "infoproducts", "apps", "nineMethods", "challenges",
 const labels: Record<string, string> = { videos: "Vídeos", infoproducts: "Infoprodutos", apps: "Apps", nineMethods: "Métodos", challenges: "Desafios", assessments: "Avaliações", certifications: "Certificações" };
 
 export default function NineFitBiblioteca() {
-  const { athleteId, loading: identityLoading, error: athleteError, retry } = useAthleteId();
+  const { error: athleteError } = useAthleteId();
   const [items, setItems] = useState<LibItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [activeSection, setActiveSection] = useState<(typeof sections)[number]>("videos");
-  const [tier, setTier] = useState<string | null>(null);
+  const [, setTier] = useState<string | null>(null);
 
   useEffect(() => {
-    setItems([]);
-    setTier(null);
-    if (!athleteId) { setLoading(identityLoading); setError(!identityLoading); return; }
     let active = true;
     (async () => {
-      setLoading(true);
-      setError(false);
+      setLoading(true); setError(false);
       try {
-        const { data, error: invokeError } = await withTimeout(supabase.functions.invoke(`library-full-proxy?student_external_id=${encodeURIComponent(athleteId)}&section=${activeSection}`, { method: "GET" }));
-        if (invokeError) throw invokeError;
+        const aliases: Record<string, string[]> = {
+          videos: ["videos", "video", "streaming", "aula"],
+          infoproducts: ["infoproducts", "infoproduto", "ebook", "ebooks", "pdf"],
+          apps: ["apps", "app"],
+          nineMethods: ["nineMethods", "metodos", "protocolo", "protocolos"],
+          challenges: ["challenges", "desafios"],
+          assessments: ["assessments", "avaliacoes"],
+          certifications: ["certifications", "certificacoes"],
+        };
+        const { data, error: readError } = await withTimeout(
+          supabase.from("library_items" as any)
+            .select("id,name,category,type,thumbnail_url,player_url,payload")
+            .in("type", aliases[activeSection]).order("name").limit(200),
+        );
+        if (readError) throw readError;
+        let items: LibItem[] = ((data as any[]) ?? [])
+          .filter((r) => r?.payload?.fitpro_hidden !== true)
+          .map((r) => ({ id: r.id, title: r.name, category: r.category, type: r.type, thumbnail: r.thumbnail_url, playerUrl: r.player_url }));
+        if (activeSection === "nineMethods") {
+          const { data: protos } = await supabase.from("biohacker_protocols" as any)
+            .select("id,name,category").eq("status", "active").limit(50);
+          items = [...items, ...(((protos as any[]) ?? []).map((pr) => ({
+            id: pr.id, title: pr.name, category: pr.category,
+            url: `/9fit/protocols/${pr.category}/${pr.id}`,
+          })))];
+        }
         if (!active) return;
-        const section = librarySection(data, activeSection);
-        setTier(section.tier);
-        setItems(section.items);
-      } catch (e: any) {
+        setTier(null); setItems(items);
+      } catch {
         if (!active) return;
         setError(true);
-        toast.error("Biblioteca indisponível agora");
-      } finally {
-        if (active) setLoading(false);
-      }
+      } finally { if (active) setLoading(false); }
     })();
     return () => { active = false; };
-  }, [athleteId, reloadKey, activeSection, identityLoading, athleteError]);
+  }, [reloadKey, activeSection]);
 
   return (
     <div className="min-h-screen gradient-mission pb-28">
-      <StudentSectionHeader kicker="9FIT // BIBLIOTECA" title="Biblioteca 9FIT" description={`Acervo nativo${loading ? " · consultando acesso…" : error ? " · acesso não confirmado" : tier ? ` · acesso ao acervo ${tier}` : ""}`} />
+      <StudentSectionHeader kicker="9FIT // BIBLIOTECA" title="Biblioteca 9FIT" description={`Acervo nativo${loading ? " · carregando…" : error ? " · leitura falhou" : ` · ${items.length} conteúdos`}`} />
 
       <div className="px-4 mb-5 flex gap-2 overflow-x-auto scrollbar-hide">{sections.map((section) => <button key={section} type="button" onClick={() => setActiveSection(section)} className={`shrink-0 rounded-full border px-3 py-2 text-[10px] font-semibold uppercase tracking-wider ${activeSection === section ? "border-primary bg-primary text-primary-foreground" : "border-white/10 text-muted-foreground"}`}>{labels[section]}</button>)}</div>
 
@@ -88,9 +101,9 @@ export default function NineFitBiblioteca() {
         {!loading && error && (
           <div className="col-span-2 glass-mission rounded-xl p-6 flex flex-col items-center text-center">
             <BookOpen className="w-6 h-6 text-destructive mb-2" />
-            <p className="text-sm font-semibold text-foreground">Biblioteca indisponível agora</p>
-            <p className="mt-1 text-xs text-muted-foreground">O acervo não respondeu nesta tentativa. Isso não apaga seus conteúdos: tente de novo ou continue pelo HealthFlix e pelos protocolos abaixo.</p>
-            <button onClick={() => athleteId ? setReloadKey((k) => k + 1) : void retry()} className="mt-3 min-h-11 rounded-lg border border-primary/40 px-4 py-2 text-xs font-semibold text-primary">Tentar novamente{reloadKey > 0 ? ` (tentativa ${reloadKey + 1})` : ""}</button>
+            <p className="text-sm font-semibold text-foreground">Não foi possível ler o acervo</p>
+            <p className="mt-1 text-xs text-muted-foreground">A leitura do acervo falhou nesta tentativa. Tente de novo ou continue pelo HealthFlix e pelos protocolos.</p>
+            <button onClick={() => setReloadKey((k) => k + 1)} className="mt-3 min-h-11 rounded-lg border border-primary/40 px-4 py-2 text-xs font-semibold text-primary">Tentar novamente{reloadKey > 0 ? ` (tentativa ${reloadKey + 1})` : ""}</button>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <a href="/9fit/healthflix" className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground">Abrir HealthFlix</a>
               <a href="/9fit/protocols" className="rounded-lg border border-white/15 px-4 py-2 text-xs">Ver protocolos</a>
