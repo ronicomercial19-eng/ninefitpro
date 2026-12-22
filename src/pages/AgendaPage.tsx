@@ -1,3 +1,4 @@
+import { appointmentDay, appointmentTime, isOpenAppointment } from "@/lib/agendaDisplay";
 import { businessDate } from "@/services/dailyContextRules";
 import { useProfessorWorkspace } from "@/contexts/ProfessorWorkspace";
 import { saoPauloInstant } from "@/lib/professorWorkspace";
@@ -388,6 +389,7 @@ export default function AgendaPage() {
         .from("appointments")
         .update({ status, updated_at: new Date().toISOString() })
         .eq("id", id)
+        .in("status", ["scheduled", "confirmed"])
         .select("id")
         .single();
       if (error) throw error;
@@ -515,6 +517,7 @@ export default function AgendaPage() {
   const completedAppointments = appointments.filter(
     (a) => a.status === "completed",
   ).length;
+  const openAppointments = appointments.filter(a => isOpenAppointment(a.status));
   const pendingRequests = appointments.filter(
     (a) =>
       a.status === "scheduled" && a.description?.includes("[VIA WHATSAPP]"),
@@ -1040,7 +1043,7 @@ export default function AgendaPage() {
                               </p>
                               <p className="text-xs text-muted-foreground">
                                 {apt.student_name} •{" "}
-                                {format(new Date(apt.scheduled_at), "HH:mm")}
+                                {appointmentTime(apt.scheduled_at)}
                                 {apt.duration ? ` • ${apt.duration}min` : ""}
                               </p>
                               {apt.location && (
@@ -1067,17 +1070,10 @@ export default function AgendaPage() {
                               <Badge variant="outline">
                                 {getLabel(apt.appointment_type)}
                               </Badge>
-                              <Button
-                                size="sm"
-                                onClick={() => handleUpdateStatus(apt.id, "completed")}
-                              >
-                                Marcar sessão concluída
-                              </Button>
                             </div>
                           </div>
-                          {apt.status !== "cancelled" &&
-                            apt.status !== "completed" && (
-                              <div className="flex gap-2 mt-3">
+                          {isOpenAppointment(apt.status) && (
+                              <div className="flex flex-wrap gap-2 mt-3">
                                 <Button
                                   size="sm"
                                   variant="outline"
@@ -1087,7 +1083,7 @@ export default function AgendaPage() {
                                   }
                                 >
                                   <Check className="w-3 h-3 mr-1" />
-                                  Concluir
+                                  Marcar sessão concluída
                                 </Button>
                                 <Button
                                   size="sm"
@@ -1189,18 +1185,16 @@ export default function AgendaPage() {
               {!selectedDay && (
                 <div className="mt-6 pt-6 border-t">
                   <h3 className="text-sm font-bold uppercase tracking-wider text-foreground mb-4">
-                    Próximos Eventos
+                    Sessões pendentes do mês
                   </h3>
-                  {appointments.filter(
-                    (a) => a.status !== "cancelled" && a.status !== "completed",
-                  ).length === 0 ? (
+                  {openAppointments.length === 0 ? (
                     <div className="text-center py-12">
                       <CalendarDays className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
                       <h3 className="text-lg font-medium text-foreground mb-2">
                         Nenhum agendamento
                       </h3>
                       <p className="text-muted-foreground mb-4">
-                        Crie seu primeiro agendamento.
+                        Não há sessões pendentes neste mês.
                       </p>
                       <Button onClick={() => setShowNewAppointment(true)}>
                         <Plus className="w-4 h-4 mr-2" />
@@ -1209,17 +1203,12 @@ export default function AgendaPage() {
                     </div>
                   ) : (
                     <div className="space-y-2">
-                      {appointments
-                        .filter(
-                          (a) => a.status !== "cancelled" && a.status !== "completed",
-                        )
-                        .slice(0, 10)
-                        .map((apt) => (
+                      {openAppointments.map((apt) => (
+                        <div key={apt.id} className="rounded-xl border p-2 space-y-2">
                           <button
                             type="button"
-                            key={apt.id}
                             aria-label={`Abrir detalhe de ${apt.title}`}
-                            onClick={() => { const day = new Date(apt.scheduled_at); setCurrentDate(day); setSelectedDay(day); }}
+                            onClick={() => { setSelectedDay(appointmentDay(apt.scheduled_at)); }}
                             className={`flex w-full items-center gap-3 p-3 text-left bg-muted/50 rounded-lg border hover:bg-muted ${apt.description?.includes("[VIA WHATSAPP]") ? "border-amber-500/30" : getBorderColor(apt.appointment_type)}`}
                           >
                             <div
@@ -1232,11 +1221,7 @@ export default function AgendaPage() {
                                 {apt.title}
                               </p>
                               <p className="text-xs text-muted-foreground">
-                                {format(
-                                  new Date(apt.scheduled_at),
-                                  "dd/MM 'às' HH:mm",
-                                  { locale: ptBR },
-                                )}{" "}
+                                {format(appointmentDay(apt.scheduled_at), "dd/MM")} às {appointmentTime(apt.scheduled_at)}{" "}
                                 • {apt.student_name}
                               </p>
                             </div>
@@ -1255,6 +1240,13 @@ export default function AgendaPage() {
                               </Badge>
                             </div>
                           </button>
+                          <Button type="button" size="sm" variant="outline"
+                            aria-label={`Marcar sessão concluída — ${apt.title}`}
+                            onClick={() => handleUpdateStatus(apt.id, "completed")}>
+                            <Check className="w-4 h-4 mr-2" />
+                            Marcar sessão concluída
+                          </Button>
+                        </div>
                         ))}
                     </div>
                   )}
