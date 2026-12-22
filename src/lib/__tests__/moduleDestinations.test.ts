@@ -20,3 +20,10 @@ test("Destinos oficiais são aceitos sem credenciais", () => {
 test("Nexus do aluno não incorpora a área administrativa", () => {
   assert.equal(moduleRoute({ key: "nexus", cta_route: "/app/nexus" }), "/9fit/nexus");
 });
+
+test("SmartTreino abre ajustes mesmo com destino antigo do catálogo", () => {
+  for (const key of ["smarttreino", "smart_treino", "ajuste_treino"]) {
+    assert.equal(moduleRoute({ key, cta_route: "/9fit/train" }), "/9fit/ajuste-treino");
+  }
+  assert.equal(moduleRoute({ key: "train" }), "/9fit/train");
+});

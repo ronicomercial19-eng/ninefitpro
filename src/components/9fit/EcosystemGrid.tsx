@@ -24,7 +24,7 @@ import { MODULE_IMAGES } from "@/assets/modules";
 import { useTiltCard } from "@/hooks/useTiltCard";
 import { ModuleHologram } from "./ModuleHologram";
 import { EcosystemOverlay } from "./EcosystemOverlay";
-import { moduleRoute, STAFF_FLOW_ROUTE } from "@/lib/moduleRoute";
+import { moduleRoute, SMART_TREINO_ROUTE, STAFF_FLOW_ROUTE } from "@/lib/moduleRoute";
 import {
   cardStatusCopy,
   catalogAfterRead,
@@ -72,7 +72,7 @@ const MODULE_META: Record<
     icon: Dumbbell,
     category: "PERFORMANCE",
     color: "#EF7A45",
-    defaultRoute: "/9fit/train",
+    defaultRoute: SMART_TREINO_ROUTE,
   },
   prime_pass: {
     icon: Crown,
@@ -181,7 +181,7 @@ const CANONICAL_MODULES: PhysioModule[] = [
     description: "Treinos adaptativos e prescrições sob medida",
     hero_image: null,
     cta_label: "Acessar",
-    cta_route: "/9fit/train",
+    cta_route: SMART_TREINO_ROUTE,
     category: "PERFORMANCE",
     display_order: 20,
     connector_key: null,
@@ -345,7 +345,7 @@ const CANONICAL_MODULES: PhysioModule[] = [
  * inteira. Reserva a intensidade visual pros 2 cards de teaser na Home/Hub.
  */
 const moduleActions: Record<string, string> = {
-  staff: "Encontrar profissional", smarttreino: "Abrir meu treino",
+  staff: "Encontrar profissional", smarttreino: "Ajustar meu treino",
   prime_pass: "Ver plano e acesso", biblioteca: "Ver materiais",
   ron: "Perguntar ao RON", progress: "Ver evolução", foods: "Abrir 9Foods",
   store: "Ver produtos", healthflix: "Buscar aula", habitflow: "Ver hábitos",
@@ -488,7 +488,7 @@ export function EcosystemGrid({ category, variant = "grid", showHeader = true, s
 
   const fallbackRoutes: Record<string, string> = {
     staff: "/9fit/staff",
-    smarttreino: "/9fit/train",
+    smarttreino: SMART_TREINO_ROUTE,
     prime_pass: "/9fit/primepass",
     primepass: "/9fit/primepass",
     community: "/9fit/community",
