@@ -56,16 +56,24 @@ export function StudentTrainingCycles({
             </p>
           )}
           {!view.value.length ? (
-            <p className="text-sm text-muted-foreground">
-              Nenhum ciclo nativo publicado. Outros planos e documentos permanecem
-              disponíveis abaixo.
-            </p>
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">
+                Nenhum ciclo nativo publicado ainda. Seu treino e seu protocolo
+                continuam disponíveis; quando o profissional publicar um ciclo,
+                ele aparece aqui com vigência e sessões.
+              </p>
+              <div className="flex flex-wrap gap-4">
+                <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline" to="/9fit/train">Ir para o treino de hoje</Link>
+                <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline" to="/9fit/protocolo">Ver meu protocolo</Link>
+                <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline" to="/9fit/staff">Falar com um profissional</Link>
+              </div>
+            </div>
           ) : (
             view.value.map((c) => (
           <article key={c.id} className="rounded-lg border p-3">
             <h3 className="font-semibold">{c.title}</h3>
             <p className="text-sm">
-              {c.start_date} a {c.end_date} · {c.weeks} semanas ·{" "}
+              {new Date(`${c.start_date}T12:00:00`).toLocaleDateString('pt-BR')} a {new Date(`${c.end_date}T12:00:00`).toLocaleDateString('pt-BR')} · {c.weeks} semanas ·{" "}
               {businessDate() < c.start_date
                 ? "Programado"
                 : businessDate() > c.end_date

@@ -13,7 +13,7 @@ interface Curriculum { pages: CurriculumPage[]; alerts: { level: 'atencao' | 'in
 interface AccessState { blocked: boolean; reason_code: string | null; reason_text: string | null; blocked_at: string | null; logins: number; access: { allowed: boolean; reason: string } | null }
 
 const VALUES: Record<string, string> = {
-  performance: 'Performance', aesthetics: 'Estética', longevity: 'Longevidade', recomposition: 'Recomposição',
+  performance: 'Desempenho', aesthetics: 'Estética', longevity: 'Longevidade', recomposition: 'Recomposição',
   fast: 'Rápida', medium: 'Média', slow: 'Lenta', morning: 'Manhã', afternoon: 'Tarde', night: 'Noite',
   aggressive: 'Alta', moderate: 'Moderada', conservative: 'Conservadora',
   knee: 'Joelho', shoulder: 'Ombro', back: 'Costas', elbow: 'Cotovelo', ankle: 'Tornozelo', hip: 'Quadril',
@@ -24,7 +24,7 @@ const REASONS: Record<string, string> = { payment_overdue: 'Falta de pagamento',
 const ACCESS_REASONS: Record<string, string> = { active: 'Acesso ativo', professional: 'Conta profissional', payment_required: 'Sem assinatura ativa', expired: 'Acesso expirado', payment_unconfirmed: 'Pagamento sem confirmação', manual_block: 'Bloqueado pelo professor', account_disabled: 'Conta desativada' };
 
 function fmt(key: string, v: unknown): string {
-  if (v === null || v === undefined || v === '') return 'Não informado';
+  if (v === null || v === undefined || v === '') return 'Ainda não preenchido';
   if (typeof v === 'boolean') return v ? 'Sim' : 'Não';
   if (key === 'training_days' && Array.isArray(v)) return v.map((n) => DAY_LABELS[Number(n) - 1] || n).join(', ');
   if (Array.isArray(v)) return v.length ? v.map((x) => VALUES[String(x)] || String(x)).join(', ') : 'Nenhuma';
@@ -82,7 +82,7 @@ export function StudentOnboardingsPanel({ athleteId }: { athleteId: string }) {
       ) : null}
 
       <section className="rounded-xl border bg-card p-4 space-y-3">
-        <h3 className="font-semibold">Etapas de onboarding</h3>
+        <h3 className="font-semibold">Etapas de entrada no app</h3>
         {onboardings.isPending && <p role="status" className="text-sm">Carregando etapas…</p>}
         {onboardings.isError && <button className="text-sm underline" onClick={() => void onboardings.refetch()}>Não foi possível carregar as etapas. Tentar novamente</button>}
         {onboardings.data?.stages.map((stage, i) => (
@@ -107,7 +107,7 @@ export function StudentOnboardingsPanel({ athleteId }: { athleteId: string }) {
           <div key={page.key} className="rounded-lg border p-3 space-y-2">
             <p className="text-sm font-medium">{page.title}{page.completed_at ? <span className="ml-2 text-xs text-muted-foreground">concluído em {new Date(page.completed_at).toLocaleDateString('pt-BR')}</span> : null}</p>
             <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
-              {page.fields.map((f) => <div key={f.key}><dt className="text-xs text-muted-foreground">{f.label}</dt><dd className="text-sm">{fmt(f.key, f.value)}</dd></div>)}
+              {page.fields.filter((f) => f.value !== null && f.value !== undefined && f.value !== '').map((f) => <div key={f.key}><dt className="text-xs text-muted-foreground">{f.label}</dt><dd className="text-sm">{fmt(f.key, f.value)}</dd></div>)}
             </dl>
           </div>
         ))}

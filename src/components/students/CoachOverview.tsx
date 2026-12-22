@@ -121,8 +121,8 @@ export function CoachOverview({
         <div>
           <h1 className="nine-core-title text-2xl font-bold">{title}</h1>
           <p className="text-sm text-muted-foreground">
-            {w.selected ? w.selected.name : "Alunos autorizados"} · {start} a{" "}
-            {end} · calendário de São Paulo.
+            {w.selected ? w.selected.name : "Alunos autorizados"} · {start.split("-").reverse().join("/")} a{" "}
+            {end.split("-").reverse().join("/")} · calendário de São Paulo.
           </p>
         </div>
         <div className="flex gap-2">
@@ -186,8 +186,9 @@ export function CoachOverview({
       )}
       <div className="nine-core-overview-secondary">
         {[
-          ["Alunos únicos", summary.students],
+          ["Alunos no total", summary.students],
           ["Alunos ativos", summary.active],
+          ["Alunos bloqueados", summary.blocked],
           ["Execuções concluídas", summary.completed],
           ["Sessões prescritas no período", summary.prescribed],
           ["Sem atribuição de treino", summary.withoutTraining],
@@ -321,7 +322,7 @@ export function CoachOverview({
                       data-nine-core-transition="student"
                       className="text-primary underline"
                     >
-                      {r.name}
+                      {r.name || "Aluno sem nome"}{rows.filter((row) => row.name === r.name).length > 1 ? ` · cadastro ${r.id.slice(0, 8)}` : ""}
                     </Link>
                   </td>
                   <td className="p-3">{r.completed_workouts}</td>

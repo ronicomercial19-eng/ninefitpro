@@ -123,21 +123,6 @@ export function CoreWorkdayView({
             </Link>
           </div>
         </div>
-        <div className="core-workday-purpose">
-          <span className="core-workday-eyebrow">Da prescrição ao retorno</span>
-          <ol>
-            {[
-              "Você prepara a sessão",
-              "O aluno recebe e registra",
-              "Você revisa com contexto",
-            ].map((step, i) => (
-              <li key={step}>
-                <span>0{i + 1}</span>
-                {step}
-              </li>
-            ))}
-          </ol>
-        </div>
       </header>
       <section
         id="core-review-queues"
@@ -248,6 +233,13 @@ export function CoreWorkdayView({
               A mesma pessoa entra em uma categoria. Sem vencimento não
               significa vencida.
             </p>
+            {known && (
+              <p>
+                {data.summary.active} ativos + {data.summary.blocked} bloqueados ={" "}
+                {data.summary.students} alunos · situações somam{" "}
+                {categories.reduce((n, c) => n + c.count, 0)} de {data.summary.students}.
+              </p>
+            )}
           </div>
           <div>
             {known ? (
@@ -371,7 +363,7 @@ export function CoreWorkdayView({
                 <article key={row.id}>
                   <div className="core-workday-person">
                     <span className="core-workday-avatar" aria-hidden="true">
-                      {row.name
+                      {(row.name || "?")
                         .split(" ")
                         .filter(Boolean)
                         .map((n) => n[0])
@@ -379,7 +371,7 @@ export function CoreWorkdayView({
                         .join("")}
                     </span>
                     <div>
-                      <h3>{row.name}</h3>
+                      <h3>{row.name || "Aluno sem nome"}{data.students.filter((s) => s.name === row.name).length > 1 ? <span className="text-xs text-muted-foreground"> · cadastro {row.id.slice(0, 8)}</span> : null}</h3>
                       <p
                         className="core-workday-badge"
                         data-state={row.prescription}

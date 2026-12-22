@@ -15,10 +15,10 @@ export default function FitCopilotPage() {
   const [review, setReview] = useState<{ date: string; recommendation: string } | null>(null);
   const today = context.data?.daily_context;
   return <section className="min-w-0 space-y-4">
-    <header><h1 className="text-2xl font-bold">FitCopilot</h1><p className="text-sm text-muted-foreground">Analise o histórico e os sinais de {selected?.name ?? "um aluno"}.</p></header>
+    <header><h1 className="text-2xl font-bold">Copiloto de treino</h1><p className="text-sm text-muted-foreground">Analise o histórico e os sinais de {selected?.name ?? "um aluno"}.</p></header>
     {context.isError && <Button variant="outline" onClick={() => void context.refetch()}>Tentar carregar sinais novamente</Button>}
     {today && <dl className="grid grid-cols-2 gap-3 rounded-xl border bg-card p-4">
-      <div><dt>SYNC de hoje</dt><dd className="font-semibold">{today.sync.value ?? "Não coletado"}</dd></div>
+      <div><dt>SYNC de hoje (0–100)</dt><dd className="font-semibold">{today.sync.value ?? "Não coletado"}</dd></div>
       <div><dt>Calibração</dt><dd className="font-semibold">{today.calibration.complete ? "Completa" : "Sem calibração completa"}</dd></div>
     </dl>}
     <ProfessorConversation analysisOnly />

@@ -17,6 +17,28 @@ import { TrainingTechniquePicker } from "./TrainingTechniquePicker";
 import type { CycleDraft } from "@/lib/cycleReview";
 import { BaseWorkoutDayPicker } from "./BaseWorkoutDayPicker";
 import { confirmedRead } from "@/lib/smartTreinoRead";
+/** Linha legada fora do contrato não derruba o editor: coage ou descarta a linha. */
+function sanitizeRows(raw: unknown): PrescriptionExercise[] {
+  if (!Array.isArray(raw)) return [];
+  const rows: PrescriptionExercise[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const e = item as Record<string, unknown>;
+    const exerciseId = typeof e.exercise_id === "string" ? e.exercise_id : "";
+    if (!exerciseId) continue;
+    const sets = Number(e.sets), rest = Number(e.rest_seconds);
+    rows.push({
+      exercise_id: exerciseId,
+      name: typeof e.name === "string" && e.name.trim() ? e.name : undefined,
+      sets: Number.isInteger(sets) && sets >= 1 && sets <= 10 ? sets : 3,
+      reps_range: typeof e.reps_range === "string" && e.reps_range.trim() ? e.reps_range.slice(0, 60) : "8-12",
+      rest_seconds: Number.isInteger(rest) && rest >= 0 && rest <= 600 ? rest : 60,
+      notes: typeof e.notes === "string" ? e.notes.slice(0, 1000) : undefined,
+    });
+    if (rows.length >= 40) break;
+  }
+  return rows;
+}
 type EditorOptions = { initialDate?: string; initialRecommendation?: string; embedded?: boolean; draftOnly?: boolean;
   initialAnnualSelection?: { planId: string; revision: string; phaseIndex: number };
   onDraftApproved?: (draft: CycleDraft) => void; onBusyChange?: (busy: boolean) => void };
@@ -30,9 +52,17 @@ export function ProfessorPrescription(options: EditorOptions = {}) {
       {...options}
     />
   ) : (
-    <p className="rounded-xl border p-6">
-      Selecione o aluno para revisar e publicar o treino.
-    </p>
+    <section className="space-y-3 rounded-xl border bg-card p-6" aria-label="Prescrever treino">
+      <h2 className="text-lg font-semibold">Escolha o aluno para prescrever</h2>
+      <p className="text-sm text-muted-foreground">
+        A prescrição é sempre de um aluno: selecione no contexto acima ou abra a carteira.
+        Sem aluno selecionado, nenhum treino é criado nem publicado.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button asChild><a href="/app/alunos">Abrir carteira de alunos</a></Button>
+        <Button asChild variant="outline"><a href="/app/acompanhamento">Ver acompanhamento</a></Button>
+      </div>
+    </section>
   );
 }
 function Editor({ athleteId, name, initialDate, initialRecommendation, embedded, draftOnly, initialAnnualSelection, onDraftApproved, onBusyChange }: { athleteId: string; name: string } & EditorOptions) {
@@ -137,8 +167,9 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
           if (savedError) throw savedError;
           if (!active) return;
           if (saved) {
-            validatePrescriptionExercises(saved.exercises);
-            setTitle(saved.title); setRows(saved.exercises); return;
+            setTitle(typeof saved.title === "string" && saved.title.trim() ? saved.title : "Treino do dia");
+            setRows(sanitizeRows(saved.exercises));
+            return;
           }
         }
         const { data, error } = await supabase
@@ -155,11 +186,13 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
         if (!active) return;
         setTitle(data?.day_name || "Treino do dia");
         setExpected(data?.updated_at || data?.created_at || null);
-        setRows(
-          ((data as any)?.workout_exercises ?? [])
-            .sort((a: any, b: any) => a.exercise_order - b.exercise_order)
-            .map((e: any) => ({ ...e, name: e.exercises?.name })),
-        );
+        const legacy = Array.isArray((data as any)?.workout_exercises) ? (data as any).workout_exercises : [];
+        setRows(sanitizeRows(
+          [...legacy]
+            .filter((e: any) => e && typeof e === "object")
+            .sort((a: any, b: any) => (Number(a.exercise_order) || 0) - (Number(b.exercise_order) || 0))
+            .map((e: any) => ({ ...e, name: typeof e.exercises?.name === "string" ? e.exercises.name : undefined })),
+        ));
       } catch {
         if (active) setLoadError(true);
       } finally {
@@ -207,8 +240,10 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
         || result.annual_source.revision !== plan?.updated_at)) {
         throw new Error("O serviço não confirmou o plano e a fase usados. O editor foi preservado.");
       }
-      setRows(result.draft.exercises);
-      setTitle(result.draft.title);
+      const draftRows = sanitizeRows(result.draft.exercises);
+      if (!draftRows.length) throw new Error("O rascunho veio sem exercícios utilizáveis. O editor foi preservado.");
+      setRows(draftRows);
+      setTitle(typeof result.draft.title === "string" && result.draft.title.trim() ? result.draft.title.slice(0, 120) : "Treino do dia");
       setAnnualSource(fromAnnual && phase ? phase : "");
       changed();
       toast.info("Rascunho pronto para revisão. Ainda não foi publicado.");
@@ -271,9 +306,8 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
       if (error) throw error;
       if (!alive.current || request !== revision.current) return;
       if (!data) return toast.info("Nenhum rascunho salvo para esta data.");
-      validatePrescriptionExercises(data.exercises);
-      setTitle(data.title);
-      setRows(data.exercises);
+      setTitle(typeof data.title === "string" && data.title.trim() ? data.title : "Treino do dia");
+      setRows(sanitizeRows(data.exercises));
       changed();
       toast.info("Rascunho recuperado para revisão.");
     } catch {
@@ -330,7 +364,7 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
               : e.notes,
         })),
       );
-      setTitle(data.name);
+      setTitle(typeof data.name === "string" && data.name.trim() ? data.name.slice(0, 120) : "Treino do dia");
       changed();
       toast.info("Modelo carregado no rascunho. Revise antes de publicar.");
     } catch (e) {
@@ -344,7 +378,7 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
   const exerciseImported=useRef('');
   useEffect(()=>{if(loading||loadError||rows.length||!isAthleteId(initialExercise)||exerciseImported.current===`${athleteId}:${date}:${initialExercise}`)return;
     const key=`${athleteId}:${date}:${initialExercise}`;exerciseImported.current=key;let active=true;
-    void supabase.from('exercises').select('id,name').eq('id',initialExercise).single().then(({data,error})=>{if(!active)return;if(error){toast.error('Exercício indisponível.');return;}setRows([{exercise_id:data.id,name:data.name,sets:3,reps_range:data.name.toLowerCase().includes('prancha')?'20 s':'8-12',rest_seconds:60,notes:'Dose de referência: revisar conforme ficha do aluno.'}]);changed();});
+    void supabase.from('exercises').select('id,name').eq('id',initialExercise).single().then(({data,error})=>{if(!active)return;if(error){toast.error('Exercício indisponível.');return;}setRows([{exercise_id:data.id,name:typeof data.name==='string'?data.name:undefined,sets:3,reps_range:String(data.name||'').toLowerCase().includes('prancha')?'20 s':'8-12',rest_seconds:60,notes:'Dose de referência: revisar conforme ficha do aluno.'}]);changed();});
     return()=>{active=false;};
   },[loading,loadError,athleteId,date,initialExercise]);
   const importedTemplate=useRef('');
@@ -549,10 +583,10 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
                     <button onClick={() => void catalog.refetch()}>Tentar novamente</button>
                   </p>
                 )}
-                {!catalogView.value.length ? (
+                {!catalogView.value.filter((e) => e && typeof e.id === "string" && typeof e.name === "string" && e.name.trim()).length ? (
                   <p className="p-3">Nenhum exercício encontrado.</p>
                 ) : (
-                  catalogView.value.map((e) => (
+                  catalogView.value.filter((e) => e && typeof e.id === "string" && typeof e.name === "string" && e.name.trim()).map((e) => (
                     <button
                       key={e.id}
                       type="button"
@@ -589,7 +623,7 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
               <li key={index} className="rounded-lg border p-3">
                 <div className="flex justify-between gap-3">
                   <strong>
-                    {index + 1}. {r.name || r.exercise_id}
+                    {index + 1}. {r.name || "Exercício do acervo"}
                   </strong>
                   <button
                     disabled={busy}
@@ -611,7 +645,7 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
                     <label key={key} className="text-xs">
                       {label}
                       <input
-                        aria-label={`${label} de ${r.name}`}
+                        aria-label={`${label} de ${r.name || "exercício"}`}
                         type={type}
                         disabled={busy}
                         value={(r as any)[key]}
@@ -619,7 +653,9 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
                           update(index, {
                             [key]:
                               type === "number"
-                                ? Number(e.target.value)
+                                ? Number.isFinite(Number(e.target.value)) && e.target.value !== ""
+                                  ? Number(e.target.value)
+                                  : key === "sets" ? 1 : 0
                                 : e.target.value,
                           })
                         }
@@ -630,7 +666,7 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
                 </div>
                 <details><summary className="mt-2 cursor-pointer text-sm">Orientação técnica</summary>
                 <textarea
-                  aria-label={`Orientação de ${r.name}`}
+                  aria-label={`Orientação de ${r.name || "exercício"}`}
                   placeholder="Orientação técnica"
                   value={r.notes || ""}
                   maxLength={1000}

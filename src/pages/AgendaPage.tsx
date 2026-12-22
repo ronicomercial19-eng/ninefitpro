@@ -927,6 +927,7 @@ export default function AgendaPage() {
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label="Mês anterior"
                 onClick={() => setCurrentDate(subMonths(currentDate, 1))}
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -937,6 +938,7 @@ export default function AgendaPage() {
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label="Próximo mês"
                 onClick={() => setCurrentDate(addMonths(currentDate, 1))}
               >
                 <ChevronRight className="w-4 h-4" />
@@ -1174,7 +1176,7 @@ export default function AgendaPage() {
                                 Check-in ✓
                               </Badge>
                             )}
-                            <Badge variant="secondary">{booking.status}</Badge>
+                            <Badge variant="secondary">{{ confirmed: "Confirmado", pending: "Pendente", cancelled: "Cancelado", completed: "Concluído", no_show: "Faltou" }[booking.status as string] || booking.status}</Badge>
                           </div>
                         </div>
                       ))}
@@ -1213,9 +1215,12 @@ export default function AgendaPage() {
                         )
                         .slice(0, 10)
                         .map((apt) => (
-                          <div
+                          <button
+                            type="button"
                             key={apt.id}
-                            className={`flex items-center gap-3 p-3 bg-muted/50 rounded-lg border ${apt.description?.includes("[VIA WHATSAPP]") ? "border-amber-500/30" : getBorderColor(apt.appointment_type)}`}
+                            aria-label={`Abrir detalhe de ${apt.title}`}
+                            onClick={() => { const day = new Date(apt.scheduled_at); setCurrentDate(day); setSelectedDay(day); }}
+                            className={`flex w-full items-center gap-3 p-3 text-left bg-muted/50 rounded-lg border hover:bg-muted ${apt.description?.includes("[VIA WHATSAPP]") ? "border-amber-500/30" : getBorderColor(apt.appointment_type)}`}
                           >
                             <div
                               className={`w-10 h-10 rounded-full ${getColor(apt.appointment_type)}/20 flex items-center justify-center`}
@@ -1249,7 +1254,7 @@ export default function AgendaPage() {
                                 {getLabel(apt.appointment_type)}
                               </Badge>
                             </div>
-                          </div>
+                          </button>
                         ))}
                     </div>
                   )}

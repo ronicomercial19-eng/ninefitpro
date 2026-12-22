@@ -4,7 +4,7 @@ import { useProfessorWorkspace } from "@/contexts/ProfessorWorkspace";
 import {SelectedStudentFile} from '@/components/students/SelectedStudentFile';
 import { PendingAccessPanel } from '@/components/students/PendingAccessPanel';
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 export default function ProfessorWorkspacePage() {
@@ -26,7 +26,19 @@ export default function ProfessorWorkspacePage() {
       {w.athleteId ? (
         <SelectedStudentFile key={w.athleteId} athleteId={w.athleteId} />
       ) : (
-        <p>Selecione o aluno para acompanhar os registros do aplicativo.</p>
+        <section className="space-y-3 rounded-xl border bg-card p-5" aria-label="Acompanhamento da carteira">
+          <h2 className="text-lg font-semibold">Acompanhe pela carteira ou por um aluno</h2>
+          <p className="text-sm text-muted-foreground">
+            Sem aluno selecionado, a caixa de acompanhamento abaixo reúne as solicitações de toda a carteira.
+            Para ver ficha, check-in e registros de uma pessoa, selecione o aluno no contexto acima.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild><Link to="/app/alunos">Abrir carteira de alunos</Link></Button>
+            <Button asChild variant="outline"><Link to="/app/mensagens">Ver conversas</Link></Button>
+            <Button asChild variant="outline"><Link to="/app/agenda">Ver agenda</Link></Button>
+            <Button asChild variant="outline"><Link to="/app/assistente-ia">Prescrever treino</Link></Button>
+          </div>
+        </section>
       )}
       <CoreRequests athleteId={w.athleteId} />
       <CareWorkspace professional athleteId={w.athleteId} />

@@ -1,4 +1,4 @@
-import {lazy,Suspense} from "react";
+import {Component,lazy,Suspense,useState,type ReactNode} from "react";
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {useSearchParams} from 'react-router-dom';
 import {useAuth} from '@/contexts/AuthContext';
@@ -19,7 +19,26 @@ import {useCoachStudentContext} from '@/hooks/useCoachStudentContext';
 import {Button} from '@/components/ui/button';
 import {useRealtimeTable} from '@/hooks/useRealtimeTable';
 const PosturaPro = lazy(() => import("@/pages/admin/PosturaProPage"));
-const sections=[['dados-pessoais','Dados'],['onboardings','Onboardings'],['treino','Treino'],['conteudos','Conteúdos'],['dieta','Dieta'],['observacoes','Observações'],['historico','Histórico'],['medidas','Medidas'],['anamneses','Anamneses'],['fotos','Fotos'],['postura-pro','Postura Pro'],['mensalidade','Mensalidade']];
+class PosturaBoundary extends Component<{children:ReactNode;onRetry:()=>void},{failed:boolean}>{
+ state={failed:false};
+ static getDerivedStateFromError(){return{failed:true};}
+ componentDidCatch(error:Error){console.error("[Postura Pro]",error);}
+ render(){
+  if(!this.state.failed)return this.props.children;
+  return <div role="alert" className="space-y-3 rounded-xl border bg-card p-5">
+   <p className="font-semibold">Postura Pro indisponível agora.</p>
+   <p className="text-sm text-muted-foreground">O histórico de análises não carregou. O restante da ficha continua utilizável.</p>
+   <Button variant="outline" onClick={()=>{this.setState({failed:false});this.props.onRetry();}}>Tentar novamente</Button>
+  </div>;
+ }
+}
+function PosturaTab({athleteId}:{athleteId:string}){
+ const [attempt,setAttempt]=useState(0);
+ return <PosturaBoundary key={attempt} onRetry={()=>setAttempt(v=>v+1)}>
+  <Suspense fallback={<p role="status">Carregando Postura Pro…</p>}><PosturaPro key={attempt} studentId={athleteId} /></Suspense>
+ </PosturaBoundary>;
+}
+const sections=[['dados-pessoais','Dados'],['onboardings','Entrada do aluno'],['treino','Treino'],['conteudos','Conteúdos'],['dieta','Dieta'],['observacoes','Observações'],['historico','Histórico'],['medidas','Medidas'],['anamneses','Anamneses'],['fotos','Fotos'],['postura-pro','Postura Pro'],['mensalidade','Mensalidade']];
 export function SelectedStudentFile({athleteId}:{athleteId:string}){
  const {user}=useAuth(),qc=useQueryClient(),[params,setParams]=useSearchParams();
  const context=useCoachStudentContext(athleteId);
@@ -39,8 +58,8 @@ export function SelectedStudentFile({athleteId}:{athleteId:string}){
  <TabsContent value="observacoes"><CoachStudentNotes key={athleteId} athleteId={athleteId}/></TabsContent>
  <TabsContent value="historico"><div className="space-y-5"><StudentHistory studentId={athleteId}/><CoachStudentPanel athleteId={athleteId}/></div></TabsContent>
  <TabsContent value="medidas"><StudentMeasurements studentId={athleteId}/></TabsContent>
- <TabsContent value="anamneses"><div className="space-y-4">{context.data&&<section className="rounded-xl border bg-card p-4"><h3 className="font-semibold">PDI informado pelo aluno</h3><dl className="mt-3 grid gap-2 sm:grid-cols-2">{Object.entries(context.data.daily_context.profile.declared).map(([key,value])=><div key={key}><dt className="text-xs text-muted-foreground">{key}</dt><dd className="text-sm">{Array.isArray(value)?value.join(', '):String(value??'Não informado')}</dd></div>)}</dl></section>}<StudentAnamnesis studentId={athleteId}/></div></TabsContent>
- <TabsContent value="postura-pro"><Suspense fallback={<p>Carregando Postura Pro…</p>}><PosturaPro studentId={athleteId} /></Suspense></TabsContent>
+ <TabsContent value="anamneses"><div className="space-y-4">{context.data&&<section className="rounded-xl border bg-card p-4"><h3 className="font-semibold">PDI informado pelo aluno</h3><dl className="mt-3 grid gap-2 sm:grid-cols-2">{Object.entries(context.data.daily_context.profile.declared).filter(([,value])=>value!=null&&value!==''&&!(Array.isArray(value)&&!value.length)).map(([key,value])=><div key={key}><dt className="text-xs text-muted-foreground">{({goal:'Objetivo',primary_goal:'Objetivo',dietary_restrictions:'Restrições alimentares',restrictions:'Restrições',injury_zones:'Regiões com restrição',peak_window:'Horário preferido',weekly_frequency:'Frequência semanal',experience_level:'Experiência',session_minutes:'Duração da sessão',training_environment:'Ambiente',time_horizon:'Horizonte (semanas)'} as Record<string,string>)[key]||key.replace(/_/g,' ')}</dt><dd className="text-sm">{Array.isArray(value)?value.join(', '):typeof value==='boolean'?(value?'Sim':'Não'):String(value)}</dd></div>)}</dl></section>}<StudentAnamnesis studentId={athleteId}/></div></TabsContent>
+ <TabsContent value="postura-pro"><PosturaTab athleteId={athleteId} /></TabsContent>
  <TabsContent value="fotos"><StudentPhotos studentId={athleteId}/></TabsContent>
  <TabsContent value="mensalidade"><StudentPayments student={student} onStudentUpdate={updated}/></TabsContent>
  </Tabs></section>;
@@ -71,7 +90,7 @@ function StudentContentProgress({ athleteId }: { athleteId: string }) {
 
   return <section className="space-y-3 rounded-xl border bg-card p-4">
     <h3 className="font-semibold">Conteúdos atribuídos</h3>
-    {!query.data?.length ? <p className="text-sm text-muted-foreground">Nenhum conteúdo atribuído.</p> :
+    {!query.data?.length ? <p className="text-sm text-muted-foreground">Nenhum conteúdo atribuído ainda. Próximo passo: atribua um vídeo ou protocolo em Exercícios/HealthFlix e ele aparece aqui com o progresso.</p> :
       <ul className="divide-y divide-border">
         {query.data.map(item => {
           const progress = Math.max(0, Math.min(100, Number(item.progress_pct) || 0));

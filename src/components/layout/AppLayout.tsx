@@ -44,7 +44,20 @@ const routeLabels: Record<string, string> = {
   "/app/analise-ia": "Análise IA",
   "/app/smart-periodizer": "Periodização",
   "/app/smart-treino": "Ajustes de treino",
-  "/app/fit-copilot": "FitCopilot",
+  "/app/fit-copilot": "Copiloto de treino",
+  "/app/healthflix": "HealthFlix · Conteúdo",
+  "/app/assinatura": "Assinatura",
+  "/app/skills": "Habilidades do professor",
+  "/app/roadmap": "Mapa do painel",
+  "/app/postura-pro": "Postura Pro",
+  "/app/nexus": "NEXUS",
+  "/app/community": "Comunidade",
+  "/app/anuncios": "Anúncios",
+  "/app/monetizacao": "Monetização",
+  "/app/modelos-ninefit": "Modelos 9FIT",
+  "/app/ajustes-treino": "Ajustes de treino",
+  "/app/pagamento": "Pagamento",
+  "/app/pagamento/retorno": "Retorno do pagamento",
   "/app/configuracoes": "Configurações",
   "/app/alunos": "Alunos",
   "/app/exercicios": "Exercícios",
@@ -137,7 +150,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     let currentPath = "/app";
     paths.slice(1).forEach((path) => {
       currentPath += `/${path}`;
-      const label = routeLabels[currentPath] || path;
+      const label = routeLabels[currentPath] || (/^[0-9a-f-]{36}$/i.test(path) ? "Detalhe" : path.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase()));
       breadcrumbs.push({ label, path: currentPath });
     });
 
@@ -197,6 +210,9 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <Link to="/suporte" className="text-sm text-muted-foreground">
                   Ajuda
                 </Link>
+                <Button type="button" variant="ghost" size="sm" onClick={() => void logout()}>
+                  Sair
+                </Button>
                 <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
                   <span className="text-sm font-medium">
                     {(profile?.full_name || "Professor")
@@ -212,10 +228,12 @@ export function AppLayout({ children }: AppLayoutProps) {
 
             {/* Main Content */}
             <main className="nine-core-main min-w-0 flex-1 p-4 sm:p-6 xl:p-8">
-              <div className="nine-core-workspace">
-                <ProfessorStudentBar />
-                <ProfessorQuickActions />
-              </div>
+              {!["/app/assinatura", "/app/configuracoes", "/app/alunos"].includes(location.pathname) && (
+                <div className="nine-core-workspace">
+                  <ProfessorStudentBar />
+                  <ProfessorQuickActions />
+                </div>
+              )}
               <CareReturnBanner professional />
               <NexusDock />
               <div className="nine-core-route"><ProfessorScope>{children}</ProfessorScope></div>

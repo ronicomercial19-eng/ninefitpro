@@ -56,6 +56,25 @@ interface LibItem {
 }
 
 const LIBRARY_URL = "https://bibliteoca9fit.lovable.app/api/exercises.json";
+const normalizeTerm = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").trim();
+const displayTerm = (value: string) => {
+  const clean = value.trim();
+  const known: Record<string, string> = { forca: "Força", peitoral: "Peitoral", abdominal: "Abdominal", abdmoninal: "Abdominal", knne: "Joelho", knee: "Joelho" };
+  return known[normalizeTerm(clean)] || clean.charAt(0).toLocaleUpperCase("pt-BR") + clean.slice(1);
+};
+const displayExerciseName = (name: string) => (name || "Exercício sem nome")
+  .replace(/\bKnne\b/gi, "Joelho")
+  .replace(/\bAbdmoninal\b/gi, "Abdominal")
+  .replace(/\bSLDL\b/g, "Levantamento terra romeno (SLDL)");
+const dedupeFacet = (values: string[]) => {
+  const byKey = new Map<string, string>();
+  for (const value of values || []) {
+    if (typeof value !== "string" || !value.trim()) continue;
+    const key = normalizeTerm(value);
+    if (!byKey.has(key)) byKey.set(key, displayTerm(value));
+  }
+  return [...byKey.values()].sort((a, b) => a.localeCompare(b, "pt-BR"));
+};
 
 export default function ExercisesPage() {
   const [facets, setFacets] = useState<{
@@ -231,7 +250,7 @@ export default function ExercisesPage() {
   useEffect(() => {
     const timer = setTimeout(() => void fetchExercises(), 200);
     return () => clearTimeout(timer);
-  }, [page, searchTerm, muscleFilter, equipmentFilter, goalFilter]);
+  }, [page, searchTerm, muscleFilter, equipmentFilter, goalFilter, facets.muscles]);
 
   const readRevision = useRef(0);
   useEffect(
@@ -250,16 +269,24 @@ export default function ExercisesPage() {
         "id, name, target_muscles, equipment, difficulty_level, phase, goal, image_url, video_url, gif_url, description",
         { count: "exact" },
       );
-    if (searchTerm.trim())
-      query = query.ilike(
-        "name",
-        `%${searchTerm.trim().replace(/[%_]/g, "")}%`,
-      );
-    if (muscleFilter !== "all")
-      query = query.contains("target_muscles", [muscleFilter]);
+    if (searchTerm.trim()) {
+      const term = searchTerm.trim().replace(/[%_,()]/g, "");
+      // grafia legada no banco continua encontrável pela grafia certa
+      const legacy = term.replace(/abdominal/gi, "Abdmoninal").replace(/joelho/gi, "Knne");
+      query = legacy !== term
+        ? query.or(`name.ilike.%${term}%,name.ilike.%${legacy}%`)
+        : query.ilike("name", `%${term}%`);
+    }
+    if (muscleFilter !== "all") {
+      const variants = (facets.muscles || []).filter((m) => normalizeTerm(m) === normalizeTerm(muscleFilter));
+      // contains com vários valores exigiria todos; o certo é OU entre as grafias
+      query = variants.length > 1
+        ? query.or(variants.map((v) => `target_muscles.cs.{"${v.replace(/["\\,()]/g, "")}"}`).join(","))
+        : query.contains("target_muscles", variants.length ? variants : [muscleFilter]);
+    }
     if (equipmentFilter !== "all")
-      query = query.eq("equipment", equipmentFilter);
-    if (goalFilter !== "all") query = query.eq("goal", goalFilter);
+      query = query.ilike("equipment", equipmentFilter.replace(/[%_]/g, ""));
+    if (goalFilter !== "all") query = query.ilike("goal", goalFilter.replace(/[%_]/g, ""));
     const { data, error, count } = await query
       .order("name")
       .order("id")
@@ -275,20 +302,18 @@ export default function ExercisesPage() {
     setLoading(false);
   };
 
-  const allMuscles = facets.muscles;
-  const allEquipment = facets.equipment;
-  const allGoals = facets.goals;
+  const allMuscles = dedupeFacet(facets.muscles);
+  const allEquipment = dedupeFacet(facets.equipment);
+  const allGoals = dedupeFacet(facets.goals);
 
   const filtered = exercises.filter((e) => {
-    const matchSearch = e.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchSearch = normalizeTerm(displayExerciseName(e.name || "")).includes(normalizeTerm(searchTerm));
     const matchMuscle =
       muscleFilter === "all" ||
-      (e.target_muscles || []).some((m) =>
-        m.toLowerCase().includes(muscleFilter.toLowerCase()),
-      );
+      (e.target_muscles || []).some((m) => normalizeTerm(m) === normalizeTerm(muscleFilter));
     const matchEquip =
-      equipmentFilter === "all" || e.equipment === equipmentFilter;
-    const matchGoal = goalFilter === "all" || e.goal === goalFilter;
+      equipmentFilter === "all" || normalizeTerm(e.equipment || "") === normalizeTerm(equipmentFilter);
+    const matchGoal = goalFilter === "all" || normalizeTerm(e.goal || "") === normalizeTerm(goalFilter);
     return matchSearch && matchMuscle && matchEquip && matchGoal;
   });
 
@@ -373,8 +398,8 @@ export default function ExercisesPage() {
           <Card>
             <CardContent className="pt-6">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-                <Select value={muscleFilter} onValueChange={setMuscleFilter}>
-                  <SelectTrigger>
+                <label className="text-sm">Músculo<Select value={muscleFilter} onValueChange={setMuscleFilter}>
+                  <SelectTrigger aria-label="Filtrar por músculo">
                     <SelectValue placeholder="Músculo" />
                   </SelectTrigger>
                   <SelectContent>
@@ -385,40 +410,41 @@ export default function ExercisesPage() {
                       </SelectItem>
                     ))}
                   </SelectContent>
-                </Select>
-                <Select
+                </Select></label>
+                <label className="text-sm">Equipamento<Select
                   value={equipmentFilter}
                   onValueChange={setEquipmentFilter}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Filtrar por equipamento">
                     <SelectValue placeholder="Equipamento" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Todos</SelectItem>
+                    <SelectItem value="all">Todos os equipamentos</SelectItem>
                     {allEquipment.map((e) => (
                       <SelectItem key={e!} value={e!}>
                         {e}
                       </SelectItem>
                     ))}
                   </SelectContent>
-                </Select>
-                <Select value={goalFilter} onValueChange={setGoalFilter}>
-                  <SelectTrigger>
+                </Select></label>
+                <label className="text-sm">Objetivo<Select value={goalFilter} onValueChange={setGoalFilter}>
+                  <SelectTrigger aria-label="Filtrar por objetivo">
                     <SelectValue placeholder="Objetivo" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Todos</SelectItem>
+                    <SelectItem value="all">Todos os objetivos</SelectItem>
                     {allGoals.map((g) => (
                       <SelectItem key={g!} value={g!}>
                         {g}
                       </SelectItem>
                     ))}
                   </SelectContent>
-                </Select>
+                </Select></label>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <Input
-                    placeholder="Pesquisar..."
+                    aria-label="Buscar exercício pelo nome"
+                    placeholder="Buscar exercício pelo nome"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="pl-10"
@@ -453,7 +479,7 @@ export default function ExercisesPage() {
                     {exercise.image_url || exercise.gif_url ? (
                       <img
                         src={exercise.image_url || exercise.gif_url || ""}
-                        alt={exercise.name}
+                        alt={displayExerciseName(exercise.name)}
                         className="w-full h-48 object-cover"
                       />
                     ) : (
@@ -474,12 +500,12 @@ export default function ExercisesPage() {
                   </div>
                   <CardContent className="p-4">
                     <h3 className="font-semibold text-sm mb-2 line-clamp-2">
-                      {exercise.name}
+                      {displayExerciseName(exercise.name)}
                     </h3>
                     <div className="space-y-2 mb-3">
                       {exercise.target_muscles?.length > 0 && (
                         <div className="flex flex-wrap gap-1">
-                          {exercise.target_muscles.slice(0, 3).map((m) => (
+                          {dedupeFacet(exercise.target_muscles).slice(0, 3).map((m) => (
                             <Badge
                               key={m}
                               variant="secondary"
@@ -623,7 +649,7 @@ export default function ExercisesPage() {
                 src={selectedVideo}
                 className="w-full h-full rounded-lg"
                 allowFullScreen
-                title="Exercise Video"
+                title="Vídeo do exercício"
               />
             </div>
             <Button

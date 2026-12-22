@@ -47,17 +47,15 @@ export function StudentPayments({
         <>
           <p>
             {confirmedAccess(q.data.subscription)
-              ? "Assinatura válida registrada"
+              ? q.data.subscription.expires_at
+                ? "Assinatura válida registrada"
+                : "Acesso válido sem vencimento — cortesia ou liberação interna"
               : "Sem assinatura válida confirmada"}
           </p>
           <p className="text-sm text-muted-foreground">
-            Validade:{" "}
             {q.data.subscription.expires_at
-              ? new Date(q.data.subscription.expires_at).toLocaleDateString(
-                  "pt-BR",
-                  { timeZone: "America/Sao_Paulo" },
-                )
-              : "sem vencimento registrado"}
+              ? `Validade: ${new Date(q.data.subscription.expires_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}`
+              : "Nenhum vencimento registrado para esta conta. Se o acesso foi liberado por cortesia, ele continua até você bloquear ou registrar uma assinatura com vencimento."}
           </p>
         </>
       )}

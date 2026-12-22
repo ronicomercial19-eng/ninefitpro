@@ -25,6 +25,10 @@ const labels: Record<string, string> = {
   assistance: "Assistência",
   reduced_motion: "Reduzir movimento",
   time_horizon: "Horizonte (semanas)",
+  dietary_restrictions: "Restrições alimentares",
+  restrictions: "Restrições",
+  training_days: "Dias de treino",
+  equipment: "Equipamentos",
   recovery_rate: "Velocidade de recuperação",
   volume_tolerance: "Tolerância a volume",
   stress_sensitivity: "Sensibilidade ao estresse",
@@ -43,7 +47,12 @@ const statuses: Record<string, string> = {
   blocked: "revisão necessária",
   resolved: "resolvido",
 };
-const valueLabels: Record<string, string> = { night: "Noite", gym: "Academia", fast: "Rápida", guided: "Guiada", moderate: "Moderado" };
+const valueLabels: Record<string, string> = { night: "Noite", morning: "Manhã", afternoon: "Tarde", gym: "Academia", home: "Em casa", fast: "Rápida", slow: "Lenta", guided: "Guiada", moderate: "Moderado", performance: "Desempenho", aesthetics: "Estética", longevity: "Longevidade", recomposition: "Recomposição", back: "Costas", knee: "Joelho", shoulder: "Ombro" };
+const brDate = (value: string | null | undefined) => {
+  if (!value) return "sem data";
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : value;
+};
 const text = (value: unknown) =>
   value == null
     ? "Não informado"
@@ -107,14 +116,14 @@ export function CoachStudentPanel({ athleteId }: { athleteId: string }) {
       "Treinos executados · 30 dias",
       c.workouts.map(
         (r) =>
-          `${r.workout_date} · ${r.status === 'completed' ? completionLabel(r) : statuses[r.status] || r.status} · esforço ${r.avg_rpe >= 1 && r.avg_rpe <= 10 ? r.avg_rpe : "não informado"} · ${r.duration_minutes ?? "—"} min${r.status === 'completed' && completionReason(r) ? ` · ${completionReason(r)}` : ''}`,
+          `${brDate(r.workout_date)} · ${r.status === 'completed' ? completionLabel(r) : statuses[r.status] || r.status} · esforço ${r.avg_rpe >= 1 && r.avg_rpe <= 10 ? r.avg_rpe : "não informado"} · ${r.duration_minutes ?? "—"} min${r.status === 'completed' && completionReason(r) ? ` · ${completionReason(r)}` : ''}`,
       ),
     ],
     [
       "Prescrições atribuídas",
       c.prescriptions.map(
         (r) =>
-          `${r.training_name} · ${r.is_active ? "ativa" : "inativa"} · ${r.start_date ?? "—"} até ${r.end_date ?? "sem vencimento"}`,
+          `${r.training_name} · ${r.is_active ? "ativa" : "inativa"} · ${r.start_date ? brDate(r.start_date) : "sem início registrado"} até ${r.end_date ? brDate(r.end_date) : "sem vencimento"}`,
       ),
     ],
     [
@@ -128,7 +137,7 @@ export function CoachStudentPanel({ athleteId }: { athleteId: string }) {
       "Avaliações",
       c.assessments.map(
         (r) =>
-          `${r.data_avaliacao} · peso ${r.peso ?? "—"} kg · gordura ${r.gordura_corporal ?? "—"}% · massa muscular ${r.massa_muscular ?? "—"} kg`,
+          `${brDate(r.data_avaliacao)} · peso ${r.peso ?? "—"} kg · gordura ${r.gordura_corporal ?? "—"}% · massa muscular ${r.massa_muscular ?? "—"} kg`,
       ),
     ],
     [
@@ -147,7 +156,7 @@ export function CoachStudentPanel({ athleteId }: { athleteId: string }) {
     ],
     [
       "Protocolos concluídos",
-      c.protocols.map((r) => `${r.completion_date} · ${r.name}`),
+      c.protocols.map((r) => `${brDate(r.completion_date)} · ${r.name}`),
     ],
     [
       "Agenda · últimos e próximos compromissos",
@@ -162,11 +171,11 @@ export function CoachStudentPanel({ athleteId }: { athleteId: string }) {
       <ReadinessCard athleteId={athleteId} coach/>
       <div className="flex flex-wrap justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">
+          <h2 className="text-2xl font-bold">
             Acompanhamento · {c.athlete.name}
-          </h1>
+          </h2>
           <p className="text-xs text-muted-foreground">
-            Contexto de {d.date} · atualizado{" "}
+            Contexto de {brDate(d.date)} · atualizado{" "}
             {new Date(c.generated_at).toLocaleTimeString("pt-BR", {
               timeZone: "America/Sao_Paulo",
             })}
@@ -207,7 +216,7 @@ export function CoachStudentPanel({ athleteId }: { athleteId: string }) {
       )}
       <div className="grid grid-cols-2 gap-3 rounded-xl border bg-card p-3">
         {[
-          ["SYNC percebido · hoje", d.sync.value ?? "Não coletado"],
+          ["SYNC percebido · hoje (0–100)", d.sync.value ?? "Não coletado"],
           [
             "Calibração · hoje",
             d.calibration.complete ? "Completa" : Object.values(d.calibration).some(value => typeof value === "number") ? "Incompleta" : "Não coletado",
@@ -241,7 +250,7 @@ export function CoachStudentPanel({ athleteId }: { athleteId: string }) {
           {Object.entries({
             ...d.profile.declared,
             ...d.profile.preferences,
-          }).filter(([key]) => key !== 'goal' && key !== 'primary_goal').map(([key, value]) => (
+          }).filter(([key, value]) => key !== 'goal' && key !== 'primary_goal' && value != null && value !== '' && !(Array.isArray(value) && !value.length)).map(([key, value]) => (
             <p key={key} className="mt-1 text-sm">
               <b>{labels[key] || key.replace(/_/g, " ")}:</b> {text(value)}
             </p>

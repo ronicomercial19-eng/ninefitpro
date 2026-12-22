@@ -39,6 +39,11 @@ export default function SettingsPage() {
     phone: profile?.phone || "",
   });
   const [notifications, setNotifications] = useState(DEFAULT_NOTIFICATIONS);
+  const [savedProfile, setSavedProfile] = useState<{ full_name: string; phone: string } | null>(null);
+  const [savedNotifications, setSavedNotifications] = useState(DEFAULT_NOTIFICATIONS);
+  const profileBaseline = savedProfile ?? { full_name: profile?.full_name || "", phone: profile?.phone || "" };
+  const profileDirty = formData.full_name !== profileBaseline.full_name || formData.phone !== profileBaseline.phone;
+  const notificationsDirty = JSON.stringify(notifications) !== JSON.stringify(savedNotifications);
 
   // QA (15/09): antes essas preferências viviam só em useState — "Salvar
   // Preferências" mostrava um toast falso sem gravar nada. Agora persiste em
@@ -53,10 +58,12 @@ export default function SettingsPage() {
       .then(({ data, error }) => {
         if(!error)setAvatar(data?.avatar_url||null);
         if (!error && data?.notification_preferences) {
-          setNotifications({
+          const loaded = {
             ...DEFAULT_NOTIFICATIONS,
             ...(data.notification_preferences as any),
-          });
+          };
+          setNotifications(loaded);
+          setSavedNotifications(loaded);
         }
       });
   }, [user?.id]);
@@ -91,6 +98,7 @@ export default function SettingsPage() {
       toast.error("Erro ao salvar preferências: " + error.message);
       return;
     }
+    setSavedNotifications(notifications);
     toast.success("Preferências salvas!");
   };
 
@@ -111,6 +119,8 @@ export default function SettingsPage() {
 
       if (error) throw error;
 
+      setSavedProfile({ full_name: formData.full_name, phone: formData.phone });
+      window.dispatchEvent(new Event("9fit:profile-updated"));
       toast.success("Perfil atualizado com sucesso!");
     } catch (error: any) {
       toast.error("Erro ao atualizar perfil: " + error.message);
@@ -244,9 +254,9 @@ export default function SettingsPage() {
                   </div>
                 </div>
 
-                <Button type="submit" disabled={loading} className="gap-2">
+                <Button type="submit" disabled={loading || !profileDirty} className="gap-2">
                   <Save className="w-4 h-4" />
-                  {loading ? "Salvando..." : "Salvar Alterações"}
+                  {loading ? "Salvando..." : profileDirty ? "Salvar Alterações" : "Sem alterações para salvar"}
                 </Button>
               </form>
             </CardContent>
@@ -352,9 +362,9 @@ export default function SettingsPage() {
 
               <Button
                 onClick={handleSaveNotifications}
-                disabled={savingNotifications}
+                disabled={savingNotifications || !notificationsDirty}
               >
-                {savingNotifications ? "Salvando..." : "Salvar Preferências"}
+                {savingNotifications ? "Salvando..." : notificationsDirty ? "Salvar Preferências" : "Sem alterações para salvar"}
               </Button>
             </CardContent>
           </Card>

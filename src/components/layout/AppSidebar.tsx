@@ -64,21 +64,21 @@ const menuItems = [
     url: "/app/smart-periodizer",
     icon: CalendarClock,
   },
-  { title: "FitCopilot", url: "/app/fit-copilot", icon: Cpu },
+  { title: "Copiloto de treino", url: "/app/fit-copilot", icon: Cpu },
   { title: "Prescrever treino", url: "/app/assistente-ia", icon: Sparkles },
   { title: "HealthFlix", url: "/app/healthflix", icon: Film },
   { title: "Comunidade", url: "/app/community", icon: Globe },
-  { title: "Progress Tracker · Avaliação", url: "/app/avaliacoes", icon: ClipboardCheck },
+  { title: "Avaliação física", url: "/app/avaliacoes", icon: ClipboardCheck },
   { title: "Postura Pro", url: "/app/postura-pro", icon: ScanLine },
   { title: "RON", url: "/app/ron", icon: Bot },
   { title: "NEXUS", url: "/app/nexus", icon: Atom },
-  { title: "Skills", url: "/app/skills", icon: Brain },
+  { title: "Habilidades do professor", url: "/app/skills", icon: Brain },
   { title: "Anúncios", url: "/app/anuncios", icon: CreditCard },
   { title: "Monetização", url: "/app/monetizacao", icon: CreditCard },
   { title: "Modelos 9FIT", url: "/app/modelos-ninefit", icon: FolderOpen },
   { title: "Estatísticas", url: "/app/estatisticas", icon: BarChart3 },
   { title: "Relatórios", url: "/app/relatorios", icon: FileText },
-  { title: "Roadmap", url: "/app/roadmap", icon: Map },
+  { title: "Mapa do painel", url: "/app/roadmap", icon: Map },
   { title: "Configurações", url: "/app/configuracoes", icon: Settings },
   { title: "Assinatura", url: "/app/assinatura", icon: CreditCard },
 ];
@@ -126,7 +126,7 @@ export function AppSidebar() {
         collapsed ? "w-16" : "w-64",
       )}
     >
-      <SidebarContent className="bg-card pt-[env(safe-area-inset-top)]">
+      <SidebarContent className="min-h-0 overflow-y-auto bg-card pt-[env(safe-area-inset-top)]">
         {/* Header */}
         <div className="nine-core-brand p-4 border-b border-border">
           <div className="flex items-center gap-2">
@@ -166,7 +166,7 @@ export function AppSidebar() {
                       data-nine-core-drawer={group.id === "tools" ? "" : undefined}
                       aria-expanded={open}
                       aria-controls={`nine-core-nav-${group.id}`}
-                      onClick={() => setOpenGroups((previous) => ({ ...previous, [group.id]: !open }))}
+                      onClick={() => setOpenGroups(open ? {} : { [group.id]: true })}
                     >
                       <span>{group.label}</span>
                       <ChevronDown aria-hidden="true" className={cn("ml-auto", open && "rotate-180")} />

@@ -8,13 +8,13 @@ export default function WhatsAppRedirect() {
   const navigate = useNavigate();
   return (
     <main className="min-h-screen bg-gradient-to-br from-background to-muted flex items-center justify-center p-4">
-      <h1 className="sr-only">Diagnóstico concluído — Comprar Nine Pro</h1>
+      <h1 className="sr-only">Diagnóstico concluído — Comprar 9FIT PRO</h1>
       <Card className="max-w-md w-full shadow-xl">
         <CardHeader className="text-center space-y-2">
           <CheckCircle2 className="w-10 h-10 text-primary mx-auto" aria-hidden="true" />
           <CardTitle className="text-2xl font-bold">Diagnóstico concluído!</CardTitle>
           <p className="text-muted-foreground">
-            Sua indicação é o <strong>Nine Pro</strong>: planejamento, registro de cargas e histórico de evolução no app.
+            Sua indicação é o <strong>9FIT PRO</strong>: planejamento, registro de cargas e histórico de evolução no app.
           </p>
           <p className="text-3xl font-black" aria-label="Preço: 97 reais por mês de acesso">
             R$ 97<span className="text-base font-semibold text-muted-foreground">/mês de acesso</span>
@@ -22,8 +22,8 @@ export default function WhatsAppRedirect() {
           <p className="text-xs text-muted-foreground">Pagamento único, sem renovação automática. Acesso liberado após a confirmação do pagamento.</p>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Button className="w-full gap-2" size="lg" onClick={() => navigate("/9fit/checkout/basic")}>
-            Comprar Nine Pro — R$ 97
+          <Button className="w-full gap-2" size="lg" onClick={() => { try { sessionStorage.setItem("9fit:diagnostico-resultado", "1"); } catch { /* resultado continua acessível pela rota */ } navigate("/9fit/checkout/basic"); }}>
+            Comprar 9FIT PRO — R$ 97
           </Button>
           <Button variant="outline" className="w-full gap-2" onClick={() => navigate("/treinar#planos")}>
             Ver planos e benefícios

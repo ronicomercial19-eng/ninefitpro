@@ -24,8 +24,16 @@ function securePreviewUrl(value: string | null | undefined) {
     return null;
   }
 }
+const normalizeTerm = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").trim();
+const displayCategory = (value: string | null | undefined) => {
+  const clean = (value || "geral").trim();
+  const known: Record<string, string> = { forca: "Força", mobilidade: "Mobilidade", geral: "Geral", yoga: "Yoga", cardio: "Cardio" };
+  return known[normalizeTerm(clean)] || clean.charAt(0).toLocaleUpperCase("pt-BR") + clean.slice(1);
+};
 export default function HealthFlixAdminPage() {
   const [assigning, setAssigning] = useState<HealthVideo | null>(null);
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("all");
   const qc = useQueryClient(),
     [busy, setBusy] = useState(false),
     [editing, setEditing] = useState<any>(null);
@@ -127,7 +135,7 @@ export default function HealthFlixAdminPage() {
       </p>
       <ApiConnectorCard
         moduleKey="healthflix"
-        title="HealthFlix API"
+        title="Integração do catálogo HealthFlix"
         description="Configuração administrativa e verificação da integração externa."
         healthPath="/fitpro-health"
       />
@@ -200,14 +208,32 @@ export default function HealthFlixAdminPage() {
       {read.snapshot && !read.unread && (
         <>
           {copy.empty && <p className="text-sm text-muted-foreground">{copy.empty}</p>}
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {read.snapshot.items.map((v) => (
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="min-w-56 flex-1 text-sm">Buscar vídeo
+              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Título do vídeo" className="mt-1 min-h-11 w-full rounded border bg-background px-3 py-2" />
+            </label>
+            <label className="text-sm">Categoria
+              <select value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1 block min-h-11 rounded border bg-background px-3 py-2">
+                <option value="all">Todas as categorias</option>
+                {[...new Map(read.snapshot.items.map((v) => [normalizeTerm(v.category || "geral"), displayCategory(v.category)])).entries()].sort((a, b) => a[1].localeCompare(b[1], "pt-BR")).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+              </select>
+            </label>
+          </div>
+          {(() => {
+            const visible = read.snapshot.items.filter((v) =>
+              (category === "all" || normalizeTerm(v.category || "geral") === category) &&
+              normalizeTerm(v.title || "").includes(normalizeTerm(search)));
+            return <>
+              <p className="text-sm text-muted-foreground" aria-live="polite">{visible.length} de {read.snapshot.items.length} vídeos neste filtro.</p>
+              {!visible.length && <div className="space-y-2 rounded-xl border bg-card p-4 text-sm"><p>Nenhum vídeo corresponde à busca e à categoria.</p><Button variant="outline" onClick={() => { setSearch(""); setCategory("all"); }}>Limpar busca e filtro</Button></div>}
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {visible.map((v) => (
               <article
                 key={v.external_id}
                 className="rounded-md border bg-card p-4 space-y-3"
               >
                 <h2 className="text-lg font-semibold">{v.title}</h2>
-                <p className="text-sm text-muted-foreground">{v.category}</p>
+                <p className="text-sm text-muted-foreground">{displayCategory(v.category)}</p>
                 {securePreviewUrl(v.video_url) && <Button variant="outline" asChild><a href={securePreviewUrl(v.video_url)!} target="_blank" rel="noopener noreferrer">Prévia do vídeo <span className="sr-only">(nova aba)</span></a></Button>}
                 <Button disabled={!securePreviewUrl(v.video_url)} onClick={() => setAssigning(v)}>Atribuir ao aluno</Button>
                 <Button
@@ -228,7 +254,9 @@ export default function HealthFlixAdminPage() {
                 </Button>{" "}
                 <Button
                   disabled={busy}
-                  variant="destructive"
+                  variant="ghost"
+                  size="sm"
+                  className="text-muted-foreground"
                   onClick={() => {
                     if (
                       window.confirm(`Ocultar ${v.title} do catálogo do aluno?`)
@@ -240,7 +268,9 @@ export default function HealthFlixAdminPage() {
                 </Button>
               </article>
             ))}
-          </div>
+              </div>
+            </>;
+          })()}
           {!!read.snapshot.hiddenItems.length && (
             <section className="space-y-3 rounded border p-4">
               <h2 className="font-semibold">Ocultados no FitPro</h2>
