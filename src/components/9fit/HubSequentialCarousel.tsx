@@ -1,4 +1,3 @@
-import { SMART_TREINO_ROUTE } from "@/lib/moduleRoute";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -79,7 +78,6 @@ const MODULES: ModuleDef[] = [
   { id: "stats",  label: "Performance",    display: "STATS",  style: "outline-orange", route: "/9fit/progresso",     Front: StatsFront },
   { id: "habit",  label: "Daily Protocol", display: "HABIT",  style: "solid-white",    route: "/9fit/os",            Front: HabitFront },
   { id: "tribos", label: "Comunidade",     display: "TRIBOS", style: "outline-white",  route: "/9fit/community",     Front: TribosFront },
-  { id: "intell", label: "SmartTreino",    display: "INTELL", style: "solid-white",    route: SMART_TREINO_ROUTE,         Front: IntelFront },
   { id: "play",   label: "HealthFlix",     display: "PLAY",   style: "outline-orange", route: "/9fit/healthflix",    Front: PlayFront },
   { id: "elite",  label: "Saúde e longevidade",    display: "ELITE",  style: "solid-orange",   route: "/9fit/elite-bio",     Front: IntelFront },
   { id: "habits", label: "Habit Flow",     display: "FLOW",   style: "outline-white",  route: "/9fit/habit-flow",    Front: HabitFront },

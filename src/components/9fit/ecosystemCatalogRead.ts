@@ -87,5 +87,5 @@ export function configuredCountLabel(active: number, total: number, unread: bool
 }
 
 export function canonicalCatalogKey(key: string) {
-  return /^smart[-_ ]?treino$/i.test(key.trim()) ? "smarttreino" : key;
+  return /^(?:smart|ajuste)[-_ ]?treino$/i.test(key.trim()) ? "smarttreino" : key;
 }
