@@ -967,9 +967,9 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
                       <p className="text-[10px] text-muted-foreground uppercase">Séries</p>
                       <p className="text-xl font-black text-foreground">{currentExercise.sets}</p>
                     </div>
-                    <div className="bg-muted/50 rounded p-2 text-center">
+                    <div className="bg-muted/50 rounded p-2 text-center min-w-0">
                       <p className="text-[10px] text-muted-foreground uppercase">Reps</p>
-                      <p className="text-lg font-bold text-primary">{formatWorkoutDose(currentExercise)}</p>
+                      <p className="text-sm sm:text-base font-bold leading-tight break-words text-primary">{formatWorkoutDose(currentExercise)}</p>
                     </div>
                     <div className="bg-muted/50 rounded p-2 text-center">
                       <p className="text-[10px] text-muted-foreground uppercase">Descanso</p>
