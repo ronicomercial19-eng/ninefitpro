@@ -51,10 +51,17 @@ export default function NineFitMensagens() {
           name={q.data.coach_name ?? undefined}
         />
       ) : (
-        <p>
-          Não há profissional vinculado disponível. Fale com a equipe para
-          conferir seu acompanhamento.{" "}<Link to="/9fit/staff" className="text-primary underline">Encontrar profissional</Link>
-        </p>
+        <section className="rounded-2xl border border-white/10 p-5 space-y-3" aria-label="Sem profissional vinculado">
+          <h2 className="font-semibold">Nenhum profissional vinculado ainda</h2>
+          <p className="text-sm text-muted-foreground">
+            O 9Zap abre a conversa quando existe um profissional acompanhando você.
+            Sem vínculo, nenhuma mensagem fica esperando resposta aqui — escolha o próximo passo:
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/9fit/staff" className="inline-flex min-h-11 items-center rounded-xl border border-primary/40 px-4 py-2 text-sm font-semibold text-primary">Encontrar profissional</Link>
+            <Link to="/9fit/ron?tab=equipe" className="inline-flex min-h-11 items-center rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold">Falar com a equipe</Link>
+          </div>
+        </section>
       )}
       <BottomNavigation />
     </div>

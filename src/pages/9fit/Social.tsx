@@ -16,12 +16,15 @@ interface Achievement {
 export default function NineFitSocial() {
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     fetchAchievements();
   }, []);
 
   const fetchAchievements = async () => {
+    setLoading(true);
+    setLoadError(false);
     try {
       // QA Fase F (16/09): antes lia `athletes` direto, mas a RLS só deixa
       // cada atleta ver a própria linha — esse "Ranking" nunca mostrou
@@ -36,17 +39,20 @@ export default function NineFitSocial() {
           id: a.id,
           name: (a.name || "—").split(" ")[0],
           level: a.level || 1,
-          total_xp: a.total_xp || 0,
+          total_xp: typeof a.total_xp === "number" ? a.total_xp : 0,
           type: (a.level || 1) >= 5 ? "level_up" : "workout" as const,
           message:
             (a.level || 1) >= 5
-              ? `Atingiu Nível ${a.level}! 🔥`
-              : `Acumulou ${a.total_xp} XP de treinos`,
+              ? `Atingiu Nível ${a.level}!`
+              : typeof a.total_xp === "number" && a.total_xp > 0
+                ? `Acumulou ${a.total_xp} XP de treinos confirmados`
+                : "XP ainda não confirmado — treino concluído e registrado é o que conta",
         }));
         setAchievements(feed);
       }
     } catch (e) {
       console.error("Error:", e);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -85,11 +91,21 @@ export default function NineFitSocial() {
             <SkeletonCard />
             <SkeletonCard />
           </div>
+        ) : loadError ? (
+          <div className="bg-card border border-border rounded-sm p-8 text-center" role="alert">
+            <Users className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+            <p className="text-sm text-muted-foreground">
+              Não foi possível carregar o ranking agora. Isso não significa XP zerado.
+            </p>
+            <button type="button" onClick={() => void fetchAchievements()} className="mt-3 min-h-11 text-sm font-semibold text-primary underline">
+              Tentar novamente
+            </button>
+          </div>
         ) : achievements.length === 0 ? (
           <div className="bg-card border border-border rounded-sm p-8 text-center">
             <Users className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
             <p className="text-sm text-muted-foreground">
-              Nenhuma atividade ainda. Complete treinos para aparecer aqui!
+              Nenhum XP confirmado ainda. O XP entra quando um treino é concluído e registrado — concluir o treino de hoje é o primeiro passo para aparecer aqui.
             </p>
           </div>
         ) : (
