@@ -829,7 +829,7 @@ export default function NineFitMove() {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-28 text-foreground selection:bg-primary/30">
+    <div className="min-h-screen bg-[#090909] pb-28 text-[#F2F0EC] selection:bg-[#C9A86A]/30">
       {running && touchLocked && <div
         role="button"
         aria-label="Tela travada. Segure por 2 segundos para destravar"
@@ -842,66 +842,66 @@ export default function NineFitMove() {
         onContextMenu={event => event.preventDefault()}
       >
         <p className="font-mono text-6xl font-bold tabular-nums text-white">{formattedTime}</p>
-        <p className="mt-3 font-mono text-3xl font-bold tabular-nums text-primary">{distanceKm.toFixed(2)} km</p>
+        <p className="mt-3 font-mono text-3xl font-light tabular-nums text-[#C9A86A]">{distanceKm.toFixed(2)} km</p>
         <p className="mt-2 font-mono text-xl tabular-nums text-neutral-300">{livePace} /km</p>
         <p className="mt-10 text-sm text-neutral-500">{isPaused ? 'Pausado · ' : ''}Segure 2 s para destravar</p>
       </div>}
-      <StudentSectionHeader kicker="9FIT // MOVE · GPS" title="Move" description="Rastreamento de corrida e caminhada em tempo real com Google Maps." actions={<div className="flex items-center gap-2"><span className="hidden rounded-md border border-primary/30 bg-primary/15 px-2 py-1 text-[9px] font-data uppercase tracking-wider text-primary sm:inline">Google Maps</span><button type="button" onClick={() => setVoiceAudio(!voiceAudio)} className="rounded-lg border border-white/10 bg-white/[0.03] p-2 text-muted-foreground transition hover:border-primary/40 hover:text-primary" title={voiceAudio ? "Áudio ativo" : "Áudio silenciado"}>{voiceAudio ? <Volume2 className="h-4 w-4 text-primary" /> : <VolumeX className="h-4 w-4" />}</button></div>} />
+      <StudentSectionHeader kicker="A ELITE · ENDURANCE" title="Move" description="O mapa é o palco. O número é a prova." actions={<div className="flex items-center gap-2"><span className="hidden rounded-md border border-[#C9A86A]/30 px-2 py-1 text-[9px] font-data uppercase tracking-[0.3em] text-[#C9A86A] sm:inline">Google Maps</span><button type="button" onClick={() => setVoiceAudio(!voiceAudio)} className="rounded-lg border border-white/10 bg-white/[0.03] p-2 text-muted-foreground transition hover:border-primary/40 hover:text-primary" title={voiceAudio ? "Áudio ativo" : "Áudio silenciado"}>{voiceAudio ? <Volume2 className="h-4 w-4 text-primary" /> : <VolumeX className="h-4 w-4" />}</button></div>} />
 
       {gpsError && <p role="alert" className="mx-5 mb-4 rounded-2xl border border-amber-400/30 bg-amber-400/[0.06] p-4 text-sm">{gpsError}</p>}
 
-      {!running && !savingActivity && !saveFailed && <section className="mx-5 mb-4 rounded-[22px] border border-primary/20 bg-card p-4" aria-label="Modo de corrida">
+      {!running && !savingActivity && !saveFailed && <section className="mx-5 mb-4 rounded-[4px] border border-white/10 bg-white/[0.02] p-4" aria-label="Modo de corrida">
         <div className="grid grid-cols-2 gap-2" role="group" aria-label="Livre ou Guiada">
-          {(['free', 'guided'] as const).map(mode => <button key={mode} type="button" aria-pressed={runMode === mode} aria-label={mode === 'free' ? 'Livre' : 'Guiada'} onClick={() => setRunMode(mode)} className={`${guidedButtonClass} ${runMode === mode ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}>{mode === 'free' ? 'Livre' : 'Guiada'}</button>)}
+          {(['free', 'guided'] as const).map(mode => <button key={mode} type="button" aria-pressed={runMode === mode} aria-label={mode === 'free' ? 'Livre' : 'Guiada'} onClick={() => setRunMode(mode)} className={`${guidedButtonClass} ${runMode === mode ? 'bg-[#F2F0EC] text-black' : 'text-muted-foreground'}`}>{mode === 'free' ? 'Livre' : 'Guiada'}</button>)}
         </div>
         {runMode === 'guided' && <div className="mt-4 space-y-4">
-          <div className="flex gap-2" role="group" aria-label="Distância da corrida guiada">{([10, 21, 42] as const).map(km => <button key={km} type="button" aria-label={`${km} km`} aria-pressed={guideDistance === km} onClick={() => setGuideDistance(km)} className={`${guidedButtonClass} flex-1 ${guideDistance === km ? 'bg-primary/20 text-primary' : 'text-muted-foreground'}`}>{km} km</button>)}</div>
-          <div className="flex gap-2" role="group" aria-label="Meta da corrida">{(['finish', 'time'] as const).map(goal => <button key={goal} type="button" aria-pressed={guideGoal === goal} onClick={() => setGuideGoal(goal)} className={`${guidedButtonClass} flex-1 ${guideGoal === goal ? 'bg-primary/20 text-primary' : 'text-muted-foreground'}`}>{goal === 'finish' ? 'Terminar' : 'Tempo alvo'}</button>)}</div>
+          <div className="flex gap-2" role="group" aria-label="Distância da corrida guiada">{([10, 21, 42] as const).map(km => <button key={km} type="button" aria-label={`${km} km`} aria-pressed={guideDistance === km} onClick={() => setGuideDistance(km)} className={`${guidedButtonClass} flex-1 ${guideDistance === km ? 'border border-[#C9A86A]/50 text-[#C9A86A]' : 'text-muted-foreground'}`}>{km} km</button>)}</div>
+          <div className="flex gap-2" role="group" aria-label="Meta da corrida">{(['finish', 'time'] as const).map(goal => <button key={goal} type="button" aria-pressed={guideGoal === goal} onClick={() => setGuideGoal(goal)} className={`${guidedButtonClass} flex-1 ${guideGoal === goal ? 'border border-[#C9A86A]/50 text-[#C9A86A]' : 'text-muted-foreground'}`}>{goal === 'finish' ? 'Terminar' : 'Tempo alvo'}</button>)}</div>
           {guideGoal === 'time' && <label className="block text-sm text-muted-foreground">Tempo alvo (hh:mm:ss ou mm:ss)<input aria-label="Tempo alvo da corrida" type="text" inputMode="text" placeholder="00:55:00" value={goalInput} onChange={event => setGoalInput(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-primary/30 bg-background px-4 py-3 font-mono text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />{goalSeconds === null && <span className="mt-1 block text-xs">Informe um tempo válido, como 55:00 ou 01:30:00.</span>}</label>}
           {guidanceHistory.isPending && <p role="status" className="text-sm text-muted-foreground">Carregando histórico para o plano…</p>}
           {guidanceHistory.isError && <div role="alert" className="text-sm text-muted-foreground"><p>Não foi possível confirmar seu histórico recente.</p><button type="button" className={guidedButtonClass} onClick={() => void guidanceHistory.refetch()}>Tentar de novo</button></div>}
           {!readiness.ok && <p className="text-sm text-muted-foreground">{readiness.message}</p>}
           {guideGoal === 'finish' && guidanceHistory.isSuccess && !proposedPlan && <p className="text-sm text-muted-foreground">Informe um tempo alvo para criar o plano</p>}
-          {proposedPlan && <div aria-label="Plano de ritmo" className="rounded-xl border border-primary/20 bg-primary/5 p-4"><h2 className="text-xs font-mono uppercase tracking-widest text-primary">PLANO DE RITMO</h2><ul className="mt-3 space-y-2 text-sm">{proposedPlan.segments.map(segment => <li key={segment.fromKm} className="flex flex-wrap justify-between gap-2"><span>km {segment.fromKm + 1} a {segment.toKm} · {segment.label}</span><span className="font-mono">{segment.paceSecPerKm === null ? 'Livre' : `${formatPace(segment.paceSecPerKm)} /km`}</span></li>)}</ul>{proposedPlan.hydrationNote !== null && <p className="mt-3 text-xs text-muted-foreground">{proposedPlan.hydrationNote}</p>}</div>}
+          {proposedPlan && <div aria-label="Plano de ritmo" className="rounded-[4px] border border-[#C9A86A]/25 p-4"><h2 className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#C9A86A]">PLANO DE RITMO</h2><ul className="mt-3 space-y-2 text-sm">{proposedPlan.segments.map(segment => <li key={segment.fromKm} className="flex flex-wrap justify-between gap-2"><span>km {segment.fromKm + 1} a {segment.toKm} · {segment.label}</span><span className="font-mono">{segment.paceSecPerKm === null ? 'Livre' : `${formatPace(segment.paceSecPerKm)} /km`}</span></li>)}</ul>{proposedPlan.hydrationNote !== null && <p className="mt-3 text-xs text-muted-foreground">{proposedPlan.hydrationNote}</p>}</div>}
           <button type="button" aria-label="Testar voz" className={`${guidedButtonClass} text-primary`} onClick={() => { primeVoice(); if (!voiceSupported()) toast.info('Seu navegador não suporta voz; a corrida guiada continua só com o corredor na tela'); }}>Testar voz</button>
-          <button type="button" aria-label="Iniciar corrida guiada" disabled={!canStartGuided} onClick={startRealGps} className={`${guidedButtonClass} w-full bg-primary text-primary-foreground`}>Iniciar corrida guiada</button>
+          <button type="button" aria-label="Iniciar corrida guiada" disabled={!canStartGuided} onClick={startRealGps} className={`${guidedButtonClass} w-full rounded-full bg-[#E8571A] uppercase tracking-[0.2em] text-black`}>Iniciar corrida guiada</button>
         </div>}
       </section>}
 
-      {running && activePlan && <section aria-label="Corrida guiada em andamento" className="mx-5 mb-4 rounded-[22px] border border-primary/25 bg-card p-4 sm:p-6">
+      {running && activePlan && <section aria-label="Corrida guiada em andamento" className="mx-5 mb-4 rounded-[4px] border border-white/10 bg-white/[0.02] p-4 sm:p-6">
         <p className="text-center text-xs font-mono tracking-widest text-muted-foreground">{isPaused ? 'PAUSADO' : 'TEMPO'}</p><p className="text-center font-mono text-4xl font-bold tabular-nums">{formattedTime}</p>
-        <div className="mt-5 grid grid-cols-1 gap-5 text-center sm:grid-cols-2"><div><p className="text-xs font-mono text-primary">RITMO · MIN/KM</p><p className="font-black leading-tight tabular-nums text-[clamp(72px,8vw,96px)]">{livePaceSeconds === null ? '—' : formatPace(livePaceSeconds)}</p></div><div><p className="text-xs font-mono text-primary">DISTÂNCIA · KM</p><p className="font-black leading-tight tabular-nums text-[clamp(72px,8vw,96px)]">{distanceKm.toFixed(2)}</p></div></div>
-        <div aria-label="Corredor de ritmo" className="mt-5"><p className="mb-2 text-xs font-mono uppercase tracking-widest text-primary">CORREDOR DE RITMO</p>{targetPace == null ? <p className="text-sm text-muted-foreground">Trecho livre</p> : <><div className="relative h-6 overflow-hidden rounded-full bg-muted"><div className="absolute inset-y-0 bg-primary/30" style={{ left: `${50 - activePlan.toleranceSecPerKm / 80 * 100}%`, width: `${activePlan.toleranceSecPerKm / 80 * 200}%` }} />{paceMarker !== null && <div className="absolute inset-y-0 w-1 rounded-full bg-primary" style={{ left: `calc(${paceMarker}% - 2px)` }} />}</div><p className="mt-2 text-sm tabular-nums">Alvo {formatPace(targetPace - activePlan.toleranceSecPerKm)} a {formatPace(targetPace + activePlan.toleranceSecPerKm)} · agora {livePaceSeconds === null ? '—' : formatPace(livePaceSeconds)}</p></>}</div>
-        <div className="mt-5 rounded-xl border border-primary/20 p-4" role="status" aria-live="polite"><p className="text-xs font-mono text-primary">RON · KM {Math.floor(distanceKm) + 1}</p><p className="mt-2 text-sm">{lastCue}</p></div>
+        <div className="mt-5 grid grid-cols-1 gap-5 text-center sm:grid-cols-2"><div><p className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#C9A86A]">RITMO · MIN/KM</p><p className="font-black leading-tight tabular-nums text-[clamp(72px,8vw,96px)]">{livePaceSeconds === null ? '—' : formatPace(livePaceSeconds)}</p></div><div><p className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#C9A86A]">DISTÂNCIA · KM</p><p className="font-black leading-tight tabular-nums text-[clamp(72px,8vw,96px)]">{distanceKm.toFixed(2)}</p></div></div>
+        <div aria-label="Corredor de ritmo" className="mt-5"><p className="mb-2 text-xs font-mono uppercase tracking-widest text-primary">CORREDOR DE RITMO</p>{targetPace == null ? <p className="text-sm text-muted-foreground">Trecho livre</p> : <><div className="relative h-6 overflow-hidden rounded-full bg-muted"><div className="absolute inset-y-0 bg-[#C9A86A]/30" style={{ left: `${50 - activePlan.toleranceSecPerKm / 80 * 100}%`, width: `${activePlan.toleranceSecPerKm / 80 * 200}%` }} />{paceMarker !== null && <div className="absolute inset-y-0 w-1 rounded-full bg-[#C9A86A]" style={{ left: `calc(${paceMarker}% - 2px)` }} />}</div><p className="mt-2 text-sm tabular-nums">Alvo {formatPace(targetPace - activePlan.toleranceSecPerKm)} a {formatPace(targetPace + activePlan.toleranceSecPerKm)} · agora {livePaceSeconds === null ? '—' : formatPace(livePaceSeconds)}</p></>}</div>
+        <div className="mt-5 rounded-xl border border-primary/20 p-4" role="status" aria-live="polite"><p className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#C9A86A]">RON · KM {Math.floor(distanceKm) + 1}</p><p className="mt-2 text-sm">{lastCue}</p></div>
         {wakeNotice && <p role="status" className="mt-3 text-sm text-muted-foreground">Mantenha a tela acesa durante a corrida guiada</p>}
         <div className="mt-4 grid grid-cols-2 gap-3"><button type="button" aria-label={muted ? 'Ativar voz' : 'Silenciar'} aria-pressed={muted} className={`${guidedButtonClass} flex items-center justify-center gap-2`} onClick={() => { const next = !mutedRef.current; mutedRef.current = next; setMuted(next); if (next) stopSpeaking(); }}>{muted ? <VolumeX aria-hidden="true" className="h-5 w-5" /> : <Volume2 aria-hidden="true" className="h-5 w-5" />}{muted ? 'Ativar voz' : 'Silenciar'}</button><button type="button" aria-label={isPaused ? 'Retomar' : 'Pausar'} onClick={togglePause} className={`${guidedButtonClass} min-h-16 bg-primary text-primary-foreground`}>{isPaused ? 'Retomar' : 'Pausar'}</button></div>
         <button type="button" aria-label="Dor / Parar" className={`${guidedButtonClass} mt-3 min-h-16 w-full text-primary`} onClick={() => { stopSpeaking(); setFinishMessage('Corrida encerrada. Se sentiu dor, procure um profissional.'); void stopAndSave(); }}>Dor / Parar</button>
       </section>}
 
-      {running && !activePlan && <section aria-label="Corrida livre em andamento" className="mx-5 mb-4 rounded-[22px] border border-primary/25 bg-card p-4 text-center">
+      {running && !activePlan && <section aria-label="Corrida livre em andamento" className="mx-5 mb-4 rounded-[4px] border border-white/10 bg-white/[0.02] p-4 text-center">
         <p className="text-xs font-mono tracking-widest text-muted-foreground">{isPaused ? 'PAUSADO' : 'TEMPO'}</p>
         <p className="font-mono text-[40px] font-bold leading-tight tabular-nums">{formattedTime}</p>
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <div><p className="text-xs font-mono text-primary">RITMO · MIN/KM</p><p className="font-black leading-tight tabular-nums text-[clamp(56px,14vw,88px)]">{livePace}</p></div>
-          <div><p className="text-xs font-mono text-primary">DISTÂNCIA · KM</p><p className="font-black leading-tight tabular-nums text-[clamp(56px,14vw,88px)]">{distanceKm.toFixed(2)}</p></div>
+          <div><p className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#C9A86A]">RITMO · MIN/KM</p><p className="font-black leading-tight tabular-nums text-[clamp(56px,14vw,88px)]">{livePace}</p></div>
+          <div><p className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#C9A86A]">DISTÂNCIA · KM</p><p className="font-black leading-tight tabular-nums text-[clamp(56px,14vw,88px)]">{distanceKm.toFixed(2)}</p></div>
         </div>
       </section>}
 
-      {guidedFinished && activePlan && <section aria-label="Resumo da corrida guiada" className="mx-5 mb-4 rounded-[22px] border border-primary/25 bg-card p-4"><h2 className="font-bold">Resumo da corrida guiada</h2>{finishMessage && <p role="status" className="mt-2 text-sm">{finishMessage}</p>}<p className="mt-3 font-mono text-sm">Tempo {durationLabel(seconds)} · meta {durationLabel(activePlan.goalSeconds)}</p><p className="mt-1 text-xs text-muted-foreground">{seconds <= activePlan.goalSeconds ? 'Antes da meta' : 'Acima da meta'} · {durationLabel(Math.abs(seconds - activePlan.goalSeconds))}</p><p className="mt-3 text-xs text-muted-foreground">Laranja: dentro do alvo. Cinza: fora do alvo ou trecho livre. Apenas quilômetros completos.</p>{splits.length ? <ul className="mt-3 space-y-2">{splits.map(split => <li key={split.km} className="flex items-center gap-3 text-xs"><span className="w-12 shrink-0">km {split.km}</span><div className="h-4 flex-1 rounded-full bg-muted"><div className={`h-full rounded-full ${split.inTarget ? 'bg-primary' : 'bg-muted-foreground/50'}`} style={{ width: `${Math.min(100, split.paceSecPerKm / Math.max(...splits.map(item => item.paceSecPerKm)) * 100)}%` }} /></div><span className="w-16 text-right font-mono">{formatPace(split.paceSecPerKm)}/km</span></li>)}</ul> : <p className="mt-3 text-sm text-muted-foreground">Nenhum quilômetro completo registrado.</p>}</section>}
+      {guidedFinished && activePlan && <section aria-label="Resumo da corrida guiada" className="mx-5 mb-4 rounded-[4px] border border-white/10 bg-white/[0.02] p-4"><h2 className="font-bold">Resumo da corrida guiada</h2>{finishMessage && <p role="status" className="mt-2 text-sm">{finishMessage}</p>}<p className="mt-3 font-mono text-sm">Tempo {durationLabel(seconds)} · meta {durationLabel(activePlan.goalSeconds)}</p><p className="mt-1 text-xs text-muted-foreground">{seconds <= activePlan.goalSeconds ? 'Antes da meta' : 'Acima da meta'} · {durationLabel(Math.abs(seconds - activePlan.goalSeconds))}</p><p className="mt-3 text-xs text-muted-foreground">Champanhe: dentro do alvo. Cinza: fora do alvo ou trecho livre. Apenas quilômetros completos.</p>{splits.length ? <ul className="mt-3 space-y-2">{splits.map(split => <li key={split.km} className="flex items-center gap-3 text-xs"><span className="w-12 shrink-0">km {split.km}</span><div className="h-4 flex-1 rounded-full bg-muted"><div className={`h-full rounded-full ${split.inTarget ? 'bg-[#C9A86A]' : 'bg-muted-foreground/50'}`} style={{ width: `${Math.min(100, split.paceSecPerKm / Math.max(...splits.map(item => item.paceSecPerKm)) * 100)}%` }} /></div><span className="w-16 text-right font-mono">{formatPace(split.paceSecPerKm)}/km</span></li>)}</ul> : <p className="mt-3 text-sm text-muted-foreground">Nenhum quilômetro completo registrado.</p>}</section>}
 
-      {!running && <section className="mx-5 mb-4 rounded-2xl border border-primary/25 bg-primary/[0.06] p-4" aria-label="Sugestão da próxima corrida">
-        <p className="text-[10px] font-mono uppercase tracking-widest text-primary">SUA PRÓXIMA SESSÃO</p>
+      {!running && <section className="mx-5 mb-4 rounded-[4px] border border-[#C9A86A]/25 p-4" aria-label="Sugestão da próxima corrida">
+        <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#C9A86A]">SUA PRÓXIMA SESSÃO</p>
         {recentRuns.length ? <><p className="mt-1 text-sm font-semibold text-white">Use seu histórico como referência, sem aumentar a carga automaticamente.</p><p className="mt-1 text-xs text-neutral-400">Último registro: {recentRuns[0].distanceKm.toFixed(2)} km · {recentRuns[0].date ? new Date(recentRuns[0].date).toLocaleDateString('pt-BR') : 'data indisponível'}. Repita uma distância confortável ou escolha uma caminhada leve.</p></> : <><p className="mt-1 text-sm font-semibold text-white">Comece com uma caminhada confortável.</p><p className="mt-1 text-xs text-neutral-400">Seu histórico ainda não tem corridas registradas. A primeira atividade cria uma referência para suas próximas sessões.</p></>}
       </section>}
 
       {/* RUA ATUAL DETECTADA EM TEMPO REAL PELO GOOGLE GEOCODER */}
-      <div className="mx-5 mb-3 rounded-2xl bg-gradient-to-r from-primary/15 via-dark-900 to-black border border-primary/30 p-3.5 shadow-lg flex items-center justify-between gap-3">
+      <div className="mx-5 mb-3 rounded-[4px] border border-[#C9A86A]/25 bg-white/[0.02] p-3.5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center text-primary shrink-0 shadow-inner">
-            <MapPin className="w-5 h-5 animate-bounce" />
+          <div className="w-9 h-9 rounded-full border border-[#C9A86A]/40 flex items-center justify-center text-[#C9A86A] shrink-0">
+            <MapPin className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <span className="text-[9px] font-mono uppercase tracking-wider text-primary font-bold block">
+            <span className="text-[9px] font-mono uppercase tracking-[0.3em] text-[#C9A86A] block">
               RUA EM TEMPO REAL (GEOCODER)
             </span>
             <p className="text-sm font-bold text-white truncate">{currentStreet}</p>
@@ -913,14 +913,14 @@ export default function NineFitMove() {
 
         <div className="flex flex-col items-end shrink-0">
           <span className="text-[9px] font-mono text-neutral-400 uppercase">PRECISÃO</span>
-          <span className="text-xs font-mono font-bold text-primary">
+          <span className="text-xs font-mono text-[#C9A86A]">
             {isSimulationMode ? 'Simulação' : gpsError ? 'Sem sinal' : gpsAccuracy !== null ? `±${gpsAccuracy} m` : 'Aguardando sinal'}
           </span>
         </div>
       </div>
 
       {/* PAINEL CENTRAL DO GOOGLE MAPS EM TEMPO REAL */}
-      <div ref={captureCardRef} className="mx-5 relative rounded-2xl overflow-hidden border border-white/15 bg-dark-900 shadow-2xl h-[330px]">
+      <div ref={captureCardRef} className="mx-5 relative rounded-[4px] overflow-hidden border border-[#C9A86A]/20 bg-[#090909] h-[420px]">
         {/* Container do Mapa */}
         <div ref={mapElementRef} className="w-full h-full" />
         {mapStatus === "error" && <iframe
@@ -975,9 +975,9 @@ export default function NineFitMove() {
         </button>
 
         {/* Overlay Inferior: Velocímetro HUD sobre o Mapa */}
-        <div className="absolute inset-x-3 bottom-3 rounded-xl bg-black/85 backdrop-blur-md border border-white/10 p-2.5 flex items-center justify-between">
+        <div className="absolute inset-x-0 bottom-0 bg-black/85 backdrop-blur-md border-t border-[#C9A86A]/30 px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Gauge className="w-4 h-4 text-primary" />
+            <Gauge className="w-4 h-4 text-[#C9A86A]" />
             <div>
               <span className="text-[9px] font-mono text-muted-foreground uppercase block">VELOCIDADE</span>
               <span className="text-base font-bold font-mono text-white">
@@ -1000,7 +1000,7 @@ export default function NineFitMove() {
           <div>
             <span className="text-[9px] font-mono text-muted-foreground uppercase block">CALORIAS</span>
             <span className="text-base font-bold font-mono text-primary flex items-center gap-1">
-              <Flame className="w-3 h-3 text-orange-500" />
+              <Flame className="w-3 h-3 text-[#C9A86A]" />
               {estimatedCalories}
             </span>
           </div>
@@ -1009,32 +1009,32 @@ export default function NineFitMove() {
 
       {/* MÉTRICAS PRINCIPAIS (STAT CARDS) */}
       <div className="mx-5 mt-4 grid grid-cols-3 gap-2.5">
-        <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center shadow-md">
-          <div className="flex justify-center text-primary mb-1">
+        <div className="border-t border-[#C9A86A]/40 bg-transparent px-2 py-4 text-center">
+          <div className="flex justify-center text-[#C9A86A] mb-2">
             <Compass className="w-4 h-4" />
           </div>
-          <p className="text-[9px] font-mono tracking-widest text-muted-foreground uppercase">DISTÂNCIA</p>
-          <p className="mt-0.5 text-xl font-extrabold font-mono text-white">
+          <p className="text-[9px] font-mono tracking-[0.3em] text-[#F2F0EC]/50 uppercase">DISTÂNCIA</p>
+          <p className="mt-1 text-3xl font-light font-mono tabular-nums text-[#F2F0EC]">
             {distanceKm.toFixed(2)}
-            <span className="text-xs text-primary ml-0.5">km</span>
+            <span className="text-xs text-[#C9A86A] ml-0.5">km</span>
           </p>
         </div>
 
-        <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center shadow-md">
-          <div className="flex justify-center text-primary mb-1">
+        <div className="border-t border-[#C9A86A]/40 bg-transparent px-2 py-4 text-center">
+          <div className="flex justify-center text-[#C9A86A] mb-2">
             <Timer className="w-4 h-4" />
           </div>
-          <p className="text-[9px] font-mono tracking-widest text-muted-foreground uppercase">TEMPO</p>
-          <p className="mt-0.5 text-xl font-extrabold font-mono text-white">{formattedTime}</p>
+          <p className="text-[9px] font-mono tracking-[0.3em] text-[#F2F0EC]/50 uppercase">TEMPO</p>
+          <p className="mt-1 text-3xl font-light font-mono tabular-nums text-[#F2F0EC]">{formattedTime}</p>
           <p className="mt-1 text-[9px] font-mono text-muted-foreground"><span className="block">RITMO MÉDIO</span>médio {formattedPace}/km</p>
         </div>
 
-        <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center shadow-md">
-          <div className="flex justify-center text-primary mb-1">
+        <div className="border-t border-[#C9A86A]/40 bg-transparent px-2 py-4 text-center">
+          <div className="flex justify-center text-[#C9A86A] mb-2">
             <Zap className="w-4 h-4" />
           </div>
-          <p className="text-[9px] font-mono tracking-widest text-muted-foreground uppercase">VELOC. MÁX</p>
-          <p className="mt-0.5 text-xl font-extrabold font-mono text-white">
+          <p className="text-[9px] font-mono tracking-[0.3em] text-[#F2F0EC]/50 uppercase">VELOC. MÁX</p>
+          <p className="mt-1 text-3xl font-light font-mono tabular-nums text-[#F2F0EC]">
             {maxSpeedKmh?.toFixed(1) ?? '—'}
             <span className="text-[10px] text-neutral-400 ml-0.5">km/h</span>
           </p>
@@ -1050,7 +1050,7 @@ export default function NineFitMove() {
             {runMode === 'free' && <button
               type="button"
               onClick={startRealGps} disabled={savingActivity || saveFailed}
-              className="w-full py-4 rounded-xl font-bold bg-primary text-primary-foreground hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary/25 text-sm cursor-pointer"
+              className="w-full py-4 rounded-full font-bold bg-[#E8571A] text-black uppercase tracking-[0.2em] hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-sm cursor-pointer"
             >
               <Play className="w-5 h-5 fill-current" />
               LIGAR O GPS & INICIAR
@@ -1128,10 +1128,10 @@ export default function NineFitMove() {
         )}
       </div>
 
-      <div className="mx-5 mt-5 p-3.5 rounded-xl bg-white/[0.02] border border-white/10 text-xs text-neutral-400">
+      <div className="mx-5 mt-5 border-t border-[#C9A86A]/25 pt-4 text-xs text-[#F2F0EC]/60">
         <div className="flex items-center gap-2 text-white font-semibold mb-1">
-          <Award className="w-4 h-4 text-primary" />
-          <span>Diretriz Biomecânica 9FIT</span>
+          <Award className="w-4 h-4 text-[#C9A86A]" />
+          <span className="uppercase tracking-[0.25em] text-[10px]">A ELITE · Diretriz Biomecânica</span>
         </div>
         <p className="leading-relaxed">
           Mantenha a cadência entre 165 e 175 passos por minuto para diminuir a força de impacto
