@@ -8,6 +8,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
 import { safeExternalAppUrl } from "@/lib/externalApps";
+import {
+  NOTIFICATION_PAGE,
+  hasMore,
+  nextVisible,
+  windowLabel,
+  windowSlice,
+} from "@/lib/performanceWindow";
 
 import { toast } from "sonner";
 import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
@@ -62,6 +69,8 @@ export default function NineFitNotificacoes() {
   const [items, setItems] = useState<NotificationRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  // Paginação de renderização (5.7): a busca traz até 50, o DOM monta 20 por vez.
+  const [visible, setVisible] = useState(NOTIFICATION_PAGE);
   const owner = useRef(user?.id); owner.current = user?.id;
   const writing = useRef(false);
 
@@ -90,9 +99,13 @@ export default function NineFitNotificacoes() {
     }
   }, [user?.id]);
 
-  useEffect(() => { setItems([]); void load(); }, [load]);
+  // Troca de usuário limpa a lista (não vaza aviso de outra conta);
+  // retry/atualização chama load() direto e mantém o dado anterior na tela.
+  useEffect(() => { setItems([]); setVisible(NOTIFICATION_PAGE); void load(); }, [load]);
 
   const grouped = useMemo(() => agruparDuplicadas(items), [items]);
+  const visibleItems = windowSlice(grouped, visible);
+  const showingLabel = windowLabel(grouped.length, visible);
   // Contagem bruta (mesma leitura do badge do topo); agrupadas são só exibição.
   const [unreadTotal, setUnreadTotal] = useState<number | null>(null);
   useEffect(() => {
@@ -149,8 +162,20 @@ export default function NineFitNotificacoes() {
     <div className="nine-brand min-h-screen gradient-mission pb-28">
       <StudentSectionHeader kicker="9FIT // ALERTAS" title="Notificações" description={unread > 0 ? `${unread} não lida(s)` : "Tudo em dia"} actions={unread > 0 ? <button type="button" onClick={markAll} className="flex items-center gap-1 rounded-lg border border-primary/25 bg-primary/10 px-2.5 py-2 text-[10px] font-semibold uppercase tracking-wider text-primary"><CheckCheck className="h-3.5 w-3.5" /> Marcar todas</button> : undefined} />
 
-      <div className="px-4 space-y-2">
-        {loading && <p className="text-[10px] text-muted-foreground">Carregando notificações...</p>}
+      <div className="px-4 space-y-2" aria-busy={loading || undefined}>
+        {loading && grouped.length === 0 && (
+          <div role="status" aria-label="Carregando notificações" className="space-y-2">
+            {[0, 1, 2, 3].map((key) => (
+              <div key={key} aria-hidden="true" className="glass-mission rounded-xl p-3">
+                <div className="h-4 w-2/3 animate-pulse rounded bg-white/[0.07] motion-reduce:animate-none" />
+                <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-white/[0.05] motion-reduce:animate-none" />
+              </div>
+            ))}
+          </div>
+        )}
+        {loading && grouped.length > 0 && (
+          <p role="status" className="text-[10px] text-muted-foreground">Atualizando notificações…</p>
+        )}
         {error && !loading && (
           <button onClick={() => void load()} className="text-[11px] text-muted-foreground underline underline-offset-2">
             Não foi possível carregar as notificações. Tentar novamente
@@ -162,7 +187,7 @@ export default function NineFitNotificacoes() {
             <p className="text-xs text-muted-foreground">Nenhuma notificação por aqui.</p>
           </div>
         )}
-        {grouped.map((n) => (
+        {visibleItems.map((n) => (
           <button
             key={n.id}
             onClick={() => void open(n)}
@@ -179,6 +204,18 @@ export default function NineFitNotificacoes() {
             <ChevronRight className="w-4 h-4 text-primary mt-1 shrink-0" aria-hidden="true" />
           </button>
         ))}
+        {hasMore(grouped.length, visible) && (
+          <div className="flex items-center justify-between gap-3 pt-2">
+            <span className="text-[11px] text-muted-foreground">{showingLabel}</span>
+            <button
+              type="button"
+              onClick={() => setVisible((current) => nextVisible(grouped.length, current, NOTIFICATION_PAGE))}
+              className="rounded-lg border border-primary/25 bg-primary/10 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-primary"
+            >
+              Mostrar mais
+            </button>
+          </div>
+        )}
       </div>
 
       <BottomNavigation />
