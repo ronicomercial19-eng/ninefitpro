@@ -1,6 +1,7 @@
 import { useReadiness } from '@/hooks/useReadiness';
 import { WorkoutPhaseGrid } from './WorkoutPhaseGrid';
 import { exerciseSessionPhase, phaseExerciseIndexes, SESSION_PHASES, type SessionPhase } from '@/lib/workoutPhases';
+import { nextPopulatedSessionPhase, resolveInitialSessionPhase, sessionPhaseSummary } from '@/lib/sessionPhaseSelection';
 import { readinessRpc } from '@/services/readiness';
 import { withTimeout } from '@/lib/withTimeout';
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -254,7 +255,9 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
   const followingIndex = visibleIndexes.find(index => index > currentIdx);
   const visiblePosition = visibleIndexes.indexOf(currentIdx);
   // Keep the canonical exercise order: saved sets and offline operations use these indexes.
+  const manualPhaseRef = useRef(false);
   const changePhase = (next: SessionPhase) => {
+    manualPhaseRef.current = true;
     setPhase(next);
     const indexes = phaseExerciseIndexes(exercises, next);
     const first = indexes.find(index => Array.from({length: exercises[index].sets || 0}, (_, set) => completedSets[String(index)]?.[set] === true).some(done => !done)) ?? indexes[0];
@@ -262,6 +265,18 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
     setFocusModeOpen(false);
     setShowVideo(false);
   };
+  // 4.5: prescrição só com Treino não abre na Preparação vazia. Só corrige a
+  // abertura (initialPhase/fase salva); toque explícito numa fase vazia fica.
+  useEffect(() => {
+    if (manualPhaseRef.current || !exercises.length) return;
+    const resolved = resolveInitialSessionPhase(exercises, phase);
+    if (resolved !== phase) {
+      setPhase(resolved);
+      const first = phaseExerciseIndexes(exercises, resolved)[0];
+      if (first !== undefined) setCurrentIdx(first);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exercises.length, phase]);
 
   // Load initial override + subscribe to realtime changes on daily_workouts
   const refreshDaily = useCallback(async () => {
@@ -860,7 +875,8 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
       {isStructured && <section className="mx-auto w-full max-w-5xl px-4" aria-label="Sua sessão em fases">
         <div className="mt-5 flex items-center justify-between gap-3"><h1 className="text-2xl font-bold tracking-tight">Sua sessão</h1><span className="text-xs text-muted-foreground">Prescrição do profissional</span></div>
         <WorkoutPhaseGrid exercises={exercises} phase={phase} onChange={changePhase} completed={completedSets} />
-        <p className="mb-4 text-sm text-muted-foreground" aria-live="polite">{SESSION_PHASES.find(item => item.key === phase)?.description}</p>
+        <p className="mb-1 text-sm text-muted-foreground" aria-live="polite">{SESSION_PHASES.find(item => item.key === phase)?.description}</p>
+        <p className="mb-4 text-xs text-muted-foreground" role="status">{sessionPhaseSummary(exercises)}.</p>
       </section>}
       {/* Wearable */}
       <details className="mx-4 my-2 rounded-xl border p-3 text-sm"><summary className="cursor-pointer text-muted-foreground">Conectar relógio ou sensor</summary><WearableConnectBox isWorkoutActive={executionStatus!=='completed'} /></details>
@@ -1047,6 +1063,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
           <section className="workout-phase-preview" aria-live="polite">
             <h2 className="text-xl font-bold">Nenhuma etapa prescrita nesta fase</h2>
             <p>Seu profissional ainda não publicou etapas de {SESSION_PHASES.find(item => item.key === phase)?.title.toLowerCase()} nesta sessão. As orientações e os materiais continuam no protocolo.</p>
+            {nextPopulatedSessionPhase(exercises, phase) && <button type="button" className="mt-4 flex min-h-12 w-full items-center justify-center rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground" onClick={() => changePhase(nextPopulatedSessionPhase(exercises, phase)!)}>Ir para {SESSION_PHASES.find(item => item.key === nextPopulatedSessionPhase(exercises, phase))?.title}</button>}
             <a className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline" href="/9fit/protocolo">Consultar protocolo</a>
             <p>Você pode escolher outra fase no grid acima. A troca não conclui etapas.</p>
           </section>
