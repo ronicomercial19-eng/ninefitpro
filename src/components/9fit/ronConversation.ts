@@ -54,7 +54,8 @@ export function notificationText(text?: string | null): string {
 }
 
 // Alter display copy only. Keep URLs, Markdown destinations and saved messages intact.
-export function ronDisplayText(text: string): string {
+export function ronDisplayText(text: unknown): string {
+  if (typeof text !== "string") return "";
   return text.replace(/https?:\/\/[^\s)]+|\]\([^)]+\)|\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/gi, token => {
     if (token.includes("/") || token.startsWith("](")) return token;
     switch (token.toLowerCase()) {
