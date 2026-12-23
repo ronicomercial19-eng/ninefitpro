@@ -55,7 +55,8 @@ export function facetLabels(values: string[]) {
     const label = facetLabel(value);
     const current = result.get(key);
     // Forca/Força são a mesma categoria: fica o rótulo acentuado em PT.
-    if (!current || (/[^\x00-\x7F]/.test(label) && !/[^\x00-\x7F]/.test(current)))
+    const hasNonAscii = (text: string) => [...text].some((char) => (char.codePointAt(0) ?? 0) > 127);
+    if (!current || (hasNonAscii(label) && !hasNonAscii(current)))
       result.set(key, label);
   }
   return [...result.values()];
