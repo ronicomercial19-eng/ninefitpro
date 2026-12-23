@@ -25,8 +25,8 @@ export function HomeAccessLines({
       name: "Alimentação e água",
       icon: Utensils,
       action: onNutrition,
-      hint: "Consultar alimentação e registrar água",
-      caption: "Alimentação e água",
+      hint: "Alimentação e água",
+      caption: "Plano e água do dia",
     },
     {
       key: "progress",
@@ -34,8 +34,8 @@ export function HomeAccessLines({
       name: "Minha evolução",
       icon: ChartNoAxesCombined,
       to: "/9fit/progresso",
-      hint: "Consultar medidas, metas e histórico",
-      caption: "Medidas e metas",
+      hint: "Medidas e metas",
+      caption: "Medidas, metas, histórico",
     },
     {
       key: "ron",
@@ -43,7 +43,7 @@ export function HomeAccessLines({
       name: "Conversar com RON",
       icon: Bot,
       to: "/9fit/ron?context=hub_command",
-      hint: "Conversar com o assistente",
+      hint: "Conversar com RON",
       caption: "Seu assistente",
     },
     {
@@ -52,7 +52,7 @@ export function HomeAccessLines({
       name: "Registrar no Hub",
       icon: Activity,
       to: "/9fit/hub",
-      hint: "Registrar a rotina e abrir os gráficos",
+      hint: "Registrar no Hub",
       caption: "Registros e gráficos",
     },
   ];
@@ -68,6 +68,7 @@ export function HomeAccessLines({
             <span className="home-access-icon" aria-hidden="true"><Icon size={22} strokeWidth={1.7} /></span>
             <span className="home-access-label">{item.label}</span>
             <span className="home-access-caption">{item.caption}</span>
+            <span className="home-access-open" aria-hidden="true">ABRIR ↗</span>
           </>
         );
         const props = {
