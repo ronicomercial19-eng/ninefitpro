@@ -157,7 +157,7 @@ export function WorkoutHome({
             <button
               type="button"
               onClick={onStartQuick}
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-[#C9A86A]/50 px-5 text-sm font-semibold text-[#F2F0EC]"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-white/25 px-5 text-sm font-semibold text-white"
             >
               <Zap size={16} className="text-primary" aria-hidden="true" />
               Gerar treino rápido
@@ -312,3 +312,5 @@ export function WorkoutHome({
     </div>
   );
 }
+
+
