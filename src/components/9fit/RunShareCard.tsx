@@ -9,7 +9,8 @@ export type ShareLatLng = { lat: number; lng: number };
 const CARD_W = 1080;
 const CARD_H = 1350;
 const ORANGE = '#E8571A';
-const GELO = '#F2F0EC';
+const GELO = '#090909'; // tinta sobre papel gelo
+const PAPEL = '#EFE9DC';
 const CHAMPANHE = '#C9A86A';
 const ROUTE_W = 900;
 const ROUTE_H = 560;
@@ -39,42 +40,54 @@ export const RunShareCard = forwardRef<HTMLDivElement, CardProps>(function RunSh
   const first = points?.[0];
   const distance = distanceKm.toFixed(2).replace('.', ',');
   const stat = (value: string, label: string) => (
-    <div>
-      <div style={{ fontSize: 64, fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: 'italic', lineHeight: 1.05, color: GELO }}>{value}</div>
-      <div style={{ fontSize: 30, color: '#B4B4BC', marginTop: 6 }}>{label}</div>
+    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 40, borderTop: '1px solid rgba(9,9,9,0.15)', padding: '20px 0' }}>
+      <span style={{ fontSize: 28, fontWeight: 700, letterSpacing: '.18em', textTransform: 'uppercase', color: 'rgba(9,9,9,0.55)' }}>{label}</span>
+      <span style={{ fontSize: 64, fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: 'italic', lineHeight: 1, color: GELO }}>{value}</span>
     </div>
   );
   return (
-    <div ref={ref} style={{ width: CARD_W, height: CARD_H, position: 'relative', overflow: 'hidden', background: '#0B0B0C', color: GELO, fontFamily: 'Inter, system-ui, sans-serif' }}>
+    <div ref={ref} style={{ width: CARD_W, height: CARD_H, position: 'relative', overflow: 'hidden', background: PAPEL, color: GELO, fontFamily: 'Inter, system-ui, sans-serif' }}>
       {photoUrl && (
         <>
           <img src={photoUrl} alt="" crossOrigin="anonymous" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(11,11,14,.55)' }} />
+          <div style={{ position: 'absolute', inset: 0, background: 'rgba(239,233,220,.78)' }} />
         </>
       )}
+      <span aria-hidden="true" style={{ position: 'absolute', top: -160, right: -40, fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: 'italic', fontSize: 760, lineHeight: 1, color: 'transparent', WebkitTextStroke: '2px rgba(9,9,9,0.14)' }}>9</span>
       <div style={{ position: 'relative', height: '100%', boxSizing: 'border-box', padding: '84px 90px', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 34, fontWeight: 800, letterSpacing: '.16em' }}>
-          <span>NINE<span style={{ color: ORANGE }}>.</span></span>
-          <span style={{ color: '#B4B4BC' }}>{dateLabel}</span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: 28, fontWeight: 700, letterSpacing: '.22em', textTransform: 'uppercase' }}>
+          <span style={{ color: ORANGE }}>NINE / Corrida</span>
+          <span style={{ color: CHAMPANHE }}>Edição 01</span>
         </div>
+        <div style={{ marginTop: 28, fontSize: 72, fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: 'italic', lineHeight: 1.05, color: GELO }}>
+          A prova, em números.
+        </div>
+        <div style={{ marginTop: 16, fontSize: 28, letterSpacing: '.18em', color: 'rgba(9,9,9,0.55)' }}>{dateLabel}</div>
         <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {points && polyline ? (
             <svg width={ROUTE_W} height={ROUTE_H} viewBox={`0 0 ${ROUTE_W} ${ROUTE_H}`} aria-hidden="true">
               <polyline points={polyline} fill="none" stroke={ORANGE} strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" />
-              {first && <circle cx={first.x} cy={first.y} r={14} fill="#F4F4F5" />}
-              {last && <circle cx={last.x} cy={last.y} r={17} fill={ORANGE} stroke="#F4F4F5" strokeWidth={7} />}
+              {first && <circle cx={first.x} cy={first.y} r={14} fill="#090909" />}
+              {last && <circle cx={last.x} cy={last.y} r={17} fill={ORANGE} stroke="#EFE9DC" strokeWidth={7} />}
             </svg>
           ) : (
-            <span style={{ fontSize: 32, color: '#B4B4BC' }}>Trajeto indisponível</span>
+            <span style={{ fontSize: 32, color: 'rgba(9,9,9,0.55)' }}>Trajeto indisponível</span>
           )}
         </div>
-        <div style={{ fontSize: 300, fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: 'italic', fontWeight: 400, lineHeight: 1, color: GELO }}>
+        <div style={{ fontSize: 260, fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: 'italic', fontWeight: 400, lineHeight: 1, color: GELO }}>
           {distance}
-          <span style={{ fontSize: 84, color: CHAMPANHE, marginLeft: 18 }}>km</span>
+          <span style={{ fontSize: 84, color: ORANGE, marginLeft: 18 }}>km</span>
         </div>
-        <div style={{ display: 'flex', gap: 90, marginTop: 40 }}>
-          {stat(timeLabel, 'tempo')}
-          {stat(paceLabel, 'ritmo médio /km')}
+        <div style={{ marginTop: 28, height: 6, background: 'rgba(9,9,9,0.12)' }}>
+          <div style={{ height: '100%', width: '100%', background: ORANGE }} />
+        </div>
+        <div style={{ marginTop: 12 }}>
+          {stat(timeLabel, 'Tempo')}
+          {stat(paceLabel, 'Ritmo /km')}
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderTop: '1px solid rgba(9,9,9,0.15)', paddingTop: 24, marginTop: 8 }}>
+          <span style={{ fontSize: 40, fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: 'italic', color: GELO }}>Segue.</span>
+          <span style={{ fontSize: 36, fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: 'italic', color: 'rgba(9,9,9,0.7)' }}>Rony Napoleão</span>
         </div>
       </div>
     </div>
@@ -109,7 +122,7 @@ export function RunShareSheet({ path, distanceKm, seconds, recordedAt }: SheetPr
   const makeFile = async () => {
     const node = captureRef.current;
     if (!node) return null;
-    const canvas = await html2canvas(node, { backgroundColor: '#0B0B0E', scale: 1, useCORS: true, logging: false });
+    const canvas = await html2canvas(node, { backgroundColor: '#EFE9DC', scale: 1, useCORS: true, logging: false });
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
     return blob ? new File([blob], '9fit-corrida.png', { type: 'image/png' }) : null;
   };

@@ -61,18 +61,19 @@ export function DigitalIDCard({
     <>
       <section
         aria-label="Sua identidade no 9FIT"
-        className="relative overflow-hidden rounded-3xl border border-white/10 bg-background p-5 sm:p-7"
+        className="relative overflow-hidden border border-[hsl(var(--ink)/0.15)] bg-paper p-5 text-ink sm:p-7"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
-            NINE<span className="text-primary">.</span> / Identidade
+        <span aria-hidden="true" className="edition-nine pointer-events-none absolute -right-4 -top-12 select-none font-serif italic text-[12rem] leading-none">9</span>
+        <div className="relative flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">
+            NINE / Identidade <span className="ml-3 text-champagne">Edição 01</span>
           </p>
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => setAdjusting(true)}
               aria-label="Ajustar dados do perfil"
-              className="grid size-11 place-items-center rounded-xl border border-white/15 text-muted-foreground hover:text-primary"
+              className="grid size-11 place-items-center border border-[hsl(var(--ink)/0.2)] text-[hsl(var(--ink)/0.55)] hover:text-primary"
             >
               <Pencil size={17} aria-hidden="true" />
             </button>
@@ -80,14 +81,14 @@ export function DigitalIDCard({
               type="button"
               onClick={() => setShare(true)}
               aria-label="Compartilhar ID Card"
-              className="grid size-11 place-items-center rounded-xl border border-white/15 text-muted-foreground hover:text-primary"
+              className="grid size-11 place-items-center border border-[hsl(var(--ink)/0.2)] text-[hsl(var(--ink)/0.55)] hover:text-primary"
             >
               <Share2 size={17} aria-hidden="true" />
             </button>
           </div>
         </div>
-        <div className="mt-5 flex items-center gap-4">
-          <div className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl border border-white/15 bg-white/5">
+        <div className="relative mt-5 flex items-center gap-4">
+          <div className="grid size-16 shrink-0 place-items-center overflow-hidden border border-[hsl(var(--ink)/0.2)]">
             {avatarUrl ? (
               <img
                 src={avatarUrl}
@@ -106,17 +107,20 @@ export function DigitalIDCard({
             </h2>
           </div>
         </div>
-        <div className="mt-6 flex items-end justify-between gap-4 border-t border-white/10 pt-5">
+        <div className="relative mt-6 flex items-end justify-between gap-4 border-t border-[hsl(var(--ink)/0.15)] pt-5">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">SYNC</p>
-            <p className="font-serif italic text-7xl leading-none text-foreground">{syncScore == null ? "—" : syncScore}</p>
+            <p className={`font-serif italic text-7xl leading-none ${syncScore == null ? "text-[hsl(var(--ink)/0.35)]" : "edition-hero text-ink"}`}>{syncScore == null ? "—" : <>{syncScore}<span className="text-[0.38em] not-italic text-primary">%</span></>}</p>
           </div>
-          <p className="text-right text-xs text-muted-foreground">
+          <p className="text-right text-xs text-[hsl(var(--ink)/0.55)]">
             <span className="block font-serif italic text-3xl text-champagne">{statsKnown ? level : "—"}</span>
             nível{classTier ? ` · ${classTier}` : ""}
           </p>
         </div>
-        <dl className="mt-5 grid grid-cols-3 gap-2 border-t border-white/10 pt-4">
+        <div className="relative mt-5 h-[3px] w-full bg-[hsl(var(--ink)/0.12)]" aria-hidden="true">
+          {syncScore != null && <div className="edition-bar h-full origin-left bg-primary" style={{ width: `${Math.max(0, Math.min(100, syncScore))}%` }} />}
+        </div>
+        <dl className="relative mt-5 grid grid-cols-3 gap-2 border-t border-[hsl(var(--ink)/0.15)] pt-4">
           {[
             {
               label: "Idade",
@@ -156,7 +160,7 @@ export function DigitalIDCard({
               key={item.label}
               className="min-w-0 px-2 py-1 text-center"
             >
-              <dt className="text-[10px] text-muted-foreground">
+              <dt className="text-[10px] text-[hsl(var(--ink)/0.55)]">
                 {item.label}
               </dt>
               <dd className="mt-1 break-words text-xs font-semibold sm:text-sm">
@@ -170,17 +174,17 @@ export function DigitalIDCard({
           onClick={() =>
             hasBioData ? setAdjusting(true) : setCompleting(true)
           }
-          className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"
+          className="relative mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"
         >
           <Pencil size={15} aria-hidden="true" />
           {hasBioData ? "Atualizar meus dados" : "Adicionar meus dados"}
         </button>
-        <details className="mt-3 border-t border-white/10 pt-3">
-          <summary className="min-h-11 cursor-pointer text-xs text-muted-foreground">
+        <details className="relative mt-3 border-t border-[hsl(var(--ink)/0.15)] pt-3">
+          <summary className="min-h-11 cursor-pointer text-xs text-[hsl(var(--ink)/0.55)]">
             Pontos e participação no app
           </summary>
           {statsKnown ? (
-            <div className="space-y-3">
+            <div className="space-y-3 text-ink">
               <div className="flex flex-wrap justify-between gap-2 text-xs">
                 <span>
                   Nível {level}
@@ -194,20 +198,20 @@ export function DigitalIDCard({
                 aria-valuemin={0}
                 aria-valuemax={1000}
                 aria-valuenow={totalXP % 1000}
-                className="h-1.5 overflow-hidden rounded-full bg-white/10"
+                className="h-1.5 overflow-hidden bg-[hsl(var(--ink)/0.12)]"
               >
                 <div
                   className="h-full bg-primary"
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-[hsl(var(--ink)/0.6)]">
                 Sequência registrada: {streak} dias. Pontos representam
                 participação no app.
               </p>
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-[hsl(var(--ink)/0.6)]">
               Pontos e nível não confirmados nesta leitura.
             </p>
           )}
@@ -217,6 +221,10 @@ export function DigitalIDCard({
             Consulte o Hub para entender o resumo do dia.
           </p>
         </details>
+        <div className="relative mt-5 flex items-baseline justify-between gap-4 border-t border-[hsl(var(--ink)/0.15)] pt-3">
+          <span className="font-serif italic text-base">Segue.</span>
+          <span className="font-serif italic text-sm text-[hsl(var(--ink)/0.7)]">Rony Napoleão</span>
+        </div>
       </section>
       <Dialog open={share} onOpenChange={setShare}>
         <DialogContent className="rounded-3xl">
@@ -232,8 +240,8 @@ export function DigitalIDCard({
               title={name}
               subtitle={statsKnown ? `NÍVEL ${level}` : "9FIT"}
               stat={{
-                label: "SYNC / ROTINA",
-                value: syncScore == null ? "Sem leitura" : `${syncScore}/100`,
+                label: "SYNC",
+                value: syncScore == null ? "—" : `${syncScore}%`,
               }}
             />
           </Suspense>
