@@ -19,11 +19,11 @@ export function TrainModuleNav({ active, onQuick }: { active: string; onQuick?: 
     if (module.key === 'quick' && onQuick) onQuick(); else navigate(module.to);
   }
   return <nav className="relative z-20 mb-5" aria-label="Módulos do Treino" onKeyDown={event => { if (event.key === 'Escape') setOpen(false); }}>
-    <div className="grid grid-cols-[48px_1fr_48px] items-center rounded-full border border-white/10 bg-[#151719] text-white">
+    <div className="grid grid-cols-[48px_1fr_48px] items-center rounded-full border border-white/10 bg-card text-white">
       <button type="button" aria-label="Módulo anterior" onClick={() => select(index - 1)} className="grid min-h-12 place-items-center rounded-full text-white/60"><ChevronLeft size={18} /></button>
       <button type="button" aria-expanded={open} aria-controls="train-module-options" onClick={() => setOpen(!open)} className="flex min-h-12 items-center justify-center gap-2 text-sm font-semibold">{modules[index].label}<ChevronDown size={15} aria-hidden="true" /></button>
       <button type="button" aria-label="Próximo módulo" onClick={() => select(index + 1)} className="grid min-h-12 place-items-center rounded-full text-white/60"><ChevronRight size={18} /></button>
     </div>
-    {open && <div id="train-module-options" className="absolute inset-x-0 top-full mt-2 rounded-2xl border border-white/15 bg-[#151719] p-2 shadow-xl">{modules.map((item, i) => <button type="button" key={item.key} aria-current={i === index ? 'page' : undefined} onClick={() => select(i)} className="flex min-h-12 w-full items-center justify-between rounded-xl px-4 text-left text-sm text-white hover:bg-white/10">{item.label}{i === index && <Check size={15} className="text-[#ef7a45]" aria-hidden="true" />}</button>)}</div>}
+    {open && <div id="train-module-options" className="absolute inset-x-0 top-full mt-2 rounded-2xl border border-white/15 bg-card p-2 shadow-xl">{modules.map((item, i) => <button type="button" key={item.key} aria-current={i === index ? 'page' : undefined} onClick={() => select(i)} className="flex min-h-12 w-full items-center justify-between rounded-xl px-4 text-left text-sm text-white hover:bg-white/10">{item.label}{i === index && <Check size={15} className="text-primary" aria-hidden="true" />}</button>)}</div>}
   </nav>;
 }

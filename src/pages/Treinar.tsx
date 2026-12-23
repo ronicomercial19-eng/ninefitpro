@@ -19,7 +19,7 @@ export default function Treinar() {
     if (hash === '#planos') document.getElementById('planos')?.scrollIntoView({ block: 'start' });
   }, [hash]);
   return (
-    <main className="relative isolate min-h-screen overflow-x-hidden bg-[#070708] text-white">
+    <main className="relative isolate min-h-screen overflow-x-hidden bg-background text-white">
       <Helmet>
         <title>Quero treinar | 9FIT PRO</title>
         <meta name="description" content="Treino no app, registro de cargas e histórico de evolução. Pagamento único, sem renovação automática." />

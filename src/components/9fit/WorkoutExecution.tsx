@@ -840,7 +840,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
               variant="outline"
               size="sm"
               onClick={() => setFocusModeOpen(true)}
-              className="h-8 gap-1.5 px-2.5 rounded-lg border-[#EF7A45]/40 bg-[#EF7A45]/10 text-[#EF7A45] hover:bg-[#EF7A45]/20 font-mono text-xs font-bold"
+              className="h-8 gap-1.5 px-2.5 rounded-lg border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 font-mono text-xs font-bold"
               title="Ativar Modo Foco (Maximiza exercício e oculta distrações)"
             >
               <Maximize2 className="w-3.5 h-3.5" />
@@ -929,7 +929,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
             <Button variant="outline" onClick={openExecutionVideo} disabled={!currentExercise}><Play className="mr-2 h-4 w-4" />Ver execução</Button>
             {/* Current Exercise Card */}
             {currentExercise && (
-              <div className="workout-exercise-card bg-[#151719] border border-white/10 rounded-3xl overflow-hidden">
+              <div className="workout-exercise-card bg-card border border-white/10 rounded-3xl overflow-hidden">
                 {/* Video/GIF player — usa o player real (loading, fallback, toggle gif/video) */}
                 {currentExercise.exercise_id ? (
                   <ExerciseVideoPlayer

@@ -125,7 +125,7 @@ export function OSDashboard({
         </div>
       </StudentDetailGroup>
       <section
-        className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-[#111416]"
+        className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-dark-900"
         aria-label="Comunidade 9FIT"
       >
         <img

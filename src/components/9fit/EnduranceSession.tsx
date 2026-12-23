@@ -50,7 +50,7 @@ export function EnduranceSession({ workoutId, segments, onBack, onFinish }: {
     onFinish();
   };
 
-  return <main className="min-h-screen bg-[#08090b] text-white p-5 pb-20">
+  return <main className="min-h-screen bg-background text-white p-5 pb-20">
     <button className="text-orange-400 mb-6" onClick={onBack}>← Voltar</button>
     <p className="text-xs uppercase tracking-widest text-orange-400">Sessão de resistência</p>
     <h1 className="text-3xl font-bold mb-5">Prescrição de hoje</h1>

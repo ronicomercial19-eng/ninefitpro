@@ -38,7 +38,7 @@ export function SyncScoreDiagnosisModal({ open, onClose, score, status, breakdow
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="fitpro-orange sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl border border-primary/25 bg-[#0B0B0C] p-0 [&>button]:right-4 [&>button]:top-4 [&>button]:rounded-full [&>button]:border [&>button]:border-white/10 [&>button]:p-1.5 [&>button]:opacity-100 [&>button]:focus:ring-0 [&>button]:focus-visible:ring-1 [&>button]:focus-visible:ring-primary">
+      <DialogContent className="fitpro-orange sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl border border-primary/25 bg-background p-0 [&>button]:right-4 [&>button]:top-4 [&>button]:rounded-full [&>button]:border [&>button]:border-white/10 [&>button]:p-1.5 [&>button]:opacity-100 [&>button]:focus:ring-0 [&>button]:focus-visible:ring-1 [&>button]:focus-visible:ring-primary">
         <DialogHeader className="p-5 pb-4 border-b border-white/[0.06] text-left">
           <div className="flex items-center gap-2 text-primary">
             <Sparkles className="w-4 h-4" />

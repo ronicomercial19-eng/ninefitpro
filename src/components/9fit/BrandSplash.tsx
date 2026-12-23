@@ -21,7 +21,7 @@ export function BrandSplash({ onDone }: { onDone: () => void }) {
       type="button"
       aria-label="Entrar no 9FIT PRO"
       onClick={() => { try { sessionStorage.setItem(KEY, '1'); } catch { /* Optional. */ } onDone(); }}
-      className="fixed inset-0 z-50 grid place-items-center bg-[#070708] text-white"
+      className="fixed inset-0 z-50 grid place-items-center bg-background text-white"
     >
       <span className="text-center motion-safe:animate-fade-in">
         <span className="block font-display text-5xl font-black tracking-tight">9<span className="text-primary">FIT</span> PRO</span>

@@ -21,9 +21,9 @@ interface Props {
   };
 }
 
-const COLOR_LOW = "#FF3B30";
-const COLOR_MID = "#FF6600";
-const COLOR_HIGH = "#27AE60";
+const COLOR_LOW = "hsl(var(--destructive))";
+const COLOR_MID = "hsl(var(--primary))";
+const COLOR_HIGH = "hsl(var(--neon-green))";
 
 function getStatusTheme(score: number | null, status: HubScoreStatus) {
   if (status === "offline" || status === "error") {
@@ -32,16 +32,16 @@ function getStatusTheme(score: number | null, status: HubScoreStatus) {
       bgGlow: "rgba(255, 59, 48, 0.2)",
       label: status === "offline" ? "OFFLINE" : "ERRO",
       badgeClass: "bg-red-500/10 text-red-400 border-red-500/30",
-      dotClass: "bg-red-500 shadow-[0_0_8px_#FF3B30]",
+      dotClass: "bg-red-500 shadow-[0_0_8px_hsl(var(--destructive))]",
     };
   }
   if (score === null || status === "calibrating" || status === "loading") {
     return {
-      color: "#00E5FF",
+      color: "hsl(var(--neural))",
       bgGlow: "rgba(0, 229, 255, 0.2)",
       label: status === "loading" ? "ATUALIZANDO" : "CALIBRANDO",
       badgeClass: "bg-cyan-500/10 text-cyan-400 border-cyan-500/30",
-      dotClass: "bg-cyan-400 shadow-[0_0_8px_#00E5FF]",
+      dotClass: "bg-cyan-400 shadow-[0_0_8px_hsl(var(--neural))]",
     };
   }
   if (status === "stale") {
@@ -53,7 +53,7 @@ function getStatusTheme(score: number | null, status: HubScoreStatus) {
       bgGlow: "rgba(39, 174, 96, 0.25)",
       label: "ALTA SINCRONIA",
       badgeClass: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
-      dotClass: "bg-emerald-400 shadow-[0_0_10px_#27AE60]",
+      dotClass: "bg-emerald-400 shadow-[0_0_10px_hsl(var(--neon-green))]",
     };
   }
   if (score >= 60) {
@@ -62,7 +62,7 @@ function getStatusTheme(score: number | null, status: HubScoreStatus) {
       bgGlow: "rgba(255, 102, 0, 0.25)",
       label: "ESTÁVEL",
       badgeClass: "bg-orange-500/10 text-orange-400 border-orange-500/30",
-      dotClass: "bg-[#FF6600] shadow-[0_0_10px_#FF6600]",
+      dotClass: "bg-primary shadow-[0_0_10px_hsl(var(--primary))]",
     };
   }
   return {
@@ -70,7 +70,7 @@ function getStatusTheme(score: number | null, status: HubScoreStatus) {
     bgGlow: "rgba(255, 59, 48, 0.25)",
     label: "ATENÇÃO",
     badgeClass: "bg-red-500/10 text-red-400 border-red-500/30",
-    dotClass: "bg-red-500 shadow-[0_0_10px_#FF3B30]",
+    dotClass: "bg-red-500 shadow-[0_0_10px_hsl(var(--destructive))]",
   };
 }
 
@@ -88,7 +88,7 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
   });
 
   const measuredTiltRef = useTiltCard<HTMLDivElement>({
-    haloColor: `${theme.color}35`,
+    haloColor: `color-mix(in srgb, ${theme.color} 21%, transparent)`,
     maxTilt: 4.8,
     scale: 1.012,
   });
@@ -98,7 +98,7 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
       <div
         ref={unmeasuredTiltRef}
         tabIndex={0}
-        className="hub-card-interactive rounded-2xl border border-white/10 bg-gradient-to-b from-[#121318] to-[#0a0a0c] p-5 relative overflow-hidden shadow-xl shadow-black/60 group"
+        className="hub-card-interactive rounded-2xl border border-white/10 bg-gradient-to-b from-card to-background p-5 relative overflow-hidden shadow-xl shadow-black/60 group"
       >
         <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent" />
         <div className="relative flex flex-col sm:flex-row items-center gap-5">
@@ -150,7 +150,7 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
       tabIndex={0}
       role="region"
       aria-label="Performance Sync"
-      className="hub-card-interactive rounded-2xl border border-white/[0.09] bg-gradient-to-b from-[#13141a] via-[#0d0e12] to-[#08080a] p-5 sm:p-6 relative overflow-hidden shadow-2xl shadow-black/80 group cursor-pointer"
+      className="hub-card-interactive rounded-2xl border border-white/[0.09] bg-gradient-to-b from-card via-dark-900 to-background p-5 sm:p-6 relative overflow-hidden shadow-2xl shadow-black/80 group cursor-pointer"
       onClick={() => setShowDetails(!showDetails)}
       onKeyDown={(e) => {
         if (e.target !== e.currentTarget) return;
@@ -177,7 +177,7 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
       {/* Cabeçalho do Card com Título e Status de Performance */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-2">
-          <Activity className="w-4 h-4 text-[#FF6600]" />
+          <Activity className="w-4 h-4 text-primary" />
           <span className="text-[11px] font-mono tracking-[0.2em] uppercase font-bold text-white/90">
             Performance Sync
           </span>
@@ -238,15 +238,15 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
 
       {!hidePillars && <>
       <div className="relative z-10 grid grid-cols-3 gap-2 pt-2 border-t border-white/[0.06] text-center">
-        <div className="p-2 rounded-xl bg-white/[0.03] border border-white/[0.05] group-hover:border-[#FF6600]/30 transition-all">
-          <div className="flex items-center justify-center gap-1 text-[#FF6600] mb-0.5">
+        <div className="p-2 rounded-xl bg-white/[0.03] border border-white/[0.05] group-hover:border-primary/30 transition-all">
+          <div className="flex items-center justify-center gap-1 text-primary mb-0.5">
             <Flame className="w-3.5 h-3.5" />
             <span className="text-[9px] font-mono uppercase tracking-wider text-neutral-400">Treino</span>
           </div>
           <span className="text-xs font-bold font-mono text-white">{treinoTime}</span>
         </div>
 
-        <div className="p-2 rounded-xl bg-white/[0.03] border border-white/[0.05] group-hover:border-[#FF6600]/30 transition-all">
+        <div className="p-2 rounded-xl bg-white/[0.03] border border-white/[0.05] group-hover:border-primary/30 transition-all">
           <div className="flex items-center justify-center gap-1 text-emerald-400 mb-0.5">
             <Utensils className="w-3.5 h-3.5" />
             <span className="text-[9px] font-mono uppercase tracking-wider text-neutral-400">Nutri</span>
@@ -254,7 +254,7 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
           <span className="text-xs font-bold font-mono text-white">{nutriKcal}</span>
         </div>
 
-        <div className="p-2 rounded-xl bg-white/[0.03] border border-white/[0.05] group-hover:border-[#FF6600]/30 transition-all">
+        <div className="p-2 rounded-xl bg-white/[0.03] border border-white/[0.05] group-hover:border-primary/30 transition-all">
           <div className="flex items-center justify-center gap-1 text-cyan-400 mb-0.5">
             <Zap className="w-3.5 h-3.5" />
             <span className="text-[9px] font-mono uppercase tracking-wider text-neutral-400">Mobilidade</span>
@@ -275,7 +275,7 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
           className="inline-flex items-center gap-1 text-[10px] font-mono text-neutral-400 hover:text-white transition-colors uppercase tracking-widest"
         >
           <span>{showDetails ? "Ocultar 5 Pilares" : "Explorar 5 Pilares Neuromotores"}</span>
-          <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${showDetails ? "rotate-180 text-[#FF6600]" : ""}`} />
+          <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${showDetails ? "rotate-180 text-primary" : ""}`} />
         </button>
       </div>
 
@@ -288,11 +288,11 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
             transition={{ duration: 0.3 }}
             className="relative z-10 pt-3 mt-2 border-t border-white/[0.06] space-y-2 overflow-hidden"
           >
-            <BreakdownRow label="Treino Neuromotor" value={breakdown.treino} color="#FF6600" />
-            <BreakdownRow label="Balanço Nutricional" value={breakdown.nutri} color="#27AE60" />
-            <BreakdownRow label="Sono & Recuperação" value={breakdown.sono} color="#8A2BE2" />
-            <BreakdownRow label="Mobilidade & Fáscia" value={breakdown.mob} color="#00E5FF" />
-            <BreakdownRow label="Hidratação Celular" value={breakdown.hidr} color="#3B82F6" />
+            <BreakdownRow label="Treino Neuromotor" value={breakdown.treino} color="hsl(var(--primary))" />
+            <BreakdownRow label="Balanço Nutricional" value={breakdown.nutri} color="hsl(var(--neon-green))" />
+            <BreakdownRow label="Sono & Recuperação" value={breakdown.sono} color="hsl(var(--nine-pro-purple))" />
+            <BreakdownRow label="Mobilidade & Fáscia" value={breakdown.mob} color="hsl(var(--neural))" />
+            <BreakdownRow label="Hidratação Celular" value={breakdown.hidr} color="hsl(var(--rhythm-water))" />
           </motion.div>
         )}
       </AnimatePresence></>}

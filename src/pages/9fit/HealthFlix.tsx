@@ -478,8 +478,8 @@ export default function NineFitHealthFlix() {
           aria-modal="true"
           aria-label={`Reproduzir ${selected.title}`}
         >
-          <div className="w-full max-w-5xl h-[78dvh] rounded-3xl border border-primary/30 bg-[#0f0f0f] shadow-2xl overflow-hidden flex flex-col">
-            <div className="flex items-center justify-between gap-3 border-b border-primary/20 px-4 py-3 bg-[#0f0f0f]">
+          <div className="w-full max-w-5xl h-[78dvh] rounded-3xl border border-primary/30 bg-dark-900 shadow-2xl overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between gap-3 border-b border-primary/20 px-4 py-3 bg-dark-900">
               <div className="min-w-0">
                 <p className="text-sm font-semibold break-words text-white">
                   {selected.title}

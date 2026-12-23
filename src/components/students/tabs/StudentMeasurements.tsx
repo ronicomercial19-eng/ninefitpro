@@ -136,7 +136,7 @@ export function StudentMeasurements({ studentId }: StudentMeasurementsProps) {
         {
           label: getMetricLabel(selectedMetric),
           data,
-          borderColor: '#ff5a1f',
+          borderColor: 'hsl(var(--primary))',
           borderWidth: 3,
           pointRadius: 3,
           pointHoverRadius: 5,

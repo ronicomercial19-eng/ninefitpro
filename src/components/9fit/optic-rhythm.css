@@ -1,10 +1,10 @@
 /* Optical 1:1: a single main subject, then a preview. Orange signifies action. */
 .optic-page {
-  --optic-ink: #090a0c;
-  --optic-panel: #17191d;
-  --optic-raised: #22252a;
-  --optic-white: #f5f3ee;
-  --optic-muted: #a5a8ae;
+  --optic-ink: hsl(var(--background));
+  --optic-panel: hsl(var(--card));
+  --optic-raised: hsl(var(--elevated));
+  --optic-white: hsl(var(--foreground));
+  --optic-muted: hsl(var(--gray-400));
   background: var(--optic-ink) !important;
   color: var(--optic-white);
   background-image: none !important;
@@ -41,7 +41,7 @@
   min-height: 76px;
   padding: 16px 20px;
   border: 0;
-  border-top: 1px solid #ffffff1b;
+  border-top: 1px solid hsl(var(--foreground)/0.106);
   border-radius: 0;
   background: transparent;
   color: var(--optic-white);
@@ -63,62 +63,62 @@
   color: var(--optic-muted);
 }
 .optic-next:hover > svg {
-  color: #ef7a45;
+  color: hsl(var(--primary));
 }
 .optic-next:focus-visible {
-  outline: 2px solid #ef7a45;
+  outline: 2px solid hsl(var(--primary));
   outline-offset: 3px;
 }
 .optic-page .readiness-session-card {
   background: var(--optic-panel);
   background-image: none;
-  border-color: #ffffff20;
-  box-shadow: 0 18px 50px #0002;
+  border-color: hsl(var(--foreground)/0.125);
+  box-shadow: 0 18px 50px hsl(var(--background)/0.133);
 }
 .optic-page .readiness-session-card > div:first-child p {
   color: var(--optic-muted);
 }
 .optic-page .readiness-session-card > div:first-child .rounded-full {
-  background: #ffffff06;
-  border-color: #ffffff20;
+  background: hsl(var(--foreground)/0.0235);
+  border-color: hsl(var(--foreground)/0.125);
   color: var(--optic-white);
 }
 .optic-page .readiness-session-card [class*="bg-primary/"] {
-  background-color: #ffffff05;
-  border-color: #ffffff1b;
+  background-color: hsl(var(--foreground)/0.0196);
+  border-color: hsl(var(--foreground)/0.106);
 }
 .optic-page .optic-train-tabs > div {
-  border-color: #ffffff18;
-  background: #121417;
+  border-color: hsl(var(--foreground)/0.0941);
+  background: hsl(var(--card));
 }
 .optic-page .optic-train-tabs button[aria-current="page"] {
-  background: #eeece6;
-  color: #17191d;
+  background: hsl(var(--primary));
+  color: hsl(var(--card));
   box-shadow: none;
 }
 .optic-page .optic-stage .hub-card-interactive {
-  background: #17191d;
-  border-color: #ffffff1b;
+  background: hsl(var(--card));
+  border-color: hsl(var(--foreground)/0.106);
   box-shadow: none;
 }
 .optic-page .hub-rhythm > header > p:first-child {
   color: var(--optic-muted);
 }
 .optic-page .hub-rhythm > div.grid > button {
-  background: #1d2024;
-  border-color: #ffffff15;
+  background: hsl(var(--elevated));
+  border-color: hsl(var(--foreground)/0.0824);
 }
 .optic-page .hub-rhythm > div.grid > button strong {
   color: var(--optic-white);
 }
 .optic-page .hub-rhythm > div.grid > button:not(:disabled):hover {
-  border-color: #ef7a4580;
+  border-color: hsl(var(--primary)/0.502);
 }
 .optic-page .hub-rhythm-summary {
   color: var(--optic-white);
 }
 .optic-page .optic-ecosystem-entry {
-  background: #1c1f23 !important;
+  background: hsl(var(--card)) !important;
   background-image: none !important;
   color: var(--optic-white);
   box-shadow: none;
@@ -127,12 +127,12 @@
   color: var(--optic-muted);
 }
 .optic-page .hub-service-console .hub-service-nutrition {
-  background: #222326;
-  border-color: #ffffff1b;
+  background: hsl(var(--elevated));
+  border-color: hsl(var(--foreground)/0.106);
 }
 .optic-page .hub-service-console .hub-service-plan {
-  background: #181d20;
-  border-color: #ffffff1b;
+  background: hsl(var(--card));
+  border-color: hsl(var(--foreground)/0.106);
 }
 .optic-page .hub-service-console .hub-service-kicker,
 .optic-page
@@ -140,10 +140,10 @@
   > div:last-child
   > div:nth-child(2)
   > p:first-child {
-  color: #c0c2c7;
+  color: hsl(var(--muted-foreground));
 }
 .optic-page .optic-stage .hub-rhythm > section {
-  background: #15171a;
+  background: hsl(var(--card));
 }
 .optic-page .optic-stage :where(header) > p[class*="text-primary"] {
   color: var(--optic-muted);
@@ -168,18 +168,18 @@
   }
 }
 .optic-page :where(button, a)[class~="bg-primary"] {
-  background: #ef7a45;
-  color: #21150e;
+  background: hsl(var(--primary));
+  color: hsl(var(--card));
   box-shadow: none;
 }
 .optic-page .readiness-session-card > div:first-child button {
-  border-color: #ffffff24;
-  color: #d4d5d8;
+  border-color: hsl(var(--foreground)/0.141);
+  color: hsl(var(--muted-foreground));
   background: transparent;
 }
 .optic-page .optic-session-card {
-  border-color: #ffffff20;
-  background: #17191d;
+  border-color: hsl(var(--foreground)/0.125);
+  background: hsl(var(--card));
 }
 .optic-page
   .optic-stage
@@ -187,16 +187,16 @@
   > section[aria-label="Resumo SYNC"]
   > div
   > button {
-  color: #d4d5d8;
+  color: hsl(var(--muted-foreground));
 }
 html[data-ninefit-surface] .optic-page :where(button, a)[class~="bg-primary"] {
-  background-color: #ef7a45;
-  color: #21150e;
+  background-color: hsl(var(--primary));
+  color: hsl(var(--card));
   box-shadow: none;
 }
 /* A single light interaction surface distinguishes recording from reading. */
 .optic-page .hub-rhythm > div.grid {
-  background: #eeece6;
+  background: hsl(var(--primary));
   border-radius: 18px;
   padding: 8px;
   gap: 4px;
@@ -205,15 +205,15 @@ html[data-ninefit-surface] .optic-page :where(button, a)[class~="bg-primary"] {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
-  color: #202329;
+  color: hsl(var(--elevated));
 }
 .optic-page .hub-rhythm > div.grid > button strong {
-  color: #202329;
+  color: hsl(var(--elevated));
 }
 .optic-page .hub-rhythm > div.grid > button span {
-  color: #565b63;
+  color: hsl(var(--gray-500));
 }
 .optic-page .hub-rhythm > div.grid > button:not(:disabled):hover {
-  background: #ffffff80;
-  border-color: #20232930;
+  background: hsl(var(--foreground)/0.502);
+  border-color: hsl(var(--elevated)/0.188);
 }

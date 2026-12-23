@@ -2,11 +2,16 @@ import { RecordMeaning } from "./RecordMeaning";
 import { readFailure } from "@/lib/readFailure";
 import { motion } from "framer-motion";
 import {
+  Annoyed,
   ArrowUpRight,
   Brain,
   CheckCircle2,
+  Compass,
   Dumbbell,
-  Sparkles,
+  Frown,
+  Laugh,
+  Meh,
+  Smile,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { HubScoreStatus } from "@/hooks/useAthleteScores";
@@ -68,7 +73,7 @@ export function HubCommandDeck({
       ? Dumbbell
       : command?.key === "calibration"
       ? CheckCircle2
-      : Sparkles;
+      : Compass;
   const headline =
     command?.title ||
     (context.isError
@@ -126,7 +131,7 @@ export function HubCommandDeck({
 
   return (
     <section className="w-full" aria-label="Seu próximo passo">
-      <div className="relative overflow-hidden rounded-3xl border border-[#EF7A45]/25 bg-[#0B0B0C] bg-[radial-gradient(ellipse_at_top_right,rgba(239,122,69,0.16),transparent_65%)] p-5 sm:p-7 transition-all">
+      <div className="relative overflow-hidden rounded-3xl border border-primary/25 bg-background bg-[radial-gradient(ellipse_at_top_right,rgba(239,122,69,0.16),transparent_65%)] p-5 sm:p-7 transition-all">
         <svg
           aria-hidden="true"
           viewBox="0 0 220 220"
@@ -140,19 +145,19 @@ export function HubCommandDeck({
           {/* Header do Card */}
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span className="flex h-5 w-5 items-center justify-center rounded-md border border-[#EF7A45]/25 bg-[#EF7A45]/[0.12]">
-                <Sparkles
+              <span className="flex h-5 w-5 items-center justify-center rounded-md border border-primary/25 bg-primary/12">
+                <Compass
                   strokeWidth={1.75}
-                  className="h-3 w-3 text-[#EF7A45]"
+                  className="h-3 w-3 text-primary"
                 />
               </span>
-              <span className="text-[11px] font-mono font-bold uppercase tracking-[0.12em] text-[#EF7A45]">
+              <span className="text-[11px] font-mono font-bold uppercase tracking-[0.12em] text-primary">
                 Seu próximo passo
               </span>
             </div>
             <div className="flex items-center gap-1.5">
               <span
-                className={`h-1.5 w-1.5 rounded-full bg-[#5BC8E8] ${
+                className={`h-1.5 w-1.5 rounded-full bg-[hsl(var(--neon-cyan))] ${
                   scoreReady ? "" : "animate-pulse opacity-70"
                 }`}
               />
@@ -188,7 +193,7 @@ export function HubCommandDeck({
             type="button"
             onClick={act}
             disabled={!context.online || context.isFetching}
-            className="mt-5 flex min-h-12 w-full items-center justify-between gap-2.5 rounded-2xl bg-[#EF7A45] hover:bg-[#EF7A45]/90 px-3.5 py-3 text-left text-sm font-semibold tracking-wide text-[#241007] shadow-[0_8px_24px_rgba(239,122,69,0.25)] transition-all active:scale-[0.99]"
+            className="mt-5 flex min-h-12 w-full items-center justify-between gap-2.5 rounded-2xl bg-primary hover:bg-primary/90 px-3.5 py-3 text-left text-sm font-semibold tracking-wide text-card shadow-[0_8px_24px_rgba(239,122,69,0.25)] transition-all active:scale-[0.99]"
           >
             <span className="flex items-center gap-2">
               <PrimaryIcon strokeWidth={1.75} className="h-4 w-4" />
@@ -255,7 +260,7 @@ export function HubCommandDeck({
               onClick={() => navigate("/9fit/ron?context=hub_command")}
               className="flex items-center justify-center gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.06] min-h-11 px-3 py-2.5 text-xs font-medium text-white/65 hover:text-white transition-colors"
             >
-              <Brain strokeWidth={1.75} className="h-4 w-4 text-[#EF7A45]" />
+              <Brain strokeWidth={1.75} className="h-4 w-4 text-primary" />
               <span>Perguntar ao RON</span>
             </button>
             <button
@@ -265,7 +270,7 @@ export function HubCommandDeck({
             >
               <CheckCircle2
                 strokeWidth={1.75}
-                className="h-4 w-4 text-[#EF7A45]"
+                className="h-4 w-4 text-primary"
               />
               <span>Como estou hoje</span>
             </button>
@@ -296,15 +301,15 @@ export function HubCommandDeck({
           )}
           {modal === "review" && (
             <div className="grid grid-cols-5 gap-2">
-              {["😵", "😕", "😐", "🙂", "🤩"].map((emoji, i) => (
+              {[Frown, Annoyed, Meh, Smile, Laugh].map((FaceIcon, i) => (
                 <button
-                  key={emoji}
+                  key={["Péssimo", "Ruim", "Regular", "Bom", "Ótimo"][i]}
                   aria-label={["Péssimo", "Ruim", "Regular", "Bom", "Ótimo"][i]}
                   disabled={saving}
                   onClick={() => void record({ rating: i + 1 })}
                   className="rounded-xl border border-white/10 py-3"
                 >
-                  <span className="text-2xl">{emoji}</span>
+                  <FaceIcon strokeWidth={1.75} className="mx-auto h-5 w-5" aria-hidden="true" />
                   <span className="block text-[10px]">
                     {["Péssimo", "Ruim", "Regular", "Bom", "Ótimo"][i]}
                   </span>
@@ -342,7 +347,7 @@ function SyncDial({ score }: { score: number | null }) {
           cy="44"
           r="36"
           fill="none"
-          stroke="#EF7A45"
+          style={{ stroke: "hsl(var(--primary))" }}
           strokeWidth="4"
           strokeLinecap="round"
           className="transition-all duration-700"

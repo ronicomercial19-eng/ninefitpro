@@ -36,13 +36,13 @@ export function HubMissionsCard({ missions }: { missions: HubMissions | null }) 
   const pct = Math.round((done / rows.length) * 100);
 
   return (
-    <div className="rounded-3xl border border-[#EF7A45]/25 bg-[#0B0B0C] p-4 sm:p-5">
+    <div className="rounded-3xl border border-primary/25 bg-background p-4 sm:p-5">
       <div className="flex items-baseline justify-between mb-2">
-        <p className="text-[11px] font-mono tracking-[0.12em] font-bold text-[#EF7A45] uppercase">Sua ativação</p>
+        <p className="text-[11px] font-mono tracking-[0.12em] font-bold text-primary uppercase">Sua ativação</p>
         <p className="text-[11px] font-mono text-white/70 tabular-nums">{done}/{rows.length} · {pct}%</p>
       </div>
       <div className="h-1 rounded-full bg-white/10 overflow-hidden mb-3">
-        <div className="h-full bg-[#EF7A45] transition-all" style={{ width: `${pct}%` }} />
+        <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
       </div>
       <ul className="space-y-2">
         {rows.map((r) => {
@@ -50,7 +50,7 @@ export function HubMissionsCard({ missions }: { missions: HubMissions | null }) 
           return (
             <li key={r.key} className="flex items-center gap-3">
               {complete ? (
-                <CheckCircle2 className="w-5 h-5 text-[#EF7A45] shrink-0" />
+                <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />
               ) : (
                 <Circle className="w-5 h-5 text-white/35 shrink-0" />
               )}
@@ -60,7 +60,7 @@ export function HubMissionsCard({ missions }: { missions: HubMissions | null }) 
               {!complete && (
                 <button
                   onClick={() => navigate(r.route)}
-                  className="text-[11px] font-semibold text-[#EF7A45] inline-flex items-center gap-1 hover:underline"
+                  className="text-[11px] font-semibold text-primary inline-flex items-center gap-1 hover:underline"
                 >
                   {r.cta} <ArrowRight className="w-3 h-3" />
                 </button>

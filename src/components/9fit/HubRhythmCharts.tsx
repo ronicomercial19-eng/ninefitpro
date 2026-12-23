@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "react";
-import { Brain, ChevronLeft, ChevronRight, Droplets, Dumbbell, Utensils } from "lucide-react";
+import { Leaf, ChevronLeft, ChevronRight, Droplets, Dumbbell, Utensils } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { coverageLabel, type CoverageRead } from "./hubQuickCoverage";
 import {
@@ -15,7 +15,7 @@ const pillars = {
   Água: { icon: Droplets, tone: "water", className: "hub-rhythm-water", unit: "ml", singular: "ml" },
   Nutrição: { icon: Utensils, tone: "nutrition", className: "hub-rhythm-nutrition", unit: "refeições", singular: "refeição" },
   Treino: { icon: Dumbbell, tone: "training", className: "hub-rhythm-training", unit: "sessões", singular: "sessão" },
-  Mente: { icon: Brain, tone: "mind", className: "hub-rhythm-mind", unit: "pausas", singular: "pausa" },
+  Mente: { icon: Leaf, tone: "mind", className: "hub-rhythm-mind", unit: "pausas", singular: "pausa" },
 };
 const number = new Intl.NumberFormat("pt-BR");
 const weekday = new Intl.DateTimeFormat("pt-BR", { weekday: "short", timeZone: "UTC" });

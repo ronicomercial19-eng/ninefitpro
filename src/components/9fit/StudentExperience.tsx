@@ -52,7 +52,7 @@ export function StudentActionCard({
   badge?: string;
 }) {
   const className =
-    "group flex min-h-28 min-w-0 items-start gap-3 rounded-2xl border border-white/10 bg-[#121416] p-4 text-left transition-colors hover:border-primary/40 hover:bg-[#181a1c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:p-5";
+    "group flex min-h-28 min-w-0 items-start gap-3 rounded-2xl border border-white/10 bg-dark-900 p-4 text-left transition-colors hover:border-primary/40 hover:bg-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:p-5";
   const content = (
     <>
       <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-primary/20 bg-primary/[0.08] text-primary">
@@ -104,7 +104,7 @@ export function StudentDetailGroup({
   const [hasOpened, setHasOpened] = useState(false);
   return (
     <details
-      className="student-detail-group rounded-3xl border border-white/10 bg-[#111214] p-4 sm:p-5"
+      className="student-detail-group rounded-3xl border border-white/10 bg-dark-900 p-4 sm:p-5"
       onToggle={(event) => {
         if (event.target === event.currentTarget && event.currentTarget.open) setHasOpened(true);
       }}

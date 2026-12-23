@@ -12,6 +12,7 @@ import { postLoginDestination } from '@/lib/professionalReturn';
 import {prepareGoogleReferral,discardPreparedGoogleReferral} from '@/services/googleReferral';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
+// Exceção hex: cores oficiais do logo Google (brand de terceiro).
 const googleMark = (
   <svg aria-hidden="true" className="h-5 w-5 shrink-0" viewBox="0 0 24 24">
     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -21,9 +22,9 @@ const googleMark = (
   </svg>
 );
 
-const fieldClass = 'h-12 w-full rounded-xl border border-white/15 bg-[#181818] px-4 text-sm text-white outline-none transition placeholder:text-zinc-500 focus:border-[#ff783f] focus:ring-2 focus:ring-[#ff783f]/20';
+const fieldClass = 'h-12 w-full rounded-xl border border-white/15 bg-card px-4 text-sm text-white outline-none transition placeholder:text-zinc-500 focus:border-primary focus:ring-2 focus:ring-primary/20';
 const labelClass = 'mb-2 block text-xs font-semibold uppercase tracking-[0.13em] text-zinc-300';
-const primaryClass = 'flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#f4773e] px-5 text-sm font-bold text-[#16100d] transition hover:bg-[#ff925b] disabled:cursor-wait disabled:opacity-60';
+const primaryClass = 'flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-dark-900 transition hover:bg-primary disabled:cursor-wait disabled:opacity-60';
 
 export default function Auth() {
   const [email, setEmail] = useState('');
@@ -108,29 +109,29 @@ export default function Auth() {
   };
 
   return (
-    <main className="relative min-h-[100svh] overflow-hidden bg-[#0a0a0a] text-white selection:bg-[#f4773e]/40">
+    <main className="relative min-h-[100svh] overflow-hidden bg-background text-white selection:bg-primary/40">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.035]" style={{ backgroundImage: 'linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)', backgroundSize: '52px 52px' }} />
-      <div aria-hidden="true" className="pointer-events-none absolute -left-48 top-12 h-[620px] w-[620px] rounded-full bg-[#f4773e]/10 blur-[130px]" />
-      <div aria-hidden="true" className="pointer-events-none absolute right-0 top-0 h-px w-2/3 bg-gradient-to-r from-transparent via-[#f4773e]/50 to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute -left-48 top-12 h-[620px] w-[620px] rounded-full bg-primary/10 blur-[130px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute right-0 top-0 h-px w-2/3 bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
 
       <div className="relative mx-auto grid min-h-[100svh] max-w-[1440px] grid-cols-1 lg:grid-cols-[minmax(0,1.08fr)_minmax(430px,0.92fr)]">
         <section className="flex flex-col px-5 pb-4 pt-5 sm:px-10 lg:px-16 lg:py-12">
           <Link to="/" className="inline-flex w-fit items-center gap-3" aria-label="9FIT PRO — página inicial">
-            <span className="grid h-11 w-11 place-items-center rounded-xl border border-[#f4773e]/45 bg-[#f4773e]/10 text-[#f4773e]"><Dumbbell className="h-5 w-5" /></span>
-            <span className="font-display text-2xl font-black italic tracking-tight">9FIT<span className="ml-1 text-sm not-italic tracking-[0.18em] text-[#f4773e]">PRO</span></span>
+            <span className="grid h-11 w-11 place-items-center rounded-xl border border-primary/45 bg-primary/10 text-primary"><Dumbbell className="h-5 w-5" /></span>
+            <span className="font-display text-2xl font-black italic tracking-tight">9FIT<span className="ml-1 text-sm not-italic tracking-[0.18em] text-primary">PRO</span></span>
           </Link>
 
           <div className="mt-6 lg:hidden">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#ff945f]">NINE PRO · NINE CORE</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">NINE PRO · NINE CORE</p>
             <h1 className="mt-2 font-display text-2xl font-black leading-tight">Sua jornada começa aqui.</h1>
           </div>
 
           <div className="mx-auto mt-10 hidden w-full max-w-[690px] lg:my-auto lg:block lg:py-12">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#f4773e]/35 bg-[#f4773e]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.25em] text-[#ff945f]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#ff945f]" /> Seu espaço de evolução
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/35 bg-primary/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.25em] text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" /> Seu espaço de evolução
             </div>
             <h1 className="font-display text-4xl font-black uppercase leading-[0.98] tracking-[-0.055em] sm:text-6xl xl:text-[76px]">
-              Treine com<br /><span className="text-[#f4773e]">direção.</span><br />Evolua com<br />clareza.
+              Treine com<br /><span className="text-primary">direção.</span><br />Evolua com<br />clareza.
             </h1>
             <p className="mt-6 max-w-lg text-sm leading-relaxed text-zinc-400 sm:text-base">
               Seu plano, seus treinos e sua evolução em um só lugar. Com acompanhamento profissional ou na sua própria jornada.
@@ -143,7 +144,7 @@ export default function Auth() {
                 { number: '03', title: 'EVOLUA', detail: 'Veja o progresso acontecer.' },
               ].map((item) => (
                 <div key={item.number} className="min-h-28 border-t border-white/20 pt-4">
-                  <span className="font-mono text-xs text-[#f4773e]">{item.number} /</span>
+                  <span className="font-mono text-xs text-primary">{item.number} /</span>
                   <p className="mt-3 text-xs font-black tracking-[0.16em]">{item.title}</p>
                   <p className="mt-1 text-xs leading-relaxed text-zinc-500">{item.detail}</p>
                 </div>
@@ -151,45 +152,45 @@ export default function Auth() {
             </div>
           </div>
 
-          <div className="hidden items-center gap-2 text-xs text-zinc-500 lg:flex"><Activity className="h-4 w-4 text-[#f4773e]" /> FIT OS · 9FIT PRO</div>
+          <div className="hidden items-center gap-2 text-xs text-zinc-500 lg:flex"><Activity className="h-4 w-4 text-primary" /> FIT OS · 9FIT PRO</div>
         </section>
 
-        <section className="flex items-center justify-center border-t border-white/10 bg-[#111111]/85 px-5 py-6 sm:px-10 lg:border-l lg:border-t-0 lg:px-14 lg:py-12">
+        <section className="flex items-center justify-center border-t border-white/10 bg-dark-900/85 px-5 py-6 sm:px-10 lg:border-l lg:border-t-0 lg:px-14 lg:py-12">
           <div className="w-full max-w-[440px]">
             <div className="mb-6 lg:mb-8">
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.25em] text-[#f4773e]">Acesso FitPro</p>
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.25em] text-primary">Acesso FitPro</p>
               <h2 className="font-display text-2xl font-black tracking-tight sm:text-4xl">Entre ou crie sua conta.</h2>
               <p className="mt-3 text-sm text-zinc-400">Entre na sua conta ou crie seu acesso para continuar.</p>
             </div>
 
             {user ? (
-              <div className="rounded-2xl border border-white/10 bg-[#1b1b1b] p-5" role={destinationError ? 'alert' : 'status'}>
+              <div className="rounded-2xl border border-white/10 bg-card p-5" role={destinationError ? 'alert' : 'status'}>
                 <p className="text-sm font-semibold">{destinationError ? 'Não foi possível abrir seu espaço.' : 'Conferindo seu acesso…'}</p>
                 <p className="mt-2 text-xs leading-relaxed text-zinc-400">{destinationError ? 'Sua sessão está ativa. Tente carregar seu destino novamente.' : 'Estamos identificando se esta conta pertence ao aluno ou ao profissional.'}</p>
                 {destinationError && <div className="mt-4 flex flex-wrap gap-3">
-                  <button type="button" onClick={() => setDestinationRetry(value => value + 1)} className="min-h-11 rounded-xl bg-[#f4773e] px-4 text-sm font-bold text-[#16100d]">Tentar novamente</button>
+                  <button type="button" onClick={() => setDestinationRetry(value => value + 1)} className="min-h-11 rounded-xl bg-primary px-4 text-sm font-bold text-dark-900">Tentar novamente</button>
                   <button type="button" onClick={() => void logout()} className="min-h-11 rounded-xl border border-white/20 px-4 text-sm text-white">Sair da conta</button>
                 </div>}
               </div>
             ) : <Tabs defaultValue={location.pathname === '/register' || referralCode ? 'register' : 'login'} onValueChange={() => setFormError('')} className="w-full">
               {referralCode&&<p role="status" className="mb-4 rounded-xl border border-primary/30 bg-primary/10 p-3 text-sm">Você recebeu um convite 9FIT. Crie sua conta e confirme o cadastro para registrar o benefício do seu amigo.</p>}
-              <TabsList className="mb-7 grid h-12 w-full grid-cols-2 rounded-xl border border-white/10 bg-[#1b1b1b] p-1">
-                <TabsTrigger value="login" id="tab-login" className="h-10 rounded-lg text-sm font-semibold text-zinc-400 data-[state=active]:bg-[#f4773e] data-[state=active]:text-[#16100d]">Entrar</TabsTrigger>
-                <TabsTrigger value="register" id="tab-register" className="h-10 rounded-lg text-sm font-semibold text-zinc-400 data-[state=active]:bg-[#f4773e] data-[state=active]:text-[#16100d]">Criar conta</TabsTrigger>
+              <TabsList className="mb-7 grid h-12 w-full grid-cols-2 rounded-xl border border-white/10 bg-card p-1">
+                <TabsTrigger value="login" id="tab-login" className="h-10 rounded-lg text-sm font-semibold text-zinc-400 data-[state=active]:bg-primary data-[state=active]:text-dark-900">Entrar</TabsTrigger>
+                <TabsTrigger value="register" id="tab-register" className="h-10 rounded-lg text-sm font-semibold text-zinc-400 data-[state=active]:bg-primary data-[state=active]:text-dark-900">Criar conta</TabsTrigger>
               </TabsList>
 
               <TabsContent value="login" className="mt-0 focus-visible:outline-none">
                 <form onSubmit={handleLogin} className="space-y-5">
                   <div><label htmlFor="login-email" className={labelClass}>Email de acesso</label><input id="login-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="seu@email.com" autoComplete="email" required className={fieldClass} /></div>
                   <div>
-                    <div className="flex items-center justify-between"><label htmlFor="login-password" className={labelClass}>Senha</label><Link to="/forgot-password" className="mb-2 text-xs font-semibold text-[#ff945f] hover:underline">Esqueceu a senha?</Link></div>
+                    <div className="flex items-center justify-between"><label htmlFor="login-password" className={labelClass}>Senha</label><Link to="/forgot-password" className="mb-2 text-xs font-semibold text-primary hover:underline">Esqueceu a senha?</Link></div>
                     <div className="relative"><input id="login-password" type={showPassword ? 'text' : 'password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Sua senha" autoComplete="current-password" required className={`${fieldClass} pr-12`} /><button type="button" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-0 grid w-12 place-items-center text-zinc-400 hover:text-white">{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div>
                   </div>
                   <button type="submit" id="submit-login-btn" disabled={loading} className={primaryClass}>{loading ? 'Entrando…' : <>Entrar na minha conta <ArrowRight className="h-4 w-4" /></>}</button>
                   {formError && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">{formError}</p>}
                 </form>
                 <div className="my-6 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500"><span className="h-px flex-1 bg-white/10" />ou continue com<span className="h-px flex-1 bg-white/10" /></div>
-                <button type="button" id="google-login-btn" onClick={handleGoogleLogin} className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-[#1b1b1b] text-sm font-semibold text-white transition hover:border-white/35 hover:bg-[#242424]">{googleMark} Continuar com Google</button>
+                <button type="button" id="google-login-btn" onClick={handleGoogleLogin} className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-card text-sm font-semibold text-white transition hover:border-white/35 hover:bg-elevated">{googleMark} Continuar com Google</button>
               </TabsContent>
 
               <TabsContent value="register" className="mt-0 focus-visible:outline-none">
@@ -202,13 +203,13 @@ export default function Auth() {
                   {formError && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">{formError}</p>}
                 </form>
                 <div className="my-5 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500"><span className="h-px flex-1 bg-white/10" />ou cadastre com<span className="h-px flex-1 bg-white/10" /></div>
-                <button type="button" id="google-register-btn" disabled={loading} onClick={handleGoogleLogin} className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-[#1b1b1b] text-sm font-semibold text-white transition hover:border-white/35 hover:bg-[#242424]">{googleMark} {loading?'Conectando…':'Cadastrar com Google'}</button>
+                <button type="button" id="google-register-btn" disabled={loading} onClick={handleGoogleLogin} className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-card text-sm font-semibold text-white transition hover:border-white/35 hover:bg-elevated">{googleMark} {loading?'Conectando…':'Cadastrar com Google'}</button>
                 <p className="mt-4 text-center text-xs text-zinc-500">Ao criar sua conta, você concorda com os termos de uso do 9FIT PRO.</p>
               </TabsContent>
             </Tabs>}
 
-            <div className="mt-8 border-t border-white/10 pt-5 text-center text-xs text-zinc-400">Ainda não conhece o FitPro? <Link to="/treinar" className="font-semibold text-[#ff945f] hover:underline">Quero treinar</Link><span className="mx-2 text-zinc-600">·</span><Link to="/sales" className="font-semibold text-[#ff945f] hover:underline">Sou profissional</Link></div>
-            <a href="https://ninelogin.lovable.app" target="_blank" rel="noopener noreferrer" className="mt-5 flex items-center justify-center gap-2 text-xs text-zinc-500 hover:text-[#ff945f]">Acesso pelo Portal 9FIT <ArrowRight className="h-3 w-3" /></a>
+            <div className="mt-8 border-t border-white/10 pt-5 text-center text-xs text-zinc-400">Ainda não conhece o FitPro? <Link to="/treinar" className="font-semibold text-primary hover:underline">Quero treinar</Link><span className="mx-2 text-zinc-600">·</span><Link to="/sales" className="font-semibold text-primary hover:underline">Sou profissional</Link></div>
+            <a href="https://ninelogin.lovable.app" target="_blank" rel="noopener noreferrer" className="mt-5 flex items-center justify-center gap-2 text-xs text-zinc-500 hover:text-primary">Acesso pelo Portal 9FIT <ArrowRight className="h-3 w-3" /></a>
           </div>
         </section>
       </div>

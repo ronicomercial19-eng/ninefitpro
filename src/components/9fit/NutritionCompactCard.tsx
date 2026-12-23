@@ -35,7 +35,7 @@ export function NutritionCompactCard({ variant = "default" }: { variant?: "defau
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Sua alimentação hoje"
-        className={variant === "console" ? "hub-service-nutrition group" : "w-full text-left relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-[#161720] via-[#0e0f14] to-[#08080b] p-4 shadow-xl shadow-black/60 group cursor-pointer active:scale-[0.99] transition-transform"}
+        className={variant === "console" ? "hub-service-nutrition group" : "w-full text-left relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-card via-dark-900 to-background p-4 shadow-xl shadow-black/60 group cursor-pointer active:scale-[0.99] transition-transform"}
       >
         <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--orange-400)] to-transparent opacity-70 group-hover:opacity-100 transition-opacity" />
         <div className="flex items-center gap-3">
@@ -70,7 +70,7 @@ export function NutritionCompactCard({ variant = "default" }: { variant?: "defau
             onClick={() => setOpen(false)}
           >
             <motion.div
-              className="relative w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#090909] p-5 shadow-2xl shadow-black my-auto"
+              className="relative w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-2xl border border-white/15 bg-background p-5 shadow-2xl shadow-black my-auto"
               initial={{ scale: 0.94, opacity: 0, y: 15 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.94, opacity: 0, y: 15 }}

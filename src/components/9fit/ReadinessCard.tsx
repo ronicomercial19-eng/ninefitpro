@@ -231,7 +231,7 @@ export function ReadinessCard({
               <label className="flex gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3 text-xs text-muted-foreground">
                 <input
                   type="checkbox"
-                  className="mt-0.5 accent-[#EF7A45]"
+                  className="mt-0.5 accent-primary"
                   checked={consent}
                   onChange={(e) => setConsent(e.target.checked)}
                 />
@@ -466,11 +466,11 @@ export function ReadinessCard({
                 aria-label="Sinais do check-in"
               >
                 {[
-                  ["🌙", "Sono", "#a78bfa"],
-                  ["⚡", "Energia", "#fbbf24"],
-                  ["🙂", "Humor", "#34d399"],
-                  ["🫶", "Corpo", "#fb7185"],
-                  ["🔥", "Motivação", "#fb923c"],
+                  ["🌙", "Sono", "hsl(var(--nine-pro-purple))"],
+                  ["⚡", "Energia", "hsl(var(--primary))"],
+                  ["🙂", "Humor", "hsl(var(--neon-green))"],
+                  ["🫶", "Corpo", "hsl(var(--destructive))"],
+                  ["🔥", "Motivação", "hsl(var(--primary))"],
                 ].map(([emoji, label, color]) => (
                   <div
                     key={label}

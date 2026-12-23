@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { BarChart3, Droplet, Dumbbell, Utensils, Award, Brain, Play, Pause } from "lucide-react";
+import { BarChart3, Droplet, Dumbbell, Utensils, Award, HeartPulse, Play, Pause } from "lucide-react";
 import { useTiltCard } from "@/hooks/useTiltCard";
 
 type ModuleDef = {
@@ -60,7 +60,7 @@ const IntelFront = () => (
     transition={{ duration: 2, repeat: Infinity }}
     className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary/40 via-primary/15 to-transparent backdrop-blur-sm border border-primary/40 flex items-center justify-center "
   >
-    <Brain className="w-10 h-10 text-primary" />
+    <HeartPulse strokeWidth={1.75} className="w-10 h-10 text-primary" />
   </motion.div>
 );
 

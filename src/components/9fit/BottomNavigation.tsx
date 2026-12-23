@@ -32,7 +32,7 @@ export function BottomNavigation() {
 
   return (
     <nav data-bottom-nav aria-label="Navegação do aluno" className="fixed bottom-3 left-3 right-3 z-40 pb-safe">
-      <div className="mx-auto max-w-md rounded-[22px] border border-white/10 bg-[#151618]/95 shadow-[0_18px_48px_rgba(0,0,0,.55)] backdrop-blur-xl">
+      <div className="mx-auto max-w-md rounded-[22px] border border-white/10 bg-card/95 shadow-[0_18px_48px_rgba(0,0,0,.55)] backdrop-blur-xl">
         <div className="grid grid-cols-4 items-center h-[68px] px-1">
           {navItems.filter(item => SHOW_CENTER_PRIME || !item.center).map(({ icon: Icon, label, path, center }) => {
             const premium = center;

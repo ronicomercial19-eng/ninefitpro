@@ -8,10 +8,10 @@ import {
 import "./hub-record-bars.css";
 
 const tones = {
-  Água: "#6cc9e8",
-  Nutrição: "#f4b776",
-  Treino: "#f28c64",
-  Mente: "#b3a0ec",
+  Água: "hsl(var(--neon-cyan))",
+  Nutrição: "hsl(var(--primary))",
+  Treino: "hsl(var(--primary))",
+  Mente: "hsl(var(--nine-pro-purple))",
 };
 const units = {
   Água: "ml",

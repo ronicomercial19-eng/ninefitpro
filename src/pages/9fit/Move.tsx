@@ -314,7 +314,7 @@ export default function NineFitMove() {
         polylineRef.current = new g.maps.Polyline({
           map,
           path: [],
-          strokeColor: "#ff6b2c",
+          strokeColor: "#ff6b2c" // exceção: Google Maps não resolve var(),
           strokeOpacity: 0.95,
           strokeWeight: 6,
         });
@@ -499,10 +499,10 @@ export default function NineFitMove() {
           title: "Largada 9FIT",
           icon: {
             path: g.maps.SymbolPath.CIRCLE,
-            fillColor: "#22c55e",
+            fillColor: "#22c55e" // exceção: Google Maps não resolve var(),
             fillOpacity: 1,
             strokeWeight: 3,
-            strokeColor: "#ffffff",
+            strokeColor: "#ffffff" // exceção: Google Maps não resolve var(),
             scale: 7,
           },
         });
@@ -516,10 +516,10 @@ export default function NineFitMove() {
           zIndex: 999,
           icon: {
             path: g.maps.SymbolPath.FORWARD_CLOSED_ARROW,
-            fillColor: "#ff6b2c",
+            fillColor: "#ff6b2c" // exceção: Google Maps não resolve var(),
             fillOpacity: 1,
             strokeWeight: 2,
-            strokeColor: "#ffffff",
+            strokeColor: "#ffffff" // exceção: Google Maps não resolve var(),
             scale: 6,
           },
         });
@@ -805,7 +805,7 @@ export default function NineFitMove() {
     const text = `🔥 Minha corrida no 9FIT MOVE:\n📍 ${currentStreet}\n📏 ${distanceKm.toFixed(2)} km em ${formattedTime}\n⚡ Ritmo médio: ${formattedPace} /km\n🔥 ${estimatedCalories} kcal gastas!`;
     try {
       const canvas = captureCardRef.current
-        ? await html2canvas(captureCardRef.current, { backgroundColor: "#0c0d12" })
+        ? await html2canvas(captureCardRef.current, { backgroundColor: "#0c0d12" // exceção: html2canvas não resolve var() })
         : null;
       const blob = canvas
         ? await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"))
@@ -829,7 +829,7 @@ export default function NineFitMove() {
   };
 
   return (
-    <div className="min-h-screen bg-[#07080b] pb-28 text-foreground selection:bg-primary/30">
+    <div className="min-h-screen bg-background pb-28 text-foreground selection:bg-primary/30">
       {running && touchLocked && <div
         role="button"
         aria-label="Tela travada. Segure por 2 segundos para destravar"
@@ -895,7 +895,7 @@ export default function NineFitMove() {
       </section>}
 
       {/* RUA ATUAL DETECTADA EM TEMPO REAL PELO GOOGLE GEOCODER */}
-      <div className="mx-5 mb-3 rounded-2xl bg-gradient-to-r from-primary/15 via-[#0e1017] to-black border border-primary/30 p-3.5 shadow-lg flex items-center justify-between gap-3">
+      <div className="mx-5 mb-3 rounded-2xl bg-gradient-to-r from-primary/15 via-dark-900 to-black border border-primary/30 p-3.5 shadow-lg flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center text-primary shrink-0 shadow-inner">
             <MapPin className="w-5 h-5 animate-bounce" />
@@ -920,7 +920,7 @@ export default function NineFitMove() {
       </div>
 
       {/* PAINEL CENTRAL DO GOOGLE MAPS EM TEMPO REAL */}
-      <div ref={captureCardRef} className="mx-5 relative rounded-2xl overflow-hidden border border-white/15 bg-[#0b0d13] shadow-2xl h-[330px]">
+      <div ref={captureCardRef} className="mx-5 relative rounded-2xl overflow-hidden border border-white/15 bg-dark-900 shadow-2xl h-[330px]">
         {/* Container do Mapa */}
         <div ref={mapElementRef} className="w-full h-full" />
         {mapStatus === "error" && <iframe
@@ -931,7 +931,7 @@ export default function NineFitMove() {
             : 'https://www.openstreetmap.org/export/embed.html?bbox=-180,-80,180,80&layer=mapnik'}
         />}
         {mapStatus === "loading" && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-[#0b0d13] px-6 text-center" role="status" aria-live="polite">
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-dark-900 px-6 text-center" role="status" aria-live="polite">
             <MapPin className="h-7 w-7 text-primary" aria-hidden="true" />
             <p className="text-sm text-neutral-300">
               Carregando mapa…

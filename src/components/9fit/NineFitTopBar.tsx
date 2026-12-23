@@ -43,7 +43,7 @@ export function NineFitTopBar() {
   );
 
   return (
-    <div className="sticky top-0 z-30 pt-safe border-b border-white/10 bg-[#0a0b0c]/95 backdrop-blur-xl">
+    <div className="sticky top-0 z-30 pt-safe border-b border-white/10 bg-background/95 backdrop-blur-xl">
       <div className="flex items-center justify-between gap-1 px-3 h-14">
         <button
           onClick={() => navigate("/9fit/profile")}

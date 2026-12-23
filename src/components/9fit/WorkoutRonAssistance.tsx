@@ -19,7 +19,7 @@ export function WorkoutRonAssistance({level,onLevelChange,trainingName,exercise,
   const repsLabel=exercise.reps?`${exercise.reps} ${Number(exercise.reps)===1?'repetição prescrita':'repetições prescritas'}. `:'';
   const restLabel=exercise.rest_seconds?`Descanso: ${exercise.rest_seconds}s. `:'';
   const tempoLabel=exercise.tempo?`Cadência prescrita: ${exercise.tempo}.`:'';
-  return <section className="space-y-3 rounded-[20px] border border-primary/25 bg-[#101116] p-4" aria-label="Assistência durante o treino">
+  return <section className="space-y-3 rounded-[20px] border border-primary/25 bg-dark-900 p-4" aria-label="Assistência durante o treino">
     <div className="flex items-center justify-between gap-3"><h3 className="text-sm font-semibold">Assistência · RON</h3><select aria-label="Modo de assistência" className="rounded-[14px] border border-border bg-card p-2 text-xs" value={level} onChange={e=>onLevelChange(Number(e.target.value))}>{ASSISTANCE_LEVELS.map((item,i)=><option key={item.label} value={i}>{item.label}</option>)}</select></div>
     {level>0&&<p className="text-sm leading-relaxed">{exercise.name} · {completedSets.filter(Boolean).length}/{exercise.sets??'—'} séries registradas. {repsLabel}{restLabel}{tempoLabel}</p>}
     {level===2&&<p className="text-xs text-muted-foreground">Informe a dificuldade para receber uma orientação contextual. O RON não altera sua prescrição automaticamente.</p>}

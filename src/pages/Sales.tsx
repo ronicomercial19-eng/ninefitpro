@@ -23,7 +23,7 @@ const expansions = [
   ["Venda de programas", "Uma vitrine para comercializar seus programas e produtos."],
   ["Equipe de atendimento", "Estrutura para selecionar profissionais e organizar a operação da sua equipe."],
 ];
-const cta = "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#ff5a1f] px-5 py-3 font-semibold text-[#0a0b0c] transition-colors hover:bg-[#ff7848] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff7848]";
+const cta = "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-background transition-colors hover:bg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
 
 export default function Sales() {
   const [screenIndex, setScreenIndex] = useState(0);
@@ -35,7 +35,7 @@ export default function Sales() {
     setScreenIndex(current => (current + offset + coreScreens.length) % coreScreens.length);
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,#302016_0%,#0a0b0c_45rem)] text-[#f4f2ee]">
+    <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,#302016_0%,#0a0b0c_45rem)] text-foreground">
       <Helmet>
         <title>NINE CORE | Plataforma para personal trainers</title>
         <meta name="description" content="Planeje, prescreva e acompanhe no NINE CORE. Seu aluno recebe a orientação e registra o treino no app NINE PRO." />
@@ -43,25 +43,25 @@ export default function Sales() {
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <nav aria-label="Navegação comercial" className="flex min-h-20 flex-wrap items-center justify-between gap-4 border-b border-white/10 py-4">
-          <Link to="/sales" className="text-xl font-black tracking-tight" aria-label="NINE CORE, início da apresentação">NINE <span className="text-[#ff5a1f]">CORE</span></Link>
+          <Link to="/sales" className="text-xl font-black tracking-tight" aria-label="NINE CORE, início da apresentação">NINE <span className="text-primary">CORE</span></Link>
           <div className="flex items-center gap-5 text-sm">
             <a href="#profissional" className="text-white/70 hover:text-white">Acesso profissional</a>
             <Link to="/login" className="rounded-lg border border-white/20 px-3 py-2 hover:bg-white/10">Entrar</Link>
           </div>
         </nav>
 
-        <section className="relative isolate grid items-center gap-10 border-b border-[#ff5a1f]/25 py-14 md:py-24 lg:grid-cols-[0.95fr_1.05fr]">
+        <section className="relative isolate grid items-center gap-10 border-b border-primary/25 py-14 md:py-24 lg:grid-cols-[0.95fr_1.05fr]">
           <PlansGlow />
           <div className="space-y-6">
-            <p className="inline-flex rounded-full border border-[#ff5a1f]/35 bg-[#ff5a1f]/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#ff9c76]">Plataforma para personal trainers</p>
-            <h1 className="font-display text-[clamp(2.6rem,6vw,5rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.05em]">Do improviso <span className="text-[#ff7848]">ao controle.</span></h1>
+            <p className="inline-flex rounded-full border border-primary/35 bg-primary/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">Plataforma para personal trainers</p>
+            <h1 className="font-display text-[clamp(2.6rem,6vw,5rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.05em]">Do improviso <span className="text-primary">ao controle.</span></h1>
             <p className="max-w-xl text-lg leading-relaxed text-white/70">Planeje o ciclo no NINE CORE. Seu aluno recebe o treino no NINE PRO, e você acompanha o que ele realmente executou.</p>
             <div className="flex flex-wrap items-center gap-4">
               <a href="#profissional" className={cta}>Conhecer o acesso NINE CORE <ArrowUpRight aria-hidden="true" size={18} /></a>
               <a href="#como-funciona" className="inline-flex min-h-12 items-center gap-2 text-sm underline underline-offset-4">Ver o fluxo de uma semana <ArrowDown aria-hidden="true" size={15} /></a>
             </div>
           </div>
-          <figure aria-label="Galeria do NINE CORE" className="min-w-0 overflow-hidden rounded-2xl border border-white/15 bg-[#151719] shadow-2xl shadow-black/50">
+          <figure aria-label="Galeria do NINE CORE" className="min-w-0 overflow-hidden rounded-2xl border border-white/15 bg-card shadow-2xl shadow-black/50">
             <div className="relative isolate flex flex-wrap items-center justify-between gap-3 overflow-hidden border-b border-white/10 bg-gradient-to-b from-white/10 to-transparent px-4 py-3">
               <style>{'@keyframes nine-gallery-gloss { from { transform: translateX(-130%) skewX(-24deg); } to { transform: translateX(360%) skewX(-24deg); } }'}</style>
               <span key={screen.file} aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 -z-10 w-1/3 -translate-x-[130%] bg-gradient-to-r from-transparent via-white/15 to-transparent motion-safe:animate-[nine-gallery-gloss_550ms_ease-out_both]" />
@@ -70,8 +70,8 @@ export default function Sales() {
                 <span aria-live="polite" aria-atomic="true" className="mt-1 block text-sm font-semibold">{screen.label} · {screenIndex + 1}/{coreScreens.length}</span>
               </div>
               <div className="flex gap-2">
-                <button type="button" aria-label="Tela anterior" onClick={() => moveScreen(-1)} className="grid size-11 place-items-center rounded-lg border border-white/20 hover:bg-white/10 focus-visible:outline focus-visible:outline-[#ff7848]"><ChevronLeft aria-hidden="true" size={20} /></button>
-                <button type="button" aria-label="Próxima tela" onClick={() => moveScreen(1)} className="grid size-11 place-items-center rounded-lg border border-white/20 hover:bg-white/10 focus-visible:outline focus-visible:outline-[#ff7848]"><ChevronRight aria-hidden="true" size={20} /></button>
+                <button type="button" aria-label="Tela anterior" onClick={() => moveScreen(-1)} className="grid size-11 place-items-center rounded-lg border border-white/20 hover:bg-white/10 focus-visible:outline focus-visible:outline-primary"><ChevronLeft aria-hidden="true" size={20} /></button>
+                <button type="button" aria-label="Próxima tela" onClick={() => moveScreen(1)} className="grid size-11 place-items-center rounded-lg border border-white/20 hover:bg-white/10 focus-visible:outline focus-visible:outline-primary"><ChevronRight aria-hidden="true" size={20} /></button>
               </div>
             </div>
             <div className="grid grid-cols-[minmax(0,4fr)_minmax(0,1fr)] items-end gap-2 p-3 sm:gap-4 sm:p-4">
@@ -83,7 +83,7 @@ export default function Sales() {
         </section>
 
         <section className="mx-auto max-w-3xl py-14 text-center sm:py-20">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ff7848]">A rotina do personal</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">A rotina do personal</p>
           <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight sm:text-5xl">Abra a semana com os treinos prontos para revisar.</h2>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-white/70">Imagine abrir a segunda-feira com as sessões organizadas a partir do seu planejamento. Você confere a carga, ajusta o que mudou e envia o treino ao aluno. Na próxima revisão, o histórico mostra o que ele executou.</p>
         </section>
@@ -92,8 +92,8 @@ export default function Sales() {
           <h2 className="mx-auto max-w-3xl font-display text-3xl font-extrabold uppercase tracking-tight sm:text-5xl">Do planejamento anual à próxima decisão</h2>
           <ol className="mt-10 grid gap-x-7 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map(({ title, detail }, index) => (
-              <li key={title} className="rounded-xl border border-white/10 bg-[#151719] p-5 text-left">
-                <span className="text-sm font-semibold tabular-nums text-[#ff7848]">{String(index + 1).padStart(2, "0")}</span>
+              <li key={title} className="rounded-xl border border-white/10 bg-card p-5 text-left">
+                <span className="text-sm font-semibold tabular-nums text-primary">{String(index + 1).padStart(2, "0")}</span>
                 <h3 className="mt-3 text-xl font-bold">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-white/70">{detail}</p>
               </li>
@@ -101,15 +101,15 @@ export default function Sales() {
           </ol>
         </section>
 
-        <section className="grid gap-7 rounded-2xl border border-[#ff5a1f]/25 bg-[#1b1512] p-6 sm:p-12 md:grid-cols-[1fr_1fr]">
+        <section className="grid gap-7 rounded-2xl border border-primary/25 bg-card p-6 sm:p-12 md:grid-cols-[1fr_1fr]">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ff7848]">SYNC Score</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">SYNC Score</p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-5xl">O treino estava pronto. Seu aluno dormiu mal.</h2>
           </div>
           <p className="self-end text-lg leading-relaxed text-white/70">Antes da sessão, o aluno registra como está no SYNC Score. Ao revisar o treino, você tem o check-in e a última execução em mãos para decidir se mantém a carga ou ajusta a sessão.</p>
         </section>
 
-        <section className="mt-12 rounded-3xl border border-white/10 bg-[#151719] p-6 sm:p-10">
+        <section className="mt-12 rounded-3xl border border-white/10 bg-card p-6 sm:p-10">
           <h2 className="text-3xl font-bold tracking-tight">Quando sua operação crescer</h2>
           <p className="mt-3 max-w-2xl text-white/70">Conforme o projeto, a NINE pode ampliar a entrega sob a sua marca.</p>
           <dl className="mt-7 grid gap-6 md:grid-cols-3">
@@ -130,7 +130,7 @@ export default function Sales() {
           </details>
         </section>
 
-        <section id="profissional" className="relative isolate scroll-mt-6 overflow-hidden rounded-2xl border border-[#ff5a1f]/25 bg-[#1b1512] p-6 sm:p-12">
+        <section id="profissional" className="relative isolate scroll-mt-6 overflow-hidden rounded-2xl border border-primary/25 bg-card p-6 sm:p-12">
           <PlansGlow className="opacity-70" />
           <h2 className="font-display text-3xl font-extrabold uppercase sm:text-5xl">Seu espaço profissional</h2>
           <p className="mt-4 max-w-2xl text-white/70">O NINE CORE é o painel do professor. A contratação profissional exige uma conta autorizada para prescrever e acompanhar alunos.</p>
@@ -140,8 +140,8 @@ export default function Sales() {
           </div>
         </section>
 
-        <aside className="my-10 flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-white/10 bg-[#151719] p-6 sm:p-8" aria-label="Acesso do aluno">
-          <div><p className="text-xs font-semibold uppercase tracking-widest text-[#ff7848]">Quer treinar?</p><h2 className="mt-2 text-xl font-bold">Conheça o app do aluno</h2><p className="mt-2 max-w-xl text-sm text-white/70">Os planos do NINE PRO são para uso individual. O acesso profissional ao NINE CORE tem contratação própria.</p></div>
+        <aside className="my-10 flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-white/10 bg-card p-6 sm:p-8" aria-label="Acesso do aluno">
+          <div><p className="text-xs font-semibold uppercase tracking-widest text-primary">Quer treinar?</p><h2 className="mt-2 text-xl font-bold">Conheça o app do aluno</h2><p className="mt-2 max-w-xl text-sm text-white/70">Os planos do NINE PRO são para uso individual. O acesso profissional ao NINE CORE tem contratação própria.</p></div>
           <Link className={cta} to="/treinar#planos">Ver planos do aluno <ArrowUpRight aria-hidden="true" size={18} /></Link>
         </aside>
 
