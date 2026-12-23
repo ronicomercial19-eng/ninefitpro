@@ -58,17 +58,11 @@ export function HeroSyncSection({
         })
       : null;
   const message =
-    scoreStatus === "offline"
-      ? "Sem conexão. Reconecte para recalcular."
-      : scoreStatus === "error"
-      ? "Não conseguimos confirmar a leitura. Tente atualizar."
-      : scoreStatus === "stale"
-      ? "Última leitura disponível. Atualize para confirmar o dia."
-      : scoreStatus === "loading"
-      ? "Lendo seus registros…"
-      : value === null
-      ? "Responda como você está para começar a leitura do dia."
-      : "Análise de hoje registrada: check-in e registros compõem este número, o mesmo que decide o ajuste no Treino.";
+    scoreStatus === "offline" ? "Offline." :
+    scoreStatus === "error" ? "Sem leitura." :
+    scoreStatus === "stale" ? "Leitura anterior." :
+    scoreStatus === "loading" ? "Lendo…" :
+    value === null ? "Sem leitura ainda." : "";
   return (
     <section aria-label="Resumo SYNC" className="min-w-0 space-y-3">
       <div className="min-h-[18rem] sm:min-h-[15rem]">
@@ -79,12 +73,7 @@ export function HeroSyncSection({
         hidePillars={routinePillars}
       />
       </div>
-      <p
-        className="min-h-10 px-1 text-xs leading-relaxed text-muted-foreground"
-        role="status"
-      >
-        {message}
-      </p>
+      {message && <p className="px-1 text-xs text-muted-foreground" role="status">{message}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-3">
         {value === null &&
           scoreStatus !== "loading" &&

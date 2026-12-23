@@ -7,7 +7,8 @@ interface Props {
   title: string;
   subtitle?: string;
   stat?: { label: string; value: string | number };
-  accent?: string; // hex
+  /** Ignorado: accent é travado na identidade NINE (laranja estado, gelo número). */
+  accent?: string;
 }
 
 const clip = (text: string | undefined, max: number) =>
@@ -19,12 +20,12 @@ const clip = (text: string | undefined, max: number) =>
  * exporta fielmente: sem `filter: blur` nem `aspect-ratio` — o brilho é um radial-gradient e a proporção
  * vem de padding percentual. O que aparece na tela é o que sai na imagem.
  */
-export function ShareableCard({ contentType, title, subtitle, stat, accent = "#E8571A" }: Props) {
+export function ShareableCard({ contentType, title, stat }: Props) {
+  const accent = "#E8571A";
   const ref = useRef<HTMLDivElement>(null);
   const { share, sharing } = useShareEvent(contentType);
 
   const safeTitle = clip(title, 70) || "";
-  const safeSubtitle = clip(subtitle, 140);
   const titleSize = safeTitle.length > 40 ? 24 : safeTitle.length > 22 ? 28 : 34;
 
   return (
@@ -39,8 +40,8 @@ export function ShareableCard({ contentType, title, subtitle, stat, accent = "#E
             borderRadius: 24,
             overflow: "hidden",
             color: "#F2F0EC",
-            border: `1px solid ${accent}55`,
-            background: `radial-gradient(circle at 90% 105%, ${accent}40 0%, ${accent}14 32%, transparent 62%), linear-gradient(160deg, #0b0b0c 0%, #151311 100%)`,
+            border: "1px solid rgba(242,240,236,0.14)",
+            background: "#0B0B0C",
           }}
         >
           <div
@@ -61,7 +62,7 @@ export function ShareableCard({ contentType, title, subtitle, stat, accent = "#E
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <span style={{ width: 18, height: 3, borderRadius: 2, background: accent, display: "inline-block" }} />
-                <span style={{ color: accent, fontSize: 11, fontWeight: 800, letterSpacing: "0.32em", textTransform: "uppercase" }}>9FIT</span>
+                <span style={{ fontSize: 13, fontWeight: 800, letterSpacing: "0.14em" }}>NINE<span style={{ color: accent }}>.</span></span>
               </div>
               <span style={{ fontSize: 11, letterSpacing: "0.12em", color: "rgba(255,255,255,0.45)" }}>
                 {new Date().toLocaleDateString("pt-BR")}
@@ -72,8 +73,8 @@ export function ShareableCard({ contentType, title, subtitle, stat, accent = "#E
             <div>
               <h2
                 style={{
-                  fontFamily: "Syne, system-ui, sans-serif",
-                  fontWeight: 800,
+                  fontFamily: "Georgia, 'Times New Roman', serif",
+                  fontWeight: 400,
                   fontSize: titleSize,
                   lineHeight: 1.08,
                   letterSpacing: "-0.01em",
@@ -83,11 +84,6 @@ export function ShareableCard({ contentType, title, subtitle, stat, accent = "#E
               >
                 {safeTitle}
               </h2>
-              {safeSubtitle && (
-                <p style={{ margin: "12px 0 0", fontSize: 14, lineHeight: 1.45, color: "rgba(255,255,255,0.72)" }}>
-                  {safeSubtitle}
-                </p>
-              )}
             </div>
 
             {/* Base: número e assinatura */}
@@ -97,15 +93,11 @@ export function ShareableCard({ contentType, title, subtitle, stat, accent = "#E
                   <p style={{ margin: 0, fontSize: 10, letterSpacing: "0.22em", textTransform: "uppercase", color: "rgba(255,255,255,0.45)" }}>
                     {stat.label}
                   </p>
-                  <p style={{ margin: "2px 0 0", color: accent, fontFamily: "Syne, system-ui, sans-serif", fontWeight: 800, fontSize: 52, lineHeight: 1 }}>
+                  <p style={{ margin: "2px 0 0", color: "#F2F0EC", fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: "italic", fontWeight: 400, fontSize: 72, lineHeight: 1 }}>
                     {stat.value}
                   </p>
                 </div>
               )}
-              <div style={{ height: 1, background: "rgba(255,255,255,0.12)", marginBottom: 10 }} />
-              <p style={{ margin: 0, fontSize: 11, letterSpacing: "0.08em", color: "rgba(255,255,255,0.5)" }}>
-                Meu progresso no 9FIT
-              </p>
             </div>
           </div>
         </div>

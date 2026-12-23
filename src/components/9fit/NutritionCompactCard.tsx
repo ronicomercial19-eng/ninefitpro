@@ -35,9 +35,8 @@ export function NutritionCompactCard({ variant = "default" }: { variant?: "defau
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Sua alimentação hoje"
-        className={variant === "console" ? "hub-service-nutrition group" : "w-full text-left relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-card via-dark-900 to-background p-4 shadow-xl shadow-black/60 group cursor-pointer active:scale-[0.99] transition-transform"}
+        className={variant === "console" ? "hub-service-nutrition group" : "w-full text-left relative overflow-hidden rounded-2xl border border-white/10 bg-background p-4 group cursor-pointer active:scale-[0.99] transition-transform"}
       >
-        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--orange-400)] to-transparent opacity-70 group-hover:opacity-100 transition-opacity" />
         <div className="flex items-center gap-3">
           <div className="orange-matte w-11 h-11 rounded-xl flex items-center justify-center shrink-0">
             <Utensils className="w-5 h-5" />
@@ -46,14 +45,15 @@ export function NutritionCompactCard({ variant = "default" }: { variant?: "defau
             <p className="text-[9px] font-mono tracking-[0.25em] font-bold uppercase text-[var(--orange-300)]">
               Alimentação do dia
             </p>
-            <h3 className="text-base font-bold text-white font-display leading-tight">Sua alimentação hoje</h3>
+            <h3 className="font-serif italic text-lg text-foreground leading-tight">Sua alimentação hoje</h3>
             <p className="text-[11px] text-neutral-400 truncate">
               {subtitle}
               {read === "ready" && data.updatedAt ? ` · atualizado às ${format(data.updatedAt, "HH:mm")}` : ""}
             </p>
           </div>
           <div className="text-right shrink-0">
-            <p className="text-sm font-bold text-white tabular-nums">{nutritionKcalText(read, data.totals.calories)}</p>
+            <p className="font-serif italic text-3xl leading-none text-foreground">{nutritionKcalText(read, data.totals.calories)}</p>
+            {read === "ready" && <p className="mt-1 text-[11px] tabular-nums text-champagne">{Math.round(data.totals.protein)} g proteína</p>}
             <p className="text-[9px] font-mono text-neutral-400 uppercase">{goalText}</p>
           </div>
           <ChevronRight className="w-4 h-4 text-[var(--orange-400)] shrink-0 group-hover:translate-x-0.5 transition-transform" />

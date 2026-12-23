@@ -8,7 +8,9 @@ export type ShareLatLng = { lat: number; lng: number };
 
 const CARD_W = 1080;
 const CARD_H = 1350;
-const ORANGE = '#EF7A45';
+const ORANGE = '#E8571A';
+const GELO = '#F2F0EC';
+const CHAMPANHE = '#C9A86A';
 const ROUTE_W = 900;
 const ROUTE_H = 560;
 
@@ -38,12 +40,12 @@ export const RunShareCard = forwardRef<HTMLDivElement, CardProps>(function RunSh
   const distance = distanceKm.toFixed(2).replace('.', ',');
   const stat = (value: string, label: string) => (
     <div>
-      <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05 }}>{value}</div>
+      <div style={{ fontSize: 64, fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: 'italic', lineHeight: 1.05, color: GELO }}>{value}</div>
       <div style={{ fontSize: 30, color: '#B4B4BC', marginTop: 6 }}>{label}</div>
     </div>
   );
   return (
-    <div ref={ref} style={{ width: CARD_W, height: CARD_H, position: 'relative', overflow: 'hidden', background: '#0B0B0E', color: '#F4F4F5', fontFamily: 'Inter, system-ui, sans-serif' }}>
+    <div ref={ref} style={{ width: CARD_W, height: CARD_H, position: 'relative', overflow: 'hidden', background: '#0B0B0C', color: GELO, fontFamily: 'Inter, system-ui, sans-serif' }}>
       {photoUrl && (
         <>
           <img src={photoUrl} alt="" crossOrigin="anonymous" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -52,7 +54,7 @@ export const RunShareCard = forwardRef<HTMLDivElement, CardProps>(function RunSh
       )}
       <div style={{ position: 'relative', height: '100%', boxSizing: 'border-box', padding: '84px 90px', display: 'flex', flexDirection: 'column' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 34, fontWeight: 800, letterSpacing: '.16em' }}>
-          <span style={{ color: ORANGE }}>9FIT · CORRIDA</span>
+          <span>NINE<span style={{ color: ORANGE }}>.</span></span>
           <span style={{ color: '#B4B4BC' }}>{dateLabel}</span>
         </div>
         <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -66,9 +68,9 @@ export const RunShareCard = forwardRef<HTMLDivElement, CardProps>(function RunSh
             <span style={{ fontSize: 32, color: '#B4B4BC' }}>Trajeto indisponível</span>
           )}
         </div>
-        <div style={{ fontSize: 280, fontWeight: 800, lineHeight: 1, letterSpacing: '-.02em' }}>
+        <div style={{ fontSize: 300, fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: 'italic', fontWeight: 400, lineHeight: 1, color: GELO }}>
           {distance}
-          <span style={{ fontSize: 84, color: '#B4B4BC', marginLeft: 18 }}>km</span>
+          <span style={{ fontSize: 84, color: CHAMPANHE, marginLeft: 18 }}>km</span>
         </div>
         <div style={{ display: 'flex', gap: 90, marginTop: 40 }}>
           {stat(timeLabel, 'tempo')}
@@ -177,11 +179,11 @@ export function RunShareSheet({ path, distanceKm, seconds, recordedAt }: SheetPr
           <Camera className="h-4 w-4" aria-hidden="true" /> Trocar foto
         </button>
       )}
-      <p className="text-center text-xs text-neutral-400">A foto fica só no seu aparelho: ela não é enviada para o 9FIT.</p>
+      <p className="text-center text-xs text-neutral-400">Foto só no seu aparelho.</p>
       <button type="button" disabled={busy} onClick={() => void run('share')} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 font-bold text-primary-foreground disabled:opacity-50">
         <Share2 className="h-4 w-4" aria-hidden="true" /> {busy ? 'Gerando…' : 'Compartilhar no Instagram'}
       </button>
-      <button type="button" disabled={busy} onClick={() => void run('save')} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/15 px-4 text-sm font-semibold text-neutral-200 disabled:opacity-50">
+      <button type="button" disabled={busy} onClick={() => void run('save')} className="mx-auto flex min-h-11 items-center gap-2 px-4 text-sm text-neutral-300 underline underline-offset-4 disabled:opacity-50">
         <Download className="h-4 w-4" aria-hidden="true" /> Salvar imagem
       </button>
       <div aria-hidden="true" style={{ position: 'fixed', left: -10000, top: 0, pointerEvents: 'none' }}>

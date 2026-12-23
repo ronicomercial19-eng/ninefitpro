@@ -61,11 +61,11 @@ export function DigitalIDCard({
     <>
       <section
         aria-label="Sua identidade no 9FIT"
-        className="relative overflow-hidden rounded-3xl border border-primary/20 bg-[radial-gradient(ellipse_at_top_right,rgba(239,122,69,0.13),#111416_65%)] p-5 sm:p-7"
+        className="relative overflow-hidden rounded-3xl border border-white/10 bg-background p-5 sm:p-7"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
-            9FIT / Sua identidade
+            NINE<span className="text-primary">.</span> / Identidade
           </p>
           <div className="flex gap-2">
             <button
@@ -101,15 +101,22 @@ export function DigitalIDCard({
             )}
           </div>
           <div className="min-w-0">
-            <h2 className="break-words text-xl font-semibold tracking-tight sm:text-2xl">
+            <h2 className="break-words font-serif italic text-2xl tracking-tight sm:text-3xl">
               {name}
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Seus dados, suas preferências e o contexto do seu plano.
-            </p>
           </div>
         </div>
-        <dl className="mt-5 grid grid-cols-3 gap-2">
+        <div className="mt-6 flex items-end justify-between gap-4 border-t border-white/10 pt-5">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">SYNC</p>
+            <p className="font-serif italic text-7xl leading-none text-foreground">{syncScore == null ? "—" : syncScore}</p>
+          </div>
+          <p className="text-right text-xs text-muted-foreground">
+            <span className="block font-serif italic text-3xl text-champagne">{statsKnown ? level : "—"}</span>
+            nível{classTier ? ` · ${classTier}` : ""}
+          </p>
+        </div>
+        <dl className="mt-5 grid grid-cols-3 gap-2 border-t border-white/10 pt-4">
           {[
             {
               label: "Idade",
@@ -147,7 +154,7 @@ export function DigitalIDCard({
           ].map((item) => (
             <div
               key={item.label}
-              className="min-w-0 rounded-xl border border-white/10 bg-black/20 px-2 py-3 text-center"
+              className="min-w-0 px-2 py-1 text-center"
             >
               <dt className="text-[10px] text-muted-foreground">
                 {item.label}
