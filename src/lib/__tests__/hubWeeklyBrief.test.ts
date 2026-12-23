@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { consoleWeekLine, describeHubWeek, hubFactLabel, radarCoverage, weekRead, weekSessionSuffix } from "../../components/9fit/hubWeeklyBrief";
+import { consoleWeekLine, describeHubWeek, homeWeekMetrics, hubFactLabel, radarCoverage, weekRead, weekSessionSuffix } from "../../components/9fit/hubWeeklyBrief";
 
 describe("brief semanal do Hub", () => {
   it("não transforma leitura pendente em zero treinos ou zero refeições", () => {
@@ -101,5 +101,25 @@ describe("brief semanal do Hub", () => {
     assert.deepEqual(radarCoverage(true, "error"), { kind: "chart" });
     assert.deepEqual(radarCoverage(true, "stale"), { kind: "chart" });
     assert.deepEqual(radarCoverage(true, "available"), { kind: "chart" });
+  });
+
+  it("Início: sessão em andamento não lê Treinos 0 / Minutos 0", () => {
+    const metrics = homeWeekMetrics({ treinos: 0, nutri: 0, minutos: 0 }, true);
+    assert.deepEqual(metrics.treinos, { value: "1", suffix: "em andamento" });
+    assert.deepEqual(metrics.minutos, { value: "—", suffix: "sessão em andamento" });
+    assert.match(metrics.note ?? "", /minutos entram quando você concluir/);
+  });
+
+  it("Início: concluídos da semana somam com a sessão em andamento nomeada", () => {
+    const metrics = homeWeekMetrics({ treinos: 2, nutri: 3, minutos: 80 }, true);
+    assert.deepEqual(metrics.treinos, { value: "3", suffix: "na semana · 1 em andamento" });
+    assert.deepEqual(metrics.minutos, { value: "80", suffix: "concluídos · sessão em andamento" });
+  });
+
+  it("Início: sem sessão em andamento, zero é concluído de verdade e rotulado", () => {
+    const metrics = homeWeekMetrics({ treinos: 0, nutri: 0, minutos: 0 }, false);
+    assert.deepEqual(metrics.treinos, { value: "0", suffix: "concluídos na semana" });
+    assert.deepEqual(metrics.minutos, { value: "0", suffix: "concluídos na semana" });
+    assert.equal(metrics.note, null);
   });
 });

@@ -35,10 +35,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { NutritionLogForm } from "@/components/9fit/NutritionLogForm";
 import { FoodScannerModal } from "@/components/9fit/FoodScannerModal";
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { NutritionTodaySummary } from '@/components/9fit/NutritionTodaySummary';
 import { isDayCacheStale, readDietDayCache, writeDietDayCache } from '@/lib/dayCache';
-import { MISSING_GOAL_LINE, dietPlanName, dietPlanSourceLine, nutritionRead } from '@/components/9fit/nutritionTodayCopy';
+import { DIET_PLAN_ANCHOR_ID, MISSING_GOAL_LINE, dietPlanName, dietPlanSourceLine, nutritionRead } from '@/components/9fit/nutritionTodayCopy';
 
 interface DietAssignment {
   id: string;
@@ -121,6 +121,7 @@ function injectMobileViewport(html: string): string {
 
 export default function NineFitDieta() {
   const [searchParams,setSearchParams]=useSearchParams();
+  const location=useLocation();
   const { user } = useAuth();
   const { athleteId, loading: athleteLoading, error: athleteError } = useAthleteId();
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -162,6 +163,12 @@ export default function NineFitDieta() {
     setLoading(false);
   }, [athleteId, currentDate]);
   useEffect(()=>{if(searchParams.get('action')==='log'&&athleteId){setCurrentDate(new Date());setShowLogForm(true);const next=new URLSearchParams(searchParams);next.delete('action');setSearchParams(next,{replace:true});}},[searchParams,athleteId,setSearchParams]);
+  // Chegada de Foods/Início ("Ver meu plano"): a seção só existe depois da
+  // leitura, então rola quando ela entra na página, não só no clique.
+  useEffect(()=>{
+    if(location.hash!==`#${DIET_PLAN_ANCHOR_ID}`||loading)return;
+    document.getElementById(DIET_PLAN_ANCHOR_ID)?.scrollIntoView({behavior:'smooth',block:'start'});
+  },[location.hash,loading,dietError,assignedDiets.length]);
 
   const fetchNutritionLogs = async (aid: string) => {
     const today = format(currentDate, "yyyy-MM-dd");
@@ -384,10 +391,10 @@ export default function NineFitDieta() {
       )}
       <div className="px-4 mb-4"><NutritionTodaySummary interactive date={format(currentDate, "yyyy-MM-dd")} /></div>
       {loading ? (
-        <div className="px-4">
+        <div id={DIET_PLAN_ANCHOR_ID} className="px-4 scroll-mt-4">
           <DietaSkeleton />
         </div>
-      ) : dietError ? <div role="alert" className="px-4"><p>Não foi possível confirmar seu plano alimentar.</p><Button onClick={() => void fetchAssignedDiets()}>Tentar novamente</Button></div> : assignedDiets.length === 0 ? (
+      ) : dietError ? <div id={DIET_PLAN_ANCHOR_ID} role="alert" className="px-4 scroll-mt-4"><p>Não foi possível confirmar seu plano alimentar.</p><Button onClick={() => void fetchAssignedDiets()}>Tentar novamente</Button></div> : assignedDiets.length === 0 ? (
         <div id="plano-alimentar" className="px-4 space-y-5 scroll-mt-4">
           {/* Scanner de Alimentos IA Banner */}
           <div className="rounded-xl bg-gradient-to-r from-primary/20 via-card to-black border border-primary/30 p-3.5 shadow-md flex items-center justify-between gap-3">

@@ -8,7 +8,7 @@ import { NutritionLogForm } from './NutritionLogForm';
 import { toast } from 'sonner';
 import type { Tables } from '@/integrations/supabase/types';
 import { businessDate } from '@/services/dailyContextRules';
-import { MISSING_GOAL_LINE, dietPlanSourceLine, nutritionHeadline, nutritionRead, nutritionReviewFacts } from './nutritionTodayCopy';
+import { DIET_PLAN_ANCHOR_ID, MISSING_GOAL_LINE, dietPlanAction, dietPlanSourceLine, nutritionHeadline, nutritionRead, nutritionReviewFacts } from './nutritionTodayCopy';
 
 export function NutritionTodaySummary({ interactive = false, date }: {interactive?:boolean; date?:string}) {
   const {athleteId}=useAthleteId();const navigate=useNavigate();
@@ -45,6 +45,14 @@ export function NutritionTodaySummary({ interactive = false, date }: {interactiv
     finally{setRemovingWater(false);}
   }
   const button='rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-semibold text-primary';
+  // Foods e o diálogo do Início reusam este resumo sem a seção do plano na
+  // página: rolar para uma âncora ausente era o botão sem efeito. Sem âncora,
+  // navega para a Dieta na seção do plano; com âncora, rola até ela.
+  const openPlan=()=>{
+    const action=dietPlanAction(document.getElementById(DIET_PLAN_ANCHOR_ID)!=null);
+    if(action.kind==='scroll')document.getElementById(action.anchorId)?.scrollIntoView({behavior:'smooth',block:'start'});
+    else navigate(action.to);
+  };
   const read = nutritionRead(data.loading, data.error, data.updatedAt != null);
   const showNumbers = read === 'ready' || read === 'stale';
   if(!athleteId)return <p className="text-sm text-muted-foreground">Conecte seu perfil para acessar os registros nutricionais.</p>;
@@ -63,7 +71,7 @@ export function NutritionTodaySummary({ interactive = false, date }: {interactiv
     {read === 'loading' && <p className="text-sm text-muted-foreground">Lendo refeições, água e plano. Ausência de resposta não é dia vazio.</p>}
     <div className="flex flex-wrap gap-2">
       {interactive?<button className={button} onClick={()=>{setEditing(null);setForm(true);}}>Registrar refeição</button>:<button className={button} onClick={()=>navigate('/9fit/dieta?action=log')}>Registrar refeição</button>}
-      {interactive?<button className={button} onClick={()=>document.getElementById('plano-alimentar')?.scrollIntoView({behavior:'smooth',block:'start'})}>{data.diet?'Ver meu plano':'Ver plano e registros'}</button>:<button className={button} onClick={()=>navigate('/9fit/dieta')}>Abrir dieta</button>}
+      {interactive?<button type="button" className={button} onClick={openPlan}>{data.diet?'Ver meu plano':'Ver plano e registros'}</button>:<button className={button} onClick={()=>navigate('/9fit/dieta')}>Abrir dieta</button>}
     </div>
     {interactive&&<>
       <fieldset id="hydration" className="space-y-2 rounded-lg border border-white/10 p-3" disabled={savingWater}>
