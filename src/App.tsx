@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect } from "react";
 import { removeRecoveryMarker } from "@/lib/renderRecovery";
 import { OfflineWorkoutSync } from '@/components/9fit/OfflineWorkoutSync';
+import { ConnectionStatus } from '@/components/system/ConnectionStatus';
+import { PwaInstallPrompt } from '@/components/system/PwaInstallPrompt';
 import {GoogleReferralSync} from '@/components/9fit/GoogleReferralSync';
 const OfflineWorkout = lazy(() => import('@/pages/9fit/OfflineWorkout'));
 const CoreIntegrationHealth = lazy(() => import("./pages/CoreIntegrationHealth"));
@@ -151,6 +153,8 @@ const App = () => (
         <MissionCompleteOverlay />
         <BrowserRouter>
           <OfflineWorkoutSync />
+          <ConnectionStatus />
+          <PwaInstallPrompt />
           <GoogleReferralSync />
           <SovereignBootstrap>
           <AppErrorBoundary><Suspense fallback={<AppBootScreen brand={false} message="Abrindo tela…" />}><Routes>

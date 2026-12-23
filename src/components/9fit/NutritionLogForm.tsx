@@ -56,9 +56,13 @@ export function NutritionLogForm({ open, onClose, athleteId, onSaved, meal, date
         if(error)throw error;
         window.dispatchEvent(new Event('9fit:nutrition-updated'));
         window.dispatchEvent(new Event('9fit:sync_updated'));
-      }else await saveNutritionLog({ athlete_id: athleteId, meal_name: mealName.trim(), calories, protein, carbs, fat, date, adherence_status: adherenceStatus });
-
-      toast.success("Refeição registrada! 🥗");
+      }else {
+        const saved = await saveNutritionLog({ athlete_id: athleteId, meal_name: mealName.trim(), calories, protein, carbs, fat, date, adherence_status: adherenceStatus });
+        toast.success(saved && 'queued' in saved && saved.queued
+          ? "Sem conexão: refeição salva neste aparelho, sincroniza ao voltar o sinal."
+          : "Refeição registrada! 🥗");
+      }
+      if (meal) toast.success("Refeição registrada! 🥗");
       onSaved();
       onClose();
       // Reset

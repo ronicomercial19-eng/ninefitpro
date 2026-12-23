@@ -37,6 +37,7 @@ import { NutritionLogForm } from "@/components/9fit/NutritionLogForm";
 import { FoodScannerModal } from "@/components/9fit/FoodScannerModal";
 import { useSearchParams } from 'react-router-dom';
 import { NutritionTodaySummary } from '@/components/9fit/NutritionTodaySummary';
+import { isDayCacheStale, readDietDayCache, writeDietDayCache } from '@/lib/dayCache';
 
 interface DietAssignment {
   id: string;
@@ -137,6 +138,21 @@ export default function NineFitDieta() {
   const [todayMeals, setTodayMeals] = useState<any[]>([]);
   const [dietMode, setDietMode] = useState<"assigned" | "self_guided" | "inactive">("self_guided");
   const [caloriesGoal, setCaloriesGoal] = useState<number | null>(null);
+  const [cacheSavedAt, setCacheSavedAt] = useState<number | null>(null);
+  // Cache do dia: sem rede, mostra a última leitura confirmada (marcada como
+  // antiga) em vez de skeleton/zero. A busca normal continua e sobrescreve.
+  useEffect(() => {
+    if (!athleteId) return;
+    const cache = readDietDayCache(athleteId, format(currentDate, "yyyy-MM-dd"));
+    if (!cache) { setCacheSavedAt(null); return; }
+    setAssignedDiets(cache.assignedDiets as DietAssignment[]);
+    setDietMode(cache.dietMode);
+    setCaloriesGoal(cache.caloriesGoal);
+    setTodayMeals(cache.todayMeals);
+    setConsumed(cache.consumed);
+    setCacheSavedAt(cache.savedAt);
+    setLoading(false);
+  }, [athleteId, currentDate]);
   useEffect(()=>{if(searchParams.get('action')==='log'&&athleteId){setCurrentDate(new Date());setShowLogForm(true);const next=new URLSearchParams(searchParams);next.delete('action');setSearchParams(next,{replace:true});}},[searchParams,athleteId,setSearchParams]);
 
   const fetchNutritionLogs = async (aid: string) => {
@@ -148,15 +164,26 @@ export default function NineFitDieta() {
       .eq("date", today)
       .order("created_at", { ascending: true });
     
-    if (error) { toast.error("Não foi possível atualizar o diário alimentar."); return; }
+    if (error) {
+      if (!readDietDayCache(aid, today)) toast.error("Não foi possível atualizar o diário alimentar.");
+      return;
+    }
     const meals = data || [];
-    setTodayMeals(meals);
-    setConsumed({
+    const totals = {
       calories: meals.reduce((s: number, m: any) => s + Number(m.calories || 0), 0),
       protein: meals.reduce((s: number, m: any) => s + Number(m.protein || 0), 0),
       carbs: meals.reduce((s: number, m: any) => s + Number(m.carbs || 0), 0),
       fat: meals.reduce((s: number, m: any) => s + Number(m.fat || 0), 0),
+    };
+    setTodayMeals(meals);
+    setConsumed(totals);
+    const existing = readDietDayCache(aid, today);
+    writeDietDayCache({
+      athleteId: aid, date: today, savedAt: Date.now(),
+      assignedDiets: existing?.assignedDiets ?? [], dietMode: existing?.dietMode ?? 'self_guided',
+      caloriesGoal: existing?.caloriesGoal ?? null, todayMeals: meals, consumed: totals,
     });
+    setCacheSavedAt(Date.now());
   };
 
   const deleteMeal = async (id: string) => {
@@ -192,11 +219,23 @@ export default function NineFitDieta() {
       });
       setAssignedDiets(validDiets);
       const row = context.data as any;
-      setDietMode(validDiets.length ? 'assigned' : row?.diet_mode === 'inactive' ? 'inactive' : 'self_guided');
+      const mode = validDiets.length ? 'assigned' : row?.diet_mode === 'inactive' ? 'inactive' : 'self_guided';
+      setDietMode(mode);
       const goal = Number(row?.diet_data?.calories_goal || row?.diet_data?.daily_calories || 0);
       setCaloriesGoal(goal > 0 ? goal : null);
+      const todayKey = format(new Date(), "yyyy-MM-dd");
+      const existing = readDietDayCache(athleteId, todayKey);
+      writeDietDayCache({
+        athleteId, date: todayKey, savedAt: Date.now(), assignedDiets: validDiets,
+        dietMode: mode, caloriesGoal: goal > 0 ? goal : null,
+        todayMeals: existing?.todayMeals ?? [],
+        consumed: existing?.consumed ?? { calories: 0, protein: 0, carbs: 0, fat: 0 },
+      });
+      setCacheSavedAt(Date.now());
     } catch (error) {
       if (request !== dietRequest.current) return;
+      // Com cache do dia, a tela segue utilizável offline; erro só sem cache.
+      if (athleteId && readDietDayCache(athleteId, format(new Date(), "yyyy-MM-dd"))) return;
       setDietError(true);
       console.error('Error fetching diets:', error);
       toast.error('Erro ao carregar planos alimentares');
@@ -321,6 +360,11 @@ export default function NineFitDieta() {
         </button>
       </div>
 
+      {cacheSavedAt && isDayCacheStale({ savedAt: cacheSavedAt }) && (
+        <p role="status" className="px-4 mb-2 text-xs text-muted-foreground">
+          Leitura salva neste aparelho às {format(new Date(cacheSavedAt), "HH:mm")} — atualiza quando houver conexão.
+        </p>
+      )}
       <div className="px-4 mb-4"><NutritionTodaySummary interactive date={format(currentDate, "yyyy-MM-dd")} /></div>
       {loading ? (
         <div className="px-4">
