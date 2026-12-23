@@ -5,7 +5,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useDailyContext } from '@/hooks/useDailyContext';
 import { BottomNavigation } from '@/components/9fit/BottomNavigation';
-import { AppSupport } from '@/components/9fit/AppSupport';
 import { toast } from 'sonner';
 import { StudentSectionHeader } from '@/components/9fit/StudentSectionHeader';
 export default function NineFitSettings() {
@@ -30,7 +29,7 @@ export default function NineFitSettings() {
       <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={!!context.data.profile.preferences.reduced_motion} onChange={e => void save({ reduced_motion: e.target.checked })} />Reduzir animações no app</label>
     </fieldset>}
     <section className="rounded-2xl border border-white/10 bg-card/70 p-5 space-y-2"><h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Minha conta e meus dados</h2>{[['/9fit/profile','Perfil e ficha pessoal'],['/9fit/progresso/fontes','Fontes de avaliações e compartilhamento'],['/9fit/primepass','Assinatura e condições de acesso'],['/9fit/notificacoes','Minhas notificações']].map(([to,label]) => <Link key={to} className="flex items-center justify-between rounded-xl border border-white/[0.07] p-3 text-sm text-foreground transition hover:border-primary/35" to={to}>{label}<span className="text-primary" aria-hidden>→</span></Link>)}</section><AppRelease />
-      <AppSupport />
+      <Link className="flex items-center justify-between rounded-2xl border border-white/10 bg-card/70 p-4 text-sm" to="/suporte"><span><span className="font-semibold">Suporte de uso e acesso</span><span className="block text-muted-foreground">Entrada única na Central de ajuda · registro com protocolo · sem prazo garantido de resposta</span></span><span className="text-primary" aria-hidden>→</span></Link>
   <button type="button" onClick={async () => { await logout(); navigate('/9fit/login'); }} className="w-full rounded-2xl border border-white/10 bg-card/70 py-3 text-sm text-muted-foreground hover:text-destructive">Sair da conta</button>
   </div><BottomNavigation /></main>;
 }

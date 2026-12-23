@@ -5,7 +5,6 @@ import { Users, Calendar, MessageSquare, ChevronRight, Briefcase, Stethoscope, A
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useStaffDirectory } from "@/hooks/useStaffDirectory";
-import { AppSupport } from "@/components/9fit/AppSupport";
 import { useStaffProfessionals } from "@/hooks/useStaffProfessionals";
 import { StaffBookingStatus } from "@/components/9fit/StaffBookingStatus";
 import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
@@ -187,7 +186,7 @@ export default function NineFitStaff() {
                   <RefreshCw className="w-4 h-4" /> Não foi possível consultar a Staff. Tentar novamente
                 </button>
               ) : !staffList.length ? (
-                <p className="text-xs text-muted-foreground">Nenhum profissional ativo para este serviço no momento.</p>
+                <div className="space-y-2"><p className="text-xs text-muted-foreground">Nenhum profissional ativo para este serviço no momento. Próximo passo: escolha outro serviço acima ou fale com o suporte.</p><button type="button" onClick={() => navigate("/suporte")} className="min-h-11 text-xs font-semibold text-primary underline">Falar com o suporte</button></div>
               ) : (
                 <div className="space-y-2">
                   {staffList.map((pro: any) => (
@@ -244,8 +243,10 @@ export default function NineFitStaff() {
               {!loading && !directory.isError && visiblePros.length === 0 && (
                 <div className="glass-mission rounded-xl p-6 text-center text-xs text-muted-foreground">
                   {dietReview
-                    ? "Nenhum nutricionista da equipe NINE disponível agora. Use os profissionais Staff acima."
-                    : "Nenhum profissional da equipe NINE disponível agora. Use os profissionais Staff acima."}
+                    ? "Nenhum nutricionista da equipe NINE disponível agora."
+                    : "Nenhum profissional da equipe NINE disponível agora."}
+                  {" "}Próximo passo: veja os profissionais Staff acima ou{" "}
+                  <button type="button" onClick={() => navigate("/suporte")} className="min-h-11 font-semibold text-primary underline">fale com o suporte</button>.
                 </div>
               )}
               {visiblePros.map((p) => (
@@ -304,7 +305,14 @@ export default function NineFitStaff() {
 
       {tab === "support" && (
         <div className="px-4 space-y-2">
-          <AppSupport />
+          <button onClick={() => navigate("/suporte")} className="w-full glass-mission rounded-xl p-4 text-left flex items-center gap-3">
+            <MessageSquare className="w-5 h-5 text-primary" />
+            <div className="flex-1">
+              <p className="text-sm font-display uppercase">Suporte de uso e acesso</p>
+              <p className="text-[10px] text-muted-foreground">Entrada única na Central de ajuda · registro com protocolo · sem prazo garantido de resposta</p>
+            </div>
+            <ChevronRight className="w-4 h-4 text-muted-foreground" />
+          </button>
           <button onClick={() => openChat("ron")} className="w-full glass-mission rounded-xl p-4 text-left flex items-center gap-3">
             <MessageSquare className="w-5 h-5 text-primary" />
             <div className="flex-1">

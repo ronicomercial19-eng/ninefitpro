@@ -10,7 +10,8 @@ test('um produto, dois períodos, links existentes e suporte definido', () => {
   assert.deepEqual(COMMERCIAL_PLANS.map(p => p.link), ['https://checkout.infinitepay.io/ronynapoleao/2utdwtAthR', 'https://checkout.infinitepay.io/ronynapoleao/y7bJTioTMm']);
   for (const plan of COMMERCIAL_PLANS) assert.equal(new URL(plan.link).hostname, 'checkout.infinitepay.io');
   assert.equal(SUPPORT_EMAIL, '9fit.nine@gmail.com');
-  assert.ok(OFFER_BENEFITS.some(b => b.includes('24 horas')));
+  assert.ok(OFFER_BENEFITS.some(b => b.includes('sem prazo garantido de resposta')));
+  assert.ok(!OFFER_BENEFITS.some(b => /24 horas|em até 24/.test(b)));
   assert.match(OFFER_SCOPE, /separadamente via Staff/);
 });
 test('oferta não inicia teste fictício nem mantém catálogo divergente', () => {
