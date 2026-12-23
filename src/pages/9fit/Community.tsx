@@ -2,13 +2,12 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
-import { ExternalLink, Users, Loader2, Heart, Send } from "lucide-react";
+import { Users, Loader2, Heart, Send } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
-import { COMMUNITY_URL } from "@/lib/communityUrl";
 
 export default function Community() {
   const { user } = useAuth();
@@ -63,14 +62,6 @@ export default function Community() {
             <p className="text-label">9FIT • COMUNIDADE</p>
             <h1 className="text-display text-2xl mt-1">Comunidade</h1>
           </div>
-          <a
-            href={COMMUNITY_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="text-xs text-muted-foreground hover:text-primary flex items-center gap-1"
-          >
-            <ExternalLink className="w-3 h-3" /> Abrir comunidade
-          </a>
         </div>
       </div>
 
@@ -111,14 +102,6 @@ export default function Community() {
               <Button size="sm" variant="outline" disabled={feed.isFetching} onClick={() => void feed.refetch()}>
                 Tentar novamente
               </Button>
-              <a
-                href={COMMUNITY_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 text-sm text-primary underline"
-              >
-                <ExternalLink className="w-3 h-3" /> Abrir comunidade
-              </a>
             </div>
           </div>
         ) : feed.data && feed.data.length > 0 ? (
@@ -142,14 +125,6 @@ export default function Community() {
             <p className="mt-2 text-sm text-muted-foreground">
               Seja o primeiro: publique acima e o post aparece para quem tem acesso a esta comunidade.
             </p>
-            <a
-              href={COMMUNITY_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-4 inline-flex items-center gap-2 text-sm text-primary underline"
-            >
-              <ExternalLink className="w-3 h-3" /> Abrir comunidade
-            </a>
           </div>
         )}
       </div>
