@@ -1,7 +1,7 @@
 import { OpticStage } from "./OpticStage";
 import { WorkoutPhaseGrid } from './WorkoutPhaseGrid';
 import { phaseExerciseIndexes, SESSION_PHASES, type SessionPhase } from '@/lib/workoutPhases';
-import { resolveInitialSessionPhase, sessionPhaseHeading, sessionPhaseSummary } from '@/lib/sessionPhaseSelection';
+import { resolveInitialSessionPhase, sessionPhaseHeading } from '@/lib/sessionPhaseSelection';
 import { formatWorkoutDose, normalizeExerciseDisplayName } from '@/lib/workoutDose';
 import { isExecutableTraining } from "@/lib/executableTraining";
 import { useNavigate } from "react-router-dom";
@@ -84,7 +84,7 @@ export function WorkoutHome({
   const phase = selectedPhase ?? resolveInitialSessionPhase(phaseExercises);
   const indexes = phaseExerciseIndexes(phaseExercises, phase);
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <OpticStage
         id="train-workout"
         next={{ id: "train-history", label: "Seu histórico" }}
@@ -93,7 +93,7 @@ export function WorkoutHome({
           className="optic-session-card overflow-hidden rounded-3xl border border-white/10 bg-card"
           aria-label="Sua sessão disponível"
         >
-          <div className="relative h-36 overflow-hidden sm:h-48">
+          <div className="relative h-28 overflow-hidden sm:h-40">
             <img
               src={trainHeroBanner}
               alt=""
@@ -168,7 +168,6 @@ export function WorkoutHome({
       </OpticStage>
       {executable && <section aria-label="Fases da prescrição de hoje">
         <div className="flex items-center justify-between gap-3 text-xs"><h2 className="font-semibold uppercase tracking-wider">{sessionPhaseHeading(phaseExercises)}</h2><span className="text-white/50">Toque para explorar</span></div>
-        <p className="mt-2 text-xs text-white/50" role="status">{sessionPhaseSummary(phaseExercises)}.</p>
         <WorkoutPhaseGrid exercises={phaseExercises} phase={phase} onChange={setSelectedPhase} />
         <div className="workout-phase-preview" aria-live="polite">
           <h3>{SESSION_PHASES.find(item => item.key === phase)?.title}</h3>
@@ -215,19 +214,19 @@ export function WorkoutHome({
           />
           {countsKnown && (
             <div className="mb-3 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-white/10 bg-dark-900 p-4">
+              <div className="rounded-2xl border border-white/10 bg-dark-900 p-3">
                 <p className="text-xs text-muted-foreground">
                   Concluídos nesta semana
                 </p>
-                <p className="mt-2 text-3xl font-semibold tabular-nums">
+                <p className="mt-1 text-2xl font-semibold tabular-nums">
                   {weeklyCompleted}
                 </p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-dark-900 p-4">
+              <div className="rounded-2xl border border-white/10 bg-dark-900 p-3">
                 <p className="text-xs text-muted-foreground">
                   Sessões no histórico
                 </p>
-                <p className="mt-2 text-3xl font-semibold tabular-nums">
+                <p className="mt-1 text-2xl font-semibold tabular-nums">
                   {completedCount}
                 </p>
               </div>
