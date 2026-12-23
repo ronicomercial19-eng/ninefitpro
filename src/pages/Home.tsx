@@ -63,14 +63,14 @@ export default function Home() {
           <a href="#planos" className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground hover:brightness-110">Escolher meu plano <ArrowRight size={18} aria-hidden="true" /></a>
         </div>
         <figure className="order-1 overflow-hidden rounded-3xl border border-white/10 bg-[#121517] lg:order-2">
-          <Photo eager src="/landing/hero.jpg" alt="Aluno sentado em um banco consultando o treino no celular" className="h-[420px] w-full object-cover object-[50%_28%] lg:h-[580px]" />
+          <Photo eager src="/landing/hero.svg" alt="Aluno sentado em um banco consultando o treino no celular" className="h-[420px] w-full object-cover object-[50%_28%] lg:h-[580px]" />
         </figure>
       </section>
 
       {/* 2. Momento: evolução registrada na prática (corrida com GPS) */}
       <section aria-label="Corrida com GPS" className="relative z-10 mx-auto grid max-w-6xl items-center gap-8 px-5 pb-14 sm:px-8 md:grid-cols-2 md:gap-14">
         <figure className="overflow-hidden rounded-3xl border border-white/10 bg-[#121517]">
-          <Photo src="/landing/corrida.jpg" alt="Aluno correndo em uma trilha arborizada" className="h-[360px] w-full object-cover object-[50%_38%] md:h-[480px]" />
+          <Photo src="/landing/corrida.svg" alt="Aluno correndo em uma trilha arborizada" className="h-[360px] w-full object-cover object-[50%_38%] md:h-[480px]" />
         </figure>
         <div className="space-y-4">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-primary">Move · Corrida</p>
@@ -97,7 +97,7 @@ export default function Home() {
           </ul>
         </div>
         <figure className="order-1 overflow-hidden rounded-3xl border border-white/10 bg-[#121517] md:order-2">
-          <Photo src="/landing/direcao.jpg" alt="Aluno tocando a tela do celular com o app de treino aberto" className="h-[360px] w-full object-cover object-[62%_68%] md:h-[480px]" />
+          <Photo src="/landing/direcao.svg" alt="Aluno tocando a tela do celular com o app de treino aberto" className="h-[360px] w-full object-cover object-[62%_68%] md:h-[480px]" />
         </figure>
       </section>
 
@@ -116,7 +116,7 @@ export default function Home() {
       <section className="relative z-10 mx-auto max-w-6xl px-5 pb-14 sm:px-8">
         <p className="max-w-3xl text-xs leading-relaxed text-neutral-400">{OFFER_SCOPE}</p>
         <aside className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-[#121517]" aria-label="Para profissionais">
-          <Photo src="/landing/profissional.jpg" alt="Profissional consultando o painel do NINE CORE no celular" className="h-40 w-full object-cover object-[50%_52%] sm:h-60" />
+          <Photo src="/landing/profissional.svg" alt="Profissional consultando o painel do NINE CORE no celular" className="h-40 w-full object-cover object-[50%_52%] sm:h-60" />
           <div className="flex flex-wrap items-center justify-between gap-5 p-6">
             <div className="flex items-start gap-4"><Briefcase className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden="true" /><div><h2 className="font-bold">Você prescreve e acompanha alunos?</h2><p className="mt-1 text-sm text-neutral-400">Conheça o NINE CORE, o espaço de trabalho do profissional.</p></div></div>
             <Link to="/sales" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-primary/40 px-4 text-sm font-semibold text-primary">Conhecer NINE CORE <ArrowRight size={16} aria-hidden="true" /></Link>
