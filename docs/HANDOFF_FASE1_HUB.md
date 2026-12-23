@@ -1,7 +1,7 @@
 # Handoff — Fase 1 · Hub
 
 Data: 2026-10-27
-Revisão: 2026-12-21
+Revisão: 2026-12-23
 Repositório: ronicomercial19-eng/ninefitpro
 Branch: main
 
@@ -26,6 +26,7 @@ Branch: main
 - Uma falha ao reler treinos, dieta ou agenda zerava os slides de resultado do RON. A semana já lida sumia e o aviso "Resultados indisponíveis" ficava sozinho.
 - No registro rápido, qualquer erro de refresh marcava a cobertura como não confirmada. Os gráficos da semana já lida viravam "Curva indisponível" e "—", mesmo com os registros ainda na memória.
 - Uma nova consulta do plano ou da biblioteca, quando falhava, apagava o ciclo e a contagem que já estavam na tela. O selo saía de "CICLO EM ANDAMENTO" para "CICLO NÃO CONFIRMADO" e a biblioteca deixava de mostrar a quantidade já lida. A primeira falha e a falha de atualização pareciam a mesma coisa.
+- Voltar para o Hub, para o Início, para Compartilhar ou para o Ajuste zerava o snapshot. `useAthleteScores` guardava a leitura em estado local e limpava os dados a cada montagem, então `fn_get_hub_snapshot` recomeçava. A semana já confirmada sumia até a resposta voltar.
 
 ## O que foi feito
 
@@ -50,6 +51,11 @@ Branch: main
 - Em 01/12/2026 o console do Hub deixou de usar o status do SYNC para decidir as sessões da semana e os fatos de peso, sequência e engajamento. Essas linhas leem o snapshot (`useAthleteScores`). Enquanto a ficha ou o snapshot ainda não voltaram, o texto é "Lendo a semana…" / "Lendo". SYNC já disponível não antecipa "Semana não confirmada" nem "Não confirmado". Snapshot já lido, inclusive zero, permanece se a atualização falha. O anel SYNC, o card do RON e o check-in continuam no status do SYNC.
 - Em 03/12/2026 o radar "Cobertura dos registros" deixou de tratar eixo nulo como semana vazia. Sem snapshot, o diálogo diz "Lendo a cobertura da semana" ou "Cobertura da semana não confirmada". Não pede para registrar treino, alimentação, sono, mobilidade e hidratação. Com snapshot, inclusive zero ou eixo ainda sem valor, o gráfico volta. Eixo faltante continua em — e não vira zero. A regra está em `radarCoverage`, ao lado de `consoleWeekLine`.
 - Em 11/12/2026 o resumo semanal do Hub (`WeeklyRecapPrompt`) deixou de tratar falha de `workout_executions`, `personal_records` ou `sync_score_logs` como zero. A regra está em `src/components/9fit/weeklyRecap.ts`. Uma consulta que falha, uma contagem nula ou um score sem número não abre o card e não grava a semana em `9fit_weekly_recap_shown`. Semana confirmada sem treino, recorde e score continua sem card. Score nulo no meio de uma leitura válida não entra na média como zero. Uma exceção na consulta também não marca a semana.
+- Em 23/12/2026 o snapshot do Hub passou a ser cache compartilhado. A regra de status está em `src/lib/hubSnapshotRead.ts` e a leitura em `src/hooks/useAthleteScores.ts`.
+- A chave é `hub-snapshot` + usuário + atleta. Trocar de atleta não reaproveita o snapshot de outra pessoa e volta para "loading" até a leitura daquela chave.
+- Dentro de 30 segundos a mesma chave não dispara outra RPC só porque a tela montou de novo. Depois disso, a atualização acontece em segundo plano e a última leitura confirmada continua na tela, inclusive zero real.
+- Primeira leitura, sem cache: status "loading". Erro sem cache: "error". Erro com cache: "stale", sem apagar o snapshot. Offline e sem ficha continuam com status próprios. A API do hook não mudou.
+- Realtime, eventos `9fit:*`, visibilidade e o refresh manual continuam invalidando essa query. O anel SYNC, o card do RON e o check-in continuam em `useSyncScore`.
 
 ## O que não foi mexido
 
@@ -75,7 +81,10 @@ Branch: main
 - Radar da cobertura, antes do snapshot: "Lendo a cobertura da semana" ou "Cobertura da semana não confirmada", sem "Registre treino, alimentação…". Com snapshot já lido, o gráfico permanece mesmo se a atualização falhar. Eixo sem valor fica em —, não em 0.
 - Resumo semanal: falha de treino, recorde ou score não abre card e não impede uma leitura posterior na mesma semana. Zero confirmado nas três consultas continua sem card. Com 1 treino e score nulo ao lado de 80, o card mostra 1 treino e 80/100, não 40/100.
 - Teste do resumo: `node --import tsx --test src/lib/__tests__/weeklyRecap.test.ts`.
+- Sair do Hub e voltar, com a semana já lida, não pode trocar sessões confirmadas por "Lendo a semana…" nem por zero. O mesmo vale para Início, Compartilhar e Ajuste: os quatro usam a mesma query.
+- Sem cache anterior, a primeira abertura continua "loading", sem desenhar 0 sessões.
+- Teste do cache: `node --import tsx --test src/lib/__tests__/hubSnapshotRead.test.ts`.
 
 ## Próximo passo
 
-Não reabrir o selo de ciclo, o brief semanal nem o resumo semanal. Em 21/12/2026 o Hub foi revisto de novo: essas leituras continuam separando carga, falha e zero confirmado. Nada do Hub foi alterado nessa passagem. A Fase 7 seguiu no SmartPeriodizer, em [HANDOFF_FASE7_PROFESSOR.md](HANDOFF_FASE7_PROFESSOR.md). Comunidade, Postura Pro, Progress e FitCopilot continuam abertos.
+Não reabrir o selo de ciclo, o brief semanal, o resumo semanal nem o cache do snapshot. Em 23/12/2026 o cache entrou para a volta de tela não apagar a leitura já confirmada. A Fase 2 segue no PR aberto do Train (prévia das fases). A Fase 7 segue no que ainda falta do painel, em [HANDOFF_FASE7_PROFESSOR.md](HANDOFF_FASE7_PROFESSOR.md). Comunidade, Postura Pro, Progress e FitCopilot continuam abertos.
