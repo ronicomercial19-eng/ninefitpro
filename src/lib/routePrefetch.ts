@@ -53,9 +53,9 @@ export function prefetchNeighbors(pathname: string): void {
   const targets = neighborRoutes(pathname).filter((route) => LOADERS[route] && !started.has(route));
   if (!targets.length || !shouldPrefetch(connectionHint())) return;
   const run = () => targets.forEach(prefetchRoute);
-  if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-    window.requestIdleCallback(run, { timeout: 2000 });
-  } else if (typeof window !== "undefined") {
-    window.setTimeout(run, 600);
-  }
+  if (typeof window === "undefined") return;
+  const idle = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void })
+    .requestIdleCallback;
+  if (typeof idle === "function") idle.call(window, run, { timeout: 2000 });
+  else window.setTimeout(run, 600);
 }
