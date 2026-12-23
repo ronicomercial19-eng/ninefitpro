@@ -49,6 +49,7 @@ import { useEngrenagem } from "@/hooks/useEngrenagem";
 import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
 import { OnboardingsCard } from "@/components/9fit/OnboardingsCard";
 import { reportClientError } from '@/lib/clientErrorReport';
+import { isStaleMeasurement, resolveDisplayName } from "@/lib/athleteIdentity";
 
 interface MenuItem {
   icon: LucideIcon;
@@ -73,6 +74,7 @@ interface WeightMeta {
 const WEIGHT_SOURCE_LABEL: Record<string, string> = {
   perfil: "Perfil",
   avaliacao_guiada: "Avaliação guiada",
+  avaliacao: "Avaliação",
   atualizacao_direta: "Atualização direta",
   baseline: "Registro inicial",
 };
@@ -176,8 +178,11 @@ export default function NineFitProfile() {
     };
   }, [athleteId, bioReload, identityLoading, identityError]);
 
-  const displayName =
-    athleteName || profile?.full_name || user?.email?.split("@")[0] || "Atleta";
+  const displayName = resolveDisplayName({
+    athleteName,
+    profileName: profile?.full_name,
+    email: user?.email,
+  });
   const fichaNotice = identityNotice(identityLoading, athleteId, identityError);
 
   const sections: { title: string; items: MenuItem[] }[] = [
@@ -361,6 +366,11 @@ export default function NineFitProfile() {
               />
             </>
           )}
+          {user?.email && (
+            <p className="mt-2 px-1 text-[11px] text-muted-foreground">
+              {displayName} · {user.email}
+            </p>
+          )}
           {!profileLoading &&
             !profileError &&
             weightKg != null &&
@@ -368,10 +378,11 @@ export default function NineFitProfile() {
               <p className="mt-2 px-1 text-[11px] text-muted-foreground">
                 Peso {weightKg} kg ·{" "}
                 {WEIGHT_SOURCE_LABEL[weightMeta.source] || weightMeta.source}
-                {weightMeta.source !== "baseline"
-                  ? ` em ${new Date(weightMeta.created_at).toLocaleDateString(
-                      "pt-BR"
-                    )}`
+                {` em ${new Date(weightMeta.created_at).toLocaleDateString(
+                  "pt-BR"
+                )}`}
+                {isStaleMeasurement(weightMeta.created_at)
+                  ? " · medição antiga, registre uma nova"
                   : ""}
               </p>
             )}

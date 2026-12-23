@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { withTimeout } from "@/lib/withTimeout";
 import { useOnboardings } from '@/hooks/useOnboardings';
 import { Link } from 'react-router-dom';
+import { resolveDisplayName } from "@/lib/athleteIdentity";
 
 const QuickTrainModal = lazy(() => import("@/components/9fit/QuickTrainModal").then(module => ({ default: module.QuickTrainModal })));
 const MotivationalQuoteModal = lazy(() => import("@/components/9fit/MotivationalQuoteModal").then(module => ({ default: module.MotivationalQuoteModal })));
@@ -26,7 +27,7 @@ export default function NineFitOS() {
   const [cycleRetry, setCycleRetry] = useState(0);
   const [showQuickTrain, setShowQuickTrain] = useState(false);
   const [showMotivationalQuote, setShowMotivationalQuote] = useState(false);
-  const name = (athleteName || profile?.full_name || user?.email?.split("@")[0] || "Atleta").split(" ")[0];
+  const name = resolveDisplayName({ athleteName, profileName: profile?.full_name, email: user?.email }).split(" ")[0];
 
   useEffect(() => {
     const handlerTrain = () => setShowQuickTrain(true);
