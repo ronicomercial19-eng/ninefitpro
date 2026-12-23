@@ -63,7 +63,7 @@ test("6.3 relatório conta sessões do mês, 30 dias e semana com janela rotulad
     sessionDays: ["2026-02-20", "2026-03-02", "2026-03-10", "2026-03-23", "2026-03-25"],
   });
   assert.equal(state.report.sessionsThisCalendarMonth, 4);
-  assert.equal(state.report.sessionsLast30Days, 5);
+  assert.equal(state.report.sessionsLast30Days, 4); // janela hoje-29..hoje: 20/02 fica fora
   assert.equal(state.report.sessionsThisWeek, 2);
   assert.equal(state.report.totalSessions, 5);
   assert.equal(state.report.isReportWeek, true);
