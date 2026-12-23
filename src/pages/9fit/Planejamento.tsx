@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { PdiRoadmapView } from "@/components/9fit/PdiRoadmapView";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
 import PlanejamentoPro from "@/components/9fit/PlanejamentoPro";
+import { JornadaPeriodizacao } from "@/components/9fit/JornadaPeriodizacao";
 import { useAthleteId } from "@/hooks/useAthleteId";
 import { useWorkoutOfTheDay } from "@/hooks/useWorkoutOfTheDay";
 import { useActivationProgress } from "@/hooks/useActivationProgress";
@@ -283,6 +284,7 @@ export default function NineFitPlanejamento() {
       )}
 
       <div className="px-4 mt-2">
+        {athleteId && <JornadaPeriodizacao athleteId={athleteId} />}
         {athleteId && (
           <StudentTrainingCycles
             athleteId={athleteId}
