@@ -24,7 +24,7 @@ export function stripRonJsonEnvelope(content: string): string {
       try {
         text = JSON.parse(`"${raw}"`);
       } catch {
-        text = raw.replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+        text = raw.replace(/\\n/g, "\n").replace(/\\["]/g, '"').replace(/\\\\/g, "\\");
       }
     }
   }
