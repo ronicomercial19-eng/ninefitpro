@@ -17,6 +17,7 @@ import { TrainingTechniquePicker } from "./TrainingTechniquePicker";
 import type { CycleDraft } from "@/lib/cycleReview";
 import { BaseWorkoutDayPicker } from "./BaseWorkoutDayPicker";
 import { confirmedRead } from "@/lib/smartTreinoRead";
+import { periodizationPhases, resolvePhaseIndex } from "@/lib/periodizationWorkout";
 /** Linha legada fora do contrato não derruba o editor: coage ou descarta a linha. */
 function sanitizeRows(raw: unknown): PrescriptionExercise[] {
   if (!Array.isArray(raw)) return [];
@@ -123,16 +124,15 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
       return data;
     },
   });
-  const phases = Array.isArray(annual.data?.mesocycles) ? annual.data.mesocycles : [];
-  const annualPhaseLabel = (index: number) => {
-    const phase = phases[index];
-    if (!phase || typeof phase !== "object" || Array.isArray(phase)) return null;
-    return String(phase.name || phase.phase || phase.type || ("Fase " + (index + 1)));
-  };
+  // Fonte única de fases (mesma do diálogo/ciclo): entrada inválida ou índice
+  // fora da lista nunca vira fase selecionada — era o crash/beco sem saída do Prescrever.
+  const phases = periodizationPhases(annual.data?.mesocycles);
+  const annualPhaseLabel = (index: number) => phases.find(phase => phase.index === index)?.label ?? null;
+  const validPhaseIndex = resolvePhaseIndex(phases, phaseIndex);
   useEffect(() => {
     setPhaseIndex(initialAnnualSelection?.planId === annual.data?.id && initialAnnualSelection?.revision === annual.data?.updated_at
-      ? String(initialAnnualSelection.phaseIndex) : "");
-  }, [annual.data?.id, annual.data?.updated_at, initialAnnualSelection?.planId, initialAnnualSelection?.revision, initialAnnualSelection?.phaseIndex]);
+      ? resolvePhaseIndex(periodizationPhases(annual.data?.mesocycles), initialAnnualSelection.phaseIndex) : "");
+  }, [annual.data?.id, annual.data?.updated_at, annual.data?.mesocycles, initialAnnualSelection?.planId, initialAnnualSelection?.revision, initialAnnualSelection?.phaseIndex]);
   useEffect(() => { setAnnualSource(""); }, [date]);
   const catalog = useQuery({
     queryKey: ["exercise-catalog", search],
@@ -216,8 +216,11 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
   async function generate(fromAnnual = false) {
     if (writing.current) return;
     const plan = annual.data;
-    const phase = phaseIndex === "" ? null : annualPhaseLabel(Number(phaseIndex));
-    if (fromAnnual && (!plan || !plan.updated_at || !phase)) return;
+    const phase = validPhaseIndex === "" ? null : annualPhaseLabel(Number(validPhaseIndex));
+    if (fromAnnual && (!plan || !plan.updated_at || !phase)) {
+      toast.error("Escolha uma fase válida do plano anual antes de gerar. O editor foi preservado.");
+      return;
+    }
     if (fromAnnual && rows.length && !window.confirm("Substituir os exercícios atuais no editor pelo novo rascunho?")) return;
     writing.current = true;
     setBusy(true);
@@ -229,14 +232,14 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
         prompt || undefined,
         [],
         undefined,
-        fromAnnual && plan?.updated_at ? { planId: plan.id, phaseIndex: Number(phaseIndex), date, revision: plan.updated_at } : undefined,
+        fromAnnual && plan?.updated_at ? { planId: plan.id, phaseIndex: Number(validPhaseIndex), date, revision: plan.updated_at } : undefined,
         undefined,
         techniqueIds,
       );
       if (!alive.current || request !== revision.current) return;
       if (!result.draft) throw new Error("Rascunho ausente");
       if (fromAnnual && (!result.annual_source || result.annual_source.planId !== plan?.id
-        || result.annual_source.phaseIndex !== Number(phaseIndex) || result.annual_source.date !== date
+        || result.annual_source.phaseIndex !== Number(validPhaseIndex) || result.annual_source.date !== date
         || result.annual_source.revision !== plan?.updated_at)) {
         throw new Error("O serviço não confirmou o plano e a fase usados. O editor foi preservado.");
       }
@@ -516,7 +519,7 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
           )}
           <TrainingTechniquePicker value={techniqueIds} onChange={setTechniqueIds} disabled={busy} />
           {draftOnly && <BaseWorkoutDayPicker athleteId={athleteId}
-            selection={annual.data && phaseIndex !== "" ? { planId: annual.data.id, revision: annual.data.updated_at, phaseIndex: Number(phaseIndex), date } : undefined}
+            selection={annual.data && validPhaseIndex !== "" ? { planId: annual.data.id, revision: annual.data.updated_at, phaseIndex: Number(validPhaseIndex), date } : undefined}
             techniqueIds={techniqueIds} disabled={busy}
             onBusyChange={value => { writing.current = value; setBusy(value); }}
             onPrepared={draft => { setRows(draft.exercises); setTitle(draft.title); changed(); }} />}
@@ -534,7 +537,7 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
             <Button
               variant="outline"
               disabled={busy}
-              onClick={() => void generate(!!draftOnly && phaseIndex !== "")}
+              onClick={() => void generate(!!draftOnly && validPhaseIndex !== "")}
             >
               Gerar rascunho para revisar
             </Button>
@@ -543,15 +546,15 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
             <h3 className="text-sm font-semibold">Rascunho do plano anual</h3>
             {annual.isPending ? <p className="text-sm">Consultando plano…</p>
               : annual.isError ? <Button variant="outline" onClick={() => void annual.refetch()}>Tentar consultar plano novamente</Button>
-              : !phases.some((_, index) => annualPhaseLabel(index)) ? <p className="text-sm text-muted-foreground">Nenhuma fase disponível em um plano anual ativo.</p>
+              : !phases.length ? <p className="text-sm text-muted-foreground">Nenhuma fase disponível em um plano anual ativo.</p>
               : <div className="flex flex-wrap items-end gap-2">
                 <label className="min-w-0 flex-1 text-sm">Fase do plano
-                  <select className="block min-h-11 w-full rounded border bg-background p-2" value={phaseIndex} disabled={busy || (draftOnly && !!initialAnnualSelection)} onChange={event => setPhaseIndex(event.target.value)}>
+                  <select className="block min-h-11 w-full rounded border bg-background p-2" value={validPhaseIndex} disabled={busy || (draftOnly && !!initialAnnualSelection)} onChange={event => setPhaseIndex(event.target.value)}>
                     <option value="">Escolher fase</option>
-                    {phases.map((_, index) => { const label = annualPhaseLabel(index); return label && <option key={index} value={index}>{index + 1} · {label}</option>; })}
+                    {phases.map(phase => <option key={phase.index} value={phase.index}>{phase.index + 1} · {phase.label}</option>)}
                   </select>
                 </label>
-                <Button variant="outline" disabled={busy || annual.isFetching || phaseIndex === ""} onClick={() => void generate(true)}>Gerar do plano anual</Button>
+                <Button variant="outline" disabled={busy || annual.isFetching || validPhaseIndex === ""} onClick={() => void generate(true)}>Gerar do plano anual</Button>
               </div>}
             {annualSource && <p className="text-sm text-muted-foreground">Rascunho gerado com a fase {annualSource}. Revise antes de publicar.</p>}
           </section>

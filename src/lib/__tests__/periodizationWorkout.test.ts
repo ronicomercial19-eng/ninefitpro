@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { confirmedPhaseWorkout, periodizationPhases } from "../periodizationWorkout";
+import { confirmedPhaseWorkout, periodizationPhases, resolvePhaseIndex } from "../periodizationWorkout";
 
 const selection = { planId: "plan", phaseIndex: 2, date: "2026-12-08", revision: "v1" };
 const draft = { title: "Treino da fase", exercises: [{
@@ -32,4 +32,15 @@ test("resposta incompleta ou dose inválida nunca segue para publicação", () =
   assert.throws(() => confirmedPhaseWorkout({ annual_source: selection, draft: {
     ...draft, exercises: [{ ...draft.exercises[0], sets: 0 }],
   } }, selection));
+});
+
+test("phaseIndex inválido nunca vira fase selecionada (crash Prescrever)", () => {
+  const phases = periodizationPhases([null, { name: { nested: true } }, { name: "Força" }]);
+  assert.deepEqual(phases.map(p => [p.index, p.label]), [[1, "Fase 2"], [2, "Força"]]);
+  assert.equal(resolvePhaseIndex(phases, 2), "2");
+  assert.equal(resolvePhaseIndex(phases, "1"), "1");
+  for (const bad of [0, 3, -1, 1.5, "", "  ", "abc", null, undefined, NaN]) {
+    assert.equal(resolvePhaseIndex(phases, bad), "", String(bad));
+  }
+  assert.equal(resolvePhaseIndex([], 0), "");
 });

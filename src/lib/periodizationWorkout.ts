@@ -11,6 +11,13 @@ export function periodizationPhases(raw: unknown) {
   });
 }
 
+/** Índice de fase só vale se existir na lista normalizada; qualquer outro valor vira "" (sem fase). */
+export function resolvePhaseIndex(phases: ReturnType<typeof periodizationPhases>, raw: unknown): string {
+  const value = typeof raw === "number" ? raw : typeof raw === "string" && raw.trim() !== "" ? Number(raw) : NaN;
+  if (!Number.isInteger(value)) return "";
+  return phases.some(phase => phase.index === value) ? String(value) : "";
+}
+
 export function confirmedPhaseWorkout(result: {
   annual_source?: PhaseSelection;
   draft?: { title: string; exercises: unknown };
