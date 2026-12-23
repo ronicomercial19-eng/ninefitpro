@@ -254,11 +254,9 @@ export default function NineFitHub() {
           </button>
         </div>
       )}
-      {hubLoading && cycleStatus === "loading" && libraryStatus === "loading" && (
-        <p className="px-4 pt-3 text-[11px] text-muted-foreground">
-          Carregando seus dados…
-        </p>
-      )}
+      <div className="min-h-7 px-4 pt-2 text-[11px] text-muted-foreground" role="status">
+        {hubLoading && cycleStatus === "loading" && libraryStatus === "loading" ? "Carregando seus dados…" : null}
+      </div>
       {hubError && (
         <div className="mx-4 mt-3 rounded-xl border border-destructive/40 bg-destructive/10 p-3 flex items-center justify-between gap-3">
           <p className="text-xs text-destructive">{hubError}</p>

@@ -71,14 +71,16 @@ export function HeroSyncSection({
       : "Análise de hoje registrada: check-in e registros compõem este número, o mesmo que decide o ajuste no Treino.";
   return (
     <section aria-label="Resumo SYNC" className="min-w-0 space-y-3">
+      <div className="min-h-[18rem] sm:min-h-[15rem]">
       <SyncScoreRing
         score={value}
         status={scoreStatus}
         breakdown={breakdown}
         hidePillars={routinePillars}
       />
+      </div>
       <p
-        className="px-1 text-xs leading-relaxed text-muted-foreground"
+        className="min-h-10 px-1 text-xs leading-relaxed text-muted-foreground"
         role="status"
       >
         {message}
