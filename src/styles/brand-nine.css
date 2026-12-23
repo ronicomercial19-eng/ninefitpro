@@ -1,50 +1,138 @@
 /* ============================================================
-   Padrão visual Nine Pro (brandbook).
-   ATUALIZADO 28/11/2026 (direção de arte): cards, painéis e botões
-   voltam a ser ARREDONDADOS, igual Início e Hub. O canto cortado
-   (chanfro) saiu do app. Bordas em branco translúcido, nunca branco
-   puro. Paleta: preto #0A0B0C, ação (laranja), fogo #FF4D2E, PRIME
-   roxo sempre igual. Sem azul/ciano fora da paleta.
+   Padronização visual total Nine Pro — lane visual (23/12/2026).
+   Uma linguagem só: preto palco, gelo texto, laranja ação.
+   - Laranja único: #E8571A (18 80% 51%), texto PRETO no CTA.
+   - Roxo/ciano/creme/salmão/marrom decorativos aposentados:
+     tokens legados remapeados pra laranja/gelo, sem tocar lógica.
+   - Nome → estado → ação: nome gelo grande, estado gelo menor,
+     1 CTA laranja por viewport.
+   - Card raio 16, botão primário pill, nav nunca cobre conteúdo.
    ============================================================ */
 
-/* 1) Bug de borda branca: --border é branco (usado sempre com /opacidade).
-      `border-border` puro virava linha branca a 100%. */
+/* 1) Tokens canônicos — vencem index.css por ordem de importação. */
+:root,
+.dark {
+  --background: 0 0% 3.5%;          /* preto #090909 */
+  --foreground: 36 24% 94%;         /* gelo #F2F0EC */
+  --card: 0 0% 7%;
+  --card-foreground: 36 24% 94%;
+  --elevated: 0 0% 11%;
+  --popover: 0 0% 9%;
+  --popover-foreground: 36 24% 94%;
+  --primary: 18 80% 51%;            /* laranja único #E8571A */
+  --primary-foreground: 0 0% 4%;    /* texto preto no CTA */
+  --accent: 18 80% 51%;
+  --accent-foreground: 0 0% 4%;
+  --ring: 18 80% 51%;
+  --secondary: 0 0% 13%;
+  --secondary-foreground: 36 24% 94%;
+  --muted: 0 0% 12%;
+  --muted-foreground: 36 10% 72%;
+  --radius: 1rem;                   /* card raio 16 */
+
+  /* Legados decorativos → mesma paleta (sem roxo/ciano/lima/creme). */
+  --neural: 36 10% 72%;
+  --nine-pro-orange: 18 80% 51%;
+  --nine-pro-red: 18 80% 51%;
+  --nine-pro-purple: 18 80% 51%;
+  --nine-pro-lime: 36 24% 94%;
+  --neon-orange: 18 80% 51%;
+  --neon-green: 36 24% 94%;
+  --neon-cyan: 36 24% 94%;
+  --neon-300: 18 80% 51%;
+  --neon-400: 18 80% 51%;
+  --neon-500: 18 80% 51%;
+  --halo-neural: radial-gradient(circle, hsl(36 24% 94% / 0.08) 0%, transparent 70%);
+
+  /* Hub rhythm: pilares em gelo, ação em laranja. */
+  --rhythm-surface: 0 0% 7%;
+  --rhythm-water: 36 10% 72%;
+  --rhythm-nutrition: 18 80% 51%;
+  --rhythm-training: 36 24% 94%;
+  --rhythm-mind: 36 10% 60%;
+
+  --ui-radius-card: 16px;
+  --ui-radius-chip: 12px;
+  --ui-radius-pill: 999px;
+}
+
+/* 2) Borda nunca branco puro. */
 .border-border { border-color: hsl(var(--border) / 0.12); }
 .bg-border { background-color: hsl(var(--border) / 0.12); }
 .divide-border > :not([hidden]) ~ :not([hidden]) { border-color: hsl(var(--border) / 0.12); }
 .border-t-border { border-top-color: hsl(var(--border) / 0.12); }
 .border-b-border { border-bottom-color: hsl(var(--border) / 0.12); }
 
-/* 2) Raio único do sistema. As classes antigas de chanfro (.nine-cut,
-      .nine-pro-clip, .fit-os-panel, .np-cta) continuam existindo nos
-      componentes, mas agora renderizam arredondado, sem clip-path. */
-:root {
-  --ui-radius-card: 20px;
-  --ui-radius-chip: 14px;
-  --ui-radius-pill: 999px;
-}
+/* 3) Raio único: chanfro aposentado, card 16 em tudo que era painel. */
 .nine-cut,
 .nine-cut-lg,
 .fit-os-panel,
-.nine-pro-clip {
+.nine-pro-clip,
+.glass-surface,
+.surface-card,
+.surface-elevated,
+.glass-card,
+.glass-mission,
+.journey-card,
+.neural-node,
+.hub-rhythm-card,
+.card-9fit {
   clip-path: none !important;
   border-radius: var(--ui-radius-card);
 }
-.np-cta {
+.np-cta,
+.btn-neon,
+.btn-neon-outline,
+.action-primary {
   clip-path: none !important;
   border-radius: var(--ui-radius-pill);
 }
 
-/* 3) Telas do app: os rounded-* do Tailwind valem de novo. O bloco que
-      transformava rounded-xl/2xl/3xl em chanfro foi removido. */
+/* 4) Botão primário único: laranja sólido, texto preto, sem gradiente. */
+.btn-neon,
+.nine-pro-gradient {
+  background: hsl(var(--primary)) !important;
+  background-image: none !important;
+  color: hsl(var(--primary-foreground)) !important;
+}
+.btn-neon-outline {
+  border: 1px solid hsl(var(--foreground) / 0.35);
+  color: hsl(var(--foreground));
+  background: transparent;
+}
+.action-primary { color: hsl(var(--primary-foreground)); }
+.fit-os-label { color: hsl(var(--muted-foreground)); } /* eyebrow gelo, não laranja */
 
-/* 4) Barra inferior nunca cobre conteúdo: toda tela com a nav ganha
-      espaço no fim do scroll (altura da nav + safe area do iPhone). */
+/* 5) Nome → estado → ação (utilitários pra telas novas/migradas). */
+.nine-nome {
+  font-size: 2rem; line-height: 1.05; font-weight: 800;
+  letter-spacing: -0.02em; color: hsl(var(--foreground));
+}
+.nine-estado {
+  font-size: 0.9375rem; line-height: 1.45;
+  color: hsl(var(--muted-foreground));
+}
+.nine-acao {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 52px; padding: 0 1.5rem; border-radius: var(--ui-radius-pill);
+  background: hsl(var(--primary)); color: hsl(var(--primary-foreground));
+  font-weight: 700;
+}
+
+/* 6) Barra inferior nunca cobre conteúdo. */
 body:has(nav[data-bottom-nav]) {
   padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
 }
 
-/* Controles nativos na cor da marca (checkbox/radio/range). */
+/* 7) Selo Lovable fora da produção (badge injetado pela plataforma;
+      definitivo é domínio próprio — isto só esconde o selo). */
+#lovable-badge,
+[data-lovable-badge],
+[class*="lovable-badge"] {
+  display: none !important;
+}
+
+/* Controles nativos na cor da marca. */
 :is(.fitpro-orange, .nine-brand) input[type="checkbox"],
 :is(.fitpro-orange, .nine-brand) input[type="radio"],
 :is(.fitpro-orange, .nine-brand) input[type="range"] { accent-color: hsl(var(--primary)); }

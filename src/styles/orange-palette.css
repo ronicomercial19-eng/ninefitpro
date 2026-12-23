@@ -1,102 +1,57 @@
 /**
- * Paleta de laranjas do 9FIT — tokens + acabamentos.
- * Use as variáveis (--orange-*) e as classes (.orange-*) em qualquer tela.
- *
- * Tons:      50 → 900 (do pêssego claro ao laranja queimado). 500 = laranja da marca (#FF6600).
- * Acabamentos:
- *   .orange-soft    suave (fundo translúcido, texto claro)
- *   .orange-matte   fosco (sem brilho, dessaturado)
- *   .orange-satin   acetinado (gradiente + reflexo interno)
- *   .orange-strong  forte (sólido, alto contraste)
- *   .orange-neon    neon (brilho externo + interno)
- *   .text-orange-neon        texto neon
- *   .animate-orange-blink    piscante (respeita prefers-reduced-motion)
- *   .animate-orange-glow     pulso de brilho
+ * Laranja único Nine Pro — padronização visual total (23/12/2026).
+ * Um tom só: #E8571A. As classes antigas continuam existindo pros
+ * componentes, mas todas renderizam o mesmo laranja, texto preto
+ * quando sólido. Sem salmão, sem marrom, sem neon.
  */
 :root {
-  --orange-50: #fff4eb;
-  --orange-100: #ffe2c8;
-  --orange-200: #ffc594;
-  --orange-300: #ffa55e;
-  --orange-400: #ff8533;
-  --orange-500: #ff6600;
-  --orange-600: #e05a00;
-  --orange-700: #b04600;
-  --orange-800: #7a3000;
-  --orange-900: #3d1800;
-
-  --orange-neon: #ff7a1a;
-  --orange-neon-glow: rgba(255, 106, 0, 0.55);
-  --orange-matte: #c2602b;
-  --orange-matte-bg: rgba(194, 96, 43, 0.14);
-  --orange-satin-from: #ffa25e;
-  --orange-satin-via: #ff6600;
-  --orange-satin-to: #b84a00;
+  --orange-50: #E8571A;
+  --orange-100: #E8571A;
+  --orange-200: #E8571A;
+  --orange-300: #E8571A;
+  --orange-400: #E8571A;
+  --orange-500: #E8571A;
+  --orange-600: #E8571A;
+  --orange-700: #E8571A;
+  --orange-800: #E8571A;
+  --orange-900: #E8571A;
+  --orange-neon: #E8571A;
+  --orange-neon-glow: transparent;
+  --orange-matte: #E8571A;
+  --orange-matte-bg: rgb(232 87 26 / 0.12);
+  --orange-satin-from: #E8571A;
+  --orange-satin-via: #E8571A;
+  --orange-satin-to: #E8571A;
 }
 
-/*
- * Token primário do app alinhado ao laranja do padrão visual (#EF7A45).
- * Antes: 18 100% 59% (~#FF6E2B), mais vivo que o resto do Hub/Início/Train.
- * Fica fora de @layer pra vencer o :root/.dark definidos em index.css.
- * Pra reverter: apague este bloco.
- */
+/* Token primário = laranja único, texto preto no CTA. */
 :root,
 .dark {
-  --primary: 19 84% 60%;
+  --primary: 18 80% 51%;
+  --primary-foreground: 0 0% 4%;
+  --ring: 18 80% 51%;
 }
 
-.orange-soft {
-  background: rgba(255, 165, 94, 0.12);
-  border: 1px solid rgba(255, 165, 94, 0.28);
-  color: var(--orange-200);
-}
-
+.orange-soft,
 .orange-matte {
-  background: var(--orange-matte-bg);
-  border: 1px solid rgba(194, 96, 43, 0.35);
-  color: #e8a27a;
+  background: rgb(232 87 26 / 0.12);
+  border: 1px solid rgb(232 87 26 / 0.35);
+  color: #F2F0EC;
 }
 
-.orange-strong {
-  background: var(--orange-600);
-  border: 1px solid var(--orange-500);
-  color: #fff;
-}
-
-.orange-satin {
-  background: linear-gradient(135deg, var(--orange-satin-from), var(--orange-satin-via) 48%, var(--orange-satin-to));
-  border: 1px solid rgba(255, 190, 140, 0.35);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.25),
-    0 6px 18px -8px rgba(255, 102, 0, 0.6);
-  color: #fff;
-}
-
+.orange-strong,
+.orange-satin,
 .orange-neon {
-  background: rgba(255, 106, 0, 0.08);
-  color: var(--orange-neon);
-  border: 1px solid var(--orange-neon);
-  box-shadow: 0 0 6px var(--orange-neon-glow), 0 0 18px rgba(255, 106, 0, 0.35), inset 0 0 8px rgba(255, 106, 0, 0.18);
+  background: #E8571A;
+  border: 1px solid #E8571A;
+  box-shadow: none;
+  color: #0A0A0A;
 }
 
 .text-orange-neon {
-  color: #ff8a2b;
-  text-shadow: 0 0 6px rgba(255, 122, 26, 0.8), 0 0 16px rgba(255, 102, 0, 0.5);
+  color: #E8571A;
+  text-shadow: none;
 }
 
-@keyframes orange-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-
-@keyframes orange-glow {
-  0%, 100% { box-shadow: 0 0 6px var(--orange-neon-glow), 0 0 14px rgba(255, 106, 0, 0.25); }
-  50% { box-shadow: 0 0 12px var(--orange-neon-glow), 0 0 28px rgba(255, 106, 0, 0.5); }
-}
-
-.animate-orange-blink { animation: orange-blink 1.4s ease-in-out infinite; }
-.animate-orange-glow { animation: orange-glow 2.2s ease-in-out infinite; }
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-orange-blink,
-  .animate-orange-glow { animation: none; }
-}
+.animate-orange-blink,
+.animate-orange-glow { animation: none; }
