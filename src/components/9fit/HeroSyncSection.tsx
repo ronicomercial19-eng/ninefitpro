@@ -66,7 +66,7 @@ export function HeroSyncSection({
           <button
             type="button"
             onClick={onDiagnosis}
-            className="min-h-11 text-sm text-[#F2F0EC]/70 underline-offset-4 hover:underline"
+            className="min-h-11 text-sm text-foreground/70 underline-offset-4 hover:underline"
           >
             Como o número é formado
           </button>

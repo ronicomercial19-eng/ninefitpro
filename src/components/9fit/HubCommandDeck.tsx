@@ -131,11 +131,11 @@ export function HubCommandDeck({
 
   return (
     <section className="w-full" aria-label="Seu próximo passo">
-      <div className="relative overflow-hidden rounded-3xl border border-[#F2F0EC]/[0.08] border-t-[#C9A86A]/50 bg-[#111111] p-5 sm:p-7">
+      <div className="relative overflow-hidden rounded-3xl border border-foreground/[0.08] border-t-[hsl(var(--champagne))]/50 bg-card p-5 sm:p-7">
         <svg
           aria-hidden="true"
           viewBox="0 0 220 220"
-          className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 text-[#F2F0EC]/[0.05]"
+          className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 text-foreground/[0.05]"
         >
           <circle cx="110" cy="110" r="100" fill="none" stroke="currentColor" />
           <circle cx="110" cy="110" r="72" fill="none" stroke="currentColor" />
@@ -145,13 +145,13 @@ export function HubCommandDeck({
           {/* Header do Card */}
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E8571A]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
                 NINE / HOJE
               </span>
             </div>
             <div className="flex items-center gap-1.5">
               <span
-                className={`h-1.5 w-1.5 rounded-full bg-[#C9A86A] ${
+                className={`h-1.5 w-1.5 rounded-full bg-[hsl(var(--champagne))] ${
                   scoreReady ? "" : "animate-pulse opacity-70"
                 }`}
               />
@@ -187,7 +187,7 @@ export function HubCommandDeck({
             type="button"
             onClick={act}
             disabled={!context.online || context.isFetching}
-            className="mt-6 flex min-h-12 w-full items-center justify-between gap-2.5 rounded-full bg-[#E8571A] px-5 py-3 text-left text-sm font-bold uppercase tracking-[0.06em] text-[#090909] transition-transform active:scale-[0.99] disabled:opacity-60"
+            className="mt-6 flex min-h-12 w-full items-center justify-between gap-2.5 rounded-full bg-primary px-5 py-3 text-left text-sm font-bold uppercase tracking-[0.06em] text-background transition-transform active:scale-[0.99] disabled:opacity-60"
           >
             <span className="flex items-center gap-2">
               <PrimaryIcon strokeWidth={1.75} className="h-4 w-4" />
@@ -217,12 +217,12 @@ export function HubCommandDeck({
             </button>
           )}
           {context.isError && (
-            <p role="alert" className="mt-2 text-xs text-[#C9A86A]">
+            <p role="alert" className="mt-2 text-xs text-[hsl(var(--champagne))]">
               {failure?.message}
             </p>
           )}
           {!context.online && (
-            <p role="status" className="mt-2 text-xs text-[#C9A86A]">
+            <p role="status" className="mt-2 text-xs text-[hsl(var(--champagne))]">
               Sem conexão. Seus últimos registros ficam visíveis; reconecte para
               continuar.
             </p>
@@ -231,7 +231,7 @@ export function HubCommandDeck({
           {/* Métricas Semanais */}
           {!context.isError && (
             <div
-              className="mt-6 grid grid-cols-3 gap-4 border-t border-[#F2F0EC]/[0.08] pt-4"
+              className="mt-6 grid grid-cols-3 gap-4 border-t border-foreground/[0.08] pt-4"
               aria-label="Registros confirmados nesta semana"
             >
               <CommandMetric
@@ -256,19 +256,19 @@ export function HubCommandDeck({
             <button
               type="button"
               onClick={() => navigate("/9fit/ron?context=hub_command")}
-              className="flex items-center justify-center gap-2 min-h-11 px-3 py-2.5 text-xs font-medium text-[#F2F0EC]/65 hover:text-[#F2F0EC] transition-colors"
+              className="flex items-center justify-center gap-2 min-h-11 px-3 py-2.5 text-xs font-medium text-foreground/65 hover:text-foreground transition-colors"
             >
-              <Brain strokeWidth={1.75} className="h-4 w-4 text-[#F2F0EC]/50" />
+              <Brain strokeWidth={1.75} className="h-4 w-4 text-foreground/50" />
               <span>Perguntar ao RON</span>
             </button>
             <button
               type="button"
               onClick={() => setModal("calibration")}
-              className="flex items-center justify-center gap-2 min-h-11 px-3 py-2.5 text-xs font-medium text-[#F2F0EC]/65 hover:text-[#F2F0EC] transition-colors"
+              className="flex items-center justify-center gap-2 min-h-11 px-3 py-2.5 text-xs font-medium text-foreground/65 hover:text-foreground transition-colors"
             >
               <CheckCircle2
                 strokeWidth={1.75}
-                className="h-4 w-4 text-[#F2F0EC]/50"
+                className="h-4 w-4 text-foreground/50"
               />
               <span>Como estou hoje</span>
             </button>
@@ -338,14 +338,14 @@ function SyncDial({ score }: { score: number | null }) {
           fill="none"
           stroke="currentColor"
           strokeWidth="4"
-          className="text-[#F2F0EC]/10"
+          className="text-foreground/10"
         />
         <circle
           cx="44"
           cy="44"
           r="36"
           fill="none"
-          style={{ stroke: "#E8571A" }}
+          style={{ stroke: "hsl(var(--primary))" }}
           strokeWidth="4"
           strokeLinecap="round"
           className="transition-all duration-700"
@@ -357,7 +357,7 @@ function SyncDial({ score }: { score: number | null }) {
         <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/45 font-semibold">
           SYNC
         </span>
-        <span className="text-2xl sm:text-3xl tracking-tight text-[#F2F0EC] tabular-nums font-[Georgia,'Times_New_Roman',serif] leading-none my-0.5">
+        <span className="text-2xl sm:text-3xl tracking-tight text-foreground tabular-nums font-[Georgia,'Times_New_Roman',serif] leading-none my-0.5">
           {score === null ? "—" : score}
         </span>
         <span className="font-mono text-[9px] text-white/35 tracking-wider font-medium">
@@ -387,7 +387,7 @@ function CommandMetric({
         {label}
       </p>
       <div className="mt-1 flex items-baseline gap-1">
-        <span className="text-2xl tracking-tight text-[#F2F0EC] tabular-nums font-[Georgia,'Times_New_Roman',serif] leading-none">
+        <span className="text-2xl tracking-tight text-foreground tabular-nums font-[Georgia,'Times_New_Roman',serif] leading-none">
           {value}
         </span>
         <span className="text-[10px] font-mono font-medium text-white/45 lowercase">
