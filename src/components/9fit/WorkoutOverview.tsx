@@ -1,4 +1,5 @@
 import { isExecutableTraining } from '@/lib/executableTraining';
+import { businessDate } from '@/services/dailyContextRules';
 import { useState, useMemo } from "react";
 import { formatWorkoutDose, normalizeExerciseDisplayName, exerciseDisplayNotes } from '@/lib/workoutDose';
 import { 
@@ -217,9 +218,12 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
           </div>
         </div>
 
-        <div className="flex items-center gap-4 text-xs text-muted-foreground">
-          <span>Início: {new Date(training.start_date).toLocaleDateString("pt-BR")}</span>
-          {training.end_date && <span>Fim: {new Date(training.end_date).toLocaleDateString("pt-BR")}</span>}
+        <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+          <span>Prescrição vigente desde {new Date(`${training.start_date.slice(0, 10)}T12:00:00`).toLocaleDateString("pt-BR")}</span>
+          {training.end_date
+            ? <span>{training.end_date.slice(0, 10) < businessDate() ? 'Prescrição encerrada em' : 'Prescrição até'} {new Date(`${training.end_date.slice(0, 10)}T12:00:00`).toLocaleDateString("pt-BR")}{training.end_date.slice(0, 10) < businessDate() ? ' · peça a renovação ao seu professor' : ''}</span>
+            : <span>Sem data de fim registrada</span>}
+          <span>A semana do plano fica no Planejamento.</span>
         </div>
       </div>
 

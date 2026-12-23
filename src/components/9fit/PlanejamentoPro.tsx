@@ -7,6 +7,7 @@ import "./planejamento-pro.css";
 import { businessDate } from '@/services/dailyContextRules';
 import { aggregatePlanningSessions, planningWeeks, type PlanningDay } from '@/services/planningModel';
 import { withTimeout } from '@/lib/withTimeout';
+import { planClockState, PLAN_CLOCK_LABEL, PLAN_LAST_OR_FINISHED_LABEL } from '@/lib/workoutCounts';
 
 /**
  * Planejamento do aluno — dinâmico + interativo, padrão Nine Pro (brandbook).
@@ -116,6 +117,7 @@ export default function PlanejamentoPro({ athleteId, reloadKey = 0, plannedDates
         .select("id, workout_date, avg_rpe, rpe, total_volume_kg, duration_minutes")
         .eq("athlete_id", athleteId)
         .eq("status", "completed")
+        .eq("completion_valid", true)
         .gte("workout_date", since).lte('workout_date',businessDate()).order('workout_date').limit(10000)));
     } catch (e) { error = e; }
     if(token!==presenceRequest.current)return;
@@ -358,6 +360,8 @@ export default function PlanejamentoPro({ athleteId, reloadKey = 0, plannedDates
               <p className="np-tag">Nível {curBar.mi + 1} de {macros.length}</p>
               <p className="np-h" style={{ fontSize: 24, lineHeight: 1.15, marginTop: 4, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{phaseName}</p>
               <p className="np-soft" style={{ fontSize: 12, marginTop: 4 }}>Semana {weekInPhase} de {phaseWeeks} da fase · {cur} de {total} no plano</p>
+              <p className="np-soft" style={{ fontSize: 11, marginTop: 2 }}>{PLAN_CLOCK_LABEL}. Início da prescrição e horizonte da meta são outros prazos.</p>
+              {planClockState(cur, total) === 'last-or-finished' && <p className="np-soft" style={{ fontSize: 11, marginTop: 2, color: "#FF8A00" }}>{PLAN_LAST_OR_FINISHED_LABEL}</p>}
             </div>
             <div style={{ position: "relative", width: 64, height: 64, flex: "none" }}>
               <svg viewBox="0 0 36 36" style={{ width: "100%", height: "100%", transform: "rotate(-90deg)" }}>

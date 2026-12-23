@@ -20,6 +20,8 @@ export type Achievement = {
   date?: string | Date;
   /** ID do registro real (personal_records, avaliacoes_unificadas...) para analytics. */
   contentId?: string | null;
+  /** Só true quando um marco real foi atingido. Progresso (ex.: 7/10) não é conquista desbloqueada. */
+  unlocked?: boolean;
 };
 
 /** Paleta por tipo de conquista — cores fixas em hex (renderização estável no html2canvas). */
@@ -106,7 +108,7 @@ export function AchievementStoryCard({
           {a.title}
         </h2>
         {a.value && (
-          <p style={{ color: t.accent, fontWeight: 900, fontSize: 56, lineHeight: 1, letterSpacing: "-0.04em", margin: "18px 0 0" }}>
+          <p style={{ color: t.accent, fontWeight: 900, fontSize: a.value.length > 12 ? 30 : 56, lineHeight: 1.05, letterSpacing: "-0.04em", margin: "18px 0 0", overflowWrap: "break-word" }}>
             {a.value}
           </p>
         )}
@@ -177,7 +179,7 @@ export function AchievementShareSheet({
           >
             <div className="flex items-center justify-between mb-4">
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-primary font-bold">Conquista desbloqueada</p>
+                <p className="text-[10px] uppercase tracking-widest text-primary font-bold">{achievement.unlocked ? 'Conquista desbloqueada' : 'Meu progresso'}</p>
                 <p className="font-display text-xl">Compartilhar nos Stories</p>
               </div>
               <button onClick={onClose} aria-label="Fechar" className="w-8 h-8 rounded-lg border border-white/10 grid place-items-center">
