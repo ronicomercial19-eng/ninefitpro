@@ -52,7 +52,17 @@ export function prefetchRoute(path: string): void {
 export function prefetchNeighbors(pathname: string): void {
   const targets = neighborRoutes(pathname).filter((route) => LOADERS[route] && !started.has(route));
   if (!targets.length || !shouldPrefetch(connectionHint())) return;
-  const run = () => targets.forEach(prefetchRoute);
+  // Carrega uma rota por vez para evitar disputar banda com a tela atual.
+  const run = () => {
+    const next = () => {
+      if (!shouldPrefetch(connectionHint())) return;
+      const route = targets.shift();
+      if (!route) return;
+      prefetchRoute(route);
+      window.setTimeout(next, 350);
+    };
+    next();
+  };
   if (typeof window === "undefined") return;
   const idle = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void })
     .requestIdleCallback;

@@ -1,3 +1,4 @@
+import { clearDietDayCache, pruneDietDayCache } from '@/lib/dayCache';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { User, Session } from '@supabase/supabase-js';
@@ -172,6 +173,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const gen = gate.next();
       if (identityUserRef.current !== (s?.user.id ?? null)) {
         queryClient.clear();
+        if (!s?.user) clearDietDayCache();
+        else pruneDietDayCache();
         identityUserRef.current = s?.user.id ?? null;
       }
       setProfile(null); setStudentProfile(null); setUserRole(null);
@@ -271,6 +274,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try { mirrorEvent('logout', {}, null, user?.email ?? null); } catch {}
     genRef.current.next();
     queryClient.clear();
+    clearDietDayCache();
     identityUserRef.current = null;
     setUser(null); setProfile(null); setStudentProfile(null); setSession(null); setUserRole(null); setRoleStatus('idle'); setLoading(false);
     await Promise.all([releaseDevicePush(), supabase.auth.signOut()]);

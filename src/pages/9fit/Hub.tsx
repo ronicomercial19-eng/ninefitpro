@@ -9,7 +9,7 @@ import { reportClientError } from '@/lib/clientErrorReport';
 
 import { withTimeout } from "@/lib/withTimeout";
 import { lazy, Suspense, useEffect, useState, useRef } from "react";
-import { motion } from "framer-motion";
+
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useAthleteId } from "@/hooks/useAthleteId";
@@ -53,36 +53,6 @@ const HubModules = lazy(() =>
 const HubSequentialCarousel = lazy(() =>
   import("@/components/9fit/HubSequentialCarousel").then((module) => ({ default: module.HubSequentialCarousel }))
 );
-
-const hubStaggerContainer = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.09,
-      delayChildren: 0.05,
-    },
-  },
-};
-
-const hubStaggerItem = {
-  hidden: {
-    opacity: 0,
-    scale: 0.96,
-    y: 18,
-  },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: {
-      type: "spring" as const,
-      stiffness: 280,
-      damping: 24,
-      mass: 0.85,
-    },
-  },
-};
 
 export default function NineFitHub() {
   const { user, profile } = useAuth();
@@ -301,10 +271,7 @@ export default function NineFitHub() {
         </div>
       )}
 
-      <motion.div
-        variants={hubStaggerContainer}
-        initial={false}
-        animate="visible"
+      <div
         className="optic-content mx-auto w-full max-w-5xl space-y-6 px-4 sm:px-6"
       >
         <StudentSectionHeader
@@ -412,13 +379,13 @@ export default function NineFitHub() {
         /></Suspense>}
 
         <OpticStage id="hub-support">
-          <motion.div variants={hubStaggerItem}>
+          <div>
             <HubRonCard
               syncScore={routine.value}
               scoreStatus={scoreStatus}
               name={name}
             />
-          </motion.div>
+          </div>
           <StudentDetailGroup
             title="Outros dados da sua rotina"
             description="Peso, sequência de check-ins e engajamento registrados."
@@ -461,7 +428,7 @@ export default function NineFitHub() {
             </Suspense>
           </StudentDetailGroup>
         </OpticStage>
-      </motion.div>
+      </div>
 
       <BottomNavigation />
     </div>

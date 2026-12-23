@@ -89,7 +89,7 @@ export function usePushNotifications() {
       }
 
       const reg = await navigator.serviceWorker.register("/sw.js");
-      await navigator.serviceWorker.ready;
+      await withTimeout(navigator.serviceWorker.ready, 8000);
 
       let sub = await reg.pushManager.getSubscription();
       if(sub) {
@@ -152,7 +152,7 @@ export function usePushNotifications() {
     if (!supported) { toast.error("Push não suportado neste navegador"); return false; }
     try {
       const reg = await navigator.serviceWorker.register("/sw.js");
-      await navigator.serviceWorker.ready;
+      await withTimeout(navigator.serviceWorker.ready, 8000);
       if (Notification.permission !== "granted") {
         toast.error("Permissão de notificação não concedida neste aparelho");
         return false;

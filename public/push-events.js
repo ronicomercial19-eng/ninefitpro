@@ -13,7 +13,16 @@ self.addEventListener('push',event=>{
 self.addEventListener('notificationclick',event=>{
  event.notification.close();const target=notificationTarget(event.notification.data?.url);
  event.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(async windows=>{
-  const current=windows.find(w=>w.url===target);if(current)return current.focus();
+  const current=windows.find(w=>w.url===target) || windows.find(w=>{
+   try { return new URL(w.url).origin===self.location.origin && new URL(w.url).pathname === '/9fit/notificacoes'; }
+   catch { return false; }
+  });
+  if(current){
+   try {
+    const destination=current.url===target ? current : await current.navigate(target);
+    if(destination)return destination.focus();
+   } catch {}
+  }
   return clients.openWindow(target);
  }));
 });
