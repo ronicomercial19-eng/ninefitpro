@@ -1,7 +1,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  DIET_PLAN_ANCHOR_ID,
+  DIET_PLAN_ROUTE,
   MISSING_GOAL_LINE,
+  dietPlanAction,
   dietPlanName,
   dietPlanSourceLine,
   nutritionGoalLine,
@@ -66,5 +69,16 @@ describe("alimentação de hoje no Hub", () => {
     assert.equal(nutritionKcalText(nutritionRead(false, true, false), 0), "—");
     // refresh que falha depois de ler mantém o número confirmado
     assert.equal(nutritionKcalText(nutritionRead(false, true, true), 640), "640 kcal");
+  });
+
+  it("\"Ver meu plano\" sem a seção na página navega para a Dieta na âncora do plano", () => {
+    // Foods e o diálogo do Início reusam o resumo sem #plano-alimentar:
+    // rolar para âncora ausente era o botão sem efeito visível.
+    assert.deepEqual(dietPlanAction(false), { kind: "navigate", to: "/9fit/dieta#plano-alimentar" });
+    assert.equal(DIET_PLAN_ROUTE, `/9fit/dieta#${DIET_PLAN_ANCHOR_ID}`);
+  });
+
+  it("\"Ver meu plano\" na Dieta rola até a seção do plano", () => {
+    assert.deepEqual(dietPlanAction(true), { kind: "scroll", anchorId: "plano-alimentar" });
   });
 });

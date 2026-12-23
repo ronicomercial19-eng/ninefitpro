@@ -134,3 +134,43 @@ export function radarCoverage(
       : "Cobertura da semana não confirmada",
   };
 }
+
+export interface HomeWeekMetric {
+  value: string;
+  suffix: string;
+}
+
+export interface HomeWeekMetrics {
+  treinos: HomeWeekMetric;
+  minutos: HomeWeekMetric;
+  note: string | null;
+}
+
+/**
+ * Métricas da semana no Início. O snapshot conta só sessões concluídas
+ * válidas; com uma sessão em andamento hoje, "Treinos 0 / Minutos 0" lia
+ * como nada acontecendo. A sessão em andamento entra no treino da semana
+ * nomeada como tal, e minutos sem conclusão viram "—", nunca zero falso.
+ */
+export function homeWeekMetrics(
+  weekly: WeeklyCounts,
+  workoutInProgress: boolean,
+): HomeWeekMetrics {
+  if (!workoutInProgress) {
+    return {
+      treinos: { value: String(weekly.treinos), suffix: "concluídos na semana" },
+      minutos: { value: String(weekly.minutos), suffix: "concluídos na semana" },
+      note: null,
+    };
+  }
+  return {
+    treinos: {
+      value: String(weekly.treinos + 1),
+      suffix: weekly.treinos === 0 ? "em andamento" : "na semana · 1 em andamento",
+    },
+    minutos: weekly.minutos > 0
+      ? { value: String(weekly.minutos), suffix: "concluídos · sessão em andamento" }
+      : { value: "—", suffix: "sessão em andamento" },
+    note: "A sessão em andamento já conta no treino da semana; os minutos entram quando você concluir.",
+  };
+}

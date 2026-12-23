@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { HubScoreStatus } from "@/hooks/useAthleteScores";
+import { homeWeekMetrics } from "./hubWeeklyBrief";
 import { useState } from "react";
 import { useDailyContext } from "@/hooks/useDailyContext";
 import {
@@ -63,6 +64,7 @@ export function HubCommandDeck({
       : null;
   const command = current ? selectDayCommand(current) : null;
   const progress = current ? dayProgress(current) : null;
+  const weekMetrics = homeWeekMetrics(weekly, current?.today.workout_in_progress === true);
   const scoreReady =
     !!current?.calibration.complete &&
     !context.isError &&
@@ -232,26 +234,33 @@ export function HubCommandDeck({
 
           {/* Métricas Semanais */}
           {!context.isError && weeklyKnown && (
-            <div
-              className="mt-5 grid grid-cols-3 gap-2"
-              aria-label="Registros confirmados nesta semana"
-            >
-              <CommandMetric
-                label="Treinos"
-                value={weekly.treinos}
-                suffix="na semana"
-              />
-              <CommandMetric
-                label="Minutos"
-                value={weekly.minutos}
-                suffix="na semana"
-              />
-              <CommandMetric
-                label="Nutrição"
-                value={weekly.nutri}
-                suffix="registros"
-              />
-            </div>
+            <>
+              <div
+                className="mt-5 grid grid-cols-3 gap-2"
+                aria-label="Registros confirmados nesta semana"
+              >
+                <CommandMetric
+                  label="Treinos"
+                  value={weekMetrics.treinos.value}
+                  suffix={weekMetrics.treinos.suffix}
+                />
+                <CommandMetric
+                  label="Minutos"
+                  value={weekMetrics.minutos.value}
+                  suffix={weekMetrics.minutos.suffix}
+                />
+                <CommandMetric
+                  label="Nutrição"
+                  value={String(weekly.nutri)}
+                  suffix="registros"
+                />
+              </div>
+              {weekMetrics.note && (
+                <p className="mt-2 text-xs text-white/65" aria-live="polite">
+                  {weekMetrics.note}
+                </p>
+              )}
+            </>
           )}
           {/* Ações Secundárias Compactas */}
           <div className="mt-2 grid grid-cols-2 gap-2">
@@ -376,7 +385,7 @@ function CommandMetric({
   suffix,
 }: {
   label: string;
-  value: number;
+  value: string;
   suffix: string;
 }) {
   return (
