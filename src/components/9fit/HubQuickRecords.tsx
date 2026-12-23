@@ -317,15 +317,14 @@ export function HubQuickRecords({
   return (
     <section className="hub-rhythm space-y-4" aria-label="Seu ritmo">
       <header className="space-y-2">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
-          01 / Registrar hoje
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E8571A]">
+          NINE / REGISTRO
         </p>
         <h2 className="font-display text-2xl font-semibold tracking-tight">
-          O que aconteceu no seu dia?
+          Seu dia, em um toque.
         </h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Adicione o que você fez. Abra o cabeçalho de gráficos para explorar os
-          registros confirmados.
+          Toque no que você fez. Gráficos logo abaixo.
         </p>
       </header>
       <h3 className="sr-only">Registro rápido</h3>
@@ -373,7 +372,7 @@ export function HubQuickRecords({
               <span className="block text-xs text-muted-foreground">
                 {category}
               </span>
-              <strong className="text-primary">
+              <strong className="text-[#F2F0EC]">
                 {busy === category
                   ? "Salvando…"
                   : failure === category

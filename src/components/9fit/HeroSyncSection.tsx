@@ -1,20 +1,7 @@
 import { SyncScoreRing } from "./SyncScoreRing";
-import { lazy, Suspense, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
 import type { HubScoreStatus } from "@/hooks/useAthleteScores";
 
-const EmojiCalibrationQuiz = lazy(() =>
-  import("./EmojiCalibrationQuiz").then((module) => ({
-    default: module.EmojiCalibrationQuiz,
-  }))
-);
 interface Props {
   name: string;
   syncScore: number | null;
@@ -40,7 +27,6 @@ export function HeroSyncSection({
   onRefresh,
   onDiagnosis,
 }: Props) {
-  const [checkin, setCheckin] = useState(false);
   const measured =
     typeof syncScore === "number" &&
     Number.isFinite(syncScore) &&
@@ -75,25 +61,14 @@ export function HeroSyncSection({
       </div>
       {message && <p className="px-1 text-xs text-muted-foreground" role="status">{message}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-3">
-        {value === null &&
-          scoreStatus !== "loading" &&
-          scoreStatus !== "offline" &&
-          scoreStatus !== "error" && (
-            <button
-              type="button"
-              onClick={() => setCheckin(true)}
-              className="min-h-11 text-sm font-semibold text-primary"
-            >
-              Responder check-in
-            </button>
-          )}
+        {/* Check-in mora no palco (SyncScoreRing): um botão laranja por tela. */}
         {onDiagnosis && (
           <button
             type="button"
             onClick={onDiagnosis}
-            className="min-h-11 text-sm text-primary"
+            className="min-h-11 text-sm text-[#F2F0EC]/70 underline-offset-4 hover:underline"
           >
-            Como esse número é formado
+            Como o número é formado
           </button>
         )}
         {onRefresh && (
@@ -111,23 +86,6 @@ export function HeroSyncSection({
           {updated ? `Leitura de ${updated}` : value !== null ? "Leitura de hoje confirmada" : "Aguardando leitura confirmada"}
         </span>
       </div>
-      <Dialog open={checkin} onOpenChange={setCheckin}>
-        <DialogContent className="rounded-3xl">
-          <DialogHeader>
-            <DialogTitle>Como você está hoje?</DialogTitle>
-            <DialogDescription>
-              Seu relato ajuda a revisar o dia. SYNC não é uma nota de saúde nem
-              liberação para treinar.
-            </DialogDescription>
-          </DialogHeader>
-          {checkin && <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Carregando…</p>}><EmojiCalibrationQuiz
-            onComplete={() => {
-              setCheckin(false);
-              onRefresh?.();
-            }}
-          /></Suspense>}
-        </DialogContent>
-      </Dialog>
     </section>
   );
 }
