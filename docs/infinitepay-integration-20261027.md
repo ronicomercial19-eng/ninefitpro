@@ -46,3 +46,28 @@ Webhook: https://mfrydtrzjxscbkaiwfnw.supabase.co/functions/v1/infinitepay-webho
 - A liberação após aprovação real foi exercitada com provedor simulado e banco isolado; um pagamento real de ponta a ponta ainda não foi realizado.
 
 Documentação: https://www.infinitepay.io/checkout-documentacao e https://ajuda.infinitepay.io/pt-BR/articles/10766888-como-usar-o-checkout-integrado-da-infinitepay.
+
+## Embed na tela de confirmação: não permitido pelo provedor (verificado em 23/12/2026)
+
+Pedido: abrir o checkout InfinitePay embutido na tela de confirmação do 9FIT PRO (R$ 97), pagando ali mesmo, sem sair da tela.
+
+A documentação oficial do Checkout Integrado (https://www.infinitepay.io/checkout-documentacao, consultada em 23/12/2026) responde exatamente isso, na seção "Pagamento e checkout":
+
+> "Por segurança, a página não pode ser embutida em iframe ou modal."
+> "O visual não é personalizável, incluindo layout, cores e domínio."
+> "Não existe API que devolva o código Pix ou QR Code, nem checkout transparente, SDK ou tokenização de cartão."
+> "O fluxo é: gere o link pela API, leve o comprador até o link, traga de volta com a redirect_url e atualize o pedido pelo webhook."
+
+Conclusão: embed/iframe/modal, checkout transparente e Pix copia-e-cola/QR gerados pela nossa tela **não existem** na InfinitePay hoje. Qualquer iframe apontando para `checkout.infinitepay.io` seria contornar uma trava de segurança declarada do provedor e tende a ser bloqueado (frame-ancestors/X-Frame-Options) — não foi implementado.
+
+### Alternativa implementada na mesma tela (`PurchaseCheckout`)
+
+Sem mudar preço, pedido, webhook nem vínculo conta→acesso:
+
+1. "Preparar pagamento seguro" cria/reutiliza o mesmo pedido vinculado ao usuário autenticado (`action: 'create'`), como antes.
+2. Em vez de `window.location.assign` (que tirava o comprador da tela), a confirmação **permanece aberta** e mostra o painel de pagamento: botão para a página segura da InfinitePay em **nova aba**, "Copiar link de pagamento" (link do checkout, não é código Pix) e, como reserva para webview sem nova aba, "pagar nesta aba".
+3. A tela confere o pedido a cada 5s (`action: 'status'` por `order_nsu`, leitura do pedido já vinculado; até ~5 min) e também ao voltar para a aba (`visibilitychange`). Botão "Já paguei — conferir agora" para conferência manual.
+4. Só o status `paid` — que só existe depois de webhook/`/payment_check` confirmarem no servidor — leva ao retorno e libera o acesso. Retorno de URL sozinho continua sem liberar nada.
+5. `manual_review`/tempo esgotado encerram a espera automática com instrução de não pagar de novo e falar com o suporte.
+
+Não testado com compra real (por instrução). Aceite: print/vídeo logado preparando o pagamento, abrindo a nova aba e voltando para a tela aguardando; liberação real só se prova com pagamento real aprovado pelo proprietário.
