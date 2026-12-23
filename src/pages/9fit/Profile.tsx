@@ -1,10 +1,10 @@
 import { useSyncScore } from "@/hooks/useSyncScore";
 import { ReferralCard } from '@/components/9fit/ReferralCard';
 import {
-  StudentActionCard,
   StudentBlockTitle,
   StudentDetailGroup,
 } from "@/components/9fit/StudentExperience";
+import { ProfileUniverseCard } from "@/components/9fit/ProfileUniverseCard";
 import { withTimeout } from "@/lib/withTimeout";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -386,11 +386,13 @@ export default function NineFitProfile() {
               title="O que orienta seu plano"
               description="Objetivo, tempo disponível e restrições precisam continuar fazendo sentido para você."
             />
-            <StudentActionCard
+            <ProfileUniverseCard
               icon={Brain}
               title="Revisar minha ficha"
               description="Confira objetivos e preferências. Use a revisão para informar o que mudou na sua rotina."
               onClick={() => setFichaOpen(true)}
+              index={0}
+              kicker="NINE / FICHA"
             />
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
               Atualizar a ficha informa seu contexto. Confira no Treino se uma
@@ -424,14 +426,16 @@ export default function NineFitProfile() {
                 }
               />
               <div className="grid gap-3 sm:grid-cols-2">
-                {section.items.map((it) => (
-                  <StudentActionCard
+                {section.items.map((it, itemIndex) => (
+                  <ProfileUniverseCard
                     key={it.label}
                     icon={it.icon}
                     title={it.label}
                     description={it.sub}
                     to={it.route}
                     onClick={() => openItem(it)}
+                    index={itemIndex + index * 7}
+                    kicker={index === 0 ? "NINE / CONTA" : "NINE / TREINO"}
                   />
                 ))}
               </div>
