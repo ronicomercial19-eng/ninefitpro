@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { HubScoreStatus } from "@/hooks/useAthleteScores";
+import { homeWeekMetrics } from "./hubWeeklyBrief";
 import { useState } from "react";
 import { useDailyContext } from "@/hooks/useDailyContext";
 import {
@@ -63,6 +64,7 @@ export function HubCommandDeck({
       : null;
   const command = current ? selectDayCommand(current) : null;
   const progress = current ? dayProgress(current) : null;
+  const weekMetrics = homeWeekMetrics(weekly, current?.today.workout_in_progress === true);
   const scoreReady =
     !!current?.calibration.complete &&
     !context.isError &&

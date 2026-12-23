@@ -1,5 +1,24 @@
 export type NutritionRead = "loading" | "unread" | "ready" | "stale";
 
+/** Âncora da seção do plano na Dieta nativa. Foods/Início não têm essa seção. */
+export const DIET_PLAN_ANCHOR_ID = "plano-alimentar";
+export const DIET_PLAN_ROUTE = `/9fit/dieta#${DIET_PLAN_ANCHOR_ID}`;
+
+export type DietPlanAction =
+  | { kind: "scroll"; anchorId: string }
+  | { kind: "navigate"; to: string };
+
+/**
+ * "Ver meu plano" nunca é botão morto: com a seção na página (Dieta), rola
+ * até ela; sem a seção (Foods, diálogo do Início), navega para a Dieta já
+ * apontando para a seção do plano.
+ */
+export function dietPlanAction(hasAnchorInPage: boolean): DietPlanAction {
+  return hasAnchorInPage
+    ? { kind: "scroll", anchorId: DIET_PLAN_ANCHOR_ID }
+    : { kind: "navigate", to: DIET_PLAN_ROUTE };
+}
+
 /** Leitura já confirmada (updatedAt) não volta a parecer dia vazio se o refresh falhar. */
 export function nutritionRead(loading: boolean, error: boolean, confirmed: boolean): NutritionRead {
   if (confirmed) return error ? "stale" : "ready";

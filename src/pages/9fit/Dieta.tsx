@@ -30,7 +30,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { NutritionLogForm } from "@/components/9fit/NutritionLogForm";
 import { FoodScannerModal } from "@/components/9fit/FoodScannerModal";
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { NutritionTodaySummary } from '@/components/9fit/NutritionTodaySummary';
 import { EcoEmbed } from '@/components/9fit/EcoEmbed';
 import { isDayCacheStale, readDietDayCache, writeDietDayCache } from '@/lib/dayCache';
@@ -156,6 +156,7 @@ function ExternalNutritionApps() {
 
 export default function NineFitDieta() {
   const [searchParams,setSearchParams]=useSearchParams();
+  const location=useLocation();
   const { user } = useAuth();
   const { athleteId, loading: athleteLoading, error: athleteError } = useAthleteId();
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -197,6 +198,12 @@ export default function NineFitDieta() {
     setLoading(false);
   }, [athleteId, currentDate]);
   useEffect(()=>{if(searchParams.get('action')==='log'&&athleteId){setCurrentDate(new Date());setShowLogForm(true);const next=new URLSearchParams(searchParams);next.delete('action');setSearchParams(next,{replace:true});}},[searchParams,athleteId,setSearchParams]);
+  // Chegada de Foods/Início ("Ver meu plano"): a seção só existe depois da
+  // leitura, então rola quando ela entra na página, não só no clique.
+  useEffect(()=>{
+    if(location.hash!==`#${DIET_PLAN_ANCHOR_ID}`||loading)return;
+    document.getElementById(DIET_PLAN_ANCHOR_ID)?.scrollIntoView({behavior:'smooth',block:'start'});
+  },[location.hash,loading,dietError,assignedDiets.length]);
 
   const fetchNutritionLogs = async (aid: string) => {
     const today = format(currentDate, "yyyy-MM-dd");
