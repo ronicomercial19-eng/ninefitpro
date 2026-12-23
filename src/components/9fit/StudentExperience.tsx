@@ -18,7 +18,7 @@ export function StudentBlockTitle({
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="mt-0.5 text-base italic leading-none text-[#C9A86A] [font-family:Georgia,serif]"
+          className="mt-0.5 text-base italic leading-none text-[hsl(var(--champagne))] [font-family:Georgia,serif]"
         >
           {number}
         </span>
