@@ -119,7 +119,7 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
   };
 
   const renderExercise = (ex: WorkoutExercise, idx: number) => (
-    <div key={ex.exercise_id || idx} className="flex items-center gap-3 p-4 bg-primary/[0.04] rounded-2xl border border-primary/20">
+    <div key={ex.exercise_id || idx} className="flex items-center gap-3 border-b border-white/[0.07] py-3.5 last:border-b-0">
       {ex.gif_url ? (
         <img src={ex.gif_url} alt="" className="w-12 h-12 rounded object-cover flex-shrink-0" />
       ) : (
@@ -157,7 +157,7 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
           <ArrowLeft className="w-5 h-5 text-foreground" />
         </button>
         <div className="flex-1 min-w-0">
-          <p className="text-[10px] text-primary uppercase tracking-widest font-bold">Visão Geral</p>
+          <p className="text-[10px] text-primary uppercase tracking-[0.28em] font-bold">NINE / Sessão</p>
           <h2 className="text-lg font-black uppercase tracking-tight text-foreground break-words leading-snug">
             {training.training_name}
           </h2>
@@ -165,21 +165,13 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
         {getTypeIcon()}
       </div>
 
-      {start.isRestDay ? (
-        <p role="status" className="rounded-sm border border-border bg-card p-4 text-sm text-muted-foreground">{start.label}. A prescrição dos outros dias continua abaixo para consulta.</p>
-      ) : (
-      <Button
-        onClick={onStart}
-        disabled={!start.canStart}
-        className="w-full nine-pro-gradient nine-pro-clip text-primary-foreground font-black uppercase py-6 text-base hover:opacity-90 transition-opacity"
-      >
-        <Play className="w-5 h-5 mr-2" />
-        {start.label}
-      </Button>)}
+      {start.isRestDay && (
+        <p role="status" className="border-l-2 border-[#C9A86A] pl-3 text-sm text-muted-foreground">{start.label}.</p>
+      )}
 
       {/* Protocol Card */}
       {protocol && (
-        <div className="bg-gradient-to-br from-primary/10 to-card border border-primary/30 rounded-sm p-4">
+        <div className="border-y border-[#C9A86A]/30 py-4">
           <p className="text-[10px] text-primary uppercase tracking-widest font-bold mb-2">Protocolo</p>
           <div className="grid grid-cols-2 gap-2 mb-2">
             <div>
@@ -202,7 +194,7 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
       )}
 
       {/* Training Info Card */}
-      <div className="bg-gradient-to-br from-card to-muted border border-border rounded-sm p-5">
+      <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
         {training.training_description && (
           <p className="text-sm text-muted-foreground mb-4">{training.training_description}</p>
         )}
@@ -230,13 +222,13 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
           {training.end_date
             ? <span>{training.end_date.slice(0, 10) < businessDate() ? 'Prescrição encerrada em' : 'Prescrição até'} {new Date(`${training.end_date.slice(0, 10)}T12:00:00`).toLocaleDateString("pt-BR")}{training.end_date.slice(0, 10) < businessDate() ? ' · peça a renovação ao seu professor' : ''}</span>
             : <span>Sem data de fim registrada</span>}
-          <span>A semana do plano fica no Planejamento.</span>
+          
         </div>
       </div>
 
       {/* Treino de um dia: lista única */}
       {exercises.length > 0 && !hasWeekdaySplit && (
-        <div className="bg-card border border-border rounded-sm p-4">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
           <h3 className="text-xs font-bold uppercase tracking-wider text-foreground mb-3 flex items-center gap-2">
             <Dumbbell className="w-4 h-4 text-primary" />
             Exercícios do treino
@@ -314,7 +306,7 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
       <Button
         onClick={onStart}
         disabled={!start.canStart}
-        className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 w-full nine-pro-gradient nine-pro-clip text-primary-foreground font-black uppercase py-6 text-base hover:opacity-90 transition-opacity"
+        className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 w-full rounded-full bg-primary text-black font-black uppercase tracking-wide py-6 text-base shadow-[0_12px_32px_rgba(232,87,26,0.35)] hover:opacity-90 transition-opacity"
       >
         <Play className="w-5 h-5 mr-2" />
         {start.label}

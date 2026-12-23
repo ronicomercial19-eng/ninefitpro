@@ -618,14 +618,7 @@ export default function NineFitTrain() {
       <div className="optic-content mx-auto max-w-5xl">
         {previousSession && (
           <section className="mx-4 mt-4 rounded-2xl border border-primary/40 bg-primary/10 p-4 space-y-3">
-            <h2 className="font-bold">Você tem um treino em andamento</h2>
-            <p className="text-sm">
-              Há uma sessão de{" "}
-              {new Date(
-                `${previousSession.workout_date}T12:00:00`
-              ).toLocaleDateString("pt-BR")}{" "}
-              aberta.
-            </p>
+            <h2 className="font-bold">Sessão aberta · {new Date(`${previousSession.workout_date}T12:00:00`).toLocaleDateString("pt-BR")}</h2>
             <div className="flex gap-3">
               <button
                 disabled={sessionBusy}
@@ -646,11 +639,11 @@ export default function NineFitTrain() {
         )}
         <StudentSectionHeader
           kicker="9FIT // TREINO"
-          title={flow === "HOME" ? "Treino" : "Visão geral da sessão"}
+          title={flow === "HOME" ? "Treino" : "Sua sessão"}
           description={
             flow === "HOME"
               ? "Seu ritmo. Sua evolução."
-              : "Revise os exercícios e as doses antes de começar."
+              : "Exercícios e doses."
           }
           actions={
             <button
