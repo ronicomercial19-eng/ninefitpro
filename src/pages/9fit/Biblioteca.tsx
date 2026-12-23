@@ -5,7 +5,6 @@ import { useAthleteId } from "@/hooks/useAthleteId";
 import { BookOpen, Loader2, ExternalLink, Lock, Play, CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
-import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
 import { normalizeLibraryItems, type LibraryCard } from "@/lib/libraryCatalog";
 
 type LibItem = LibraryCard & { locked?: boolean; assigned?: boolean };
@@ -74,45 +73,48 @@ export default function NineFitBiblioteca() {
   }, [reloadKey, activeSection]);
 
   return (
-    <div className="min-h-screen gradient-mission pb-28">
-      <StudentSectionHeader kicker="9FIT // BIBLIOTECA" title="Biblioteca 9FIT" description={`Acervo nativo${loading ? " · carregando…" : error ? " · leitura falhou" : ` · ${items.length} conteúdos`}`} />
+    <div className="min-h-screen bg-[#090909] pb-28 text-[#F2F0EC]">
+      <header className="px-5 pt-8 pb-6">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#E8571A]">NINE / BIBLIOTECA</p>
+        <div className="mt-3 flex items-end gap-4">
+          <span className="[font-family:Georgia,'Times_New_Roman',serif] text-7xl leading-none text-[#F2F0EC]">{loading ? "—" : items.length}</span>
+          <p className="pb-1 text-sm text-[#F2F0EC]/60">{error ? "Leitura falhou." : loading ? "Lendo o acervo." : `conteúdos em ${labels[activeSection]}.`}</p>
+        </div>
+      </header>
 
-      <div className="px-4 mb-5 flex gap-2 overflow-x-auto scrollbar-hide">{sections.map((section) => <button key={section} type="button" onClick={() => setActiveSection(section)} className={`shrink-0 rounded-full border px-3 py-2 text-[10px] font-semibold uppercase tracking-wider ${activeSection === section ? "border-primary bg-primary text-primary-foreground" : "border-white/10 text-muted-foreground"}`}>{labels[section]}</button>)}</div>
+      <div className="px-5 mb-8 flex gap-2 overflow-x-auto scrollbar-hide">{sections.map((section) => <button key={section} type="button" onClick={() => setActiveSection(section)} className={`shrink-0 rounded-full border px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] ${activeSection === section ? "border-[#F2F0EC] bg-[#F2F0EC] text-black" : "border-white/10 text-[#F2F0EC]/60"}`}>{labels[section]}</button>)}</div>
 
       {athleteError && (
-        <div className="px-4 mb-4">
-          <div className="glass-mission rounded-xl p-4 text-center">
+        <div className="px-5 mb-4">
+          <div className="rounded-2xl border border-[#C9A86A]/25 p-4 text-center">
             <p className="text-xs">{athleteError}</p>
           </div>
         </div>
       )}
 
-      <div className="px-4 grid grid-cols-2 gap-3">
+      <div className="px-5 grid grid-cols-2 gap-4">
         {loading && (
           <div className="col-span-2 flex justify-center py-10">
-            <Loader2 className="w-5 h-5 animate-spin text-primary" />
+            <Loader2 className="w-5 h-5 animate-spin text-[#F2F0EC]/60" />
           </div>
         )}
         {!loading && error && (
-          <div className="col-span-2 glass-mission rounded-xl p-6 flex flex-col items-center text-center">
-            <BookOpen className="w-6 h-6 text-destructive mb-2" />
-            <p className="text-sm font-semibold text-foreground">Não foi possível ler o acervo</p>
-            <p className="mt-1 text-xs text-muted-foreground">A leitura do acervo falhou nesta tentativa. Tente de novo ou continue pelo HealthFlix e pelos protocolos.</p>
-            <button onClick={() => setReloadKey((k) => k + 1)} className="mt-3 min-h-11 rounded-lg border border-primary/40 px-4 py-2 text-xs font-semibold text-primary">Tentar novamente{reloadKey > 0 ? ` (tentativa ${reloadKey + 1})` : ""}</button>
-            <div className="mt-4 flex flex-wrap justify-center gap-2">
-              <a href="/9fit/healthflix" className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground">Abrir HealthFlix</a>
-              <a href="/9fit/protocols" className="rounded-lg border border-white/15 px-4 py-2 text-xs">Ver protocolos</a>
+          <div className="col-span-2 rounded-2xl border border-[#C9A86A]/25 p-6 flex flex-col items-center text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#E8571A]">NINE / BIBLIOTECA</p>
+            <p className="mt-3 text-sm font-semibold">Acervo não lido.</p>
+            <button onClick={() => setReloadKey((k) => k + 1)} className="mt-5 min-h-12 w-full rounded-full bg-[#E8571A] px-4 py-3 text-xs font-bold uppercase tracking-[0.2em] text-black">Tentar de novo{reloadKey > 0 ? ` (${reloadKey + 1})` : ""}</button>
+            <div className="mt-4 flex flex-wrap justify-center gap-4 text-xs text-[#F2F0EC]/60">
+              <a href="/9fit/healthflix" className="underline underline-offset-4">HealthFlix</a>
+              <a href="/9fit/protocols" className="underline underline-offset-4">Protocolos</a>
             </div>
           </div>
         )}
         {!loading && !error && items.length === 0 && (
-          <div className="col-span-2 glass-mission rounded-xl p-6 flex flex-col items-center text-center">
-            <BookOpen className="w-6 h-6 text-primary mb-2" />
-            <p className="text-xs text-muted-foreground">Sem conteúdos atribuídos ainda nesta seção.</p>
-            <div className="mt-4 flex flex-wrap justify-center gap-2">
-              <a href="/9fit/healthflix" className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground">Abrir HealthFlix</a>
-              <a href="/9fit/protocols" className="rounded-lg border border-white/15 px-4 py-2 text-xs">Ver protocolos</a>
-            </div>
+          <div className="col-span-2 rounded-2xl border border-[#C9A86A]/25 p-6 flex flex-col items-center text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#E8571A]">NINE / BIBLIOTECA</p>
+            <p className="mt-3 text-sm font-semibold">Nada nesta seção ainda.</p>
+            <a href="/9fit/healthflix" className="mt-5 flex min-h-12 w-full items-center justify-center rounded-full bg-[#E8571A] px-4 py-3 text-xs font-bold uppercase tracking-[0.2em] text-black">Abrir HealthFlix</a>
+            <a href="/9fit/protocols" className="mt-4 text-xs text-[#F2F0EC]/60 underline underline-offset-4">Protocolos</a>
           </div>
         )}
         {!loading && !error && items.map((it, i) => {
@@ -129,7 +131,7 @@ export default function NineFitBiblioteca() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: Math.min(i * 0.02, 0.4) }}
-              className={`glass-mission rounded-xl overflow-hidden block ${locked ? "opacity-60" : ""}`}
+              className={`block overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.02] ${locked ? "opacity-60" : ""}`}
             >
               <div className="aspect-video bg-white/[0.03] flex flex-col items-center justify-center gap-1">
                 {thumb ? (
@@ -137,15 +139,16 @@ export default function NineFitBiblioteca() {
                     onError={() => setBrokenThumbs((prev) => new Set(prev).add(it.id))} />
                 ) : (
                   <>
-                    {locked ? <Lock className="w-6 h-6 text-muted-foreground" /> : url ? <Play className="w-6 h-6 text-primary" /> : <BookOpen className="w-6 h-6 text-muted-foreground" />}
-                    <span className="text-[9px] uppercase tracking-widest text-muted-foreground">Sem miniatura</span>
+                    {locked ? <Lock className="w-6 h-6 text-[#F2F0EC]/50" /> : url ? <Play className="w-6 h-6 text-[#C9A86A]" /> : <BookOpen className="w-6 h-6 text-[#F2F0EC]/50" />}
+                    <span className="[font-family:Georgia,'Times_New_Roman',serif] text-2xl leading-none text-[#C9A86A]">{String(i + 1).padStart(2, "0")}</span>
                   </>
                 )}
               </div>
-              <div className="px-2 py-2">
-                <p className="text-xs text-foreground break-words">{title}</p>
-                <p className="text-[9px] text-muted-foreground mt-0.5 uppercase tracking-widest flex items-center gap-1">
-                  {locked ? "Disponível com acesso ativo ao plano" : it.assigned ? <><CheckCircle2 className="w-2.5 h-2.5 text-primary" /> Atribuído</> : url ? (it.category || it.type || "conteúdo") : "Link do treino indisponível · abrir acervo interno"} {!locked && it.external && <ExternalLink className="w-2.5 h-2.5" />}
+              <div className="border-t border-[#C9A86A]/20 px-3 py-3">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.3em] text-[#E8571A]">NINE / {labels[activeSection]}</p>
+                <p className="mt-1.5 text-xs font-semibold break-words">{title}</p>
+                <p className="mt-1 flex items-center gap-1 text-[9px] uppercase tracking-[0.2em] text-[#F2F0EC]/50">
+                  {locked ? "Com plano ativo" : it.assigned ? <><CheckCircle2 className="w-2.5 h-2.5 text-[#C9A86A]" /> Atribuído</> : url ? (it.category || it.type || "conteúdo") : "Abrir acervo"} {!locked && it.external && <ExternalLink className="w-2.5 h-2.5" />}
                 </p>
               </div>
             </motion.a>
