@@ -46,3 +46,33 @@ Webhook: https://mfrydtrzjxscbkaiwfnw.supabase.co/functions/v1/infinitepay-webho
 - A liberação após aprovação real foi exercitada com provedor simulado e banco isolado; um pagamento real de ponta a ponta ainda não foi realizado.
 
 Documentação: https://www.infinitepay.io/checkout-documentacao e https://ajuda.infinitepay.io/pt-BR/articles/10766888-como-usar-o-checkout-integrado-da-infinitepay.
+
+## Checkout dentro do app (correção do proprietário, 23/12/2026)
+
+Correção: esquece embed e nova aba. O checkout abre **ali dentro do app** e o
+comprador volta para a confirmação, com acesso liberado só com `paid`.
+
+A documentação oficial do Checkout Integrado
+(https://www.infinitepay.io/checkout-documentacao) proíbe embutir a página em
+iframe/modal e não oferece checkout transparente nem Pix/QR por API — por
+isso nada de iframe. Dentro do app, sem contornar o provedor:
+
+1. "Pagar aqui no app" cria/reutiliza o mesmo pedido vinculado à conta
+   (`action: 'create'`) e abre o checkout na hora, sem segundo clique.
+2. App nativo (Capacitor): `@capacitor/browser` abre o browser interno em
+   tela cheia por cima do app (SFSafariViewController no iOS, Custom Tab no
+   Android). Fechar/concluir dispara `browserFinished` e a confirmação
+   confere o pedido; se `paid` confirmar com ele aberto, o app fecha o
+   browser interno e vai para a confirmação.
+3. Web/PWA: navega na **mesma janela do app** (sem `target=_blank`); a
+   `redirect_url` do provedor retorna para `/9fit/pagamento/retorno`.
+4. A confirmação confere o pedido a cada 5s (`action: 'status'`, até ~5 min)
+   e ao voltar para a tela. Só `paid` — webhook/`/payment_check` no
+   servidor — libera o acesso; retorno de URL sozinho não libera nada.
+5. Falha ao abrir mantém o mesmo pedido e oferece reabrir dentro do app,
+   sem criar pedido novo. `manual_review`/timeout: não pagar de novo.
+
+Não testado com compra real (por instrução). Aceite: vídeo logado clicando
+"Pagar aqui no app", checkout abrindo dentro e voltando para a confirmação;
+liberação real só se prova com pagamento real aprovado pelo proprietário.
+Build nativo exige `npx cap sync` para registrar o plugin Browser.
