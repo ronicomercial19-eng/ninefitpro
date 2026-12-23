@@ -125,7 +125,7 @@ export function OSDashboard({
         </div>
       </StudentDetailGroup>
       <section
-        className="relative isolate overflow-hidden rounded-3xl border border-[#F2F0EC]/10 bg-[#111111]"
+        className="relative isolate overflow-hidden rounded-3xl border border-foreground/10 bg-card"
         aria-label="Comunidade 9FIT"
       >
         <img
@@ -134,10 +134,10 @@ export function OSDashboard({
           loading="lazy"
           className="absolute inset-0 -z-10 h-full w-full object-cover opacity-25"
         />
-        <div className="absolute inset-0 -z-10 bg-[#090909]/80" />
+        <div className="absolute inset-0 -z-10 bg-background/80" />
         <div className="flex flex-wrap items-end justify-between gap-5 p-6 sm:p-8">
           <div className="max-w-md">
-            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E8571A]">
+            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
               <Users size={15} aria-hidden="true" />
               NINE / COMUNIDADE
             </p>
@@ -150,7 +150,7 @@ export function OSDashboard({
           </div>
           <Link
             to="/9fit/community/entrada"
-            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold uppercase tracking-[0.08em] text-[#E8571A]"
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold uppercase tracking-[0.08em] text-primary"
           >
             Abrir
             <ChevronRight size={16} aria-hidden="true" />

@@ -22,9 +22,9 @@ interface Props {
 }
 
 // NINE: estado em gelo/champanhe; laranja só pede ação (atenção).
-const COLOR_LOW = "#E8571A";
-const COLOR_MID = "#F2F0EC";
-const COLOR_HIGH = "#C9A86A";
+const COLOR_LOW = "hsl(var(--primary))";
+const COLOR_MID = "hsl(var(--foreground))";
+const COLOR_HIGH = "hsl(var(--champagne))";
 
 function getStatusTheme(score: number | null, status: HubScoreStatus) {
   if (status === "offline" || status === "error") {
@@ -32,8 +32,8 @@ function getStatusTheme(score: number | null, status: HubScoreStatus) {
       color: COLOR_LOW,
       bgGlow: "rgba(232, 87, 26, 0.12)",
       label: status === "offline" ? "OFFLINE" : "ERRO",
-      badgeClass: "text-[#E8571A] border-[#E8571A]/40",
-      dotClass: "bg-[#E8571A]",
+      badgeClass: "text-primary border-primary/40",
+      dotClass: "bg-primary",
     };
   }
   if (score === null || status === "calibrating" || status === "loading") {
@@ -41,20 +41,20 @@ function getStatusTheme(score: number | null, status: HubScoreStatus) {
       color: "rgba(242, 240, 236, 0.45)",
       bgGlow: "rgba(242, 240, 236, 0.06)",
       label: status === "loading" ? "ATUALIZANDO" : "CALIBRANDO",
-      badgeClass: "text-[#F2F0EC]/70 border-[#F2F0EC]/20",
-      dotClass: "bg-[#F2F0EC]/60",
+      badgeClass: "text-foreground/70 border-foreground/20",
+      dotClass: "bg-foreground/60",
     };
   }
   if (status === "stale") {
-    return { color: COLOR_HIGH, bgGlow: "rgba(201, 168, 106, 0.10)", label: "LEITURA ANTERIOR", badgeClass: "text-[#C9A86A] border-[#C9A86A]/40", dotClass: "bg-[#C9A86A]" };
+    return { color: COLOR_HIGH, bgGlow: "rgba(201, 168, 106, 0.10)", label: "LEITURA ANTERIOR", badgeClass: "text-[hsl(var(--champagne))] border-[hsl(var(--champagne))]/40", dotClass: "bg-[hsl(var(--champagne))]" };
   }
   if (score >= 80) {
     return {
       color: COLOR_HIGH,
       bgGlow: "rgba(201, 168, 106, 0.12)",
       label: "ALTA SINCRONIA",
-      badgeClass: "text-[#C9A86A] border-[#C9A86A]/40",
-      dotClass: "bg-[#C9A86A]",
+      badgeClass: "text-[hsl(var(--champagne))] border-[hsl(var(--champagne))]/40",
+      dotClass: "bg-[hsl(var(--champagne))]",
     };
   }
   if (score >= 60) {
@@ -62,16 +62,16 @@ function getStatusTheme(score: number | null, status: HubScoreStatus) {
       color: COLOR_MID,
       bgGlow: "rgba(242, 240, 236, 0.06)",
       label: "ESTÁVEL",
-      badgeClass: "text-[#F2F0EC]/80 border-[#F2F0EC]/25",
-      dotClass: "bg-[#F2F0EC]",
+      badgeClass: "text-foreground/80 border-foreground/25",
+      dotClass: "bg-foreground",
     };
   }
   return {
     color: COLOR_LOW,
     bgGlow: "rgba(232, 87, 26, 0.12)",
     label: "ATENÇÃO",
-    badgeClass: "text-[#E8571A] border-[#E8571A]/40",
-    dotClass: "bg-[#E8571A]",
+    badgeClass: "text-primary border-primary/40",
+    dotClass: "bg-primary",
   };
 }
 
@@ -99,14 +99,14 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
       <div
         ref={unmeasuredTiltRef}
         tabIndex={0}
-        className="hub-card-interactive relative overflow-hidden rounded-3xl border border-[#F2F0EC]/[0.08] border-t-[#C9A86A]/50 bg-[#111111] p-5 sm:p-7"
+        className="hub-card-interactive relative overflow-hidden rounded-3xl border border-foreground/[0.08] border-t-[hsl(var(--champagne))]/50 bg-card p-5 sm:p-7"
       >
         <div className="relative flex flex-col sm:flex-row items-center gap-5">
           <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
-            <span className="absolute w-20 h-20 rounded-full border border-[#F2F0EC]/15" />
+            <span className="absolute w-20 h-20 rounded-full border border-foreground/15" />
             <div className="relative flex flex-col items-center text-center">
-              <span className="text-4xl text-[#F2F0EC]/40 font-[Georgia,'Times_New_Roman',serif]">—</span>
-              <span className="mt-1 text-[9px] tracking-[0.18em] uppercase text-[#F2F0EC]/50 font-semibold">{theme.label}</span>
+              <span className="text-4xl text-foreground/40 font-[Georgia,'Times_New_Roman',serif]">—</span>
+              <span className="mt-1 text-[9px] tracking-[0.18em] uppercase text-foreground/50 font-semibold">{theme.label}</span>
             </div>
           </div>
           <div className="flex-1 text-center sm:text-left">
@@ -118,7 +118,7 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
             </p>
             {(status === "calibrating" || status === "stale") && <button
                onClick={() => setCalibrationOpen(true)}
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#E8571A] px-5 py-3 text-sm font-bold uppercase tracking-[0.06em] text-[#090909] transition-transform active:scale-[0.99]"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold uppercase tracking-[0.06em] text-background transition-transform active:scale-[0.99]"
             >
               Responder check-in <ArrowRight className="w-4 h-4" />
             </button>}
@@ -150,7 +150,7 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
       tabIndex={0}
       role="region"
       aria-label="Performance Sync"
-      className="hub-card-interactive relative cursor-pointer overflow-hidden rounded-3xl border border-[#F2F0EC]/[0.08] border-t-[#C9A86A]/50 bg-[#111111] p-5 sm:p-7"
+      className="hub-card-interactive relative cursor-pointer overflow-hidden rounded-3xl border border-foreground/[0.08] border-t-[hsl(var(--champagne))]/50 bg-card p-5 sm:p-7"
       onClick={() => setShowDetails(!showDetails)}
       onKeyDown={(e) => {
         if (e.target !== e.currentTarget) return;
@@ -162,7 +162,7 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
     >
       {/* Cabeçalho do Card com Título e Status de Performance */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-2">
-        <span className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#E8571A]">
+        <span className="text-[11px] font-semibold tracking-[0.18em] uppercase text-primary">
           NINE / SYNC
         </span>
 
@@ -206,10 +206,10 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
           {/* Display central numérico */}
           <div className="absolute inset-0 flex flex-col items-center justify-center pt-2">
             <div className="flex items-baseline">
-              <span className="text-6xl sm:text-7xl tracking-tight text-[#F2F0EC] font-[Georgia,'Times_New_Roman',serif]">
+              <span className="text-6xl sm:text-7xl tracking-tight text-foreground font-[Georgia,'Times_New_Roman',serif]">
                 {Math.round(safeScore)}
               </span>
-              <span className="text-xs text-[#C9A86A] ml-1">/100</span>
+              <span className="text-xs text-[hsl(var(--champagne))] ml-1">/100</span>
             </div>
             <span className="text-[9px] font-mono tracking-[0.25em] uppercase text-neutral-400 mt-0.5">
               SYNC
@@ -221,27 +221,27 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
       {!hidePillars && <>
       <div className="relative z-10 grid grid-cols-3 gap-2 pt-2 border-t border-white/[0.06] text-center">
         <div className="px-2 py-1">
-          <div className="flex items-center justify-center gap-1 text-[#F2F0EC]/50 mb-0.5">
+          <div className="flex items-center justify-center gap-1 text-foreground/50 mb-0.5">
             <Flame className="w-3.5 h-3.5" />
             <span className="text-[9px] font-mono uppercase tracking-wider text-neutral-400">Treino</span>
           </div>
-          <span className="text-lg text-[#F2F0EC] font-[Georgia,'Times_New_Roman',serif]">{treinoTime}</span>
+          <span className="text-lg text-foreground font-[Georgia,'Times_New_Roman',serif]">{treinoTime}</span>
         </div>
 
         <div className="px-2 py-1">
-          <div className="flex items-center justify-center gap-1 text-[#F2F0EC]/50 mb-0.5">
+          <div className="flex items-center justify-center gap-1 text-foreground/50 mb-0.5">
             <Utensils className="w-3.5 h-3.5" />
             <span className="text-[9px] font-mono uppercase tracking-wider text-neutral-400">Nutri</span>
           </div>
-          <span className="text-lg text-[#F2F0EC] font-[Georgia,'Times_New_Roman',serif]">{nutriKcal}</span>
+          <span className="text-lg text-foreground font-[Georgia,'Times_New_Roman',serif]">{nutriKcal}</span>
         </div>
 
         <div className="px-2 py-1">
-          <div className="flex items-center justify-center gap-1 text-[#F2F0EC]/50 mb-0.5">
+          <div className="flex items-center justify-center gap-1 text-foreground/50 mb-0.5">
             <Zap className="w-3.5 h-3.5" />
             <span className="text-[9px] font-mono uppercase tracking-wider text-neutral-400">Mobilidade</span>
           </div>
-          <span className="text-lg text-[#F2F0EC] font-[Georgia,'Times_New_Roman',serif]">{moveKcal}</span>
+          <span className="text-lg text-foreground font-[Georgia,'Times_New_Roman',serif]">{moveKcal}</span>
         </div>
       </div>
 
@@ -257,7 +257,7 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
           className="inline-flex items-center gap-1 text-[10px] font-mono text-neutral-400 hover:text-white transition-colors uppercase tracking-widest"
         >
           <span>{showDetails ? "Ocultar pilares" : "Ver os 5 pilares"}</span>
-          <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${showDetails ? "rotate-180 text-[#C9A86A]" : ""}`} />
+          <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${showDetails ? "rotate-180 text-[hsl(var(--champagne))]" : ""}`} />
         </button>
       </div>
 
@@ -270,11 +270,11 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
             transition={{ duration: 0.3 }}
             className="relative z-10 pt-3 mt-2 border-t border-white/[0.06] space-y-2 overflow-hidden"
           >
-            <BreakdownRow label="Treino" value={breakdown.treino} color="#F2F0EC" />
-            <BreakdownRow label="Nutrição" value={breakdown.nutri} color="#F2F0EC" />
-            <BreakdownRow label="Sono" value={breakdown.sono} color="#F2F0EC" />
-            <BreakdownRow label="Mobilidade" value={breakdown.mob} color="#F2F0EC" />
-            <BreakdownRow label="Hidratação" value={breakdown.hidr} color="#F2F0EC" />
+            <BreakdownRow label="Treino" value={breakdown.treino} color="hsl(var(--foreground))" />
+            <BreakdownRow label="Nutrição" value={breakdown.nutri} color="hsl(var(--foreground))" />
+            <BreakdownRow label="Sono" value={breakdown.sono} color="hsl(var(--foreground))" />
+            <BreakdownRow label="Mobilidade" value={breakdown.mob} color="hsl(var(--foreground))" />
+            <BreakdownRow label="Hidratação" value={breakdown.hidr} color="hsl(var(--foreground))" />
           </motion.div>
         )}
       </AnimatePresence></>}
@@ -293,7 +293,7 @@ function BreakdownRow({ label, value, color }: { label: string; value: number | 
           style={{ width: `${width}%`, backgroundColor: color }}
         />
       </div>
-      <span className="w-10 text-right text-sm text-[#C9A86A] font-[Georgia,'Times_New_Roman',serif]">
+      <span className="w-10 text-right text-sm text-[hsl(var(--champagne))] font-[Georgia,'Times_New_Roman',serif]">
         {value === null ? "—" : `${Math.round(value)}%`}
       </span>
     </div>

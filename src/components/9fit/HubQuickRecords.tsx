@@ -317,7 +317,7 @@ export function HubQuickRecords({
   return (
     <section className="hub-rhythm space-y-4" aria-label="Seu ritmo">
       <header className="space-y-2">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E8571A]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
           NINE / REGISTRO
         </p>
         <h2 className="font-display text-2xl font-semibold tracking-tight">
@@ -372,7 +372,7 @@ export function HubQuickRecords({
               <span className="block text-xs text-muted-foreground">
                 {category}
               </span>
-              <strong className="text-[#F2F0EC]">
+              <strong className="text-foreground">
                 {busy === category
                   ? "Salvando…"
                   : failure === category
