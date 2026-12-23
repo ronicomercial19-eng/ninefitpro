@@ -30,6 +30,9 @@ export function estimateWorkoutMinutes(exercises:Array<{sets?:unknown;reps?:unkn
  * traduz termos comuns do inglês. Não altera o dado gravado.
  */
 const EXERCISE_NAME_FIXES: Array<[RegExp, string]> = [
+  [/\blower body activation routine\b/gi, 'Ativação dos membros inferiores'],
+  [/\bwall sit with reach\b/gi, 'Agachamento isométrico na parede com alcance dos braços'],
+  [/\bbracing abdominal\b/gi, 'Estabilização abdominal'],
   [/\bknne\b/gi, 'joelho'],
   [/\babdmoninal\b/gi, 'abdominal'],
   [/\bknee\b/gi, 'joelho'],
@@ -67,10 +70,14 @@ export function normalizeExerciseDisplayName(name: string | null | undefined): s
  * das notas; o restante da orientação permanece.
  */
 export function exerciseDisplayNotes(notes: string | null | undefined): string {
-  return String(notes ?? '')
+  return localizeExerciseNote(notes)
     .replace(/\b\d+\s*[x×]\s*\d+(?:\s*[-–]\s*\d+)?\b/gi, '')
     .replace(/\b\d+\s*s[ée]ries?\s+de\s+\d+(?:\s*[-–]\s*\d+)?(?:\s*repeti[çc][õo]es)?\b/gi, '')
     .replace(/[ \t]{2,}/g, ' ')
     .replace(/\s+([.,;])/g, '$1')
     .trim();
+}
+
+export function localizeExerciseNote(notes: string | null | undefined): string {
+  return String(notes ?? '').replace(/\bbracing abdominal\b/gi, 'Estabilização abdominal');
 }

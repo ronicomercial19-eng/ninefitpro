@@ -14,8 +14,8 @@ const BehavioralHistory = lazy(() => import("./BehavioralHistory").then(module =
 import { DailyGoalCheckins } from "./DailyGoalCheckins";
 import { QuickCheckIn } from "./QuickCheckIn";
 import { EmojiCalibrationQuiz } from "./EmojiCalibrationQuiz";
-import { EcoEmbed } from "./EcoEmbed";
-import { COMMUNITY_URL } from "@/lib/communityUrl";
+
+
 import {
   Dialog,
   DialogContent,
@@ -51,7 +51,7 @@ export function OSDashboard({
   const [panel, setPanel] = useState<
     "nutrition" | "history" | "recovery" | null
   >(null);
-  const [community, setCommunity] = useState(false);
+
   const planLabel =
     cycleStatus === "active"
       ? "Prescrição disponível"
@@ -148,14 +148,13 @@ export function OSDashboard({
               Troque experiências e compartilhe suas conquistas na comunidade.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setCommunity(true)}
+          <Link
+            to="/9fit/community/entrada"
             className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-black/40 px-4 text-sm text-white hover:border-primary"
           >
             Conhecer a comunidade
             <ChevronRight size={16} aria-hidden="true" />
-          </button>
+          </Link>
         </div>
       </section>
       <Dialog
@@ -198,13 +197,6 @@ export function OSDashboard({
           )}
         </DialogContent>
       </Dialog>
-      {community && (
-        <EcoEmbed
-          title="COMUNIDADE 9FIT"
-          url={COMMUNITY_URL}
-          backTo="/9fit/os"
-        />
-      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { normalizeExerciseDisplayName, localizeExerciseNote } from '@/lib/workoutDose';
 import { useSyncScore } from "@/hooks/useSyncScore";
 import { useEffect, useRef, useState } from "react";
 import { businessDate } from "@/services/dailyContextRules";
@@ -433,19 +434,19 @@ export default function NineFitAjusteTreino() {
           <div key={ex.id} className={`rounded-2xl border bg-white/[0.04] p-4 transition ${dirty[ex.id] ? "border-primary/50 shadow-[0_0_24px_-16px_hsl(var(--primary))]" : "border-white/10"}`}>
             <div className="flex items-center justify-between">
               <div className="min-w-0 flex-1">
-              <p className="text-primary text-xs font-semibold">{ex.new_exercise_name || ex.name}{dirty[ex.id] && <span className="ml-2 rounded-full bg-primary/15 px-2 py-0.5 text-[9px] uppercase tracking-wider text-primary">ajustado</span>}</p>
+              <p className="text-primary text-xs font-semibold">{normalizeExerciseDisplayName(ex.new_exercise_name || ex.name)}{dirty[ex.id] && <span className="ml-2 rounded-full bg-primary/15 px-2 py-0.5 text-[9px] uppercase tracking-wider text-primary">ajustado</span>}</p>
               {ex.new_exercise_name && <p className="text-xs text-primary">Troca pendente: {ex.new_exercise_name}</p>}
                 <p className="text-[11px] text-muted-foreground mt-1">
                   {ex.sets} × {ex.reps_range} · {ex.rest_seconds} s de descanso
                 </p>
-                {ex.notes && <p className="mt-1 text-[11px] text-foreground/70">{ex.notes}</p>}
+                {ex.notes && <p className="mt-1 text-[11px] text-foreground/70">{localizeExerciseNote(ex.notes)}</p>}
               </div>
               <div className="flex items-center gap-2">
                 {!executionStatus && <button type="button" aria-label={`Trocar exercício: ${ex.name}`} aria-expanded={swapOpen === ex.id} onClick={() => setSwapOpen(swapOpen === ex.id ? null : ex.id)} className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2 py-2 text-[10px] ${swapOpen === ex.id ? "border-primary/50 bg-primary/10 text-primary" : "border-white/10 text-muted-foreground"}`}><ArrowLeftRight className="h-3.5 w-3.5" />Trocar exercício</button>}
                 {ex.video_url && <Play className="w-4 h-4 text-primary/60" />}
               </div>
             </div>
-            {swapOpen === ex.id && !executionStatus && <div className="mt-3 space-y-2 rounded-xl border border-white/10 bg-background/60 p-2"><p className="px-1 text-[10px] uppercase text-muted-foreground">Trocar · mesmo grupo / restrição do dia</p>{swapChoicesFor(ex).length === 0 ? <p className="px-1 py-2 text-xs text-muted-foreground">Sem troca segura disponível no catálogo para este exercício. Fale com a equipe para ajustar.</p> : swapChoicesFor(ex).map(option => <button key={option.name} type="button" onClick={() => pickSwap(ex, option)} className="flex w-full items-center justify-between rounded-lg border border-white/10 px-3 py-2 text-left text-xs"><span>{option.name}</span><ArrowLeftRight className="h-3 w-3 text-primary" /></button>)}</div>}
+            {swapOpen === ex.id && !executionStatus && <div className="mt-3 space-y-2 rounded-xl border border-white/10 bg-background/60 p-2"><p className="px-1 text-[10px] uppercase text-muted-foreground">Trocar · mesmo grupo / restrição do dia</p>{swapChoicesFor(ex).length === 0 ? <p className="px-1 py-2 text-xs text-muted-foreground">Sem troca segura disponível no catálogo para este exercício. Fale com a equipe para ajustar.</p> : swapChoicesFor(ex).map(option => <button key={option.name} type="button" onClick={() => pickSwap(ex, option)} className="flex w-full items-center justify-between rounded-lg border border-white/10 px-3 py-2 text-left text-xs"><span>{normalizeExerciseDisplayName(option.name)}</span><ArrowLeftRight className="h-3 w-3 text-primary" /></button>)}</div>}
             {reasons[ex.id] && <p className="mt-2 rounded-lg bg-primary/10 p-2 text-xs text-primary">{reasons[ex.id]}</p>}
             {dirty[ex.id] && <button onClick={() => undo(ex.id)} className="mt-2 inline-flex items-center gap-1 text-xs text-muted-foreground underline"><RotateCcw className="h-3 w-3" />Desfazer neste exercício</button>}
             <div className={`mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 ${mode === "suggestion" ? "hidden" : ""}`}>

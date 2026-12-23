@@ -25,7 +25,7 @@ import type { WorkoutExecutionStatus } from "@/types/training";
 import { useWorkoutAssistance } from '@/hooks/useWorkoutAssistance';
 import { WorkoutRonAssistance } from './WorkoutRonAssistance';
 import { businessDate } from '@/services/dailyContextRules';
-import { formatWorkoutDose, estimateWorkoutMinutes } from '@/lib/workoutDose';
+import { formatWorkoutDose, estimateWorkoutMinutes, normalizeExerciseDisplayName, localizeExerciseNote } from '@/lib/workoutDose';
 import { appUpdate } from '@/lib/appUpdate';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {useAuth} from '@/contexts/AuthContext';
@@ -881,7 +881,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
       <section className="mx-4 mb-4 rounded-2xl border border-primary/25 bg-card p-4 space-y-3" aria-label="Progresso do treino">
         <div className="flex justify-between text-sm"><strong>{doneSets} de {totalSets} séries</strong><span role="status">{persisting?'Salvando série…':user && readWorkoutOffline(user.id).operations.some(item=>item.params.p_execution_id===executionId)?'Salvo neste aparelho · sincronização pendente':'Registros salvos'}</span></div>
         <progress className="h-2 w-full accent-orange-500" value={doneSets} max={totalSets||1} aria-label="Séries concluídas"/>
-        {currentExercise && <Button className="h-auto min-h-12 w-full whitespace-normal bg-neutral-100 text-neutral-950 hover:bg-white py-3" disabled={persisting||safetyPaused||timerRunning||executionStatus==='completed'} onClick={()=>nextSet!==undefined?void toggleSet(currentIdx,nextSet):followingIndex!==undefined?setCurrentIdx(followingIndex):phase==='preparation'?changePhase('training'):phase==='training'?changePhase('recovery'):void handleFinishWorkout()}>{timerRunning?'Descanse antes da próxima série':nextSet!==undefined?`Registrar série ${nextSet+1} · ${currentExercise.name}`:followingIndex!==undefined?'Próxima etapa':phase==='preparation'?'Ir para o treino':phase==='training'?'Ir para o pós-treino':'Revisar e concluir sessão'}</Button>}
+        {currentExercise && <Button className="h-auto min-h-12 w-full whitespace-normal bg-neutral-100 text-neutral-950 hover:bg-white py-3" disabled={persisting||safetyPaused||timerRunning||executionStatus==='completed'} onClick={()=>nextSet!==undefined?void toggleSet(currentIdx,nextSet):followingIndex!==undefined?setCurrentIdx(followingIndex):phase==='preparation'?changePhase('training'):phase==='training'?changePhase('recovery'):void handleFinishWorkout()}>{timerRunning?'Descanse antes da próxima série':nextSet!==undefined?`Registrar série ${nextSet+1} · ${normalizeExerciseDisplayName(currentExercise.name)}`:followingIndex!==undefined?'Próxima etapa':phase==='preparation'?'Ir para o treino':phase==='training'?'Ir para o pós-treino':'Revisar e concluir sessão'}</Button>}
         {timerRunning && <Button variant="outline" className="min-h-11 w-full" onClick={()=>{setTimerRunning(false);setTimerSeconds(0);}}>Encerrar descanso</Button>}
       </section>
       {/* Content Area */}
@@ -948,7 +948,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
 
                 <div className="p-4 space-y-3">
                   <div>
-                    <h3 className="text-lg font-black text-foreground">{currentExercise.name}</h3>
+                    <h3 className="text-lg font-black text-foreground">{normalizeExerciseDisplayName(currentExercise.name)}</h3>
                     <div className="flex gap-1 mt-1 flex-wrap">
                       {currentExercise.target_muscles?.map((m: string) => (
                         <Badge key={m} variant="secondary" className="text-xs">{m}</Badge>
@@ -1011,7 +1011,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
 
                   {currentExercise.notes && (
                     <p className="text-xs text-muted-foreground italic bg-muted/30 p-2 rounded">
-                      📝 {currentExercise.notes}
+                      📝 {localizeExerciseNote(currentExercise.notes)}
                     </p>
                   )}
                 </div>
@@ -1035,7 +1035,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
                     } ${allDone ? "line-through opacity-60" : ""}`}
                   >
                     <span className="w-5 text-xs font-bold">{idx + 1}.</span>
-                    <span className="flex-1 truncate">{ex.name}</span>
+                    <span className="flex-1 truncate">{normalizeExerciseDisplayName(ex.name)}</span>
                     <span className="text-xs tabular-nums">{completed}/{series} séries{ex.reps ? ` · ${ex.reps} rep.` : ""}</span>
                     {allDone && <Check className="w-3 h-3 text-primary" />}
                   </button>
@@ -1173,7 +1173,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
         }
       }}>
         <DialogContent className="max-w-2xl">
-          <DialogHeader><DialogTitle>Ver execução · {currentExercise?.name}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Ver execução · {normalizeExerciseDisplayName(currentExercise?.name)}</DialogTitle></DialogHeader>
           {showVideo && currentExercise && (currentExercise.exercise_id ? (
             <ExerciseVideoPlayer exerciseId={currentExercise.exercise_id} exerciseName={currentExercise.name} className="aspect-video w-full" autoPlay showGif />
           ) : currentExercise.video_url ? (

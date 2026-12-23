@@ -144,7 +144,7 @@ const MODULE_META: Record<
     icon: Users,
     category: "COMUNIDADE",
     color: "#EF7A45",
-    defaultRoute: "/9fit/community",
+    defaultRoute: "/9fit/community/entrada",
   },
   nexus: {
     icon: Brain,
@@ -313,7 +313,7 @@ const CANONICAL_MODULES: PhysioModule[] = [
     description: "Publicações e conversa com outros alunos",
     hero_image: null,
     cta_label: "Abrir",
-    cta_route: "/9fit/community",
+    cta_route: "/9fit/community/entrada",
     category: "EVENTOS",
     display_order: 130,
     connector_key: null,
@@ -491,7 +491,7 @@ export function EcosystemGrid({ category, variant = "grid", showHeader = true, s
     smarttreino: SMART_TREINO_ROUTE,
     prime_pass: "/9fit/primepass",
     primepass: "/9fit/primepass",
-    community: "/9fit/community",
+    community: "/9fit/community/entrada",
     nexus: "/9fit/nexus",
     biblioteca: "/9fit/biblioteca",
     ron: "/9fit/ron",
@@ -575,7 +575,7 @@ export function EcosystemGrid({ category, variant = "grid", showHeader = true, s
     <ModuleHologram modules={visibleItems.map(m => {
       const meta = MODULE_META[m.key];
       const status = statusByKey[m.key];
-      return { id: m.id, name: m.key === "progress" ? "Minha evolução" : m.key === "events" ? "Eventos" : m.name,
+      return { id: m.id, name: m.key === "smarttreino" ? "SmartTreino" : m.key === "progress" ? "Minha evolução" : m.key === "events" ? "Eventos" : m.name,
         description: m.description, category: meta?.category || m.category,
         icon: meta?.icon || Sparkles,
         color: ({ staff: "#ac9cf5", smarttreino: "#f68a59", ron: "#a7a4ff", progress: "#7abcf4", progresso: "#7abcf4", biblioteca: "#e9ba7c" } as Record<string,string>)[m.key] || meta?.color || "#70d8e8",
@@ -597,7 +597,7 @@ export function EcosystemGrid({ category, variant = "grid", showHeader = true, s
     return (
       <EcosystemModuleCard
         key={m.id}
-        m={{ ...m, name: m.key === "progress" ? "Minha evolução" : m.key === "events" ? "Eventos" : m.name }}
+        m={{ ...m, name: m.key === "smarttreino" ? "SmartTreino" : m.key === "progress" ? "Minha evolução" : m.key === "events" ? "Eventos" : m.name }}
         src={m.hero_image || MODULE_IMAGES[m.key] || null}
         online={online}
         label={label}

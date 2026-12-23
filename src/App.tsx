@@ -67,6 +67,7 @@ const NineFitMensagens = lazy(() => import("./pages/9fit/Mensagens"));
 const NineFitNotificacoes = lazy(() => import("./pages/9fit/Notificacoes"));
 const NineFitFirstAccess = lazy(() => import("./pages/9fit/FirstAccess"));
 const NineFitSocial = lazy(() => import("./pages/9fit/Social"));
+const CommunityLanding = lazy(() => import("./pages/9fit/CommunityLanding"));
 const NineFitCommunity = lazy(() => import("./pages/9fit/Community"));
 const ExternalModuleExit = lazy(() => import("./pages/9fit/ExternalModuleExit"));
 const NineFitStaff = lazy(() => import("./pages/9fit/Staff"));
@@ -349,6 +350,7 @@ const App = () => (
             <Route path="/9fit/nexus" element={<NineFitLayout><StudentNexus /></NineFitLayout>} />
             <Route path="/9fit/notificacoes" element={<NineFitLayout><NineFitNotificacoes /></NineFitLayout>} />
             <Route path="/9fit/social" element={<NineFitLayout><NineFitSocial /></NineFitLayout>} />
+            <Route path="/9fit/community/entrada" element={<NineFitLayout><CommunityLanding /></NineFitLayout>} />
             <Route path="/9fit/community" element={<NineFitLayout><NineFitCommunity /></NineFitLayout>} />
             <Route path="/9fit/staff" element={<NineFitLayout><NineFitStaff /></NineFitLayout>} />
             <Route path="/9fit/os" element={<NineFitLayout><NineFitOS /></NineFitLayout>} />
