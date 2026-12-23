@@ -50,7 +50,7 @@ function MetricPlot({ values, unit }: { values: { value: number; date: string }[
   const x = (index: number) => values.length === 1 ? 160 : 20 + index * 280 / (values.length - 1);
   const y = (value: number) => 120 - (value - low) / span * 90;
   return <svg viewBox="0 0 320 155" className="h-44 w-full" role="img" aria-label={`Evolução: ${values.map(point => `${fullDate(point.date)}: ${fmt(point.value)} ${unit}`).join('; ')}`}>
-    <polyline points={values.map((point, index) => `${x(index)},${y(point.value)}`).join(' ')} fill="none" stroke="hsl(var(--primary))" strokeWidth="2"/>
-    {values.map((point, index) => <g key={index}><circle cx={x(index)} cy={y(point.value)} r="4" fill="hsl(var(--primary))"/><title>{fullDate(point.date)}: {fmt(point.value)} {unit}</title>{(index === 0 || index === values.length - 1) && <text x={x(index)} y="149" textAnchor="middle" fill="currentColor" fontSize="9">{fullDate(point.date).slice(0,5)}</text>}</g>)}
+    <polyline points={values.map((point, index) => `${x(index)},${y(point.value)}`).join(' ')} fill="none" style={{ stroke: "hsl(var(--primary))" }} strokeWidth="2"/>
+    {values.map((point, index) => <g key={index}><circle cx={x(index)} cy={y(point.value)} r="4" style={{ fill: "hsl(var(--primary))" }}/><title>{fullDate(point.date)}: {fmt(point.value)} {unit}</title>{(index === 0 || index === values.length - 1) && <text x={x(index)} y="149" textAnchor="middle" fill="currentColor" fontSize="9">{fullDate(point.date).slice(0,5)}</text>}</g>)}
   </svg>;
 }

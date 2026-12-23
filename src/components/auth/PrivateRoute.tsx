@@ -38,10 +38,10 @@ export const PrivateRoute: React.FC<PrivateRouteProps> = ({
       (user && !profile && !profileTimedOut))
   ) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0a0b0c] px-6" role="status">
-        <div className="w-full max-w-xs rounded-2xl border border-white/10 bg-[#151719] p-8 text-center">
-          <p className="mb-5 text-xs font-bold tracking-[0.22em] text-[#ef7a45]">NINE CORE</p>
-          <div className="animate-spin rounded-full h-9 w-9 border-2 border-white/10 border-t-[#ef7a45] mx-auto mb-5" aria-hidden="true" />
+      <div className="min-h-screen flex items-center justify-center bg-background px-6" role="status">
+        <div className="w-full max-w-xs rounded-2xl border border-white/10 bg-card p-8 text-center">
+          <p className="mb-5 text-xs font-bold tracking-[0.22em] text-primary">NINE CORE</p>
+          <div className="animate-spin rounded-full h-9 w-9 border-2 border-white/10 border-t-[hsl(var(--primary))] mx-auto mb-5" aria-hidden="true" />
           <p className="text-sm text-white/75">
             {loading ? "Carregando…" : "Carregando perfil…"}
           </p>

@@ -82,11 +82,11 @@ export function BehavioralHistory() {
         <p className="mb-3 text-xs">{total.count} {training ? 'treinos' : 'refeições'} · {Math.round(training ? total.minutes : total.calories)} {training ? 'min registrados' : 'kcal registradas'}</p>
         <div className="h-52 w-full" role="img" aria-label={training ? 'Gráfico de treinos concluídos por dia' : 'Gráfico de calorias registradas por dia'}>
           <ResponsiveContainer width="100%" height="100%"><BarChart data={days} margin={{ top: 5, right: 5, left: 0, bottom: 5 }}>
-            <CartesianGrid stroke="#ffffff12" vertical={false} /><XAxis dataKey="label" tick={{ fill: '#a3a3a3', fontSize: 10 }} minTickGap={25} /><YAxis width={40} allowDecimals={!training} tick={{ fill: '#a3a3a3', fontSize: 10 }} />
+            <CartesianGrid stroke="hsl(var(--foreground)/0.0706)" vertical={false} /><XAxis dataKey="label" tick={{ fill: 'hsl(var(--gray-400))', fontSize: 10 }} minTickGap={25} /><YAxis width={40} allowDecimals={!training} tick={{ fill: 'hsl(var(--gray-400))', fontSize: 10 }} />
             <Tooltip content={({ active, payload }) => {
               const day = payload?.[0]?.payload as Day | undefined;
               return active && day ? <div className="rounded-lg border border-white/10 bg-neutral-900 p-2 text-xs"><strong>{day.label}</strong><p>{day.count} {training ? 'treinos' : 'refeições'}</p>{training ? <p>{Math.round(day.minutes)} min registrados</p> : <><p>{Math.round(day.calories)} kcal</p><p>Proteína {Math.round(day.protein)} g</p><p>Carboidratos {Math.round(day.carbs)} g</p><p>Gorduras {Math.round(day.fat)} g</p></>}</div> : null;
-            }} /><Bar dataKey={training ? 'count' : 'calories'} fill={training ? '#f97316' : '#a78bfa'} radius={[3, 3, 0, 0]} />
+            }} /><Bar dataKey={training ? 'count' : 'calories'} fill={training ? 'hsl(var(--primary))' : 'hsl(var(--nine-pro-purple))'} radius={[3, 3, 0, 0]} />
           </BarChart></ResponsiveContainer>
         </div>
       </>}

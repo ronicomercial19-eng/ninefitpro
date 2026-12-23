@@ -459,7 +459,7 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 100, scale: 0.95 }}
               transition={{ type: "spring", stiffness: 300, damping: 28 }}
-              className={`relative w-full bg-[#0c0d12] border border-white/10 shadow-2xl flex flex-col overflow-hidden ${
+              className={`relative w-full bg-dark-900 border border-white/10 shadow-2xl flex flex-col overflow-hidden ${
                 isRonRoute
                   ? "h-full rounded-none"
                   : "sm:max-w-2xl h-[85vh] sm:h-[750px] sm:rounded-2xl rounded-t-2xl"
@@ -543,7 +543,7 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
                       <span className="text-muted-foreground">Estado:</span>
                       <span
                         className="font-bold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded"
-                        style={{ color: STATE_COLOR[state] ?? STATE_COLOR.unknown, background: (STATE_COLOR[state] ?? STATE_COLOR.unknown) + "20" }}
+                        style={{ color: STATE_COLOR[state] ?? STATE_COLOR.unknown, background: `color-mix(in srgb, ${STATE_COLOR[state] ?? STATE_COLOR.unknown} 13%, transparent)` }}
                       >
                         {STATE_LABEL[state] ?? STATE_LABEL.unknown}
                       </span>
@@ -645,7 +645,7 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
                   </div>
 
                   {/* Entrada (texto + voz) */}
-                  <div className="p-3 border-t border-white/10 bg-[#090a0f]">
+                  <div className="p-3 border-t border-white/10 bg-background">
                     <form
                       onSubmit={(e) => {
                         e.preventDefault();
@@ -743,7 +743,7 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
                     {!navigator.onLine && <p role="status" className="text-xs text-center">Sem conexão. Suas mensagens ficam na fila deste dispositivo.</p>}
                     <div ref={messagesEndRef} />
                   </div>
-                  <div className="p-3 border-t border-white/10 bg-[#090a0f]">
+                  <div className="p-3 border-t border-white/10 bg-background">
                     <form
                       onSubmit={(e) => {
                         e.preventDefault();

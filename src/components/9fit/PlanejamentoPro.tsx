@@ -253,8 +253,8 @@ export default function PlanejamentoPro({ athleteId, reloadKey = 0, plannedDates
     const svgStyle = { width: "100%", height: "auto", display: "block" } as const;
     const defs = (
       <defs>
-        <linearGradient id="npg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#FF8A00" /><stop offset="1" stopColor="#FF4D2E" /></linearGradient>
-        <linearGradient id="npgl" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#FF8A00" /><stop offset="0.6" stopColor="#FF4D2E" /><stop offset="1" stopColor="#C21E6B" /></linearGradient>
+        <linearGradient id="npg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style={{ stopColor: "hsl(var(--primary))" }} /><stop offset="1" style={{ stopColor: "hsl(var(--destructive))" }} /></linearGradient>
+        <linearGradient id="npgl" x1="0" x2="1" y1="0" y2="0"><stop offset="0" style={{ stopColor: "hsl(var(--primary))" }} /><stop offset="0.6" style={{ stopColor: "hsl(var(--destructive))" }} /><stop offset="1" style={{ stopColor: "hsl(var(--nine-pro-red))" }} /></linearGradient>
       </defs>
     );
     if (active === "presenca") {
@@ -267,12 +267,12 @@ export default function PlanejamentoPro({ athleteId, reloadKey = 0, plannedDates
       const ty = target ? baseY - (target / max) * innerH : null;
       return (
         <svg key="p" viewBox={`0 0 ${W} ${H}`} style={svgStyle}>{defs}
-          {ty != null && <><line x1={PADX} x2={W - PADX} y1={ty} y2={ty} stroke="#FF5A1F" strokeDasharray="3 4" opacity={0.7} /><text x={W - PADX} y={ty - 4} textAnchor="end" fontSize="8.5" fill="#FF5A1F">META {target}</text></>}
+          {ty != null && <><line x1={PADX} x2={W - PADX} y1={ty} y2={ty} style={{ stroke: "hsl(var(--primary))" }} strokeDasharray="3 4" opacity={0.7} /><text x={W - PADX} y={ty - 4} textAnchor="end" fontSize="8.5" style={{ fill: "hsl(var(--primary))" }}>META {target}</text></>}
           {sessions.map((s, i) => {
             const h = (s.n / max) * innerH, ok = target ? s.n >= target : s.n > 0, last = i === sessions.length - 1;
             return (<g key={i}>
-              <rect className="np-bar" style={{ animationDelay: `${i * 40}ms` }} x={PADX + i * bw + 4} y={baseY - h} width={bw - 8} height={h} fill={ok ? "url(#npg)" : "#3a3f44"} opacity={last ? 1 : 0.85} />
-              <text x={PADX + i * bw + bw / 2} y={H - 8} textAnchor="middle" fontSize="8.5" fill={last ? "#fff" : "#5C6166"}>{s.label}</text>
+              <rect className="np-bar" style={{ animationDelay: `${i * 40}ms` }} x={PADX + i * bw + 4} y={baseY - h} width={bw - 8} height={h} fill={ok ? "url(#npg)" : "hsl(var(--gray-600))"} opacity={last ? 1 : 0.85} />
+              <text x={PADX + i * bw + bw / 2} y={H - 8} textAnchor="middle" fontSize="8.5" fill={last ? "hsl(var(--foreground))" : "hsl(var(--gray-500))"}>{s.label}</text>
             </g>);
           })}
         </svg>
@@ -287,11 +287,11 @@ export default function PlanejamentoPro({ athleteId, reloadKey = 0, plannedDates
       const li = forca.reduce((acc, p, i) => (p.realPct != null ? i : acc), -1);
       return (
         <svg key="f" viewBox={`0 0 ${W} ${H}`} style={svgStyle}>{defs}
-          <polyline className="np-fd" points={pp} fill="none" stroke="#8A9095" strokeWidth="2" strokeDasharray="4 5" />
+          <polyline className="np-fd" points={pp} fill="none" style={{ stroke: "hsl(var(--gray-400))" }} strokeWidth="2" strokeDasharray="4 5" />
           {forcaReal.length > 1 && <polyline className="np-line" pathLength={1} points={rr} fill="none" stroke="url(#npgl)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />}
-          {li >= 0 && <circle className="np-fd" cx={X(li)} cy={Y(forca[li].realPct as number)} r="5" fill="#FF5A1F" stroke="#151719" strokeWidth="2" />}
-          <text x={PADX} y="10" fontSize="8.5" fill="#8A9095">- - PROJETADO   <tspan fill="#FF5A1F" fontWeight="700">━ REAL</tspan></text>
-          {forca.map((p, i) => <text key={i} x={X(i)} y={H - 8} textAnchor="middle" fontSize="8.5" fill="#5C6166">{p.label}</text>)}
+          {li >= 0 && <circle className="np-fd" cx={X(li)} cy={Y(forca[li].realPct as number)} r="5" style={{ fill: "hsl(var(--primary))", stroke: "hsl(var(--card))" }} strokeWidth="2" />}
+          <text x={PADX} y="10" fontSize="8.5" style={{ fill: "hsl(var(--gray-400))" }}>- - PROJETADO   <tspan style={{ fill: "hsl(var(--primary))" }} fontWeight="700">━ REAL</tspan></text>
+          {forca.map((p, i) => <text key={i} x={X(i)} y={H - 8} textAnchor="middle" fontSize="8.5" style={{ fill: "hsl(var(--gray-500))" }}>{p.label}</text>)}
         </svg>
       );
     }
@@ -309,21 +309,21 @@ export default function PlanejamentoPro({ athleteId, reloadKey = 0, plannedDates
         {(active === "carga" || active === "plano") && weeks.map((x, i) => {
           const v = active === "plano" ? x.lvl : x.vol;
           if (v == null) return null;
-          return <rect key={x.w} className="np-bar" style={{ animationDelay: `${i * 22}ms` }} x={PADX + i * bw + 1} y={Y(v)} width={Math.max(bw - 2, 1)} height={baseY - Y(v)} fill={x.w === cur ? "url(#npg)" : x.w < cur ? "#FF5A1F" : "#26292C"} opacity={x.w === cur ? 1 : x.w < cur ? 0.7 : 1} />;
+          return <rect key={x.w} className="np-bar" style={{ animationDelay: `${i * 22}ms` }} x={PADX + i * bw + 1} y={Y(v)} width={Math.max(bw - 2, 1)} height={baseY - Y(v)} fill={x.w === cur ? "url(#npg)" : x.w < cur ? "hsl(var(--primary))" : "hsl(var(--muted))"} opacity={x.w === cur ? 1 : x.w < cur ? 0.7 : 1} />;
         })}
         {active === "esforco" && <>
-          <line x1={PADX} x2={W - PADX} y1={Y(9)} y2={Y(9)} stroke="#C21E6B" strokeDasharray="3 4" opacity={0.6} />
-          <text x={W - PADX} y={Y(9) - 4} textAnchor="end" fontSize="8.5" fill="#C21E6B">ZONA MÁXIMA</text>
+          <line x1={PADX} x2={W - PADX} y1={Y(9)} y2={Y(9)} style={{ stroke: "hsl(var(--nine-pro-red))" }} strokeDasharray="3 4" opacity={0.6} />
+          <text x={W - PADX} y={Y(9) - 4} textAnchor="end" fontSize="8.5" style={{ fill: "hsl(var(--nine-pro-red))" }}>ZONA MÁXIMA</text>
           {past.length > 1 && <polyline className="np-line" pathLength={1} points={past.join(" ")} fill="none" stroke="url(#npgl)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />}
-          {fut.length > 1 && <polyline className="np-fd" points={fut.join(" ")} fill="none" stroke="#5C6166" strokeWidth="2" strokeDasharray="3 5" />}
+          {fut.length > 1 && <polyline className="np-fd" points={fut.join(" ")} fill="none" style={{ stroke: "hsl(var(--gray-500))" }} strokeWidth="2" strokeDasharray="3 5" />}
         </>}
-        <line x1={cx} x2={cx} y1={PADT} y2={baseY} stroke="#fff" strokeWidth="1" opacity={0.5} />
-        <text x={Math.min(Math.max(cx, 50), W - 50)} y="10" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#FF5A1F" letterSpacing="0.08em">VOCÊ ESTÁ AQUI</text>
+        <line x1={cx} x2={cx} y1={PADT} y2={baseY} style={{ stroke: "hsl(var(--foreground))" }} strokeWidth="1" opacity={0.5} />
+        <text x={Math.min(Math.max(cx, 50), W - 50)} y="10" textAnchor="middle" fontSize="8.5" fontWeight="800" style={{ fill: "hsl(var(--primary))" }} letterSpacing="0.08em">VOCÊ ESTÁ AQUI</text>
         {macros.map((m, i) => {
           const w = mw(m) * bw, x0 = lx; lx += w;
           return (<g key={i}>
-            <rect x={x0 + 1} y={baseY + 6} width={Math.max(w - 2, 1)} height="3" fill={i === curBar?.mi ? "url(#npgl)" : "#26292C"} />
-            {w > 38 && <text x={x0 + w / 2} y={H - 2} textAnchor="middle" fontSize="8" fill={i === curBar?.mi ? "#fff" : "#5C6166"}>{m.name.toUpperCase().slice(0, 14)}</text>}
+            <rect x={x0 + 1} y={baseY + 6} width={Math.max(w - 2, 1)} height="3" fill={i === curBar?.mi ? "url(#npgl)" : "hsl(var(--muted))"} />
+            {w > 38 && <text x={x0 + w / 2} y={H - 2} textAnchor="middle" fontSize="8" fill={i === curBar?.mi ? "hsl(var(--foreground))" : "hsl(var(--gray-500))"}>{m.name.toUpperCase().slice(0, 14)}</text>}
           </g>);
         })}
       </svg>
@@ -347,7 +347,7 @@ export default function PlanejamentoPro({ athleteId, reloadKey = 0, plannedDates
 
   return (
     <div className="np-plan">
-      {loadError && <div className="np-empty" role="alert" style={{ borderColor: "#C21E6B", color: "#ff8fb0" }}>Não foi possível carregar seu plano agora. Isso não significa que o plano não exista. <button type="button" onClick={() => void loadPlan()} style={{ textDecoration: "underline", fontWeight: 700 }}>Tentar novamente</button></div>}
+      {loadError && <div className="np-empty" role="alert" style={{ borderColor: "hsl(var(--nine-pro-red))", color: "hsl(var(--nine-pro-red))" }}>Não foi possível carregar seu plano agora. Isso não significa que o plano não exista. <button type="button" onClick={() => void loadPlan()} style={{ textDecoration: "underline", fontWeight: 700 }}>Tentar novamente</button></div>}
       {loading&&!hasPlan&&<p className="np-empty" role="status">Carregando planejamento…</p>}
       {loading&&hasPlan&&<p className="np-soft" role="status">Atualizando planejamento…</p>}
       {presenceError&&<div className="np-empty" role="alert">Não foi possível carregar a presença. <button type="button" onClick={()=>void loadPresence()}>Tentar novamente</button></div>}
@@ -365,8 +365,8 @@ export default function PlanejamentoPro({ athleteId, reloadKey = 0, plannedDates
             </div>
             <div style={{ position: "relative", width: 64, height: 64, flex: "none" }}>
               <svg viewBox="0 0 36 36" style={{ width: "100%", height: "100%", transform: "rotate(-90deg)" }}>
-                <defs><linearGradient id="npring" x1="0" x2="1"><stop offset="0" stopColor="#FF8A00" /><stop offset="1" stopColor="#8B2FC9" /></linearGradient></defs>
-                <circle cx="18" cy="18" r="15.5" fill="none" stroke="#26292C" strokeWidth="3" />
+                <defs><linearGradient id="npring" x1="0" x2="1"><stop offset="0" style={{ stopColor: "hsl(var(--primary))" }} /><stop offset="1" style={{ stopColor: "hsl(var(--nine-pro-purple))" }} /></linearGradient></defs>
+                <circle cx="18" cy="18" r="15.5" fill="none" style={{ stroke: "hsl(var(--muted))" }} strokeWidth="3" />
                 <circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#npring)" strokeWidth="3" strokeLinecap="round" pathLength={100} strokeDasharray={`${progressPct} 100`} />
               </svg>
               <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
@@ -383,7 +383,7 @@ export default function PlanejamentoPro({ athleteId, reloadKey = 0, plannedDates
               <p style={{ fontSize: 14, fontWeight: 700, marginTop: 2 }}>{presenceLoading?'Carregando sessões…':presenceError?'Sessões indisponíveis':target ? `Concluir ${plural(target, "treino", "treinos")} (${Math.min(thisWeek, target)}/${target})` : `${plural(thisWeek, "treino concluído", "treinos concluídos")} nesta semana`}</p>
             </div>
             <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
-              {missionDone && <span className="np-badge" style={{ background: "rgba(61,220,132,.14)", color: "#3DDC84" }}>Concluída</span>}
+              {missionDone && <span className="np-badge" style={{ background: "rgba(61,220,132,.14)", color: "hsl(var(--neon-green))" }}>Concluída</span>}
               {weekStreak > 0 && <span className="np-badge">🔥 {weekStreak} sem.</span>}
             </div>
           </div>
@@ -429,7 +429,7 @@ export default function PlanejamentoPro({ athleteId, reloadKey = 0, plannedDates
             return (
               <button key={k} type="button" disabled={!e} onClick={() => setPickedDay(k)} aria-pressed={pickedDay===k} aria-label={`${format(d,'d MMMM',{locale:ptBR})}: ${e?plural(e.count,'treino concluído','treinos concluídos'):planned?'treino programado':'sem treino registrado'}`}
                 className={`np-day ${e ? "done" : ""} ${k===businessDate() ? "today" : ""} ${pickedDay === k ? "sel" : ""}`}
-                style={e ? { background: `rgba(255,90,31,${a})` } : planned ? { borderColor: "#FF5A1F", borderStyle: "dashed", color: "#FF5A1F" } : undefined}>{format(d, "d")}</button>
+                style={e ? { background: `rgba(255,90,31,${a})` } : planned ? { borderColor: "hsl(var(--primary))", borderStyle: "dashed", color: "hsl(var(--primary))" } : undefined}>{format(d, "d")}</button>
             );
           })}
         </div>

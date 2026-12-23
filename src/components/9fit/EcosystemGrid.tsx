@@ -16,7 +16,9 @@ import {
   CheckSquare,
   MessageSquare,
   Calendar,
-  Sparkles,
+  LayoutGrid,
+  UserCheck,
+  Waypoints,
   LucideIcon,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -64,99 +66,99 @@ const MODULE_META: Record<
   { icon: LucideIcon; category: string; color: string; defaultRoute: string }
 > = {
   staff: {
-    icon: Users,
+    icon: UserCheck,
     category: "PERFORMANCE",
-    color: "#EF7A45",
+    color: "hsl(var(--primary))",
     defaultRoute: "/9fit/staff",
   },
   smarttreino: {
     icon: Dumbbell,
     category: "PERFORMANCE",
-    color: "#EF7A45",
+    color: "hsl(var(--primary))",
     defaultRoute: SMART_TREINO_ROUTE,
   },
   prime_pass: {
     icon: Crown,
     category: "PREMIUM",
-    color: "#F59E0B",
+    color: "hsl(var(--primary))",
     defaultRoute: "/9fit/planos",
   },
   primepass: {
     icon: Crown,
     category: "PREMIUM",
-    color: "#F59E0B",
+    color: "hsl(var(--primary))",
     defaultRoute: "/9fit/planos",
   },
   biblioteca: {
     icon: Library,
     category: "PERFORMANCE",
-    color: "#EF7A45",
+    color: "hsl(var(--primary))",
     defaultRoute: "/9fit/biblioteca",
   },
   ron: {
     icon: Brain,
     category: "PERFORMANCE",
-    color: "#EF7A45",
+    color: "hsl(var(--primary))",
     defaultRoute: "/9fit/ron",
   },
   progress: {
     icon: TrendingUp,
     category: "PERFORMANCE",
-    color: "#EF7A45",
+    color: "hsl(var(--primary))",
     defaultRoute: "/9fit/progresso",
   },
   progresso: {
     icon: TrendingUp,
     category: "PERFORMANCE",
-    color: "#EF7A45",
+    color: "hsl(var(--primary))",
     defaultRoute: "/9fit/progresso",
   },
   foods: {
     icon: Apple,
     category: "NUTRIÇÃO",
-    color: "#10B981",
+    color: "hsl(var(--neon-green))",
     defaultRoute: "/9fit/foods",
   },
   store: {
     icon: ShoppingBag,
     category: "COMMERCE",
-    color: "#FF8533",
+    color: "hsl(var(--primary))",
     defaultRoute: "/9fit/native-system?app=store",
   },
   healthflix: {
     icon: Film,
     category: "STREAMING",
-    color: "#EF4444",
+    color: "hsl(var(--destructive))",
     defaultRoute: "/9fit/healthflix",
   },
   habitflow: {
     icon: CheckSquare,
     category: "HÁBITOS",
-    color: "#00E5FF",
+    color: "hsl(var(--neural))",
     defaultRoute: "/9fit/habitflow",
   },
   zap: {
     icon: MessageSquare,
     category: "MENSAGENS",
-    color: "#10B981",
+    color: "hsl(var(--neon-green))",
     defaultRoute: "/9fit/mensagens",
   },
   community: {
     icon: Users,
     category: "COMUNIDADE",
-    color: "#EF7A45",
+    color: "hsl(var(--primary))",
     defaultRoute: "/9fit/community/entrada",
   },
   nexus: {
-    icon: Brain,
+    icon: Waypoints,
     category: "SINCRONIZAÇÃO",
-    color: "#EF7A45",
+    color: "hsl(var(--primary))",
     defaultRoute: "/9fit/nexus",
   },
   events: {
     icon: Calendar,
     category: "EVENTOS",
-    color: "#A855F7",
+    color: "hsl(var(--nine-pro-purple))",
     defaultRoute: "/9fit/events",
   },
 };
@@ -561,8 +563,8 @@ export function EcosystemGrid({ category, variant = "grid", showHeader = true, s
       const status = statusByKey[m.key];
       return { id: m.id, name: m.key === "smarttreino" ? "SmartTreino" : m.key === "progress" ? "Minha evolução" : m.key === "events" ? "Eventos" : m.name,
         description: m.description, category: meta?.category || m.category,
-        icon: meta?.icon || Sparkles,
-        color: ({ staff: "#ac9cf5", smarttreino: "#f68a59", ron: "#a7a4ff", progress: "#7abcf4", progresso: "#7abcf4", biblioteca: "#e9ba7c" } as Record<string,string>)[m.key] || meta?.color || "#70d8e8",
+        icon: meta?.icon || LayoutGrid,
+        color: ({ staff: "hsl(var(--rhythm-water))", smarttreino: "hsl(var(--primary))", ron: "hsl(var(--rhythm-water))", progress: "hsl(var(--neon-cyan))", progresso: "hsl(var(--neon-cyan))", biblioteca: "hsl(var(--primary))" } as Record<string,string>)[m.key] || meta?.color || "hsl(var(--neon-cyan))",
         available: Boolean(destination(m)) || status === "native" || status === "configured",
         status: hologramStatusCopy(m.key, status, catalogUnread),
         onOpen: () => openModule(m) };
@@ -691,9 +693,9 @@ function EcosystemModuleCard({
   onOpen,
 }: CardItemProps) {
   const meta = MODULE_META[m.key] || {
-    icon: Sparkles,
+    icon: LayoutGrid,
     category: m.category || "PERFORMANCE",
-    color: "#EF7A45",
+    color: "hsl(var(--primary))",
     defaultRoute: "/9fit/hub",
   };
   const IconComponent = meta.icon;
@@ -716,7 +718,7 @@ function EcosystemModuleCard({
         disabled={!canOpen}
         onClick={onOpen}
         aria-label={`${m.name}: ${label}. ${accessibilityLabel}`}
-        className="group w-full hub-card-interactive rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#14151b] to-[#0a0a0d] p-3 sm:p-3.5 flex items-center justify-between gap-3 text-left shadow-lg shadow-black/50 hover:border-[#EF7A45]/50 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer relative overflow-hidden"
+        className="group w-full hub-card-interactive rounded-2xl border border-white/[0.08] bg-gradient-to-b from-card to-background p-3 sm:p-3.5 flex items-center justify-between gap-3 text-left shadow-lg shadow-black/50 hover:border-primary/50 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer relative overflow-hidden"
       >
         {/* Top warm radial halo (semelhante ao print IMG_0114 no card SmartTreino e no hover) */}
         <div
@@ -728,7 +730,7 @@ function EcosystemModuleCard({
         {/* Lado Esquerdo: Squircle com Ícone/Imagem + Textos */}
         <div className="flex items-center gap-3.5 min-w-0 flex-1 relative z-10">
           {/* Squircle tátil 9FIT */}
-          <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-b from-[#1e1510] to-[#0f0b09] border border-[#EF7A45]/30 flex items-center justify-center shrink-0 relative overflow-hidden group-hover:border-[#EF7A45]/60 transition-colors shadow-inner">
+          <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-b from-card to-background border border-primary/30 flex items-center justify-center shrink-0 relative overflow-hidden group-hover:border-primary/60 transition-colors shadow-inner">
             {src ? (
               <img
                 src={src}
@@ -785,11 +787,11 @@ function EcosystemModuleCard({
       disabled={!canOpen}
       onClick={onOpen}
       aria-label={`${m.name}: ${label}. ${accessibilityLabel}`}
-      className={`group w-full hub-card-interactive rounded-2xl text-left overflow-hidden border border-white/[0.08] hover:border-primary/50 bg-gradient-to-b from-[#14151b] to-[#0a0a0d] shadow-xl shadow-black/60 transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer ${
+      className={`group w-full hub-card-interactive rounded-2xl text-left overflow-hidden border border-white/[0.08] hover:border-primary/50 bg-gradient-to-b from-card to-background shadow-xl shadow-black/60 transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer ${
         variant === "rail" ? "min-w-[280px] snap-start" : ""
       }`}
     >
-      <div className="aspect-[16/10] bg-[#0c0d12] relative overflow-hidden">
+      <div className="aspect-[16/10] bg-dark-900 relative overflow-hidden">
         {src ? (
           <img
             src={src}
@@ -808,16 +810,16 @@ function EcosystemModuleCard({
 
         {/* Fallback artístico caso não haja imagem de banner */}
         <div
-          className={`w-full h-full flex items-center justify-center bg-gradient-to-br from-[#181514] to-[#0b0a09] ${
+          className={`w-full h-full flex items-center justify-center bg-gradient-to-br from-card to-background ${
             src ? "hidden" : "flex"
           }`}
         >
-          <div className="w-16 h-16 rounded-2xl bg-[#EF7A45]/10 border border-[#EF7A45]/30 flex items-center justify-center shadow-lg shadow-[#EF7A45]/10">
-            <IconComponent className="w-8 h-8 text-[#EF7A45]" />
+          <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center shadow-lg shadow-primary/10">
+            <IconComponent className="w-8 h-8 text-primary" />
           </div>
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#0a0a0d] via-[#0a0a0d]/60 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-background via-background/60 to-transparent" />
       </div>
 
       <div className="p-4 flex items-center justify-between gap-3 relative z-10">

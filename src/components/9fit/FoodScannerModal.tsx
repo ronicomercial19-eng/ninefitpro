@@ -364,7 +364,7 @@ export function FoodScannerModal({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent hideClose className="bg-[#0b0c10] border border-white/15 text-white max-w-lg w-full max-h-[92vh] overflow-y-auto p-0 rounded-2xl shadow-2xl">
+      <DialogContent hideClose className="bg-dark-900 border border-white/15 text-white max-w-lg w-full max-h-[92vh] overflow-y-auto p-0 rounded-2xl shadow-2xl">
         {/* Header do Scanner */}
         <div className="p-4 border-b border-white/10 flex items-center justify-between bg-black/40 sticky top-0 z-20 backdrop-blur-md">
           <div className="flex items-center gap-2.5">
@@ -450,7 +450,7 @@ export function FoodScannerModal({
 
                 {/* Laser de Escaneamento Animado */}
                 <div className="relative w-full">
-                  <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_12px_#f97316] animate-pulse" />
+                  <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_12px_hsl(var(--primary))] animate-pulse" />
                 </div>
 
                 <div className="flex justify-between items-end">

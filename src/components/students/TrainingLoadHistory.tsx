@@ -75,13 +75,13 @@ function LoadHistory({ athleteId }: { athleteId: string }) {
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={points}>
                 <defs><linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#ff5a1f" stopOpacity={0.28} />
-                  <stop offset="100%" stopColor="#ff5a1f" stopOpacity={0} />
+                  <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.28} />
+                  <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                 </linearGradient></defs>
                 <XAxis dataKey="date" tickFormatter={displayDate} minTickGap={26} />
                 <YAxis width={50} unit=" kg" />
                 <Tooltip labelFormatter={(date) => displayDate(String(date))} formatter={(kg) => [kg + " kg", "Carga"]} />
-                <Area dataKey="kg" stroke="#ff5a1f" strokeWidth={3} fill={`url(#${gradient})`} dot={points.length === 1} isAnimationActive={false} />
+                <Area dataKey="kg" stroke="hsl(var(--primary))" strokeWidth={3} fill={`url(#${gradient})`} dot={points.length === 1} isAnimationActive={false} />
               </AreaChart>
             </ResponsiveContainer>
           </div>

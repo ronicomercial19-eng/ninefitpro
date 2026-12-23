@@ -30,7 +30,7 @@ export function TrainingHistory(){
   useEffect(()=>{let active=true;setSets([]);setDetailsError(false);if(!selected)return;setDetailsLoading(true);supabase.from('workout_exercise_sets').select('*').eq('execution_id',selected.id).order('exercise_order').order('set_number').then(({data,error})=>{if(!active)return;setSets(data??[]);setDetailsError(!!error);setDetailsLoading(false);});return()=>{active=false;};},[selected]);
   if(loading)return <p className="text-sm text-muted-foreground">Carregando treinos anteriores e histórico…</p>;
   if(failed)return <div role="alert"><p className="text-sm">Não foi possível carregar o histórico.</p><button className="text-primary text-sm" onClick={()=>void refresh()}>Tentar novamente</button></div>;
-  const rowStyle='w-full rounded-xl border border-white/10 bg-[#0c0d10] p-4 text-left hover:border-primary/40';
+  const rowStyle='w-full rounded-xl border border-white/10 bg-dark-900 p-4 text-left hover:border-primary/40';
   return <div className="space-y-6">
     <section className="space-y-2"><h3 className="text-xs font-semibold uppercase tracking-widest">Treinos anteriores · {previous.length} prescrições</h3>{previous.length===0?<p className="text-sm text-muted-foreground">Nenhuma prescrição anterior disponível.</p>:previous.map(p=><button key={p.id} className={rowStyle} onClick={()=>setPrescription(p)}><strong className="block text-sm">{p.training_name}</strong><span className="text-xs text-muted-foreground">{p.start_date.split('-').reverse().join('/')} {p.end_date&&`até ${p.end_date.split('-').reverse().join('/')}`} · Consultar prescrição</span></button>)}</section>
     <section className="space-y-2">

@@ -614,7 +614,7 @@ export default function NineFitTrain() {
   }
 
   return (
-    <div className="optic-page fitpro-orange min-h-screen bg-[#08090b] text-neutral-100 pb-28 selection:bg-primary selection:text-black relative">
+    <div className="optic-page fitpro-orange min-h-screen bg-background text-neutral-100 pb-28 selection:bg-primary selection:text-black relative">
       <div className="optic-content mx-auto max-w-5xl">
         {previousSession && (
           <section className="mx-4 mt-4 rounded-2xl border border-primary/40 bg-primary/10 p-4 space-y-3">
@@ -719,12 +719,12 @@ export default function NineFitTrain() {
         )}
         {countWarning && flow === "HOME" && !loadError && (
           <div role="status" className="px-4 mb-4">
-            <p className="rounded-xl border border-[#EF7A45]/40 bg-[#EF7A45]/10 p-4 text-sm">
+            <p className="rounded-xl border border-primary/40 bg-primary/10 p-4 text-sm">
               Os contadores de sessões não foram confirmados. O treino do dia
               continua disponível.
               <button
                 type="button"
-                className="ml-2 font-semibold text-[#EF7A45]"
+                className="ml-2 font-semibold text-primary"
                 onClick={() => athleteId && void fetchCompletedCount(athleteId)}
               >
                 Tentar de novo
@@ -742,7 +742,7 @@ export default function NineFitTrain() {
               <SkeletonCard />
             </div>
           ) : athleteError ? (
-            <div className="rounded-xl border border-destructive/30 bg-[#140c0f] p-6 text-center">
+            <div className="rounded-xl border border-destructive/30 bg-dark-900 p-6 text-center">
               <Dumbbell className="w-6 h-6 text-destructive mx-auto mb-2" />
               <p className="text-sm text-neutral-300">{athleteError}</p>
               <button
@@ -761,7 +761,7 @@ export default function NineFitTrain() {
               </button>
             </div>
           ) : loadError ? (
-            <div className="rounded-xl border border-destructive/30 bg-[#140c0f] p-6 text-center">
+            <div className="rounded-xl border border-destructive/30 bg-dark-900 p-6 text-center">
               <Dumbbell className="w-6 h-6 text-destructive mx-auto mb-2" />
               <p className="text-sm text-neutral-300">
                 Não foi possível carregar seus treinos.

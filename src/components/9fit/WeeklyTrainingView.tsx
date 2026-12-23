@@ -245,7 +245,7 @@ export function WeeklyTrainingView({ athleteId, onExecuteToday, initialDate }: W
             } ${isDone ? "opacity-75" : ""}`}
           >
             {/* Fundo Retangular Escuro com Gradiente Direcional e Vinheta */}
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0c0d12] via-[#0f1118] to-[#0a0b0f] pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-r from-dark-900 via-dark-900 to-background pointer-events-none" />
             <div className="absolute inset-0 bg-[radial-gradient(#ffffff06_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
             
             {/* Hairline luminoso sutil no topo do card ativo */}
@@ -269,7 +269,7 @@ export function WeeklyTrainingView({ athleteId, onExecuteToday, initialDate }: W
                       </span>
                     )}
                     {isDone && (
-                      <span className="px-1.5 py-0.5 rounded bg-[#5BC8E8]/20 text-[#5BC8E8] text-[8px] font-mono font-bold tracking-wider uppercase border border-[#5BC8E8]/30">
+                      <span className="px-1.5 py-0.5 rounded bg-[hsl(var(--neon-cyan)/0.2)] text-[hsl(var(--neon-cyan))] text-[8px] font-mono font-bold tracking-wider uppercase border border-[hsl(var(--neon-cyan)/0.3)]">
                         CONCLUÍDO
                       </span>
                     )}

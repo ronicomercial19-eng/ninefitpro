@@ -90,7 +90,7 @@ export function WorkoutHome({
         next={{ id: "train-history", label: "Seu histórico" }}
       >
         <section
-          className="optic-session-card overflow-hidden rounded-3xl border border-white/10 bg-[#17191d]"
+          className="optic-session-card overflow-hidden rounded-3xl border border-white/10 bg-card"
           aria-label="Sua sessão disponível"
         >
           <div className="relative h-36 overflow-hidden sm:h-48">
@@ -99,7 +99,7 @@ export function WorkoutHome({
               alt=""
               className="h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#111416] via-black/30 to-black/20" />
+            <div className="absolute inset-0 bg-gradient-to-t from-dark-900 via-black/30 to-black/20" />
             <p className="absolute left-5 top-5 rounded-full border border-white/20 bg-black/70 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-white">
               {executable
                 ? "Prescrição disponível"
@@ -173,7 +173,7 @@ export function WorkoutHome({
         <div className="workout-phase-preview" aria-live="polite">
           <h3>{SESSION_PHASES.find(item => item.key === phase)?.title}</h3>
           {indexes.length ? <ul>{indexes.map(index => <li key={index}><strong>{normalizeExerciseDisplayName(phaseExercises[index].name)}</strong><p>{phaseExercises[index].sets} séries · {formatWorkoutDose(phaseExercises[index])}{phaseExercises[index].rest_seconds != null ? ` · ${phaseExercises[index].rest_seconds} s de descanso` : ''}</p></li>)}</ul> : <p>Seu profissional ainda não publicou etapas desta fase para esta sessão. Consulte as orientações do protocolo.</p>}
-          <button type="button" className="mt-4 min-h-11 text-sm font-semibold text-[#ef7a45] underline underline-offset-4" onClick={() => navigate('/9fit/protocolo')}>Ver protocolo e orientações</button>
+          <button type="button" className="mt-4 min-h-11 text-sm font-semibold text-primary underline underline-offset-4" onClick={() => navigate('/9fit/protocolo')}>Ver protocolo e orientações</button>
         </div>
       </section>}
       {trainings.length > 1 && (
@@ -215,7 +215,7 @@ export function WorkoutHome({
           />
           {countsKnown && (
             <div className="mb-3 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-white/10 bg-[#121416] p-4">
+              <div className="rounded-2xl border border-white/10 bg-dark-900 p-4">
                 <p className="text-xs text-muted-foreground">
                   Concluídos nesta semana
                 </p>
@@ -223,7 +223,7 @@ export function WorkoutHome({
                   {weeklyCompleted}
                 </p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-[#121416] p-4">
+              <div className="rounded-2xl border border-white/10 bg-dark-900 p-4">
                 <p className="text-xs text-muted-foreground">
                   Sessões no histórico
                 </p>

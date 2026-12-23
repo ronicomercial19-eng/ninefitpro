@@ -41,7 +41,7 @@ export default function Home() {
   if (loading || (user && roleStatus !== 'ready')) return <AppBootScreen message="Conferindo seu acesso…" />;
 
   return (
-    <main className="relative isolate min-h-screen overflow-x-hidden bg-[#070708] text-white">
+    <main className="relative isolate min-h-screen overflow-x-hidden bg-background text-white">
       <Helmet>
         <title>9FIT PRO | Seu treino organizado. Sua evolução registrada.</title>
         <meta name="description" content="Treine no 9FIT PRO: planejamento, registro de cargas, medidas e hábitos. Conheça os planos de 1 e 12 meses para o aluno." />
@@ -62,14 +62,14 @@ export default function Home() {
           <p className="max-w-lg text-lg leading-relaxed text-neutral-300">Planeje, treine e acompanhe o que você fez. Seus treinos, medidas e hábitos juntos no app.</p>
           <a href="#planos" className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground hover:brightness-110">Escolher meu plano <ArrowRight size={18} aria-hidden="true" /></a>
         </div>
-        <figure className="order-1 overflow-hidden rounded-3xl border border-white/10 bg-[#121517] lg:order-2">
+        <figure className="order-1 overflow-hidden rounded-3xl border border-white/10 bg-card lg:order-2">
           <Photo eager src="/landing/hero.svg" alt="Aluno sentado em um banco consultando o treino no celular" className="h-[420px] w-full object-cover object-[50%_28%] lg:h-[580px]" />
         </figure>
       </section>
 
       {/* 2. Momento: evolução registrada na prática (corrida com GPS) */}
       <section aria-label="Corrida com GPS" className="relative z-10 mx-auto grid max-w-6xl items-center gap-8 px-5 pb-14 sm:px-8 md:grid-cols-2 md:gap-14">
-        <figure className="overflow-hidden rounded-3xl border border-white/10 bg-[#121517]">
+        <figure className="overflow-hidden rounded-3xl border border-white/10 bg-card">
           <Photo src="/landing/corrida.svg" alt="Aluno correndo em uma trilha arborizada" className="h-[360px] w-full object-cover object-[50%_38%] md:h-[480px]" />
         </figure>
         <div className="space-y-4">
@@ -90,20 +90,20 @@ export default function Home() {
           <ul className="mt-6 divide-y divide-white/10 border-t border-white/10">
             {benefits.map(({ Icon, title, text }) => (
               <li key={title} className="flex items-start gap-4 py-5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#17171C]"><Icon className="h-5 w-5 text-primary" aria-hidden="true" /></span>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-card"><Icon className="h-5 w-5 text-primary" aria-hidden="true" /></span>
                 <div><h3 className="text-base font-bold">{title}</h3><p className="mt-1 text-sm leading-relaxed text-neutral-400">{text}</p></div>
               </li>
             ))}
           </ul>
         </div>
-        <figure className="order-1 overflow-hidden rounded-3xl border border-white/10 bg-[#121517] md:order-2">
+        <figure className="order-1 overflow-hidden rounded-3xl border border-white/10 bg-card md:order-2">
           <Photo src="/landing/direcao.svg" alt="Aluno tocando a tela do celular com o app de treino aberto" className="h-[360px] w-full object-cover object-[62%_68%] md:h-[480px]" />
         </figure>
       </section>
 
       {/* 4. Planos */}
       <section id="planos" className="relative z-10 mx-auto max-w-2xl scroll-mt-6 px-5 pb-14 sm:px-8" aria-labelledby="student-plans-title">
-        <div className="min-w-0 rounded-[1.5rem] border border-white/15 bg-[#121517]/95 p-5 shadow-2xl shadow-black/30 sm:p-7">
+        <div className="min-w-0 rounded-[1.5rem] border border-white/15 bg-card/95 p-5 shadow-2xl shadow-black/30 sm:p-7">
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">Seu acesso ao app</p>
           <h2 id="student-plans-title" className="mb-2 mt-3 font-display text-3xl font-extrabold tracking-tight">Escolha seu ritmo.</h2>
           <p className="mb-6 text-sm text-neutral-400">Os mesmos recursos, por 1 ou 12 meses.</p>
@@ -115,7 +115,7 @@ export default function Home() {
       {/* 5. Profissional */}
       <section className="relative z-10 mx-auto max-w-6xl px-5 pb-14 sm:px-8">
         <p className="max-w-3xl text-xs leading-relaxed text-neutral-400">{OFFER_SCOPE}</p>
-        <aside className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-[#121517]" aria-label="Para profissionais">
+        <aside className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-card" aria-label="Para profissionais">
           <Photo src="/landing/profissional.svg" alt="Profissional consultando o painel do NINE CORE no celular" className="h-40 w-full object-cover object-[50%_52%] sm:h-60" />
           <div className="flex flex-wrap items-center justify-between gap-5 p-6">
             <div className="flex items-start gap-4"><Briefcase className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden="true" /><div><h2 className="font-bold">Você prescreve e acompanha alunos?</h2><p className="mt-1 text-sm text-neutral-400">Conheça o NINE CORE, o espaço de trabalho do profissional.</p></div></div>

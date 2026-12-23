@@ -74,7 +74,7 @@ function MiniRpeWave({ points }: { points: { rpe: number; isDeload: boolean }[] 
       <polyline points={polyline} fill="none" stroke="hsl(var(--primary))" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
       {points.map((p, i) => {
         const [x, y] = toXY(i, p.rpe);
-        return <circle key={i} cx={x} cy={y} r={p.isDeload ? 4 : 2.5} fill={p.isDeload ? 'hsl(45, 90%, 55%)' : 'hsl(var(--primary))'} />;
+        return <circle key={i} cx={x} cy={y} r={p.isDeload ? 4 : 2.5} style={{ fill: p.isDeload ? 'hsl(var(--muted-foreground))' : 'hsl(var(--primary))' }} />;
       })}
     </svg>
   );

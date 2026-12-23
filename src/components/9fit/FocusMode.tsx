@@ -140,31 +140,31 @@ export function FocusMode({
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.98 }}
         transition={{ duration: 0.25, ease: "easeOut" }}
-        className="fixed inset-0 z-[9990] bg-[#050608] text-white flex flex-col select-none overflow-hidden pt-[env(safe-area-inset-top)]"
+        className="fixed inset-0 z-[9990] bg-background text-white flex flex-col select-none overflow-hidden pt-[env(safe-area-inset-top)]"
       >
         {/* Top Minimal Ambient Glow */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[180px] bg-[#EF7A45]/[0.08] blur-[120px] pointer-events-none" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[180px] bg-primary/8 blur-[120px] pointer-events-none" />
 
         {onViewExecution && <Button variant="outline" className="relative z-20 mx-4 mt-2" onClick={onViewExecution}><Play className="mr-2 h-4 w-4" />Ver execução</Button>}
         {assistance && <div className="relative z-20 px-4 py-2">{assistance}</div>}
         {/* 1. Ultra-clean Focus Mode Header */}
-        <header className="relative z-20 flex items-center justify-between px-4 sm:px-6 py-3 border-b border-white/[0.08] bg-[#08090d]/90 backdrop-blur-md">
+        <header className="relative z-20 flex items-center justify-between px-4 sm:px-6 py-3 border-b border-white/[0.08] bg-background/90 backdrop-blur-md">
           {/* Exit Focus Mode button */}
           <button
             onClick={onClose}
             className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white border border-white/10 transition-colors text-xs font-mono tracking-wider font-semibold"
             aria-label="Sair do Modo Foco"
           >
-            <Minimize2 className="w-4 h-4 text-[#EF7A45]" />
+            <Minimize2 className="w-4 h-4 text-primary" />
             <span className="hidden sm:inline">SAIR DO FOCO</span>
             <span className="text-[10px] text-neutral-500 hidden sm:inline">[ESC]</span>
           </button>
 
           {/* Mode Indicator & Workout Clock */}
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5 bg-[#EF7A45]/10 border border-[#EF7A45]/30 px-2.5 py-1 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#EF7A45] animate-pulse" />
-              <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-[#EF7A45]">
+            <div className="flex items-center gap-1.5 bg-primary/10 border border-primary/30 px-2.5 py-1 rounded-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+              <span className="text-[10px] font-mono font-bold tracking-[0.2em] uppercase text-primary">
                 MODO FOCO
               </span>
             </div>
@@ -201,7 +201,7 @@ export function FocusMode({
         {/* 2. Maximized Central Exercise Stage */}
         <main className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 flex flex-col items-center justify-start max-w-4xl mx-auto w-full">
           {/* Main Visual & Media - Expanded and Maximized */}
-          <div className="w-full relative rounded-3xl overflow-hidden border border-primary/25 bg-gradient-to-br from-[#24150f] via-[#0d0e13] to-[#120e0a] shadow-2xl shadow-black/80 flex flex-col">
+          <div className="w-full relative rounded-3xl overflow-hidden border border-primary/25 bg-gradient-to-br from-card via-dark-900 to-dark-900 shadow-2xl shadow-black/80 flex flex-col">
             {/* Video / GIF Player */}
             {exercise.exercise_id ? (
               <div className="w-full aspect-video max-h-[46vh] bg-black">
@@ -241,13 +241,13 @@ export function FocusMode({
                 />
               </div>
             ) : (
-              <div className="w-full h-24 sm:h-28 flex items-center justify-center bg-gradient-to-r from-neutral-900 to-[#121318] border-b border-white/5">
+              <div className="w-full h-24 sm:h-28 flex items-center justify-center bg-gradient-to-r from-neutral-900 to-card border-b border-white/5">
                 <Dumbbell className="w-10 h-10 text-neutral-600" />
               </div>
             )}
 
             {/* Exercise Details Overlay Strip */}
-            <div className="p-4 sm:p-5 bg-gradient-to-b from-[#111218] to-[#0d0e13]">
+            <div className="p-4 sm:p-5 bg-gradient-to-b from-card to-dark-900">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h2 className="font-display text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight">
@@ -278,7 +278,7 @@ export function FocusMode({
                   </div>
                   <div className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-center max-w-[8rem]">
                     <p className="text-[9px] font-mono uppercase tracking-wider text-neutral-400">REPS</p>
-                    <p className="text-sm sm:text-base font-mono font-bold leading-tight break-words text-[#FF8A4C]">{formatWorkoutDose(exercise)}</p>
+                    <p className="text-sm sm:text-base font-mono font-bold leading-tight break-words text-primary">{formatWorkoutDose(exercise)}</p>
                   </div>
                   {exercise.tempo && (
                     <div className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-center">
@@ -299,7 +299,7 @@ export function FocusMode({
         </main>
 
         {/* 3. Essential Bottom Dock Controls */}
-        <footer className="relative z-20 w-full max-w-4xl mx-auto border-t border-white/[0.08] bg-[#08090d]/95 backdrop-blur-xl px-4 sm:px-6 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] flex flex-col gap-3">
+        <footer className="relative z-20 w-full max-w-4xl mx-auto border-t border-white/[0.08] bg-background/95 backdrop-blur-xl px-4 sm:px-6 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] flex flex-col gap-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
             {/* Control A: Séries Completadas (Large tactile set circles) */}
             <div className="flex flex-col items-center sm:items-start">
@@ -315,8 +315,8 @@ export function FocusMode({
                       disabled={persisting} aria-pressed={done} onClick={() => onToggleSet(i)}
                       className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center font-mono font-black text-base transition-all transform active:scale-95 ${
                         done
-                          ? "bg-[#EF7A45] text-white shadow-lg shadow-[#EF7A45]/30 border-2 border-[#EF7A45]"
-                          : "bg-white/5 border-2 border-white/15 text-neutral-400 hover:border-[#EF7A45]/50 hover:text-white"
+                          ? "bg-primary text-white shadow-lg shadow-primary/30 border-2 border-primary"
+                          : "bg-white/5 border-2 border-white/15 text-neutral-400 hover:border-primary/50 hover:text-white"
                       }`}
                       aria-label={`Série ${i + 1} ${done ? "concluída" : "pendente"}`}
                     >
@@ -330,7 +330,7 @@ export function FocusMode({
             {/* Control B: Carga Atual (Weight Adjuster) */}
             <div className="flex flex-col items-center">
               <span className="text-[10px] font-mono uppercase tracking-[0.2em] font-bold text-neutral-400 mb-1.5 flex items-center gap-1">
-                <Dumbbell className="w-3 h-3 text-[#EF7A45]" /> CARGA ATUAL
+                <Dumbbell className="w-3 h-3 text-primary" /> CARGA ATUAL
               </span>
               <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl p-1">
                 <button
@@ -357,7 +357,7 @@ export function FocusMode({
             {/* Control C: Descanso (Rest Countdown) */}
             <div className="flex flex-col items-center sm:items-end">
               <span className="text-[10px] font-mono uppercase tracking-[0.2em] font-bold text-neutral-400 mb-1.5 flex items-center gap-1">
-                <Timer className="w-3 h-3 text-[#EF7A45]" /> DESCANSO
+                <Timer className="w-3 h-3 text-primary" /> DESCANSO
               </span>
               <div className="flex items-center gap-2">
                 <button
@@ -371,8 +371,8 @@ export function FocusMode({
                   onClick={onToggleTimer}
                   className={`px-3 h-11 rounded-lg font-mono font-bold text-sm flex items-center gap-1.5 transition-all ${
                     timerRunning
-                      ? "bg-[#EF7A45]/20 text-[#EF7A45] border border-[#EF7A45]/50"
-                      : "bg-[#EF7A45] text-white shadow-md shadow-[#EF7A45]/30 hover:bg-[#EF7A45]/90"
+                      ? "bg-primary/20 text-primary border border-primary/50"
+                      : "bg-primary text-white shadow-md shadow-primary/30 hover:bg-primary/90"
                   }`}
                   aria-label={timerRunning ? "Pausar descanso" : "Iniciar descanso"}
                 >
@@ -389,7 +389,7 @@ export function FocusMode({
                     onClick={() => onSetTimerPreset(s)}
                     className={`text-[10px] font-mono px-2 py-0.5 rounded border transition-colors ${
                       timerInitial === s
-                        ? "bg-[#EF7A45]/20 border-[#EF7A45]/60 text-[#EF7A45]"
+                        ? "bg-primary/20 border-primary/60 text-primary"
                         : "bg-white/5 border-white/10 text-neutral-400 hover:text-white"
                     }`}
                   >
@@ -402,13 +402,13 @@ export function FocusMode({
 
           {/* Confirmação para pular exercício sem registrar todas as séries */}
           {skipAsk && hasPendingSet && (
-            <div role="alertdialog" aria-label="Pular exercício" className="rounded-xl border border-[#EF7A45]/40 bg-[#EF7A45]/10 p-3 space-y-2">
+            <div role="alertdialog" aria-label="Pular exercício" className="rounded-xl border border-primary/40 bg-primary/10 p-3 space-y-2">
               <p className="text-sm font-semibold text-white">Pular este exercício?</p>
               <p className="text-xs text-neutral-300">
                 Pular não conta série. Sem ao menos 1 série registrada, o treino não vale como válido.
               </p>
               <div className="grid grid-cols-2 gap-2">
-                <Button onClick={() => setSkipAsk(false)} className="min-h-11 bg-[#EF7A45] text-white hover:bg-[#EF7A45]/90">
+                <Button onClick={() => setSkipAsk(false)} className="min-h-11 bg-primary text-white hover:bg-primary/90">
                   Voltar e registrar
                 </Button>
                 <Button
@@ -432,7 +432,7 @@ export function FocusMode({
                 <Button
                   onClick={() => onToggleSet(nextSetIdx as number)}
                   disabled={persisting || timerRunning}
-                  className="w-full bg-gradient-to-r from-[#EF7A45] to-amber-600 hover:from-[#EF7A45]/90 hover:to-amber-600/90 text-white font-display font-black uppercase py-5 text-sm tracking-wider shadow-lg shadow-[#EF7A45]/20 flex items-center justify-center gap-2 rounded-xl min-h-12 whitespace-normal"
+                  className="w-full bg-gradient-to-r from-primary to-amber-600 hover:from-primary/90 hover:to-amber-600/90 text-white font-display font-black uppercase py-5 text-sm tracking-wider shadow-lg shadow-primary/20 flex items-center justify-center gap-2 rounded-xl min-h-12 whitespace-normal"
                 >
                   {persisting ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -467,7 +467,7 @@ export function FocusMode({
             ) : canNext ? (
               <Button
                 onClick={onNextExercise}
-                className="w-full bg-gradient-to-r from-[#EF7A45] to-amber-600 hover:from-[#EF7A45]/90 hover:to-amber-600/90 text-white font-display font-black uppercase py-5 text-sm tracking-wider shadow-lg shadow-[#EF7A45]/20 flex items-center justify-center gap-2 rounded-xl min-h-12"
+                className="w-full bg-gradient-to-r from-primary to-amber-600 hover:from-primary/90 hover:to-amber-600/90 text-white font-display font-black uppercase py-5 text-sm tracking-wider shadow-lg shadow-primary/20 flex items-center justify-center gap-2 rounded-xl min-h-12"
               >
                 <span>Próximo Exercício ({currentIdx + 2} de {totalExercises})</span>
                 <ChevronRight className="w-4 h-4" />

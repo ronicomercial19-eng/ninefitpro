@@ -388,7 +388,7 @@ export default function NineFitDieta() {
       ) : dietError ? <div role="alert" className="px-4"><p>Não foi possível confirmar seu plano alimentar.</p><Button onClick={() => void fetchAssignedDiets()}>Tentar novamente</Button></div> : assignedDiets.length === 0 ? (
         <div id="plano-alimentar" className="px-4 space-y-5 scroll-mt-4">
           {/* Scanner de Alimentos IA Banner */}
-          <div className="rounded-xl bg-gradient-to-r from-primary/20 via-[#111218] to-black border border-primary/30 p-3.5 shadow-md flex items-center justify-between gap-3">
+          <div className="rounded-xl bg-gradient-to-r from-primary/20 via-card to-black border border-primary/30 p-3.5 shadow-md flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center text-primary shrink-0 shadow-inner">
                 <ScanLine className="w-5 h-5 animate-pulse" />
@@ -437,7 +437,7 @@ export default function NineFitDieta() {
       ) : (
         <div id="plano-alimentar" className="px-4 space-y-6 scroll-mt-4">
           {/* Scanner de Alimentos IA Banner */}
-          <div className="rounded-xl bg-gradient-to-r from-primary/20 via-[#111218] to-black border border-primary/30 p-3.5 shadow-md flex items-center justify-between gap-3">
+          <div className="rounded-xl bg-gradient-to-r from-primary/20 via-card to-black border border-primary/30 p-3.5 shadow-md flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center text-primary shrink-0 shadow-inner">
                 <ScanLine className="w-5 h-5 animate-pulse" />
@@ -588,9 +588,9 @@ export default function NineFitDieta() {
 
       {/* Fullscreen Diet Viewer Dialog */}
       <Dialog open={!!selectedDiet} onOpenChange={() => setSelectedDiet(null)}>
-        <DialogContent className="max-w-[100vw] w-full h-[100dvh] p-0 m-0 bg-[#0f0f0f] text-foreground rounded-none border-none">
+        <DialogContent className="max-w-[100vw] w-full h-[100dvh] p-0 m-0 bg-dark-900 text-foreground rounded-none border-none">
           {/* Header */}
-          <div className="flex items-center justify-between p-3 border-b border-primary/20 bg-[#0f0f0f] flex-shrink-0">
+          <div className="flex items-center justify-between p-3 border-b border-primary/20 bg-dark-900 flex-shrink-0">
             <div className="min-w-0 flex-1">
               <h3 className="font-bold text-sm truncate">{dietPlanName(selectedDiet?.diet_name)}</h3>
               <p className="text-xs text-muted-foreground">
@@ -621,7 +621,7 @@ export default function NineFitDieta() {
           </div>
           
           {/* Content */}
-          <div className="flex-1 overflow-auto bg-[#0f0f0f]" style={{ height: 'calc(100dvh - 60px)' }}>
+          <div className="flex-1 overflow-auto bg-dark-900" style={{ height: 'calc(100dvh - 60px)' }}>
             {loadingContent ? (
               <div className="flex items-center justify-center h-full">
                 <Loader2 className="w-10 h-10 animate-spin text-primary" />
@@ -682,7 +682,7 @@ export default function NineFitDieta() {
         <div className="fixed bottom-24 right-4 flex flex-col gap-2.5 z-40">
           <button
             onClick={() => setShowScanner(true)}
-            className="w-12 h-12 bg-[#12131a] border border-primary/50 text-primary rounded-full shadow-xl flex items-center justify-center hover:scale-105 transition-transform"
+            className="w-12 h-12 bg-card border border-primary/50 text-primary rounded-full shadow-xl flex items-center justify-center hover:scale-105 transition-transform"
             title="Escanear Prato / Alimento com IA"
           >
             <Camera className="w-5 h-5 animate-pulse" />

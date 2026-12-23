@@ -16,7 +16,7 @@ interface Props {
   className?: string;
 }
 
-const primaryStyle = { border: 'rgba(239,122,69,0.25)', from: '#EF7A451A', to: 'transparent', icon: '#EF7A45' };
+const primaryStyle = { border: 'rgba(239,122,69,0.25)', from: 'hsl(var(--primary)/0.102)', to: 'transparent', icon: 'hsl(var(--primary))' };
 const VARIANT_STYLE: Record<NonNullable<Props['variant']>, typeof primaryStyle> = {
  primary: primaryStyle, amber: primaryStyle, cyan: primaryStyle,
 };
@@ -81,7 +81,7 @@ export function UpsellBanner({
         >
           <div
             className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-            style={{ background: style.icon + '22', border: `1px solid ${style.icon}40` }}
+            style={{ background: `color-mix(in srgb, ${style.icon} 13%, transparent)`, border: `1px solid color-mix(in srgb, ${style.icon} 25%, transparent)` }}
           >
             <Sparkles className="w-4 h-4" style={{ color: style.icon }} />
           </div>

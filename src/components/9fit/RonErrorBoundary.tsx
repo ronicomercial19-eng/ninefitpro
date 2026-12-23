@@ -40,7 +40,7 @@ export class RonErrorBoundary extends Component<Props, State> {
     const offline = typeof navigator !== "undefined" && !navigator.onLine;
     return (
       <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4" role="alert">
-        <section className="w-full max-w-md rounded-t-2xl border border-white/10 bg-[#0c0d12] p-6 text-center shadow-2xl sm:rounded-2xl">
+        <section className="w-full max-w-md rounded-t-2xl border border-white/10 bg-dark-900 p-6 text-center shadow-2xl sm:rounded-2xl">
           <h2 className="text-base font-bold text-white">O RON não abriu</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             {offline

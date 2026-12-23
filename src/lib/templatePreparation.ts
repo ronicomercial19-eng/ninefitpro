@@ -35,7 +35,7 @@ export function personalizedModelHtml(html:string,variables:Record<string,string
   if(literal)text=text.replace(literal,variables.athlete_name||'Atleta');node.textContent=text;
  }
  const style=document.createElement('style');style.textContent='.tab-content{display:block!important;margin-bottom:2rem}';document.head.append(style);
- const header=document.createElement('header');header.style.cssText='padding:16px;border:1px solid #ff7417;margin-bottom:20px';
+ const header=document.createElement('header');header.style.cssText='padding:16px;border:1px solid hsl(var(--primary));margin-bottom:20px';
  const title=document.createElement('h1');title.textContent=variables.athlete_name;
  const goal=document.createElement('p');goal.textContent=`Objetivo: ${variables.goal||'Não informado'}`;
  const pdi=document.createElement('p');pdi.textContent=variables.pdi||'';header.append(title,goal,pdi);document.body.prepend(header);

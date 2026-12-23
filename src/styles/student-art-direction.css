@@ -1,5 +1,5 @@
 /* Nine Pro student surface — padronização visual total (23/12/2026):
-   preto palco, gelo texto, laranja único #E8571A só pra ação. */
+   preto palco, gelo texto, laranja único hsl(var(--primary)) só pra ação. */
 html[data-ninefit-surface="student"] {
   --primary: 18 80% 51%;
   --primary-foreground: 0 0% 4%;
@@ -18,7 +18,7 @@ html[data-ninefit-surface="student"] .fitpro-orange {
   --border: 0 0% 100%;
 }
 html[data-ninefit-surface="student"] .fit-os-grid {
-  background-color: #090909;
+  background-color: hsl(var(--background));
   background-image: none;
 }
 html[data-ninefit-surface="student"] :where(.fit-os-grid, .optic-page) :where(h1, h2, h3) {

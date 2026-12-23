@@ -1,9 +1,9 @@
 import { Activity, Dumbbell, HeartPulse, Ruler, Target, Timer } from 'lucide-react';
 
 const ICONS = [Dumbbell, Activity, HeartPulse, Timer, Ruler, Target, Dumbbell, HeartPulse];
-const FADE = 'linear-gradient(to bottom, #000 35%, transparent 100%)';
+const FADE = 'linear-gradient(to bottom, hsl(var(--background)) 35%, transparent 100%)';
 const GRADIENT =
-  'radial-gradient(60% 50% at 0% 10%, #1a9fd6 0%, transparent 70%), radial-gradient(60% 50% at 100% 15%, #e8914a 0%, transparent 70%)';
+  'radial-gradient(60% 50% at 0% 10%, hsl(var(--neon-cyan)) 0%, transparent 70%), radial-gradient(60% 50% at 100% 15%, hsl(var(--primary)) 0%, transparent 70%)';
 const GRAIN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`;
 
 /**

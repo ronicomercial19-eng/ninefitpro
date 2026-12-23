@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
  * editorial, gravura/serifada sutil — sem virar lista genérica.
  * Composição CSS/SVG leve, sem imagem externa e sem foto de pessoa.
  * Tokens existentes (--background/--foreground/--primary); nenhuma
- * paleta nova é definida aqui (encosto PR #154).
+ * paleta nova é definida aqui (encosto PR hsl(var(--neural))).
  * Ordem preservada: nome → estado → ação.
  */
 const SERIF = "Georgia, 'Times New Roman', Times, serif";
@@ -79,7 +79,7 @@ export function ProfileUniverseCard({
   kicker?: string;
 }) {
   const className =
-    "group block min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#0b0c0d] text-left transition-colors hover:border-primary/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
+    "group block min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-background text-left transition-colors hover:border-primary/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
   const content = (
     <>
       {/* Banner dentro do quadrado: preto, gelo, laranja, serifada sutil. */}

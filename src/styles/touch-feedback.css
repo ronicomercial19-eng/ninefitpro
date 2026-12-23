@@ -6,7 +6,7 @@
  */
 
 /* ---------- Cards e tiles clicáveis ---------- */
-[class*="border-[#EF7A45]/25"][class*="cursor-pointer"],
+[class*="border-primary/25"][class*="cursor-pointer"],
 [class*="border-white/[0.08]"][class*="cursor-pointer"],
 button[class*="bg-white/[0.02]"][class*="border-white/[0.08]"] {
   -webkit-tap-highlight-color: transparent;
@@ -16,34 +16,34 @@ button[class*="bg-white/[0.02]"][class*="border-white/[0.08]"] {
 }
 
 @media (hover: hover) {
-  [class*="border-[#EF7A45]/25"][class*="cursor-pointer"]:hover,
+  [class*="border-primary/25"][class*="cursor-pointer"]:hover,
   [class*="border-white/[0.08]"][class*="cursor-pointer"]:hover,
   button[class*="bg-white/[0.02]"][class*="border-white/[0.08]"]:hover {
     box-shadow:
-      var(--tw-ring-offset-shadow, 0 0 #0000),
-      var(--tw-ring-shadow, 0 0 #0000),
-      var(--tw-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 transparent),
+      var(--tw-ring-shadow, 0 0 transparent),
+      var(--tw-shadow, 0 0 transparent),
       inset 0 0 22px rgba(239, 122, 69, 0.08),
       inset 0 0 0 1px rgba(239, 122, 69, 0.14);
   }
 }
 
-[class*="border-[#EF7A45]/25"][class*="cursor-pointer"]:active,
-[class*="border-[#EF7A45]/25"][class*="cursor-pointer"]:focus-visible,
+[class*="border-primary/25"][class*="cursor-pointer"]:active,
+[class*="border-primary/25"][class*="cursor-pointer"]:focus-visible,
 [class*="border-white/[0.08]"][class*="cursor-pointer"]:active,
 [class*="border-white/[0.08]"][class*="cursor-pointer"]:focus-visible,
 button[class*="bg-white/[0.02]"][class*="border-white/[0.08]"]:active,
 button[class*="bg-white/[0.02]"][class*="border-white/[0.08]"]:focus-visible {
   box-shadow:
-    var(--tw-ring-offset-shadow, 0 0 #0000),
-    var(--tw-ring-shadow, 0 0 #0000),
-    var(--tw-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 transparent),
+    var(--tw-ring-shadow, 0 0 transparent),
+    var(--tw-shadow, 0 0 transparent),
     inset 0 0 26px rgba(239, 122, 69, 0.12),
     inset 0 0 0 1px rgba(239, 122, 69, 0.2);
 }
 
 /* ---------- Botões laranja chapados (CTA): brilho interno claro ---------- */
-button[class*="bg-[#EF7A45]"]:not([class*="bg-[#EF7A45]/"]) {
+button[class*="bg-primary"]:not([class*="bg-primary/"]) {
   -webkit-tap-highlight-color: transparent;
   transition-property: box-shadow, transform, opacity;
   transition-duration: 0.25s;
@@ -51,19 +51,19 @@ button[class*="bg-[#EF7A45]"]:not([class*="bg-[#EF7A45]/"]) {
 }
 
 @media (hover: hover) {
-  button[class*="bg-[#EF7A45]"]:not([class*="bg-[#EF7A45]/"]):hover {
+  button[class*="bg-primary"]:not([class*="bg-primary/"]):hover {
     box-shadow:
-      var(--tw-ring-offset-shadow, 0 0 #0000),
-      var(--tw-ring-shadow, 0 0 #0000),
-      var(--tw-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 transparent),
+      var(--tw-ring-shadow, 0 0 transparent),
+      var(--tw-shadow, 0 0 transparent),
       inset 0 0 18px rgba(255, 255, 255, 0.14);
   }
 }
 
-button[class*="bg-[#EF7A45]"]:not([class*="bg-[#EF7A45]/"]):active {
+button[class*="bg-primary"]:not([class*="bg-primary/"]):active {
   box-shadow:
-    var(--tw-ring-offset-shadow, 0 0 #0000),
-    var(--tw-ring-shadow, 0 0 #0000),
-    var(--tw-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 transparent),
+    var(--tw-ring-shadow, 0 0 transparent),
+    var(--tw-shadow, 0 0 transparent),
     inset 0 0 22px rgba(255, 255, 255, 0.2);
 }

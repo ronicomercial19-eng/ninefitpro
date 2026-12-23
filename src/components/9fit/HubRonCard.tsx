@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { businessDate } from "@/services/dailyContextRules";
 import { toast } from "sonner";
-import { Sparkles, ChevronRight, Brain, Zap } from "lucide-react";
+import { MessageCircle, ChevronRight, Brain, Zap, Calendar, Droplets } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { HubScoreStatus } from "@/hooks/useAthleteScores";
 import { useTiltCard } from "@/hooks/useTiltCard";
@@ -42,7 +42,7 @@ function lowerFirst(text: string): string {
 export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
   const navigate = useNavigate();
   const today = ronTodayCopy(scoreStatus, syncScore);
-  const color = "#EF7A45";
+  const color = "hsl(var(--primary))";
   const { athleteId } = useAthleteId();
   const results = useRonResultCards(athleteId);
   const waterBusy = useRef(false);
@@ -96,7 +96,7 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
   // Sem auto-play: o aluno navega no próprio ritmo (‹ ›). Nada troca sozinho.
 
   const tiltRef = useTiltCard<HTMLDivElement>({
-    haloColor: `${color}1A`,
+    haloColor: `color-mix(in srgb, ${color} 10%, transparent)`,
     maxTilt: 5,
     scale: 1.012,
   });
@@ -104,9 +104,9 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
   return (
     <div
       ref={tiltRef}
-      className="w-full text-left hub-card-interactive rounded-3xl border p-4 sm:p-5 relative overflow-hidden group border-[#EF7A45]/25 hover:border-[#EF7A45]/40 bg-[#0B0B0C] transition-all duration-300"
+      className="w-full text-left hub-card-interactive rounded-3xl border p-4 sm:p-5 relative overflow-hidden group border-primary/25 hover:border-primary/40 bg-background transition-all duration-300"
       style={{
-        boxShadow: `0 8px 30px -12px ${color}12`,
+        boxShadow: `0 8px 30px -12px color-mix(in srgb, ${color} 7%, transparent)`,
       }}
     >
       {/* Luz periférica — bem suave, pra não competir com o resto do Hub */}
@@ -132,8 +132,8 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
             <span
               className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full font-bold border transition-all"
               style={{
-                background: `${color}18`,
-                borderColor: `${color}35`,
+                background: `color-mix(in srgb, ${color} 9%, transparent)`,
+                borderColor: `color-mix(in srgb, ${color} 21%, transparent)`,
                 color,
               }}
             >
@@ -142,7 +142,7 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
             </span>
 
             <span className="flex items-center gap-1 text-[10px] font-mono text-neutral-400">
-              <Zap className="w-3 h-3 text-[#EF7A45]" />
+              <Zap className="w-3 h-3 text-primary" />
               {today.signal}
             </span>
           </div>
@@ -226,7 +226,7 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
               }}
               className="text-[11px] font-semibold px-3 py-1.5 rounded-[14px] bg-white/5 text-neutral-300 border border-white/10 hover:bg-white/10 hover:text-white transition-all flex items-center gap-1"
             >
-              <Sparkles className="w-3 h-3" />
+              <MessageCircle strokeWidth={1.75} className="h-5 w-5" />
               Concierge
             </button>
 
@@ -245,7 +245,7 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
               }}
               className="text-[11px] font-semibold px-3 py-1.5 rounded-[14px] bg-white/5 text-neutral-300 border border-white/10 hover:bg-white/10 hover:text-white transition-all flex items-center gap-1"
             >
-              📅 Google Agenda
+              <Calendar strokeWidth={1.75} className="h-5 w-5" aria-hidden="true" /> Google Agenda
             </button>
 
             <button
@@ -256,7 +256,7 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
               }}
               className="text-[11px] font-semibold px-3 py-1.5 rounded-[14px] bg-white/5 text-neutral-300 border border-white/10 hover:bg-white/10 hover:text-white transition-all flex items-center gap-1"
             >
-              💧 +500ml Água
+              <Droplets strokeWidth={1.75} className="h-5 w-5" aria-hidden="true" /> +500ml Água
             </button>
           </div>
         </div>

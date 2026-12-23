@@ -13,8 +13,8 @@
   padding: 17px;
   border: 1px solid rgb(255 255 255 / .09);
   border-radius: 20px;
-  background: linear-gradient(150deg, #1a1b1e, #111214 75%);
-  color: #f5f3ee;
+  background: linear-gradient(150deg, hsl(var(--card)), hsl(var(--dark-900)) 75%);
+  color: hsl(var(--foreground));
   text-align: left;
   transition: border-color 160ms ease, transform 160ms ease;
 }
@@ -22,12 +22,12 @@
   grid-column: 1 / -1;
   min-height: 150px;
   border-color: rgb(239 122 69 / .35);
-  background: radial-gradient(circle at 90% 12%, rgb(239 122 69 / .16), transparent 48%), #171311;
+  background: radial-gradient(circle at 90% 12%, rgb(239 122 69 / .16), transparent 48%), hsl(var(--dark-900));
 }
 .home-access-code {
   font: 600 10px/1 ui-monospace, monospace;
   letter-spacing: .16em;
-  color: #ef7a45;
+  color: hsl(var(--primary));
 }
 .home-access-icon {
   display: grid;
@@ -37,7 +37,7 @@
   border: 1px solid rgb(239 122 69 / .24);
   border-radius: 12px;
   background: rgb(239 122 69 / .09);
-  color: #ef7a45;
+  color: hsl(var(--primary));
 }
 .home-access-label {
   display: block;
@@ -49,11 +49,11 @@
 .home-access-caption {
   display: block;
   margin-top: 3px;
-  color: #a9a8a6;
+  color: hsl(var(--gray-400));
   font-size: 11px;
   line-height: 1.35;
 }
-.home-access-item:focus-visible { outline: 2px solid #ef7a45; outline-offset: 3px; }
+.home-access-item:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 3px; }
 .home-access-item:active { transform: translateY(1px); }
 @media (hover: hover) {
   .home-access-item:hover { border-color: rgb(239 122 69 / .55); transform: translateY(-2px); }

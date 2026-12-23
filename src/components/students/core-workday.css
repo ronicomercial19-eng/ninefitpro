@@ -1,5 +1,5 @@
 .core-workday {
-  --core-panel: #111518;
+  --core-panel: hsl(var(--card));
   --core-line: rgba(255, 255, 255, 0.11);
   color: hsl(var(--foreground));
   display: grid;
@@ -25,11 +25,11 @@
       rgba(255, 90, 31, 0.13),
       transparent 65%
     ),
-    #101416;
+    hsl(var(--dark-900));
   padding: clamp(1.35rem, 3vw, 2.5rem);
 }
 .core-workday-eyebrow {
-  color: #f7956f;
+  color: hsl(var(--primary));
   font-size: 0.65rem;
   font-weight: 650;
   letter-spacing: 0.16em;
@@ -45,7 +45,7 @@
 .core-workday-lead {
   max-width: 61ch;
   margin-top: 1rem;
-  color: #b3b9be;
+  color: hsl(var(--muted-foreground));
   font-size: 0.9rem;
   line-height: 1.75;
 }
@@ -68,20 +68,20 @@
   font-weight: 600;
 }
 .core-workday-primary {
-  background: #ff8958;
-  color: #211009;
-  border: 1px solid #ff8958;
+  background: hsl(var(--primary));
+  color: hsl(var(--card));
+  border: 1px solid hsl(var(--primary));
 }
 .core-workday-primary:hover {
-  background: #ffa078;
+  background: hsl(var(--primary));
 }
 .core-workday-ghost {
   border: 1px solid var(--core-line);
-  color: #d1d5d8;
+  color: hsl(var(--muted-foreground));
   background: rgba(255, 255, 255, 0.025);
 }
 .core-workday-ghost:hover {
-  border-color: #a76347;
+  border-color: hsl(var(--primary));
 }
 .core-workday button:disabled {
   opacity: 0.5;
@@ -97,7 +97,7 @@
   display: grid;
   gap: 1rem;
   margin-top: 1.15rem;
-  color: #d1d5d8;
+  color: hsl(var(--muted-foreground));
   font-size: 0.8rem;
 }
 .core-workday-purpose li {
@@ -106,7 +106,7 @@
   align-items: center;
 }
 .core-workday-purpose li span {
-  color: #ff9b72;
+  color: hsl(var(--primary));
   font: 500 0.7rem ui-monospace, monospace;
 }
 .core-workday-orbit {
@@ -141,7 +141,7 @@
 .core-workday-section-heading p:not(.core-workday-eyebrow) {
   max-width: 72ch;
   margin-top: 0.5rem;
-  color: #aeb5bc;
+  color: hsl(var(--muted-foreground));
   font-size: 0.8rem;
   line-height: 1.65;
 }
@@ -154,7 +154,7 @@
   min-height: 2.75rem;
   border: 1px solid var(--core-line);
   border-radius: 0.75rem;
-  background: #111518;
+  background: hsl(var(--card));
   padding: 0.5rem 0.8rem;
   font-size: 0.8rem;
 }
@@ -170,10 +170,10 @@
 }
 .core-workday-metrics h3 {
   font-size: 0.8rem;
-  color: #c5cbd0;
+  color: hsl(var(--muted-foreground));
 }
 .core-workday-metrics svg {
-  color: #f7956f;
+  color: hsl(var(--primary));
 }
 .core-workday-metrics strong {
   display: block;
@@ -185,7 +185,7 @@
 .core-workday-metrics p {
   margin-top: 0.7rem;
   font-size: 0.7rem;
-  color: #a1aab2;
+  color: hsl(var(--gray-400));
   line-height: 1.5;
 }
 .core-workday-coverage {
@@ -194,7 +194,7 @@
   padding: 1.25rem;
   border: 1px solid var(--core-line);
   border-radius: 1rem;
-  background: linear-gradient(125deg, #111518, #14191c);
+  background: linear-gradient(125deg, hsl(var(--card)), hsl(var(--card)));
 }
 .core-workday-coverage h3 {
   font-size: 0.9rem;
@@ -202,7 +202,7 @@
 }
 .core-workday-coverage p {
   margin-top: 0.4rem;
-  color: #aeb5bc;
+  color: hsl(var(--muted-foreground));
   font-size: 0.75rem;
   line-height: 1.6;
 }
@@ -212,22 +212,22 @@
   height: 0.8rem;
   overflow: hidden;
   border-radius: 99px;
-  background: #252c32;
+  background: hsl(var(--muted));
 }
 .core-workday-coverage-bar span {
   height: 100%;
 }
 .core-workday [data-tone="current"] {
-  background: #80b7c5;
+  background: hsl(var(--neon-cyan));
 }
 .core-workday [data-tone="withoutEndDate"] {
-  background: #aba6d0;
+  background: hsl(var(--rhythm-water));
 }
 .core-workday [data-tone="expired"] {
-  background: #e7ba76;
+  background: hsl(var(--primary));
 }
 .core-workday [data-tone="withoutTraining"] {
-  background: #f58b68;
+  background: hsl(var(--primary));
 }
 .core-workday-coverage ul {
   display: grid;
@@ -239,7 +239,7 @@
   display: flex;
   gap: 0.4rem;
   align-items: center;
-  color: #c2c8cd;
+  color: hsl(var(--muted-foreground));
   font-size: 0.7rem;
 }
 .core-workday-coverage li strong {
@@ -254,7 +254,7 @@
   border-radius: 50%;
 }
 .core-workday-source {
-  color: #9ca6ae;
+  color: hsl(var(--gray-400));
   font-size: 0.7rem;
   line-height: 1.6;
 }
@@ -282,14 +282,14 @@
   justify-content: space-between;
 }
 .core-workday-inbox p {
-  color: #aeb5bc;
+  color: hsl(var(--muted-foreground));
   font-size: 0.8rem;
   line-height: 1.6;
 }
 .core-workday-inbox .core-workday-count {
   display: block;
   margin-block: 0.7rem;
-  color: #f5f6f7;
+  color: hsl(var(--foreground));
   font: 600 2rem/1 var(--font-display);
 }
 .core-workday-inbox-list {
@@ -305,10 +305,10 @@
   padding: 0.85rem;
   border: 1px solid var(--core-line);
   border-radius: 0.75rem;
-  background: #0e1214;
+  background: hsl(var(--dark-900));
 }
 .core-workday-inbox-list a:hover {
-  border-color: #965d46;
+  border-color: hsl(var(--primary));
 }
 .core-workday-inbox-list a strong {
   display: block;
@@ -319,13 +319,13 @@
 .core-workday-inbox-list a span {
   display: block;
   margin-top: 0.3rem;
-  color: #adb7bf;
+  color: hsl(var(--muted-foreground));
   font-size: 0.7rem;
   line-height: 1.5;
 }
 .core-workday-inbox-list svg {
   flex: none;
-  color: #f7956f;
+  color: hsl(var(--primary));
 }
 .core-workday-inbox-empty {
   border: 1px dashed var(--core-line);
@@ -334,8 +334,8 @@
 }
 .core-workday-notice {
   padding: 1rem;
-  border: 1px solid #715845;
-  background: #221c17;
+  border: 1px solid hsl(var(--primary));
+  background: hsl(var(--card));
   border-radius: 0.75rem;
   font-size: 0.8rem;
   line-height: 1.65;
@@ -354,12 +354,12 @@
   min-height: 2.75rem;
   border: 1px solid var(--core-line);
   border-radius: 0.75rem;
-  background: #101416;
+  background: hsl(var(--dark-900));
   padding: 0 0.8rem;
   flex: 1 1 15rem;
 }
 .core-workday-search svg {
-  color: #aeb5bc;
+  color: hsl(var(--muted-foreground));
   flex: none;
 }
 .core-workday-search input {
@@ -379,13 +379,13 @@
   border: 1px solid var(--core-line);
   border-radius: 0.65rem;
   padding: 0.5rem 0.75rem;
-  color: #b3bdc5;
+  color: hsl(var(--muted-foreground));
   font-size: 0.7rem;
 }
 .core-workday-roster-tools button[aria-pressed="true"] {
-  color: #ffad8b;
-  border-color: #a9684e;
-  background: #271b16;
+  color: hsl(var(--primary));
+  border-color: hsl(var(--primary));
+  background: hsl(var(--card));
 }
 .core-workday-roster {
   display: grid;
@@ -409,11 +409,11 @@
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
-  border: 1px solid #705341;
-  background: #261d17;
+  border: 1px solid hsl(var(--primary));
+  background: hsl(var(--card));
   border-radius: 0.8rem;
   font-size: 0.8rem;
-  color: #ffac86;
+  color: hsl(var(--primary));
   flex: none;
 }
 .core-workday-person h3 {
@@ -423,12 +423,12 @@
 }
 .core-workday-badge {
   margin-top: 0.3rem;
-  color: #aeb9c1;
+  color: hsl(var(--muted-foreground));
   font-size: 0.65rem;
 }
 .core-workday-badge[data-state="expired"],
 .core-workday-badge[data-state="missing"] {
-  color: #eeb48d;
+  color: hsl(var(--primary));
 }
 .core-workday-roster dl {
   display: grid;
@@ -437,7 +437,7 @@
 }
 .core-workday-roster dt {
   font-size: 0.65rem;
-  color: #a2aeb7;
+  color: hsl(var(--gray-400));
 }
 .core-workday-roster dd {
   margin-top: 0.35rem;
@@ -452,9 +452,9 @@
   gap: 0.7rem;
   min-height: 2.75rem;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #734d3c;
+  border: 1px solid hsl(var(--primary));
   border-radius: 0.65rem;
-  color: #ffa780;
+  color: hsl(var(--primary));
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -478,7 +478,7 @@
 .core-workday-method {
   border-top: 1px solid var(--core-line);
   padding-top: 0.5rem;
-  color: #aeb9c1;
+  color: hsl(var(--muted-foreground));
   font-size: 0.75rem;
 }
 .core-workday-method summary {
@@ -501,7 +501,7 @@
   border-radius: 1rem;
 }
 .core-workday-empty svg {
-  color: #f7956f;
+  color: hsl(var(--primary));
 }
 .core-workday-empty h3 {
   font-size: 1.2rem;
@@ -509,7 +509,7 @@
 }
 .core-workday-empty p {
   max-width: 60ch;
-  color: #aeb5bc;
+  color: hsl(var(--muted-foreground));
   font-size: 0.85rem;
   line-height: 1.7;
 }

@@ -99,19 +99,19 @@ export function PersonalRecordToastContainer() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -20, scale: 0.95 }}
           transition={{ type: "spring", stiffness: 400, damping: 28 }}
-          className="pointer-events-auto relative w-full max-w-md overflow-hidden rounded-2xl border border-[#FF6600]/50 bg-gradient-to-br from-[#1b1c24] via-[#121318] to-[#0a0a0d] p-4 text-white shadow-2xl shadow-[#FF6600]/25 backdrop-blur-xl"
+          className="pointer-events-auto relative w-full max-w-md overflow-hidden rounded-2xl border border-primary/50 bg-gradient-to-br from-card via-card to-background p-4 text-white shadow-2xl shadow-primary/25 backdrop-blur-xl"
         >
           {/* Glowing Aura Effect */}
-          <div className="absolute -top-10 -right-10 w-36 h-36 bg-[#FF6600]/25 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -top-10 -right-10 w-36 h-36 bg-primary/25 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-8 -left-8 w-28 h-28 bg-amber-500/20 rounded-full blur-2xl pointer-events-none" />
 
           {/* Top Laser Accent */}
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#FF6600] to-transparent" />
+          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent" />
 
           <div className="relative z-10 flex items-start gap-3.5">
             {/* Trophy Icon with Halo */}
             <div className="relative shrink-0 mt-0.5">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#FF6600] to-amber-600 flex items-center justify-center shadow-lg shadow-[#FF6600]/40">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/40">
                 <Trophy className="w-6 h-6 text-white" />
               </div>
               <motion.div
@@ -124,8 +124,8 @@ export function PersonalRecordToastContainer() {
             {/* Content Details */}
             <div className="flex-1 min-w-0 pr-6">
               <div className="flex items-center gap-1.5 mb-1">
-                <span className="inline-flex items-center gap-1 text-[9.5px] font-mono font-bold tracking-[0.2em] uppercase text-[#FF6600] bg-[#FF6600]/15 px-2 py-0.5 rounded-full border border-[#FF6600]/30">
-                  <Flame className="w-3 h-3 text-[#FF6600] fill-[#FF6600]" />
+                <span className="inline-flex items-center gap-1 text-[9.5px] font-mono font-bold tracking-[0.2em] uppercase text-primary bg-primary/15 px-2 py-0.5 rounded-full border border-primary/30">
+                  <Flame className="w-3 h-3 text-primary fill-primary" />
                   NOVO RECORDE PESSOAL!
                 </span>
               </div>
@@ -183,7 +183,7 @@ export function PersonalRecordToastContainer() {
               initial={{ width: "100%" }}
               animate={{ width: "0%" }}
               transition={{ duration: 7, ease: "linear" }}
-              className="h-full bg-gradient-to-r from-amber-400 to-[#FF6600]"
+              className="h-full bg-gradient-to-r from-amber-400 to-primary"
             />
           </div>
         </motion.div>

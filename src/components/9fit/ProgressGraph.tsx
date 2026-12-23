@@ -16,11 +16,11 @@ function RunTooltip({ active, payload }: any) {
   if (!active || !payload?.length) return null;
   const p: RunPoint = payload[0].payload;
   return (
-    <div style={{ backgroundColor: "#111", border: "none", fontSize: 12, padding: "8px 10px", borderRadius: 8 }}>
-      <div style={{ color: "#fff", fontWeight: 600 }}>{p.date}</div>
-      <div style={{ color: "#ff6b2c" }}>Velocidade: {p.speed.toFixed(1)} km/h</div>
-      <div style={{ color: "#fff" }}>KM: {p.km.toFixed(2)}</div>
-      <div style={{ color: "#a3a3a3" }}>Pace: {p.pace} /km</div>
+    <div style={{ backgroundColor: "hsl(var(--dark-900))", border: "none", fontSize: 12, padding: "8px 10px", borderRadius: 8 }}>
+      <div style={{ color: "hsl(var(--foreground))", fontWeight: 600 }}>{p.date}</div>
+      <div style={{ color: "hsl(var(--primary))" }}>Velocidade: {p.speed.toFixed(1)} km/h</div>
+      <div style={{ color: "hsl(var(--foreground))" }}>KM: {p.km.toFixed(2)}</div>
+      <div style={{ color: "hsl(var(--gray-400))" }}>Pace: {p.pace} /km</div>
     </div>
   );
 }
@@ -88,16 +88,16 @@ export function ProgressGraph() {
             <AreaChart data={data}>
               <defs>
                 <linearGradient id="colorSpeed" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#ff6b2c" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#ff6b2c" stopOpacity={0} />
+                  <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-              <XAxis dataKey="date" stroke="#666" fontSize={10} />
-              <YAxis stroke="#666" fontSize={10} />
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted))" />
+              <XAxis dataKey="date" stroke="hsl(var(--gray-500))" fontSize={10} />
+              <YAxis stroke="hsl(var(--gray-500))" fontSize={10} />
               <Tooltip content={<RunTooltip />} />
-              <Area type="monotone" dataKey="speed" stroke="#ff6b2c" fillOpacity={1} fill="url(#colorSpeed)" name="Velocidade (km/h)" />
-              <Line type="monotone" dataKey="km" stroke="#ffffff" strokeWidth={2} name="KM" />
+              <Area type="monotone" dataKey="speed" stroke="hsl(var(--primary))" fillOpacity={1} fill="url(#colorSpeed)" name="Velocidade (km/h)" />
+              <Line type="monotone" dataKey="km" stroke="hsl(var(--foreground))" strokeWidth={2} name="KM" />
             </AreaChart>
           </ResponsiveContainer>
         )}

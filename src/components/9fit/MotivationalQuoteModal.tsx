@@ -57,7 +57,7 @@ export function MotivationalQuoteModal({ open, onClose }: { open: boolean; onClo
           exit={{ opacity: 0 }}
         >
           <motion.div
-            className="w-full max-w-sm rounded-3xl border border-primary/30 bg-gradient-to-b from-[#1a1c22] to-[#0d0e11] p-6 shadow-2xl text-center"
+            className="w-full max-w-sm rounded-3xl border border-primary/30 bg-gradient-to-b from-card to-dark-900 p-6 shadow-2xl text-center"
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
