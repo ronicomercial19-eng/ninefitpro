@@ -347,7 +347,7 @@ export default function PlanejamentoPro({ athleteId, reloadKey = 0, plannedDates
 
   return (
     <div className="np-plan">
-      {loadError && <div className="np-empty" style={{ borderColor: "#C21E6B", color: "#ff8fb0" }}>Não foi possível carregar seu plano agora. Tente novamente em instantes.</div>}
+      {loadError && <div className="np-empty" role="alert" style={{ borderColor: "#C21E6B", color: "#ff8fb0" }}>Não foi possível carregar seu plano agora. Isso não significa que o plano não exista. <button type="button" onClick={() => void loadPlan()} style={{ textDecoration: "underline", fontWeight: 700 }}>Tentar novamente</button></div>}
       {loading&&!hasPlan&&<p className="np-empty" role="status">Carregando planejamento…</p>}
       {loading&&hasPlan&&<p className="np-soft" role="status">Atualizando planejamento…</p>}
       {presenceError&&<div className="np-empty" role="alert">Não foi possível carregar a presença. <button type="button" onClick={()=>void loadPresence()}>Tentar novamente</button></div>}
@@ -476,3 +476,4 @@ export default function PlanejamentoPro({ athleteId, reloadKey = 0, plannedDates
     </div>
   );
 }
+
