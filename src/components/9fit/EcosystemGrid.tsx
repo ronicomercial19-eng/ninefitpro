@@ -28,9 +28,10 @@ import { moduleRoute, SMART_TREINO_ROUTE, STAFF_FLOW_ROUTE } from "@/lib/moduleR
 import {
   cardStatusCopy,
   catalogAfterRead,
-  canonicalCatalogKey,
   configuredCountLabel,
   hologramStatusCopy,
+  mergeCatalogModules,
+  moduleActionCopy,
   type ConfirmedCatalog,
   type ModuleLink,
 } from "./ecosystemCatalogRead";
@@ -344,14 +345,6 @@ const CANONICAL_MODULES: PhysioModule[] = [
  * card grande com hero_image faz sentido pra 2 destaques, não pra uma lista
  * inteira. Reserva a intensidade visual pros 2 cards de teaser na Home/Hub.
  */
-const moduleActions: Record<string, string> = {
-  staff: "Encontrar profissional", smarttreino: "Ajustar meu treino",
-  prime_pass: "Ver plano e acesso", biblioteca: "Ver materiais",
-  ron: "Perguntar ao RON", progress: "Ver evolução", foods: "Abrir 9Foods",
-  store: "Ver produtos", healthflix: "Buscar aula", habitflow: "Ver hábitos",
-  zap: "Abrir mensagens", events: "Ver eventos", community: "Abrir comunidade", nexus: "Ver meu Sync",
-};
-
 export function EcosystemGrid({ category, variant = "grid", showHeader = true, showAll = false, onModuleSelect }: Props) {
   const [showOverlay, setShowOverlay] = useState(false);
   const [previewModuleKey, setPreviewModuleKey] = useState<string | null>(null);
@@ -398,21 +391,12 @@ export function EcosystemGrid({ category, variant = "grid", showHeader = true, s
           (m) => !["train", "smartperiodizer", "ajuste", "ajuste-treino"].includes(String(m.key).toLowerCase())
         );
 
-        const mergedMap = new Map<string, PhysioModule>();
-        // Add canonical items first as base
-        CANONICAL_MODULES.forEach((mod) => mergedMap.set(mod.key, mod));
-        // Overwrite or append with live DB data
-        dbItems.forEach((mod) => {
-          const key = canonicalCatalogKey(mod.key);
-          mergedMap.set(key, { ...mergedMap.get(key), ...mod, key });
-        });
-
-        let list = Array.from(mergedMap.values());
+        // Sem duplicado e sem cópia antiga do banco por cima do estado
+        // honesto canônico (itens 4.7/3.8); módulo novo do banco aparece.
+        let list = mergeCatalogModules(CANONICAL_MODULES, dbItems as PhysioModule[]);
         if (category) {
           list = list.filter((m) => m.category.toLowerCase() === category.toLowerCase());
         }
-        // Sort by display order
-        list.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
 
         const keys = list.map((m) => m.connector_key).filter(Boolean);
         const { data: conns, error: connectorError } = keys.length
@@ -604,7 +588,7 @@ export function EcosystemGrid({ category, variant = "grid", showHeader = true, s
         canOpen={Boolean(route) || online}
         blockedLabel={catalogUnread ? "Leitura não confirmada" : "Indisponível"}
         fallbackImage={MODULE_IMAGES[m.key]}
-        accessibilityLabel={moduleActions[m.key] || m.description || label}
+        accessibilityLabel={moduleActionCopy(m.key)}
         variant={cardVariant}
         index={index}
         onOpen={() => openModule(m)}
@@ -779,9 +763,9 @@ function EcosystemModuleCard({
             <p className="font-display font-black text-sm sm:text-base text-white group-hover:text-primary transition-colors tracking-tight break-words">
               {m.name}
             </p>
-              <span className="block text-xs font-semibold text-primary">{canOpen ? accessibilityLabel : blockedLabel}</span>
+            <p className="text-[11px] leading-snug text-white/60 mt-0.5">{label}</p>
             <p className="text-[11px] leading-snug text-neutral-300 mt-0.5">{m.description}</p>
-            <p className="text-[11px] text-white/45 truncate mt-0.5">{label}</p>
+            <span className="block text-xs font-semibold text-primary mt-1">{canOpen ? accessibilityLabel : blockedLabel}</span>
           </div>
         </div>
 
@@ -841,8 +825,9 @@ function EcosystemModuleCard({
           <p className="font-display font-black text-sm leading-tight text-white group-hover:text-primary transition-colors break-words">
             {m.name}
           </p>
-            <span className="block text-xs font-semibold text-primary">{canOpen ? accessibilityLabel : blockedLabel}</span>
+          <p className="text-[11px] leading-snug text-white/60 mt-0.5">{label}</p>
           <p className="text-[11px] leading-snug text-neutral-300 mt-0.5">{m.description}</p>
+          <span className="block text-xs font-semibold text-primary mt-1">{canOpen ? accessibilityLabel : blockedLabel}</span>
         </div>
         <div className="w-7 h-7 rounded-lg flex items-center justify-center border border-white/10 bg-white/[0.03] group-hover:border-primary/50 group-hover:bg-primary/10 transition-all shrink-0">
           <ChevronRight className="w-4 h-4 text-neutral-400 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />

@@ -18,7 +18,7 @@ export default function ExternalModuleExit({ moduleKey }: { moduleKey: ExternalM
         <h1 className="nine-title text-3xl mt-2">{mod.title}</h1>
         {moduleKey === "events" ? (
           <div className="mt-3 space-y-3 text-sm text-muted-foreground">
-            <p>A agenda oficial de eventos abre fora do app, em nova aba. Data, local e inscrição são confirmados lá — aqui dentro você já pode se preparar:</p>
+            <p><span className="font-semibold text-foreground">Estado:</span> nenhum evento é confirmado aqui dentro. A agenda oficial abre fora do app, em nova aba — data, local e inscrição valem lá. Enquanto isso, você já pode se preparar:</p>
             <ul className="list-disc space-y-1 pl-5">
               <li><Link className="text-primary underline" to="/9fit/community">Comunidade</Link> — avisos e conversa com outros alunos.</li>
               <li><Link className="text-primary underline" to="/9fit/mensagens">9Zap</Link> — tire dúvida com seu profissional antes do evento.</li>
@@ -35,7 +35,7 @@ export default function ExternalModuleExit({ moduleKey }: { moduleKey: ExternalM
               Abrir {mod.title} <ArrowUpRight className="w-4 h-4" />
             </a>
           ) : (
-            <p className="text-sm text-destructive">Destino indisponível no momento.</p>
+            <p className="text-sm text-destructive">Agenda externa indisponível no momento — nenhum evento foi perdido ou confirmado por aqui. Volte e tente de novo mais tarde.</p>
           )}
           <button type="button" onClick={() => goBackOrHome(navigate)} className="nine-btn-outline">
             Voltar

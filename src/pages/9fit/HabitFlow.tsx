@@ -18,9 +18,11 @@ export default function HabitFlowPage() {
     if (await add(newHabit)) setNewHabit("");
   };
 
+  // Sem hábito ainda não é 0% de adesão — é começo (item 4.8).
   const adherence = habits.length
     ? Math.round((habits.filter((h) => h.today_done).length / habits.length) * 100)
-    : 0;
+    : null;
+  const starterHabits = ["Beber água ao acordar", "Treinar hoje", "Dormir no horário"];
 
   return (
     <div className="min-h-screen gradient-mission pb-28">
@@ -34,13 +36,13 @@ export default function HabitFlowPage() {
         <div className="glass-mission rounded-2xl p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] font-data tracking-widest text-muted-foreground">ADESÃO HOJE</span>
-            <span className="text-massive text-2xl text-primary">{adherence}%</span>
+            <span className="text-massive text-2xl text-primary">{adherence === null ? "Começando" : `${adherence}%`}</span>
           </div>
           <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
             <motion.div
               className="h-full bg-gradient-to-r from-primary/70 to-primary"
               initial={{ width: 0 }}
-              animate={{ width: `${adherence}%` }}
+              animate={{ width: `${adherence ?? 0}%` }}
               transition={{ duration: 1 }}
             />
           </div>
@@ -49,7 +51,19 @@ export default function HabitFlowPage() {
 
       <div className="px-4 space-y-2 mb-4">
         {error && <div role="alert"><p>Não foi possível carregar seus hábitos.</p><button onClick={() => void reload()}>Tentar novamente</button></div>}
-        {!loading && !error && habits.length === 0 && <p className="text-sm text-muted-foreground">Adicione seu primeiro hábito. As conclusões serão salvas por dia.</p>}
+        {!loading && !error && habits.length === 0 && (
+          <div className="glass-mission rounded-xl p-4 space-y-3">
+            <p className="text-sm text-foreground font-semibold">Nenhum hábito ainda — comece com um toque.</p>
+            <p className="text-sm text-muted-foreground">Escolha um hábito abaixo ou escreva o seu. A adesão de hoje aparece aqui depois da primeira marcação; nada é contado como falha antes disso.</p>
+            <div className="flex flex-wrap gap-2">
+              {starterHabits.map((title) => (
+                <button key={title} type="button" disabled={busy} onClick={() => void add(title)} className="min-h-11 rounded-full border border-primary/40 px-4 py-2 text-sm font-semibold text-primary disabled:opacity-60">
+                  + {title}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {loading ? (
           <div className="h-20 glass-mission rounded-xl animate-pulse" />
         ) : (
