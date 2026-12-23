@@ -34,7 +34,13 @@ export function RonBubble() {
       onRetry={() => setAttempt(a => a + 1)}
       onClose={() => { setRequest(null); if (onRonRoute) goBackOrHome(navigate); }}
     >
-      <Suspense fallback={<p role="status" className="sr-only">Abrindo RON…</p>}>
+      <Suspense fallback={
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4">
+          <p role="status" className="w-full max-w-md rounded-t-2xl border border-white/10 bg-dark-900 p-6 text-center text-sm text-muted-foreground sm:rounded-2xl">
+            Abrindo RON…
+          </p>
+        </div>
+      }>
         <RonConciergeSheet initialRequest={request} />
       </Suspense>
     </RonErrorBoundary>

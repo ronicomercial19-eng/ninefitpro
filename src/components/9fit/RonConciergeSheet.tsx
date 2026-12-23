@@ -1,7 +1,6 @@
-import { AppSupport } from './AppSupport';
 import { getAccessToken, googleSignIn, initGoogleAuth } from "@/services/googleAuth";
 import { requestRonChat } from "@/services/ronChat";
-import { useState, useEffect, useRef } from "react";
+import { Component, lazy, Suspense, useCallback, useState, useEffect, useRef, type ReactNode } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -12,26 +11,18 @@ import {
   MicOff,
   Volume2,
   VolumeX,
-  Calendar,
   ArrowRight,
   Maximize2,
   Users,
-  Zap,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { useSyncScore } from "@/hooks/useSyncScore";
 import { useAthleteId } from "@/hooks/useAthleteId";
-import { useCredits } from "@/hooks/useCredits";
 import { goBackOrHome } from "@/lib/ninefitNavigation";
-import { useUserState } from "@/hooks/useUserState";
-import { useSendZap, useZapMessages, useZapThread, useZapOutbox } from "@/hooks/use-ninezap-chat";
-import { detectPain } from "@/services/pain/detectPain";
-import { STATE_LABEL, STATE_COLOR, STATE_INSIGHT } from "@/services/adaptiveState";
-import { executeRonAction, RonAction } from "@/services/ronOperationalCore";
+import { STATE_LABEL, STATE_INSIGHT, type UserState } from "@/services/adaptiveState";
+import type { RonAction } from "@/services/ronOperationalCore";
 import { RON_HISTORY_UNREAD, ronDisplayText, ronCoachReply, type RonHistoryStatus } from "@/components/9fit/ronConversation";
 import { toast } from "sonner";
-import { RonCalendarModal } from "./RonCalendarModal";
 import ReactMarkdown from "react-markdown";
 import { normalizeRonMarkdown } from "@/lib/ronMarkdown";
 
@@ -64,11 +55,56 @@ const WELCOME: ChatMsg = {
 
 export interface RonOpenRequest { prompt?: string; tab?: "ron" | "team"; }
 
+/**
+ * Abertura primeiro, contexto depois (auditoria 23/dez: RON não abria
+ * logado, boundary gracioso com código e retry repetia o erro — Roni:
+ * "ele tá plugado muita coisa"). Este sheet importava e executava tudo
+ * na abertura: Firebase/Google Agenda (inicializado no import),
+ * calendário, suporte, núcleo operacional do agente, hooks de
+ * sync/créditos/estado e os hooks do 9zap. Qualquer falha síncrona
+ * nesse grafo caía no RonErrorBoundary antes de o chat existir, e o
+ * retry reimportava o mesmo grafo quebrado.
+ *
+ * Nenhuma integração foi removida: RON, 9zap e agente continuam
+ * ligados, com as mesmas chamadas. Mudou só QUANDO cada parte carrega
+ * e o que ela pode derrubar:
+ * - Google/Firebase: inicialização preguiçosa em googleAuth.ts;
+ * - calendário, barra de contexto e aba Equipe (9zap): componentes
+ *   lazy com boundary local — falhou, cai só o pedaço, com fallback;
+ * - ações do agente e detecção de dor: import dinâmico no uso;
+ * - o chat abre já com a saudação; histórico/contexto chegam depois.
+ */
+const RonCalendarModal = lazy(() =>
+  import("./RonCalendarModal").then((m) => ({ default: m.RonCalendarModal })),
+);
+const RonStatusBar = lazy(() =>
+  import("./RonStatusBar").then((m) => ({ default: m.RonStatusBar })),
+);
+const RonTeamTab = lazy(() =>
+  import("./RonTeamTab").then((m) => ({ default: m.RonTeamTab })),
+);
+
+/** Isola um pedaço do chat: se ele quebrar, o restante segue aberto. */
+class RonPaneBoundary extends Component<
+  { fallback: ReactNode; children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(error: Error) {
+    console.error("[RON] pedaço isolado falhou; chat segue aberto", error);
+  }
+  render() {
+    return this.state.hasError ? this.props.fallback : this.props.children;
+  }
+}
+
 export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpenRequest | null } = {}) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(() => !!initialRequest);
   const [tab, setTab] = useState<"ron" | "team">("ron");
   const [input, setInput] = useState("");
-  const [teamInput, setTeamInput] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [ttsEnabled, setTtsEnabled] = useState(true);
@@ -77,14 +113,12 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
   const [historyLoaded, setHistoryLoaded] = useState(false);
   const [historyStatus, setHistoryStatus] = useState<RonHistoryStatus>("loading");
   const [historyRetry, setHistoryRetry] = useState(0);
-  const [messages, setMessages] = useState<ChatMsg[]>([]);
+  const [messages, setMessages] = useState<ChatMsg[]>([WELCOME]);
+  const [state, setState] = useState<UserState>("unknown");
+  const onStateChange = useCallback((next: UserState) => setState(next), []);
 
   const { user, profile } = useAuth();
   const { athleteId } = useAthleteId();
-  const { remaining, loading: creditLoading, error: creditError, confirmed: creditConfirmed, stale: creditStale } = useCredits(athleteId);
-  // Sync da mesma fonte única do Início/Hub/Nexus.
-  const syncScore = useSyncScore(athleteId).value;
-  const { state } = useUserState();
   const location = useLocation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -97,18 +131,6 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
   const sendRef = useRef<(t?: string) => void>(() => {});
   const introDoneRef = useRef(false);
   const historyUserRef = useRef<string | null | undefined>(undefined);
-
-  // Abre a conversa ao entrar em Equipe e mantém polling lento quando fechada.
-  const teamActive = visible && tab === "team";
-  const zapThread = useZapThread(
-    user?.id,
-    `Atendimento — ${profile?.full_name || "Aluno"}`,
-    teamActive,
-  );
-  const zapMessages = useZapMessages(zapThread.data, teamActive, user?.id);
-  const sendZap = useSendZap(zapThread.data, user?.id);
-  const zapOutbox = useZapOutbox(user?.id, teamActive);
-  const teamConnected = !!zapThread.data && !zapThread.isError && !zapMessages.isPending && !zapMessages.isError;
 
   // ---------- Histórico persistido ----------
   useEffect(() => {
@@ -125,8 +147,9 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
     let cancelled = false;
     setHistoryStatus("loading");
     setHistoryLoaded(false);
-    if (userChanged) setMessages([]);
+    if (userChanged) setMessages([WELCOME]);
     (async () => {
+     try {
       const { data, error } = await supabase
         .from("ai_chat_messages" as any)
         .select("id, role, content, created_at")
@@ -155,6 +178,13 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
         setHistoryStatus("empty");
       }
       setHistoryLoaded(true);
+     } catch (error) {
+      if (cancelled) return;
+      console.warn("[RON] histórico indisponível", error);
+      setMessages((prev) => prev.filter((m) => m.id !== "welcome"));
+      setHistoryStatus("unread");
+      setHistoryLoaded(true);
+     }
     })();
     return () => { cancelled = true; };
   }, [user?.id, historyRetry]);
@@ -263,7 +293,7 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, visible, tab, zapMessages.data]);
+  }, [messages, visible, tab]);
 
   const speak = (text: string) => {
     if (!ttsEnabled || !("speechSynthesis" in window)) return;
@@ -305,6 +335,7 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
     ]);
 
   const handlePain = async (text: string) => {
+    const { detectPain } = await import("@/services/pain/detectPain");
     const pain = detectPain(text);
     if (!pain.detected || !athleteId) return null;
     const { error } = await supabase.from("pain_reports" as any).insert({
@@ -380,6 +411,7 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
     if(executingAction.current || completedActions.current.has(action.id)) return;
     executingAction.current=true;
     try {
+    const { executeRonAction } = await import("@/services/ronOperationalCore");
     const res = await executeRonAction(action, {
       navigate,
       onCalendarOpen: () => setCalendarModalOpen(true),
@@ -392,18 +424,6 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
   const closeChat = () => {
     setIsOpen(false);
     if (isRonRoute) goBackOrHome(navigate);
-  };
-
-  const sendTeam = async () => {
-    const text = teamInput.trim();
-    if (!text || sendZap.isPending || !user?.id) return;
-    try {
-      await sendZap.mutateAsync(text);
-      setTeamInput("");
-    } catch (e) {
-      console.warn("[Equipe] envio falhou", e);
-      toast.error("Não foi possível enviar a mensagem. Tente novamente.");
-    }
   };
 
   const getContextualPrompts = () => {
@@ -441,9 +461,6 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
       { label: "Navegar para Treinos", prompt: "Me leve para a tela de treinos" },
     ];
   };
-
-  const zapList = zapMessages.data || [];
-  const isMine = (t: string) => t === "student" || t === "user";
 
   return (
     <>
@@ -537,30 +554,25 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
 
               {tab === "ron" ? (
                 <>
-                  {/* Status */}
-                  <div className="px-4 py-2 mt-2 bg-white/[0.02] border-y border-white/5 flex items-center justify-between text-[11px] overflow-x-auto no-scrollbar">
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-muted-foreground">Estado:</span>
-                      <span
-                        className="font-bold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded"
-                        style={{ color: STATE_COLOR[state] ?? STATE_COLOR.unknown, background: `color-mix(in srgb, ${STATE_COLOR[state] ?? STATE_COLOR.unknown} 13%, transparent)` }}
-                      >
-                        {STATE_LABEL[state] ?? STATE_LABEL.unknown}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3 shrink-0 text-muted-foreground">
-                      <span>Prontidão: <b className="text-white">{syncScore == null ? "Sem leitura" : `${syncScore}%`}</b></span>
-                      <span>·</span>
-                      <span className="flex items-center gap-1"><Zap className="w-3 h-3 text-primary" />{creditLoading && !creditConfirmed ? "…" : creditError && !creditConfirmed ? "—" : `${remaining}${creditStale ? " (última leitura)" : ""} fichas`}</span>
-                      <span>·</span>
-                      <button
-                        onClick={() => (googleToken ? setCalendarModalOpen(true) : void handleGoogleConnect())}
-                        className="text-primary hover:underline flex items-center gap-1 font-semibold"
-                      >
-                        <Calendar className="w-3 h-3" /> {googleToken ? "Google Agenda" : "Conectar Agenda"}
-                      </button>
-                    </div>
-                  </div>
+                  {/* Status: contexto chega depois da abertura, isolado */}
+                  <RonPaneBoundary fallback={
+                    <p role="status" className="px-4 py-2 mt-2 text-[11px] text-muted-foreground border-y border-white/5">
+                      Estado: {STATE_LABEL.unknown} · Prontidão: Sem leitura
+                    </p>
+                  }>
+                    <Suspense fallback={
+                      <p role="status" className="px-4 py-2 mt-2 text-[11px] text-muted-foreground border-y border-white/5">
+                        Lendo seu contexto…
+                      </p>
+                    }>
+                      <RonStatusBar
+                        athleteId={athleteId}
+                        googleToken={googleToken}
+                        onGoogleAction={() => (googleToken ? setCalendarModalOpen(true) : void handleGoogleConnect())}
+                        onStateChange={onStateChange}
+                      />
+                    </Suspense>
+                  </RonPaneBoundary>
 
                   {/* Mensagens */}
                   <div className="flex-1 overflow-y-auto p-4 space-y-3">
@@ -683,110 +695,46 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
                   </div>
                 </>
               ) : (
-                <>
-                  {/* Equipe / Suporte humano (9ZAP) */}
-                  <div className="flex-1 overflow-y-auto p-4 space-y-3 mt-2">
-                    <p className="text-[10px] text-center text-muted-foreground uppercase tracking-widest">
-                      Atendimento NINE · respostas pelo app
-                    </p>
-                    {zapThread.isPending && <p className="text-[11px] text-muted-foreground text-center">Conectando ao atendimento...</p>}
-                    {(zapThread.isError || zapMessages.isError || sendZap.isError) && (
-                      <div role="alert" className="space-y-3 text-center"><button
-                        onClick={() => { void zapThread.refetch(); if (zapThread.data) void zapMessages.refetch(); }}
-                        className="block mx-auto text-[11px] text-muted-foreground underline underline-offset-2"
-                      >
-                        {zapThread.error?.message === "profile_phone_required" ? "Informe seu telefone no perfil para conectar o atendimento. Tentar novamente" : "Não foi possível conectar ao atendimento. Tentar novamente"}
-                      </button>{zapThread.error?.message === "profile_phone_required" && <button type="button" className="text-sm text-primary underline" onClick={() => { setIsOpen(false); navigate("/9fit/ativacao"); }}>Atualizar meu telefone</button>}<details className="text-left"><summary className="cursor-pointer text-primary underline text-sm">Abrir chamado de suporte</summary><AppSupport initialMessage={teamInput} /></details></div>
-                    )}
-                    {teamConnected && zapList.length === 0 && (
-                      <p className="text-[11px] text-muted-foreground text-center">Nenhuma mensagem ainda. Escreva abaixo para falar com a equipe.</p>
-                    )}
-                    {zapList.map((m) => (
-                      <div key={m.id} className={`flex flex-col ${isMine(m.sender_type) ? "items-end" : "items-start"}`}>
-                        <div
-                          className={`max-w-[85%] rounded-2xl p-3 text-xs leading-relaxed ${
-                            isMine(m.sender_type)
-                              ? "bg-primary text-primary-foreground font-medium rounded-br-xs"
-                              : "bg-white/5 border border-white/10 text-neutral-200 rounded-bl-xs"
-                          }`}
-                        >
-                          <p className="whitespace-pre-wrap">{m.body}</p>
-                        </div>
-                        <span className="text-[9px] text-muted-foreground/60 mt-1 px-1">
-                          {!isMine(m.sender_type) && (m.sender_type === "operator" ? "Professor · " : "NINE · ")}{fmtTime(m.created_at)}
-                        </span>
-                      </div>
-                    ))}
-                    {zapList.length > 0 && zapList[zapList.length - 1].sender_type === "user" && (
-                      <p className="text-xs text-center text-muted-foreground">
-                        {Date.now() - Date.parse(zapList[zapList.length - 1].created_at) > 180000
-                          ? "A resposta está demorando. Você pode solicitar atendimento humano."
-                          : "Recebemos sua mensagem. Aguardando resposta."}
-                        {Date.now() - Date.parse(zapList[zapList.length - 1].created_at) > 180000 && (
-                          <button type="button" className="block mx-auto mt-2 underline"
-                            disabled={sendZap.isPending || (zapOutbox.data || []).some(m => m.body === "Quero falar com meu professor.")}
-                            onClick={() => void sendZap.mutateAsync("Quero falar com meu professor.").catch(() => toast.error("Não foi possível guardar a mensagem."))}>
-                            Solicitar professor
-                          </button>
-                        )}
-                      </p>
-                    )}
-                    {(zapOutbox.data || []).map((m) => (
-                      <div key={m.id} className="flex flex-col items-end gap-1">
-                        <div className="max-w-[85%] rounded-2xl p-3 text-xs bg-primary text-primary-foreground whitespace-pre-wrap">{m.body}</div>
-                        <span className="text-[10px] text-muted-foreground">
-                          {m.state === "failed" ? "Falha no envio" : navigator.onLine ? "Aguardando envio" : "Sem conexão · envio pendente"}
-                        </span>
-                        {m.state === "failed" && <button className="text-xs underline" onClick={() => void zapOutbox.retry(m)}>Reenviar</button>}
-                      </div>
-                    ))}
-                    {!navigator.onLine && <p role="status" className="text-xs text-center">Sem conexão. Suas mensagens ficam na fila deste dispositivo.</p>}
-                    <div ref={messagesEndRef} />
+                <RonPaneBoundary fallback={
+                  <div role="alert" className="flex-1 flex flex-col items-center justify-center gap-2 p-6 text-center">
+                    <p className="text-xs text-muted-foreground">A aba Equipe não abriu agora. O RON IA continua disponível na outra aba.</p>
+                    <button type="button" onClick={() => setTab("ron")} className="text-xs font-semibold text-primary underline underline-offset-2">
+                      Voltar ao RON IA
+                    </button>
                   </div>
-                  <div className="p-3 border-t border-white/10 bg-background">
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        void sendTeam();
-                      }}
-                      className="flex items-center gap-2"
-                    >
-                      <input
-                        type="text"
-                        value={teamInput}
-                        onChange={(e) => setTeamInput(e.target.value)}
-                        placeholder="Escreva para a equipe..."
-                        maxLength={4000}
-                        disabled={!user?.id || zapThread.error?.message === "profile_phone_required"}
-                        className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder:text-muted-foreground focus:outline-hidden focus:border-primary/60 transition-colors disabled:opacity-50"
-                      />
-                      <button
-                        type="submit"
-                        disabled={!teamInput.trim() || sendZap.isPending || !user?.id || zapThread.error?.message === "profile_phone_required"}
-                        className="p-2.5 rounded-xl bg-primary text-primary-foreground font-bold hover:brightness-110 disabled:opacity-40 transition-all"
-                      >
-                        <Send className="w-4 h-4" />
-                      </button>
-                    </form>
-                  </div>
-                </>
+                }>
+                  <Suspense fallback={<p role="status" className="flex-1 flex items-center justify-center text-[11px] text-muted-foreground">Conectando ao atendimento...</p>}>
+                    <RonTeamTab
+                      userId={user?.id}
+                      profileName={profile?.full_name}
+                      onClose={() => setIsOpen(false)}
+                      onNavigate={navigate}
+                    />
+                  </Suspense>
+                </RonPaneBoundary>
               )}
             </motion.div>
           </div>
         )}
       </AnimatePresence>
 
-      <RonCalendarModal
-        isOpen={calendarModalOpen}
-        onClose={() => setCalendarModalOpen(false)}
-        accessToken={googleToken}
-        onOpenGoogleAuth={() => void handleGoogleConnect()}
-        onEventCreated={(summary: string) => {
-          const msg = `Agendado no seu Google Agenda: ${summary}.`;
-          addAssistant(msg);
-          speak(msg);
-        }}
-      />
+      {calendarModalOpen && (
+        <RonPaneBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <RonCalendarModal
+              isOpen={calendarModalOpen}
+              onClose={() => setCalendarModalOpen(false)}
+              accessToken={googleToken}
+              onOpenGoogleAuth={() => void handleGoogleConnect()}
+              onEventCreated={(summary: string) => {
+                const msg = `Agendado no seu Google Agenda: ${summary}.`;
+                addAssistant(msg);
+                speak(msg);
+              }}
+            />
+          </Suspense>
+        </RonPaneBoundary>
+      )}
     </>
   );
 }
