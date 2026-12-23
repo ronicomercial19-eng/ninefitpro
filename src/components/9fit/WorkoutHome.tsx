@@ -154,6 +154,14 @@ export function WorkoutHome({
                 {activeWorkout ? "Consultar meu protocolo" : "Encontrar orientação profissional"}
               </button>
             )}
+            <button
+              type="button"
+              onClick={onStartQuick}
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-[#C9A86A]/50 px-5 text-sm font-semibold text-[#F2F0EC]"
+            >
+              <Zap size={16} className="text-primary" aria-hidden="true" />
+              Gerar treino rápido
+            </button>
             {!activeWorkout && (
               <button
                 type="button"
@@ -304,4 +312,5 @@ export function WorkoutHome({
     </div>
   );
 }
+
 
