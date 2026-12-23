@@ -144,7 +144,9 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
       const hist = ((data as any[]) || [])
         .reverse()
         .filter((r) => r.role === "user" || r.role === "assistant")
-        .map((r) => ({ id: String(r.id), role: r.role, content: r.content, timestamp: fmtTime(r.created_at) })) as ChatMsg[];
+        // content pode vir nulo/não-string de linhas antigas; renderizar isso
+        // derrubava o chat inteiro (ronDisplayText espera string).
+        .map((r) => ({ id: String(r.id), role: r.role, content: typeof r.content === "string" ? r.content : "", timestamp: fmtTime(r.created_at) })) as ChatMsg[];
       if (hist.length > 0) {
         setMessages(hist);
         setHistoryStatus("ready");
@@ -541,9 +543,9 @@ export function RonConciergeSheet({ initialRequest }: { initialRequest?: RonOpen
                       <span className="text-muted-foreground">Estado:</span>
                       <span
                         className="font-bold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded"
-                        style={{ color: STATE_COLOR[state], background: STATE_COLOR[state] + "20" }}
+                        style={{ color: STATE_COLOR[state] ?? STATE_COLOR.unknown, background: (STATE_COLOR[state] ?? STATE_COLOR.unknown) + "20" }}
                       >
-                        {STATE_LABEL[state]}
+                        {STATE_LABEL[state] ?? STATE_LABEL.unknown}
                       </span>
                     </div>
                     <div className="flex items-center gap-3 shrink-0 text-muted-foreground">

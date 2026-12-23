@@ -1,14 +1,23 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import type { RonOpenRequest } from './RonConciergeSheet';
-
-const RonConciergeSheet = lazy(() => import('./RonConciergeSheet').then(module => ({ default: module.RonConciergeSheet })));
+import { RonErrorBoundary } from './RonErrorBoundary';
+import { goBackOrHome } from '@/lib/ninefitNavigation';
 
 // Keep chat queries, calendar and voice initialization out of ordinary navigation.
 export function RonBubble() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const [request, setRequest] = useState<RonOpenRequest | null>(null);
-  const active = pathname === '/9fit/ron' || request !== null;
+  // Cada tentativa cria um lazy novo: um chunk que falhou fica rejeitado no
+  // lazy antigo, e remontar o mesmo componente nunca reimporta.
+  const [attempt, setAttempt] = useState(0);
+  const RonConciergeSheet = useMemo(
+    () => lazy(() => import('./RonConciergeSheet').then(module => ({ default: module.RonConciergeSheet }))),
+    [attempt],
+  );
+  const onRonRoute = pathname === '/9fit/ron';
+  const active = onRonRoute || request !== null;
   useEffect(() => {
     const open = (event: Event) => { if (!active) setRequest((event as CustomEvent<RonOpenRequest>).detail || {}); };
     const shortcut = (event: KeyboardEvent) => {
@@ -18,5 +27,16 @@ export function RonBubble() {
     window.addEventListener('keydown', shortcut);
     return () => { window.removeEventListener('9fit:open-ron-concierge', open); window.removeEventListener('keydown', shortcut); };
   }, [active]);
-  return active ? <Suspense fallback={<p role="status" className="sr-only">Abrindo RON…</p>}><RonConciergeSheet initialRequest={request} /></Suspense> : null;
+  if (!active) return null;
+  return (
+    <RonErrorBoundary
+      key={attempt}
+      onRetry={() => setAttempt(a => a + 1)}
+      onClose={() => { setRequest(null); if (onRonRoute) goBackOrHome(navigate); }}
+    >
+      <Suspense fallback={<p role="status" className="sr-only">Abrindo RON…</p>}>
+        <RonConciergeSheet initialRequest={request} />
+      </Suspense>
+    </RonErrorBoundary>
+  );
 }

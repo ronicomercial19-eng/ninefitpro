@@ -43,4 +43,8 @@ it("traduz sinais na exibição e preserva destinos de links", () => {
   assert.equal(ronDisplayText(link), link);
   assert.equal(notificationText("ron_chat"), "Conversa com o RON");
   assert.equal(notificationText(null), "");
+  // Linha antiga do histórico com content nulo/não-string não derruba o chat.
+  assert.equal(ronDisplayText(null), "");
+  assert.equal(ronDisplayText(undefined), "");
+  assert.equal(ronDisplayText(42), "");
 });
