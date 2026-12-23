@@ -1,10 +1,16 @@
+import { useEffect, useTransition } from "react";
 import { House, Dumbbell, Crown, LayoutGrid, UserRound } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useBlockingOverlay } from "@/hooks/useBlockingOverlay";
+import { prefetchNeighbors, prefetchRoute } from "@/lib/routePrefetch";
 
 /**
  * Bottom Navigation v5 — canonical FitPro structure.
  * Início (OS) · Treino · Prime (destaque central) · Hub · Perfil
+ *
+ * Performance (5.8): vizinhas pré-carregam no ocioso e no toque/hover/foco;
+ * a troca usa transition, então a tela atual continua visível enquanto a
+ * próxima monta — nada de tela preta "CARREGANDO…" entre rotas.
  */
 const navItems = [
   { icon: House, label: "INÍCIO", path: "/9fit/os" },
@@ -27,11 +33,22 @@ export function BottomNavigation() {
   const location = useLocation();
   const navigate = useNavigate();
   const blockedByOverlay = useBlockingOverlay();
+  const [pending, startTransition] = useTransition();
+
+  useEffect(() => {
+    prefetchNeighbors(location.pathname);
+  }, [location.pathname]);
 
   if (blockedByOverlay) return null;
 
+  const go = (path: string) => {
+    if (path === location.pathname) return;
+    prefetchRoute(path);
+    startTransition(() => navigate(path));
+  };
+
   return (
-    <nav data-bottom-nav aria-label="Navegação do aluno" className="fixed bottom-3 left-3 right-3 z-40 pb-safe">
+    <nav data-bottom-nav aria-label="Navegação do aluno" aria-busy={pending || undefined} className="fixed bottom-3 left-3 right-3 z-40 pb-safe">
       <div className="mx-auto max-w-md rounded-[22px] border border-white/10 bg-[#151618]/95 shadow-[0_18px_48px_rgba(0,0,0,.55)] backdrop-blur-xl">
         <div className="grid grid-cols-4 items-center h-[68px] px-1">
           {navItems.filter(item => SHOW_CENTER_PRIME || !item.center).map(({ icon: Icon, label, path, center }) => {
@@ -44,7 +61,9 @@ export function BottomNavigation() {
               <button
                 key={path}
                 type="button"
-                onClick={() => navigate(path)}
+                onClick={() => go(path)}
+                onPointerEnter={() => prefetchRoute(path)}
+                onFocus={() => prefetchRoute(path)}
                 aria-current={isActive ? "page" : undefined}
                 aria-label={ARIA_LABELS[label] ?? label}
                 title={ARIA_LABELS[label] ?? label}
