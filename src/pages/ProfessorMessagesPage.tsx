@@ -67,7 +67,7 @@ export default function ProfessorMessagesPage() {
             </ul>
           )}
           {w.total > students.length && !search && (
-            <p className="text-xs text-muted-foreground">Mostrando {students.length} de {w.total} alunos. Busque pelo nome para encontrar outro.</p>
+            <p className="text-xs text-muted-foreground">Mostrando {students.length} de {w.total} cadastros. Busque pelo nome para encontrar outro.</p>
           )}
         </section>
         {w.selected ? (

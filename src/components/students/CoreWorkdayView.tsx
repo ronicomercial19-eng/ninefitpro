@@ -20,6 +20,11 @@ import {
 } from "@/lib/coreWorkday";
 import type { CoachOverviewRow } from "@/lib/professorOverview";
 import { withAthlete } from "@/lib/professorWorkspace";
+import {
+  countStudents,
+  duplicateBasisLabel,
+  groupStudentDuplicates,
+} from "@/lib/studentDuplicates";
 import "./core-workday.css";
 interface Props {
   rows: CoachOverviewRow[] | undefined;
@@ -56,6 +61,14 @@ export function CoreWorkdayView({
   const known = !error && Array.isArray(rows);
   const data = coreWorkday(known ? rows! : [], end);
   const filtered = filterWorkday(data.students, search, filter);
+  const studentCounts = countStudents(data.students);
+  const filteredCounts = countStudents(filtered);
+  const duplicateGroups = groupStudentDuplicates(data.students).filter(
+    (group) => group.isDuplicate
+  );
+  const duplicatedIds = new Set(
+    duplicateGroups.flatMap((group) => group.members.map((member) => member.id))
+  );
   const key = [search, filter, period, scopeName].join(":");
   const page = Math.min(
     cursor.key === key ? cursor.page : 0,
@@ -198,7 +211,7 @@ export function CoreWorkdayView({
         <div className="core-workday-metrics">
           {[
             {
-              label: "Alunos ativos",
+              label: "Cadastros ativos",
               value: data.summary.active,
               description: "Perfil ativado neste escopo",
               icon: Users,
@@ -236,7 +249,10 @@ export function CoreWorkdayView({
             {known && (
               <p>
                 {data.summary.active} ativos + {data.summary.blocked} bloqueados ={" "}
-                {data.summary.students} alunos · situações somam{" "}
+                {data.summary.students} cadastros
+                {studentCounts.extras > 0 &&
+                  ` · ${studentCounts.pessoasProvaveis} nomes distintos (${studentCounts.extras} com nome repetido, agrupados no relatório abaixo; nenhum apagado)`}{" "}
+                · situações somam{" "}
                 {categories.reduce((n, c) => n + c.count, 0)} de {data.summary.students}.
               </p>
             )}
@@ -276,6 +292,30 @@ export function CoreWorkdayView({
             )}
           </div>
         </div>
+        {known && duplicateGroups.length > 0 && (
+          <details className="rounded-md border border-amber-500/50 bg-card px-4 py-3">
+            <summary className="cursor-pointer text-sm font-medium">
+              Relatório de nomes repetidos na carteira: {duplicateGroups.length}{" "}
+              {duplicateGroups.length === 1 ? "grupo" : "grupos"},{" "}
+              {studentCounts.cadastrosEmDuplicidade} cadastros — conferir; nada
+              foi apagado ou mesclado
+            </summary>
+            <ul className="mt-3 space-y-2 text-sm">
+              {duplicateGroups.map((group) => (
+                <li key={group.key}>
+                  <strong>{group.label}</strong> — {group.members.length}{" "}
+                  cadastros ({duplicateBasisLabel[group.basis]}):{" "}
+                  {group.members
+                    .map(
+                      (member) =>
+                        `código ${member.id.slice(0, 8)} (${member.active ? "ativo" : "bloqueado"})`
+                    )
+                    .join(" · ")}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         {update && (
           <p className="core-workday-source">
             Leitura de {update}. A situação das atribuições considera a data
@@ -352,10 +392,12 @@ export function CoreWorkdayView({
         ) : (
           <>
             <p className="core-workday-source" aria-live="polite">
-              {filtered.length}{" "}
-              {filtered.length === 1
-                ? "aluno neste filtro"
-                : "alunos neste filtro"}{" "}
+              {filteredCounts.cadastros}{" "}
+              {filteredCounts.cadastros === 1
+                ? "cadastro neste filtro"
+                : "cadastros neste filtro"}
+              {filteredCounts.extras > 0 &&
+                ` · ${filteredCounts.pessoasProvaveis} nomes distintos (repetidos agrupados no relatório acima)`}{" "}
               · prioridades de prescrição primeiro
             </p>
             <div className="core-workday-roster">
@@ -371,7 +413,7 @@ export function CoreWorkdayView({
                         .join("")}
                     </span>
                     <div>
-                      <h3>{row.name || "Aluno sem nome"}{data.students.filter((s) => s.name === row.name).length > 1 ? <span className="text-xs text-muted-foreground"> · cadastro {row.id.slice(0, 8)}</span> : null}</h3>
+                      <h3>{row.name || "Aluno sem nome"}{duplicatedIds.has(row.id) ? <span className="text-xs text-muted-foreground"> · cadastro {row.id.slice(0, 8)} · nome repetido (conferir)</span> : null}</h3>
                       <p
                         className="core-workday-badge"
                         data-state={row.prescription}

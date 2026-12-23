@@ -11,6 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { withTimeout } from "@/lib/withTimeout";
+import { groupStudentDuplicates } from "@/lib/studentDuplicates";
 import {
   ATHLETE_PARAM,
   isAthleteId,
@@ -109,7 +110,7 @@ export function ProfessorWorkspaceProvider({
   return (
     <Context.Provider
       value={{
-        students: [...new Map((query.data?.students ?? EMPTY_STUDENTS).filter((s) => s && s.id).map((s) => [s.user_id ? `u:${s.user_id}` : `n:${(s.name || "").trim().toLocaleLowerCase("pt-BR")}`, s])).values()],
+        students: [...new Map((query.data?.students ?? EMPTY_STUDENTS).filter((s) => s && s.id).map((s) => [s.id, s])).values()],
         selected,
         athleteId,
         loading: query.isLoading || search!==debouncedSearch,
@@ -143,6 +144,11 @@ export function ProfessorStudentBar() {
   }, [search, w.students]);
   const options = matches.slice(0, 100);
   if (w.selected && !options.some(student => student.id === w.selected?.id)) options.unshift(w.selected);
+  // Busca sem repetir a pessoa: duplicados viram um grupo com os cadastros
+  // dentro, cada um selecionável pelo código. Nada é apagado/mesclado.
+  const optionGroups = groupStudentDuplicates(
+    options.map((student) => ({ ...student, userId: student.user_id })),
+  );
   return (
     <section
       className="nine-core-context border bg-card p-3"
@@ -168,15 +174,23 @@ export function ProfessorStudentBar() {
           onChange={(e) => w.select(e.target.value || null)}
         >
           <option value="">Visão geral da carteira</option>
-          {options.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name || "Aluno sem nome"}
-              {options.filter((o) => o.name === s.name).length > 1 ? ` · cadastro ${s.id.slice(0, 8)}` : ""}
-              {!s.active ? " · bloqueado" : ""}
-            </option>
-          ))}
+          {optionGroups.map((group) =>
+            group.isDuplicate ? (
+              <optgroup key={group.key} label={`${group.label} — ${group.members.length} cadastros agrupados (conferir)`}>
+                {group.members.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name || "Aluno sem nome"} · cadastro {s.id.slice(0, 8)}{!s.active ? " · bloqueado" : ""}
+                  </option>
+                ))}
+              </optgroup>
+            ) : (
+              <option key={group.members[0].id} value={group.members[0].id}>
+                {group.members[0].name || "Aluno sem nome"}{!group.members[0].active ? " · bloqueado" : ""}
+              </option>
+            ),
+          )}
         </select>
-        {w.total > 100 && <span className="text-xs text-muted-foreground">Mostrando até 100 de {w.total}. Digite o nome para encontrar outro aluno.</span>}
+        {w.total > 100 && <span className="text-xs text-muted-foreground">Mostrando até 100 de {w.total} cadastros nesta busca. Digite o nome para encontrar outro aluno.</span>}
         {search && matches.length === 0 && <span role="status" className="text-xs text-muted-foreground">Nenhum aluno com esse nome.</span>}
         {w.loading && <span className="text-xs">Carregando vínculo…</span>}
         {w.error && (

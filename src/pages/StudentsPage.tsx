@@ -22,6 +22,13 @@ import { toast } from "sonner";
 import { AdicionarAlunoForm } from "@/components/students/AdicionarAlunoForm";
 import { StudentDetailedView } from "@/components/students/StudentDetailedView";
 import { StudentCsvImport } from "@/components/students/StudentCsvImport";
+import {
+  countStudents,
+  duplicateBasisLabel,
+  duplicateReportRows,
+  groupStudentDuplicates,
+} from "@/lib/studentDuplicates";
+import { exportToCSV } from "@/utils/exportUtils";
 
 interface Student {
   id: string;
@@ -66,6 +73,23 @@ export default function StudentsPage() {
       const result=data as unknown as {students:{id:string}[];total:number};
       if(!Array.isArray(result?.students)||!Number.isSafeInteger(result.total))throw Error("Lista de alunos inválida");
       return result;
+    },
+  });
+  const carteiraCounts = useQuery({
+    queryKey: ["professor-student-counts", user?.id],
+    enabled: !!user && !workspace.error,
+    staleTime: 60_000,
+    queryFn: async ({ signal }) => {
+      const totalOf = async (filter: string) => {
+        const { data, error } = await withTimeout(supabase.rpc("fn_coach_students_page" as any, { p_offset: 0, p_limit: 1, p_search: "", p_filter: filter } as any).abortSignal(signal));
+        if (error) throw error;
+        const total = (data as unknown as { total?: unknown })?.total;
+        if (!Number.isSafeInteger(total)) throw Error("Contagem de alunos inválida");
+        return total as number;
+      };
+      const [total, ativos] = await Promise.all([totalOf("all"), totalOf("active")]);
+      if (ativos > total) throw Error("Contagem de alunos divergente");
+      return { total, ativos, bloqueados: total - ativos };
     },
   });
   const pageIds = rosterPage.data?.students.map(row=>row.id) ?? [];
@@ -136,17 +160,21 @@ export default function StudentsPage() {
   const pageCount = Math.max(1, Math.ceil(totalStudents / 50));
   useEffect(()=>{if(rosterPage.data&&page>=pageCount)setPage(pageCount-1);},[rosterPage.data,page,pageCount]);
   const currentPage = Math.min(page, pageCount - 1);
-  const visibleAll = students.filter(student=>pageIds.includes(student.id));
-  const duplicateKey = (s: Student) => (s.email || s.nome || "").trim().toLocaleLowerCase("pt-BR");
-  const duplicateCount = (s: Student) => visibleAll.filter((o) => duplicateKey(o) === duplicateKey(s)).length;
-  const visibleStudents = [...new Map(visibleAll.map((s) => [duplicateKey(s) || s.id, s])).values()];
-  const pageActive = visibleStudents.filter((s) => s.ativo).length;
+  // Duplicados são agrupados e avisados, nunca escondidos: cada cadastro
+  // continua abrível pelo seu código. Apagar/mesclar é decisão do Roni.
+  const pageStudents = students.filter(student=>pageIds.includes(student.id));
+  const pageIdentities = pageStudents.map((s) => ({ ...s, name: s.nome, active: s.ativo }));
+  const studentGroups = groupStudentDuplicates(pageIdentities);
+  const pageCounts = countStudents(pageIdentities);
+  const duplicateGroups = studentGroups.filter((group) => group.isDuplicate);
+  const duplicateReport = duplicateReportRows(studentGroups);
 
   const handleStudentAdded = () => {
     setShowAddForm(false);
     void queryClient.invalidateQueries({ queryKey: ["professor-students", user?.id] });
     void queryClient.invalidateQueries({ queryKey: ["professor-student-details", user?.id] });
     void queryClient.invalidateQueries({ queryKey: ["professor-student-page", user?.id] });
+    void queryClient.invalidateQueries({ queryKey: ["professor-student-counts", user?.id] });
     toast.success("Aluno adicionado com sucesso!");
   };
 
@@ -168,6 +196,7 @@ export default function StudentsPage() {
       previous?.map(student => student.id === updatedStudent.id ? updatedStudent : student));
     void queryClient.invalidateQueries({queryKey:["professor-student-page",user?.id]});
     void queryClient.invalidateQueries({queryKey:["professor-students",user?.id]});
+    void queryClient.invalidateQueries({queryKey:["professor-student-counts",user?.id]});
   };
 
   // Show student detailed view
@@ -198,7 +227,7 @@ export default function StudentsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold text-foreground">Alunos</h1>
-        <StudentCsvImport onImported={() => { void queryClient.invalidateQueries({ queryKey: ["professor-student-page"] }); void queryClient.invalidateQueries({ queryKey: ["professor-student-details"] }); }} />
+        <StudentCsvImport onImported={() => { void queryClient.invalidateQueries({ queryKey: ["professor-student-page"] }); void queryClient.invalidateQueries({ queryKey: ["professor-student-details"] }); void queryClient.invalidateQueries({ queryKey: ["professor-student-counts"] }); }} />
         <Button
           className="bg-green-500 hover:bg-green-600"
           onClick={() => setShowAddForm(true)}
@@ -255,87 +284,95 @@ export default function StudentsPage() {
         </CardContent></Card>
       )}
 
-      {!loading && !hasError && totalStudents > 0 && (
+      {!loading && !hasError && (
         <nav aria-label="Páginas de alunos" className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm text-muted-foreground">{totalStudents} alunos neste filtro · nesta página: {pageActive} ativos + {visibleStudents.length - pageActive} bloqueados = {visibleStudents.length} · página {currentPage + 1} de {pageCount}</span>
+          <span className="text-sm text-muted-foreground">
+            {carteiraCounts.data
+              ? <>Carteira: {carteiraCounts.data.ativos} ativos + {carteiraCounts.data.bloqueados} bloqueados = {carteiraCounts.data.total} cadastros · </>
+              : <>Carteira: contagem não confirmada nesta leitura · </>}
+            neste filtro/busca: {totalStudents} cadastros · nesta página: {pageCounts.pessoasProvaveis} pessoas prováveis em {pageCounts.cadastros} cadastros
+            {pageCounts.extras > 0 && <> ({pageCounts.extras} em duplicidade, agrupados abaixo — nenhum cadastro apagado)</>}
+            {" "}· página {currentPage + 1} de {pageCount}
+          </span>
           <div className="flex gap-2">
             <Button variant="outline" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Anterior</Button>
             <Button variant="outline" disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)}>Próxima</Button>
           </div>
         </nav>
       )}
+      {!loading && !hasError && duplicateGroups.length > 0 && (
+        <details className="rounded-md border border-amber-500/50 bg-card px-4 py-3">
+          <summary className="cursor-pointer text-sm font-medium">
+            Relatório de duplicados nesta página: {duplicateGroups.length} {duplicateGroups.length === 1 ? "grupo" : "grupos"}, {pageCounts.cadastrosEmDuplicidade} cadastros — conferir; nada foi apagado ou mesclado
+          </summary>
+          <ul className="mt-3 space-y-2 text-sm">
+            {duplicateGroups.map((group) => (
+              <li key={group.key}>
+                <strong>{group.label}</strong> — {group.members.length} cadastros ({duplicateBasisLabel[group.basis]}):{" "}
+                {group.members.map((member) => `código ${member.id.slice(0, 8)} (${member.ativo ? "ativo" : "bloqueado"}${member.email ? `, ${member.email}` : ""})`).join(" · ")}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Escopo: só esta página do filtro/busca atual. A visão geral do Core lista os nomes repetidos da carteira inteira. Mesclar ou apagar cadastro é decisão sua.
+          </p>
+          <Button variant="outline" size="sm" className="mt-3" onClick={() => exportToCSV(duplicateReport, "alunos-duplicados-pagina")}>
+            Baixar relatório (CSV)
+          </Button>
+        </details>
+      )}
       {/* Bound mounted cards while preserving search across the whole roster. */}
       {!loading && !hasError && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
-          {visibleStudents.map((student) => (
-            <Card key={student.id} className="relative">
+          {studentGroups.map((group) => (
+            <Card key={group.key} className={group.isDuplicate ? "relative border-amber-500/60" : "relative"}>
               <CardContent className="p-4">
                 <div className="flex flex-col items-center space-y-3">
                   <div className="relative">
                     <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center overflow-hidden">
-                      {student.foto_url ? (
-                        <img
-                          src={student.foto_url}
-                          alt={student.nome}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <span className="text-lg font-semibold">
-                          {getInitials(student.nome || "?")}
-                        </span>
-                      )}
+                      <span className="text-lg font-semibold">
+                        {getInitials(group.label || "?")}
+                      </span>
                     </div>
-                    {!student.ativo && (
-                      <div className="absolute -top-1 -right-1 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center">
-                        <span className="text-white text-xs">!</span>
-                      </div>
-                    )}
                   </div>
-
                   <div className="text-center space-y-1">
-                    <h3 className="font-medium text-sm text-foreground">
-                      {student.nome || "Aluno sem nome"}
-                    </h3>
-                    <p className="text-xs text-muted-foreground break-all">
-                      {student.email || "E-mail não informado"}
-                    </p>
-                    <p className="text-xs">
-                      <Badge variant={student.ativo ? "secondary" : "outline"}>{student.ativo ? "Ativo" : "Bloqueado"}</Badge>
-                    </p>
-                    {(student.objetivo || student.nivel_experiencia) && (
-                      <p className="text-xs text-muted-foreground">{[student.objetivo, student.nivel_experiencia].filter(Boolean).join(" · ")}</p>
-                    )}
-                    <p className="text-xs text-muted-foreground">
-                      Cadastro {student.id.slice(0, 8)}{Number.isFinite(Date.parse(student.created_at)) ? ` · desde ${new Date(student.created_at).toLocaleDateString("pt-BR")}` : ""}
-                    </p>
-                    {duplicateCount(student) > 1 && (
-                      <p className="text-xs text-amber-600">{duplicateCount(student)} cadastros com este {student.email ? "e-mail" : "nome"} nesta página — confira o código do cadastro antes de abrir.</p>
+                    <h3 className="font-medium text-sm text-foreground">{group.label}</h3>
+                    {group.isDuplicate && (
+                      <p className="text-xs text-amber-600">
+                        {group.members.length} cadastros agrupados ({duplicateBasisLabel[group.basis]}) — confira o código antes de abrir. Nenhum foi apagado.
+                      </p>
                     )}
                   </div>
-
-                  {student.status_pagamento === "atrasado" && (
-                    <Badge variant="destructive" className="text-xs">
-                      Inadimplente
-                    </Badge>
-                  )}
-
-                  <div className="flex space-x-2 w-full">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="flex-1 text-xs"
-                      onClick={() => handleEditStudent(student)}
-                    >
-                      Editar
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="flex-1 text-xs"
-                      onClick={() => handleViewStudent(student)}
-                    >
-                      Ver
-                    </Button>
+                  <div className="w-full space-y-3">
+                    {group.members.map((student) => (
+                      <div key={student.id} className={group.isDuplicate ? "rounded-md border p-2 space-y-2" : "space-y-2"}>
+                        <div className="text-center space-y-1">
+                          <p className="text-xs text-muted-foreground break-all">
+                            {student.email || "E-mail não informado"}
+                          </p>
+                          <p className="text-xs">
+                            <Badge variant={student.ativo ? "secondary" : "outline"}>{student.ativo ? "Ativo" : "Bloqueado"}</Badge>
+                          </p>
+                          {(student.objetivo || student.nivel_experiencia) && (
+                            <p className="text-xs text-muted-foreground">{[student.objetivo, student.nivel_experiencia].filter(Boolean).join(" · ")}</p>
+                          )}
+                          <p className="text-xs text-muted-foreground">
+                            Cadastro {student.id.slice(0, 8)}{Number.isFinite(Date.parse(student.created_at)) ? ` · desde ${new Date(student.created_at).toLocaleDateString("pt-BR")}` : ""}
+                          </p>
+                          {student.status_pagamento === "atrasado" && (
+                            <Badge variant="destructive" className="text-xs">Inadimplente</Badge>
+                          )}
+                        </div>
+                        <div className="flex space-x-2 w-full">
+                          <Button variant="outline" size="sm" className="flex-1 text-xs" onClick={() => handleEditStudent(student)}>
+                            Editar
+                          </Button>
+                          <Button variant="outline" size="sm" className="flex-1 text-xs" onClick={() => handleViewStudent(student)}>
+                            Ver
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </CardContent>

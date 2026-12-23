@@ -15,6 +15,11 @@ import {
 import { exportToCSV } from "@/utils/exportUtils";
 import { Button } from "@/components/ui/button";
 import { goalLabel } from "@/lib/athleteGoal";
+import {
+  countStudents,
+  duplicateBasisLabel,
+  groupStudentDuplicates,
+} from "@/lib/studentDuplicates";
 export function CoachOverview({
   title = "Visão geral",
   report = false,
@@ -91,6 +96,11 @@ export function CoachOverview({
       ? q.data.students.filter((r) => r.id === w.athleteId)
       : q.data.students,
     summary = summarizeOverview(rows, end);
+  // Contagem única: o denominador é cadastro. Nome repetido é agrupado e
+  // relatado (pode ser duplicado ou homônimo); nada é apagado/mesclado.
+  const studentCounts = countStudents(rows);
+  const duplicateGroups = groupStudentDuplicates(rows).filter((g) => g.isDuplicate);
+  const duplicatedIds = new Set(duplicateGroups.flatMap((g) => g.members.map((m) => m.id)));
   const exportRows = report
     ? rows.map((row) => ({
         Aluno: row.name,
@@ -156,7 +166,7 @@ export function CoachOverview({
             >
               {summary.active}
             </p>
-            <p className="text-sm text-muted-foreground">Alunos ativos</p>
+            <p className="text-sm text-muted-foreground">Cadastros ativos</p>
           </div>
           <div>
             <p className="nine-core-kicker">Treinos no período</p>
@@ -186,9 +196,9 @@ export function CoachOverview({
       )}
       <div className="nine-core-overview-secondary">
         {[
-          ["Alunos no total", summary.students],
-          ["Alunos ativos", summary.active],
-          ["Alunos bloqueados", summary.blocked],
+          ["Cadastros no total", summary.students],
+          ["Cadastros ativos", summary.active],
+          ["Cadastros bloqueados", summary.blocked],
           ["Execuções concluídas", summary.completed],
           ["Sessões prescritas no período", summary.prescribed],
           ["Sem atribuição de treino", summary.withoutTraining],
@@ -199,7 +209,7 @@ export function CoachOverview({
             ([label]) =>
               report ||
               ![
-                "Alunos ativos",
+                "Cadastros ativos",
                 "Execuções concluídas",
                 "Sem atribuição de treino",
               ].includes(String(label))
@@ -214,6 +224,31 @@ export function CoachOverview({
             </div>
           ))}
       </div>
+      <p className="text-sm text-muted-foreground">
+        {summary.active} ativos + {summary.blocked} bloqueados = {summary.students} cadastros
+        {studentCounts.extras > 0 && (
+          <> · {studentCounts.pessoasProvaveis} nomes distintos — {studentCounts.extras} {studentCounts.extras === 1 ? "cadastro" : "cadastros"} com nome repetido, agrupados no relatório abaixo (duplicado ou homônimo; nenhum apagado)</>
+        )}
+        .
+      </p>
+      {duplicateGroups.length > 0 && (
+        <details className="rounded-md border border-amber-500/50 bg-card px-4 py-3">
+          <summary className="cursor-pointer text-sm font-medium">
+            Relatório de nomes repetidos na carteira: {duplicateGroups.length} {duplicateGroups.length === 1 ? "grupo" : "grupos"}, {studentCounts.cadastrosEmDuplicidade} cadastros — conferir; nada foi apagado ou mesclado
+          </summary>
+          <ul className="mt-3 space-y-2 text-sm">
+            {duplicateGroups.map((group) => (
+              <li key={group.key}>
+                <strong>{group.label}</strong> — {group.members.length} cadastros ({duplicateBasisLabel[group.basis]}):{" "}
+                {group.members.map((member) => `código ${member.id.slice(0, 8)} (${member.active ? "ativo" : "bloqueado"})`).join(" · ")}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Esta leitura não traz e-mail/conta, então o agrupamento é só pelo nome. Confira cada cadastro em Alunos antes de decidir qualquer mesclagem.
+          </p>
+        </details>
+      )}
       <p className="text-xs text-muted-foreground">
         Execuções vêm dos registros concluídos no Train; prescrição não comprova
         execução. Atribuições são classificadas por pessoa, com vigência na data
@@ -224,7 +259,7 @@ export function CoachOverview({
           <h2 className="text-lg font-semibold">Prévia dos registros</h2>
           <p className="text-sm text-muted-foreground">
             {rows.length}{" "}
-            {rows.length === 1 ? "aluno no arquivo" : "alunos no arquivo"} ·{" "}
+            {rows.length === 1 ? "cadastro no arquivo" : "cadastros no arquivo"} ·{" "}
             {period} dias · CSV
           </p>
         </div>
@@ -322,7 +357,7 @@ export function CoachOverview({
                       data-nine-core-transition="student"
                       className="text-primary underline"
                     >
-                      {r.name || "Aluno sem nome"}{rows.filter((row) => row.name === r.name).length > 1 ? ` · cadastro ${r.id.slice(0, 8)}` : ""}
+                      {r.name || "Aluno sem nome"}{duplicatedIds.has(r.id) ? ` · cadastro ${r.id.slice(0, 8)} · nome repetido` : ""}
                     </Link>
                   </td>
                   <td className="p-3">{r.completed_workouts}</td>
