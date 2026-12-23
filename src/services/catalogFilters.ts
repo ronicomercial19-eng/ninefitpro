@@ -47,8 +47,6 @@ function facetKey(value?: string | null) {
   return facetLabel(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
-const hasNonAscii = (s: string) => [...s].some((c) => (c.codePointAt(0) ?? 0) > 127);
-
 export function facetLabels(values: string[]) {
   const result = new Map<string, string>();
   for (const value of values) {
@@ -57,7 +55,7 @@ export function facetLabels(values: string[]) {
     const label = facetLabel(value);
     const current = result.get(key);
     // Forca/Força são a mesma categoria: fica o rótulo acentuado em PT.
-    if (!current || (hasNonAscii(label) && !hasNonAscii(current)))
+    if (!current || (/[^\x00-\x7F]/.test(label) && !/[^\x00-\x7F]/.test(current)))
       result.set(key, label);
   }
   return [...result.values()];

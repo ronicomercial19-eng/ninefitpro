@@ -12,8 +12,11 @@ export default function NineFitNativeSystem() {
   const [params] = useSearchParams();
   const appKey = params.get("app") ?? "fitness-place";
   const app = getEmbeddedApp(appKey);
+  if (appKey === "staff") return <Navigate to="/9fit/staff" replace />;
+  if (!app) return <div className="p-6"><p>Módulo não encontrado.</p><Link to="/9fit/hub">Voltar ao início</Link></div>;
+
   // Sem URL nativa ainda → mostra fallback operacional + WhatsApp
-  const externalUrl = app ? safeExternalAppUrl(app.url) : null;
+  const externalUrl = safeExternalAppUrl(app.url);
   const showFallback = !externalUrl;
   // Loja/iframe externo: carregamento e falha visíveis, nunca tela muda.
   const [frameAttempt, setFrameAttempt] = useState(0);
@@ -25,8 +28,6 @@ export default function NineFitNativeSystem() {
     const timer = window.setTimeout(() => setFrameSlow(true), 12000);
     return () => window.clearTimeout(timer);
   }, [externalUrl, frameAttempt]);
-  if (appKey === "staff") return <Navigate to="/9fit/staff" replace />;
-  if (!app) return <div className="p-6"><p>Módulo não encontrado.</p><Link to="/9fit/hub">Voltar ao início</Link></div>;
 
   return (
     <div className="fixed inset-0 bg-background flex flex-col z-50">
