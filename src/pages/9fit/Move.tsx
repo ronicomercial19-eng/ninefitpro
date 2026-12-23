@@ -314,7 +314,7 @@ export default function NineFitMove() {
         polylineRef.current = new g.maps.Polyline({
           map,
           path: [],
-          strokeColor: "#ff6b2c" // exceção: Google Maps não resolve var(),
+          strokeColor: "#ff6b2c", // exceção: Google Maps não resolve var()
           strokeOpacity: 0.95,
           strokeWeight: 6,
         });
@@ -499,10 +499,10 @@ export default function NineFitMove() {
           title: "Largada 9FIT",
           icon: {
             path: g.maps.SymbolPath.CIRCLE,
-            fillColor: "#22c55e" // exceção: Google Maps não resolve var(),
+            fillColor: "#22c55e", // exceção: Google Maps não resolve var()
             fillOpacity: 1,
             strokeWeight: 3,
-            strokeColor: "#ffffff" // exceção: Google Maps não resolve var(),
+            strokeColor: "#ffffff", // exceção: Google Maps não resolve var()
             scale: 7,
           },
         });
@@ -516,10 +516,10 @@ export default function NineFitMove() {
           zIndex: 999,
           icon: {
             path: g.maps.SymbolPath.FORWARD_CLOSED_ARROW,
-            fillColor: "#ff6b2c" // exceção: Google Maps não resolve var(),
+            fillColor: "#ff6b2c", // exceção: Google Maps não resolve var()
             fillOpacity: 1,
             strokeWeight: 2,
-            strokeColor: "#ffffff" // exceção: Google Maps não resolve var(),
+            strokeColor: "#ffffff", // exceção: Google Maps não resolve var()
             scale: 6,
           },
         });
@@ -805,7 +805,7 @@ export default function NineFitMove() {
     const text = `🔥 Minha corrida no 9FIT MOVE:\n📍 ${currentStreet}\n📏 ${distanceKm.toFixed(2)} km em ${formattedTime}\n⚡ Ritmo médio: ${formattedPace} /km\n🔥 ${estimatedCalories} kcal gastas!`;
     try {
       const canvas = captureCardRef.current
-        ? await html2canvas(captureCardRef.current, { backgroundColor: "#0c0d12" // exceção: html2canvas não resolve var() })
+        ? await html2canvas(captureCardRef.current, { backgroundColor: "#0c0d12" }) // exceção: html2canvas não resolve var()
         : null;
       const blob = canvas
         ? await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"))
