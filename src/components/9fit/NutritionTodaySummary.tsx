@@ -8,7 +8,7 @@ import { NutritionLogForm } from './NutritionLogForm';
 import { toast } from 'sonner';
 import type { Tables } from '@/integrations/supabase/types';
 import { businessDate } from '@/services/dailyContextRules';
-import { nutritionHeadline, nutritionRead, nutritionReviewFacts } from './nutritionTodayCopy';
+import { MISSING_GOAL_LINE, dietPlanSourceLine, nutritionHeadline, nutritionRead, nutritionReviewFacts } from './nutritionTodayCopy';
 
 export function NutritionTodaySummary({ interactive = false, date }: {interactive?:boolean; date?:string}) {
   const {athleteId}=useAthleteId();const navigate=useNavigate();
@@ -49,13 +49,13 @@ export function NutritionTodaySummary({ interactive = false, date }: {interactiv
   const showNumbers = read === 'ready' || read === 'stale';
   if(!athleteId)return <p className="text-sm text-muted-foreground">Conecte seu perfil para acessar os registros nutricionais.</p>;
   return <section className="rounded-xl border border-white/10 p-4 space-y-4" aria-label="Sua alimentação hoje">
-    <div><h3 className="text-base font-semibold">Sua alimentação hoje</h3><p className="text-xs text-muted-foreground mt-1">{nutritionHeadline(read, data.diet?.diet_name)}{read==='ready'&&data.updatedAt?` · atualizado às ${format(data.updatedAt,'HH:mm')}`:''}</p></div>
+    <div><h3 className="text-base font-semibold">Sua alimentação hoje</h3><p className="text-xs text-muted-foreground mt-1">{nutritionHeadline(read, data.diet?.diet_name)}{read==='ready'&&data.updatedAt?` · atualizado às ${format(data.updatedAt,'HH:mm')}`:''}</p>{showNumbers&&<p className="text-xs text-muted-foreground mt-0.5">{dietPlanSourceLine(data.diet?.diet_name)}</p>}</div>
     {(read === 'unread' || read === 'stale') && <div role="alert"><p className="text-sm">{read === 'stale' ? 'A atualização não voltou. Os números abaixo são a última leitura confirmada.' : 'Não foi possível confirmar a alimentação de hoje.'}</p><button className={button} onClick={()=>void data.refresh()}>Tentar novamente</button></div>}
     {showNumbers && <>
       <div className="grid grid-cols-3 gap-3 text-sm">
         <div><p className="text-xs text-muted-foreground">Refeições</p><strong>{data.meals.length}</strong><p className="text-xs">{Math.round(data.totals.calories)} kcal{data.goals.calories?` / ${data.goals.calories}`:''}</p></div>
-        <div><p className="text-xs text-muted-foreground">Proteína</p><strong>{Math.round(data.totals.protein)} g</strong><p className="text-xs">{data.goals.protein?`Meta ${data.goals.protein} g`:'Sem meta prescrita'}</p></div>
-        <div><p className="text-xs text-muted-foreground">Água</p><strong>{data.waterMl} ml</strong><p className="text-xs">{data.goals.water?`Meta ${data.goals.water} ml`:'Sem meta definida'}</p></div>
+        <div><p className="text-xs text-muted-foreground">Proteína</p><strong>{Math.round(data.totals.protein)} g</strong><p className="text-xs">{data.goals.protein?`Meta ${data.goals.protein} g`:MISSING_GOAL_LINE}</p></div>
+        <div><p className="text-xs text-muted-foreground">Água</p><strong>{data.waterMl} ml</strong><p className="text-xs">{data.goals.water?`Meta ${data.goals.water} ml`:MISSING_GOAL_LINE}</p></div>
       </div>
       <div className="rounded-lg border border-white/10 bg-white/[0.03] p-3"><p className="text-xs text-muted-foreground">Carboidratos registrados</p><p className="text-sm font-semibold">{Math.round(data.totals.carbs)} g</p></div>
       <p className="text-sm text-neutral-300">{data.meals.length===0?'Comece registrando sua primeira refeição do dia.':'Confira seus registros ou adicione a próxima refeição.'}</p>
@@ -63,7 +63,7 @@ export function NutritionTodaySummary({ interactive = false, date }: {interactiv
     {read === 'loading' && <p className="text-sm text-muted-foreground">Lendo refeições, água e plano. Ausência de resposta não é dia vazio.</p>}
     <div className="flex flex-wrap gap-2">
       {interactive?<button className={button} onClick={()=>{setEditing(null);setForm(true);}}>Registrar refeição</button>:<button className={button} onClick={()=>navigate('/9fit/dieta?action=log')}>Registrar refeição</button>}
-      <button className={button} onClick={()=>navigate('/9fit/dieta')}>Abrir dieta</button>
+      {interactive?<button className={button} onClick={()=>document.getElementById('plano-alimentar')?.scrollIntoView({behavior:'smooth',block:'start'})}>{data.diet?'Ver meu plano':'Ver plano e registros'}</button>:<button className={button} onClick={()=>navigate('/9fit/dieta')}>Abrir dieta</button>}
     </div>
     {interactive&&<>
       <fieldset id="hydration" className="space-y-2 rounded-lg border border-white/10 p-3" disabled={savingWater}>

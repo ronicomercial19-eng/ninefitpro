@@ -38,6 +38,7 @@ import { FoodScannerModal } from "@/components/9fit/FoodScannerModal";
 import { useSearchParams } from 'react-router-dom';
 import { NutritionTodaySummary } from '@/components/9fit/NutritionTodaySummary';
 import { isDayCacheStale, readDietDayCache, writeDietDayCache } from '@/lib/dayCache';
+import { MISSING_GOAL_LINE, dietPlanName, dietPlanSourceLine, nutritionRead } from '@/components/9fit/nutritionTodayCopy';
 
 interface DietAssignment {
   id: string;
@@ -135,6 +136,11 @@ export default function NineFitDieta() {
   
   // Real nutrition tracking from nutrition_logs
   const [consumed, setConsumed] = useState({ calories: 0, protein: 0, carbs: 0, fat: 0 });
+  const [logsLoading, setLogsLoading] = useState(true);
+  const [logsError, setLogsError] = useState(false);
+  const logsRequest = useRef(0);
+  const logsConfirmedKey = useRef<string | null>(null);
+  const dietsConfirmed = useRef(false);
   const [todayMeals, setTodayMeals] = useState<any[]>([]);
   const [dietMode, setDietMode] = useState<"assigned" | "self_guided" | "inactive">("self_guided");
   const [caloriesGoal, setCaloriesGoal] = useState<number | null>(null);
@@ -157,17 +163,22 @@ export default function NineFitDieta() {
 
   const fetchNutritionLogs = async (aid: string) => {
     const today = format(currentDate, "yyyy-MM-dd");
+    const key = `${aid}:${today}`;
+    const request = ++logsRequest.current;
+    // Refresh do mesmo dia mantém a última leitura; troca de dia não herda número do dia anterior.
+    if (logsConfirmedKey.current !== key) { setTodayMeals([]); setConsumed({ calories: 0, protein: 0, carbs: 0, fat: 0 }); }
+    setLogsLoading(logsConfirmedKey.current !== key);
+    setLogsError(false);
     const { data, error } = await supabase
       .from("nutrition_logs")
       .select("*")
       .eq("athlete_id", aid)
       .eq("date", today)
       .order("created_at", { ascending: true });
-    
-    if (error) {
-      if (!readDietDayCache(aid, today)) toast.error("Não foi possível atualizar o diário alimentar.");
-      return;
-    }
+    if (request !== logsRequest.current) return;
+    setLogsLoading(false);
+    if (error) { setLogsError(true); if (!readDietDayCache(aid, today)) toast.error("Não foi possível atualizar o diário alimentar."); return; }
+    logsConfirmedKey.current = key;
     const meals = data || [];
     const totals = {
       calories: meals.reduce((s: number, m: any) => s + Number(m.calories || 0), 0),
@@ -198,7 +209,7 @@ export default function NineFitDieta() {
   const fetchAssignedDiets = async () => {
     const request = ++dietRequest.current;
     if (!athleteId) { setAssignedDiets([]); setLoading(athleteLoading); setDietError(!!athleteError); return; }
-    setLoading(true); setDietError(false);
+    if (!dietsConfirmed.current) setLoading(true); setDietError(false);
     try {
       const [assignment, context] = await withTimeout(Promise.all([
         supabase.from('student_diet_assignments').select('*').eq('student_id', athleteId).eq('is_active', true).order('created_at', { ascending: false }),
@@ -217,6 +228,7 @@ export default function NineFitDieta() {
         const endValid = !endDate || isAfter(endDate, today) || isEqual(endDate, today);
         return startValid && endValid;
       });
+      dietsConfirmed.current = true;
       setAssignedDiets(validDiets);
       const row = context.data as any;
       const mode = validDiets.length ? 'assigned' : row?.diet_mode === 'inactive' ? 'inactive' : 'self_guided';
@@ -236,7 +248,7 @@ export default function NineFitDieta() {
       if (request !== dietRequest.current) return;
       // Com cache do dia, a tela segue utilizável offline; erro só sem cache.
       if (athleteId && readDietDayCache(athleteId, format(new Date(), "yyyy-MM-dd"))) return;
-      setDietError(true);
+      if (!dietsConfirmed.current) setDietError(true);
       console.error('Error fetching diets:', error);
       toast.error('Erro ao carregar planos alimentares');
     } finally {
@@ -326,6 +338,9 @@ export default function NineFitDieta() {
     }
   };
 
+  const logsRead = !athleteId ? 'unread' as const : nutritionRead(logsLoading, logsError, logsConfirmedKey.current === `${athleteId}:${format(currentDate, "yyyy-MM-dd")}`);
+  const logsKnown = logsRead === 'ready' || logsRead === 'stale';
+
   const formatDate = (dateStr: string) => {
     return new Date(dateStr).toLocaleDateString('pt-BR');
   };
@@ -371,7 +386,7 @@ export default function NineFitDieta() {
           <DietaSkeleton />
         </div>
       ) : dietError ? <div role="alert" className="px-4"><p>Não foi possível confirmar seu plano alimentar.</p><Button onClick={() => void fetchAssignedDiets()}>Tentar novamente</Button></div> : assignedDiets.length === 0 ? (
-        <div className="px-4 space-y-5">
+        <div id="plano-alimentar" className="px-4 space-y-5 scroll-mt-4">
           {/* Scanner de Alimentos IA Banner */}
           <div className="rounded-xl bg-gradient-to-r from-primary/20 via-[#111218] to-black border border-primary/30 p-3.5 shadow-md flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -413,12 +428,14 @@ export default function NineFitDieta() {
                 </Button>
               </div>
             </div>
-            <p className="text-2xl font-bold text-foreground mt-2">{consumed.calories} kcal</p>
-            <p className="text-xs text-muted-foreground mt-1">{caloriesGoal?`Meta prescrita: ${caloriesGoal} kcal`:'Sem meta calórica prescrita'}</p>
+            {logsKnown ? <p className="text-2xl font-bold text-foreground mt-2">{consumed.calories} kcal</p>
+              : logsRead === 'loading' ? <div aria-label="Lendo o diário alimentar" className="h-8 w-32 mt-2 bg-muted rounded-sm animate-shimmer" />
+              : <p className="text-sm text-muted-foreground mt-2">Diário não confirmado. <button className="text-primary font-semibold underline" onClick={() => athleteId && void fetchNutritionLogs(athleteId)}>Tentar novamente</button></p>}
+            <p className="text-xs text-muted-foreground mt-1">{caloriesGoal?`Meta prescrita: ${caloriesGoal} kcal`:MISSING_GOAL_LINE}</p>
           </div>
         </div>
       ) : (
-        <div className="px-4 space-y-6">
+        <div id="plano-alimentar" className="px-4 space-y-6 scroll-mt-4">
           {/* Scanner de Alimentos IA Banner */}
           <div className="rounded-xl bg-gradient-to-r from-primary/20 via-[#111218] to-black border border-primary/30 p-3.5 shadow-md flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -459,10 +476,11 @@ export default function NineFitDieta() {
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-bold text-foreground">{diet.diet_name}</h3>
+                        <h3 className="font-bold text-foreground">{dietPlanName(diet.diet_name)}</h3>
                         {getTypeBadge(diet.diet_type)}
                       </div>
                       
+                      <p className="text-xs text-muted-foreground mb-2">{dietPlanSourceLine(diet.diet_name)}</p>
                       {diet.diet_description && (
                         <p className="text-sm text-muted-foreground mb-2">
                           {diet.diet_description}
@@ -514,32 +532,38 @@ export default function NineFitDieta() {
             <div className="bg-card border border-border rounded-sm p-4 mb-3">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs text-muted-foreground">Calorias</span>
-                <span className="text-sm font-bold text-foreground">{consumed.calories} kcal{caloriesGoal?` / ${caloriesGoal}`:' · sem meta prescrita'}</span>
+                <span className="text-sm font-bold text-foreground">{logsKnown ? `${consumed.calories} kcal` : '—'}{caloriesGoal?` / ${caloriesGoal}`:` · ${MISSING_GOAL_LINE.toLocaleLowerCase('pt-BR')}`}</span>
               </div>
               <div className="w-full h-3 bg-muted rounded-full overflow-hidden">
                 <div 
                   className="h-full bg-gradient-to-r from-primary to-primary/70 rounded-full transition-all duration-500" 
-                  style={{ width: `${caloriesGoal?Math.min(100, (consumed.calories / caloriesGoal) * 100):0}%` }}
+                  style={{ width: `${logsKnown && caloriesGoal?Math.min(100, (consumed.calories / caloriesGoal) * 100):0}%` }}
                 />
               </div>
               <div className="grid grid-cols-3 gap-2 mt-3">
                 <div className="text-center">
                   <p className="text-xs text-muted-foreground">Proteína</p>
-                  <p className="text-sm font-bold text-foreground">{consumed.protein}g</p>
+                  <p className="text-sm font-bold text-foreground">{logsKnown ? `${consumed.protein}g` : '—'}</p>
                 </div>
                 <div className="text-center">
                   <p className="text-xs text-muted-foreground">Carbs</p>
-                  <p className="text-sm font-bold text-foreground">{consumed.carbs}g</p>
+                  <p className="text-sm font-bold text-foreground">{logsKnown ? `${consumed.carbs}g` : '—'}</p>
                 </div>
                 <div className="text-center">
                   <p className="text-xs text-muted-foreground">Gordura</p>
-                  <p className="text-sm font-bold text-foreground">{consumed.fat}g</p>
+                  <p className="text-sm font-bold text-foreground">{logsKnown ? `${consumed.fat}g` : '—'}</p>
                 </div>
               </div>
             </div>
 
             {/* Today's meals */}
-            {todayMeals.length > 0 ? (
+            {!logsKnown ? (
+              <div className="bg-card border border-border rounded-sm p-4 text-center">
+                {logsRead === 'loading'
+                  ? <p role="status" className="text-xs text-muted-foreground">Lendo as refeições do dia…</p>
+                  : <p className="text-xs text-muted-foreground">Refeições não confirmadas. <button className="text-primary font-semibold underline" onClick={() => athleteId && void fetchNutritionLogs(athleteId)}>Tentar novamente</button></p>}
+              </div>
+            ) : todayMeals.length > 0 ? (
               <div className="space-y-2">
                 {todayMeals.map((meal) => (
                   <div key={meal.id} className="bg-card border border-border rounded-sm p-3 flex items-center justify-between">
@@ -568,7 +592,7 @@ export default function NineFitDieta() {
           {/* Header */}
           <div className="flex items-center justify-between p-3 border-b border-primary/20 bg-[#0f0f0f] flex-shrink-0">
             <div className="min-w-0 flex-1">
-              <h3 className="font-bold text-sm truncate">{selectedDiet?.diet_name}</h3>
+              <h3 className="font-bold text-sm truncate">{dietPlanName(selectedDiet?.diet_name)}</h3>
               <p className="text-xs text-muted-foreground">
                 {selectedDiet?.diet_type === 'link' ? 'Link externo' : 'Plano alimentar'}
               </p>
@@ -654,7 +678,7 @@ export default function NineFitDieta() {
       )}
 
       {/* Floating Action Buttons */}
-      {athleteId && (
+      {athleteId && !showScanner && !showLogForm && (
         <div className="fixed bottom-24 right-4 flex flex-col gap-2.5 z-40">
           <button
             onClick={() => setShowScanner(true)}
