@@ -23,8 +23,9 @@ export function AssinaturaStatus() {
     {(() => {
       if (!expiry?.showNotice) return null;
       const { daysLeft } = expiry;
-      return <div role="status" className="rounded-xl border border-amber-400/30 bg-amber-400/[0.06] p-3 text-sm">
-        <p>{daysLeft <= 0 ? 'Seu período de acesso terminou. Recompre para continuar treinando; seu histórico permanece na conta.' : daysLeft <= 2 ? `Faltam ${daysLeft} ${daysLeft === 1 ? 'dia' : 'dias'} para o fim do seu acesso. A recompra é manual, sem cobrança automática.` : `Seu acesso termina em ${daysLeft} dias. A recompra é manual, sem cobrança automática; seu histórico permanece na conta.`}</p>
+      return <div role="status" className="border-l-2 border-champagne py-1 pl-4 text-sm">
+        {daysLeft > 0 && <p className="font-serif italic text-5xl leading-none text-foreground">{daysLeft}<span className="ml-2 text-sm not-italic font-sans text-muted-foreground">{daysLeft === 1 ? "dia restante" : "dias restantes"}</span></p>}
+        <p className="mt-2">{daysLeft <= 0 ? 'Seu período de acesso terminou. Recompre para continuar treinando; seu histórico permanece na conta.' : daysLeft <= 2 ? `Faltam ${daysLeft} ${daysLeft === 1 ? 'dia' : 'dias'} para o fim do seu acesso. A recompra é manual, sem cobrança automática.` : `Seu acesso termina em ${daysLeft} dias. A recompra é manual, sem cobrança automática; seu histórico permanece na conta.`}</p>
         {daysLeft <= 0 && <a href="/9fit/checkout/basic" className="mt-2 inline-block min-h-11 py-2 font-semibold text-primary underline">Recomprar 9FIT PRO — R$ 97</a>}
       </div>;
     })()}

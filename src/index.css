@@ -32,6 +32,7 @@
     --popover-foreground: 0 0% 98%;
 
     --primary: 18 100% 59%;              /* Nine Pro orange */
+    --champagne: 38 42% 60%;             /* delta/detalhe editorial, nunca fundo */
     --primary-foreground: 0 0% 100%;
 
     --secondary: 0 0% 16%;
@@ -259,6 +260,8 @@
   }
 
   .text-ninefit-orange { color: hsl(var(--primary)); }
+  .text-champagne { color: hsl(var(--champagne)); }
+  .border-champagne { border-color: hsl(var(--champagne)); }
   .bg-ninefit-orange { background-color: hsl(var(--primary)); }
   .border-ninefit-orange { border-color: hsl(var(--primary)); }
 

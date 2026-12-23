@@ -96,7 +96,7 @@ export function StudentDetailGroup({
   deferContent = false,
 }: {
   title: string;
-  description: string;
+  description?: string;
   children: ReactNode;
   deferContent?: boolean;
 }) {
@@ -111,9 +111,7 @@ export function StudentDetailGroup({
     >
       <summary className="min-h-11 cursor-pointer text-sm font-semibold text-foreground focus-visible:outline focus-visible:outline-primary">
         {title}
-        <span className="mt-1 block pl-4 text-xs font-normal leading-relaxed text-muted-foreground">
-          {description}
-        </span>
+        {description && <span className="mt-1 block pl-4 text-xs font-normal leading-relaxed text-muted-foreground">{description}</span>}
       </summary>
       {(!deferContent || hasOpened) && <div className="mt-5 space-y-4">{children}</div>}
     </details>

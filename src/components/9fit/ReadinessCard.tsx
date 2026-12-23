@@ -181,14 +181,14 @@ export function ReadinessCard({
         .join(" · ");
 
   return (
-    <section className="readiness-session-card relative overflow-hidden rounded-3xl border border-primary/25 bg-card bg-[radial-gradient(ellipse_at_top_right,hsl(var(--primary)/0.12),transparent_65%)] p-4 sm:p-5 space-y-3">
+    <section className="readiness-session-card relative overflow-hidden rounded-3xl border border-white/10 bg-background p-4 sm:p-5 space-y-3">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className={`${eyebrow} flex items-center gap-2`}>
             <Activity size={15} aria-hidden="true" />
             SYNC / DECISÃO DA SESSÃO
           </p>
-          <p className="mt-4 inline-block rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary">
+          <p className="mt-4 block text-[10px] font-semibold uppercase tracking-[0.25em] text-primary">
             {d
               ? d.status === "applied" ? "Ajuste aplicado" : "Análise registrada"
               : !state?.preferences?.enabled ? "Personalização desativada" : "Antes da sessão"}
@@ -320,7 +320,7 @@ export function ReadinessCard({
                   <p
                     key={f}
                     role="alert"
-                    className="rounded-xl border border-amber-400/40 bg-amber-400/5 p-3 text-sm text-amber-200"
+                    className="border-l-2 border-champagne py-1 pl-3 text-sm text-foreground"
                   >
                     {flags[f]}
                   </p>
@@ -465,27 +465,9 @@ export function ReadinessCard({
                 className="grid grid-cols-5 gap-1.5"
                 aria-label="Sinais do check-in"
               >
-                {[
-                  ["🌙", "Sono", "hsl(var(--nine-pro-purple))"],
-                  ["⚡", "Energia", "hsl(var(--primary))"],
-                  ["🙂", "Humor", "hsl(var(--neon-green))"],
-                  ["🫶", "Corpo", "hsl(var(--destructive))"],
-                  ["🔥", "Motivação", "hsl(var(--primary))"],
-                ].map(([emoji, label, color]) => (
-                  <div
-                    key={label}
-                    className="relative overflow-hidden rounded-xl border border-white/10 bg-background/40 px-1 pb-3 pt-4 text-center"
-                  >
-                    <span
-                      className="absolute inset-x-2 top-0 h-0.5 -skew-x-12"
-                      style={{ background: color }}
-                    />
-                    <span aria-hidden="true" className="block text-xl">
-                      {emoji}
-                    </span>
-                    <span className="mt-2 block text-[10px] text-muted-foreground">
-                      {label}
-                    </span>
+                {["Sono", "Energia", "Humor", "Corpo", "Motivação"].map((label) => (
+                  <div key={label} className="border-t border-white/10 px-1 pb-2 pt-3 text-center">
+                    <span className="block font-serif italic text-sm text-foreground">{label}</span>
                   </div>
                 ))}
               </div>

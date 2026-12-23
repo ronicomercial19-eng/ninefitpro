@@ -149,7 +149,7 @@ export function WorkoutHome({
               </button>
             )}
             {!executable && (
-              <button type="button" className="min-h-12 w-full rounded-2xl bg-neutral-100 px-5 text-sm font-semibold text-neutral-950"
+              <button type="button" className="min-h-11 text-left text-sm font-semibold text-primary underline underline-offset-4"
                 onClick={() => navigate(activeWorkout ? "/9fit/protocolo" : "/9fit/staff")}>
                 {activeWorkout ? "Consultar meu protocolo" : "Encontrar orientação profissional"}
               </button>
@@ -214,23 +214,15 @@ export function WorkoutHome({
             description="A sessão de hoje se conecta ao que você já registrou."
           />
           {countsKnown && (
-            <div className="mb-3 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-white/10 bg-dark-900 p-4">
-                <p className="text-xs text-muted-foreground">
-                  Concluídos nesta semana
-                </p>
-                <p className="mt-2 text-3xl font-semibold tabular-nums">
-                  {weeklyCompleted}
-                </p>
+            <div className="mb-3 flex items-end justify-between gap-6 border-t border-white/10 py-4">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">Semana</p>
+                <p className="font-serif italic text-7xl leading-none text-foreground">{weeklyCompleted}</p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-dark-900 p-4">
-                <p className="text-xs text-muted-foreground">
-                  Sessões no histórico
-                </p>
-                <p className="mt-2 text-3xl font-semibold tabular-nums">
-                  {completedCount}
-                </p>
-              </div>
+              <p className="text-right text-xs text-muted-foreground">
+                <span className="block font-serif italic text-3xl text-champagne">{completedCount}</span>
+                no histórico
+              </p>
             </div>
           )}
           <StudentActionCard

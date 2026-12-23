@@ -104,27 +104,11 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
   return (
     <div
       ref={tiltRef}
-      className="w-full text-left hub-card-interactive rounded-3xl border p-4 sm:p-5 relative overflow-hidden group border-primary/25 hover:border-primary/40 bg-background transition-all duration-300"
+      className="w-full text-left hub-card-interactive rounded-3xl border p-4 sm:p-5 relative overflow-hidden group border-white/10 hover:border-primary/40 bg-background transition-colors"
       style={{
         boxShadow: `0 8px 30px -12px color-mix(in srgb, ${color} 7%, transparent)`,
       }}
     >
-      {/* Luz periférica — bem suave, pra não competir com o resto do Hub */}
-      <div
-        className="absolute inset-0 opacity-[0.06] pointer-events-none transition-opacity duration-500 group-hover:opacity-[0.10]"
-        style={{
-          background: `radial-gradient(circle at 10% 20%, ${color}, transparent 65%)`,
-        }}
-      />
-
-      {/* Hairline sutil com a cor de estado do Ron */}
-      <div
-        className="absolute top-0 left-0 right-0 h-[1px] opacity-30 group-hover:opacity-50 transition-opacity"
-        style={{
-          background: `linear-gradient(90deg, transparent, ${color}, transparent)`,
-        }}
-      />
-
       <div className="relative z-10 flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           {/* Header limpo e sofisticado do Mentor */}
@@ -156,13 +140,10 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
               transition={{ duration: 0.18 }}
               className="min-h-[100px]"
             >
-              <p className="font-display text-base sm:text-lg font-semibold leading-snug text-white">
+              <p className="font-serif italic text-xl sm:text-2xl leading-snug text-foreground">
                 {greeting ? `${greeting}, ${lowerFirst(selected.title)}` : selected.title}
               </p>
-              <p className="text-sm text-neutral-400 mt-2 leading-relaxed">
-                {selected.description}
-              </p>
-              <button
+                            <button
                 type="button"
                 className="mt-3 min-h-11 text-sm font-semibold text-primary"
                 onClick={(e) => {
@@ -224,7 +205,7 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
                   new CustomEvent("9fit:open-ron-concierge")
                 );
               }}
-              className="text-[11px] font-semibold px-3 py-1.5 rounded-[14px] bg-white/5 text-neutral-300 border border-white/10 hover:bg-white/10 hover:text-white transition-all flex items-center gap-1"
+              className="inline-flex min-h-11 items-center gap-1 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground transition-colors"
             >
               <MessageCircle strokeWidth={1.75} className="h-5 w-5" />
               Concierge
@@ -243,7 +224,7 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
                   })
                 );
               }}
-              className="text-[11px] font-semibold px-3 py-1.5 rounded-[14px] bg-white/5 text-neutral-300 border border-white/10 hover:bg-white/10 hover:text-white transition-all flex items-center gap-1"
+              className="inline-flex min-h-11 items-center gap-1 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground transition-colors"
             >
               <Calendar strokeWidth={1.75} className="h-5 w-5" aria-hidden="true" /> Google Agenda
             </button>
@@ -254,7 +235,7 @@ export function HubRonCard({ syncScore, scoreStatus, name }: Props) {
                 e.stopPropagation();
                 void logWater();
               }}
-              className="text-[11px] font-semibold px-3 py-1.5 rounded-[14px] bg-white/5 text-neutral-300 border border-white/10 hover:bg-white/10 hover:text-white transition-all flex items-center gap-1"
+              className="inline-flex min-h-11 items-center gap-1 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground transition-colors"
             >
               <Droplets strokeWidth={1.75} className="h-5 w-5" aria-hidden="true" /> +500ml Água
             </button>
