@@ -1,66 +1,74 @@
+/* NINE / Início — cards de acesso: grafite, hairline, número serifado.
+   Laranja só na ação (ABRIR). Sem gradiente. */
 .home-access-lines {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 16px;
 }
 .home-access-item {
   display: flex;
   min-width: 0;
-  min-height: 132px;
+  min-height: 148px;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
-  padding: 17px;
-  border: 1px solid rgb(255 255 255 / .09);
+  padding: 20px;
+  border: 1px solid rgb(242 240 236 / .08);
+  border-top-color: rgb(201 168 106 / .45);
   border-radius: 20px;
-  background: linear-gradient(150deg, hsl(var(--card)), hsl(var(--dark-900)) 75%);
+  background: hsl(var(--card));
   color: hsl(var(--foreground));
   text-align: left;
   transition: border-color 160ms ease, transform 160ms ease;
 }
 .home-access-item[data-tone="train"] {
   grid-column: 1 / -1;
-  min-height: 150px;
-  border-color: rgb(239 122 69 / .35);
-  background: radial-gradient(circle at 90% 12%, rgb(239 122 69 / .16), transparent 48%), hsl(var(--dark-900));
+  min-height: 160px;
 }
 .home-access-code {
-  font: 600 10px/1 ui-monospace, monospace;
-  letter-spacing: .16em;
-  color: hsl(var(--primary));
+  font: 400 34px/1 Georgia, "Times New Roman", serif;
+  color: hsl(var(--champagne));
 }
 .home-access-icon {
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
+  margin-top: 14px;
   place-items: center;
-  border: 1px solid rgb(239 122 69 / .24);
-  border-radius: 12px;
-  background: rgb(239 122 69 / .09);
-  color: hsl(var(--primary));
+  border: 1px solid rgb(242 240 236 / .12);
+  border-radius: 10px;
+  color: rgb(242 240 236 / .65);
 }
 .home-access-label {
   display: block;
-  margin-top: 10px;
-  font-size: 15px;
+  margin-top: 12px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.2;
 }
 .home-access-caption {
   display: block;
-  margin-top: 3px;
-  color: hsl(var(--gray-400));
+  margin-top: 4px;
+  color: rgb(242 240 236 / .55);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.home-access-open {
+  display: block;
+  margin-top: auto;
+  padding-top: 14px;
+  color: hsl(var(--primary));
   font-size: 11px;
-  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: .14em;
 }
 .home-access-item:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 3px; }
 .home-access-item:active { transform: translateY(1px); }
 @media (hover: hover) {
-  .home-access-item:hover { border-color: rgb(239 122 69 / .55); transform: translateY(-2px); }
+  .home-access-item:hover { border-color: rgb(242 240 236 / .22); border-top-color: rgb(201 168 106 / .7); transform: translateY(-2px); }
 }
 @media (min-width: 48rem) {
-  .home-access-lines { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-  .home-access-item, .home-access-item[data-tone="train"] { grid-column: auto; min-height: 172px; }
+  .home-access-lines { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .home-access-item, .home-access-item[data-tone="train"] { grid-column: auto; min-height: 188px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .home-access-item { transition: none; }

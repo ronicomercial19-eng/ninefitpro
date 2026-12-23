@@ -59,12 +59,12 @@ export function OSDashboard({
       ? "Confira as opções disponíveis"
       : "Prescrição a confirmar";
   return (
-    <div className="mx-auto max-w-5xl space-y-7 px-4 pb-8 sm:px-6 sm:pt-3">
+    <div className="mx-auto max-w-5xl space-y-8 px-5 pb-8 sm:pt-3">
       <StudentSectionHeader
         flush
-        kicker="9FIT / INÍCIO"
-        title={name ? `Bom ter você aqui, ${name}.` : "Bom ter você aqui."}
-        description="Seu contexto de hoje. Uma orientação para começar."
+        kicker="NINE / INÍCIO"
+        title={name ? `${name}, seu dia.` : "Seu dia."}
+        description="Seu estado de hoje. Um próximo passo."
         actions={
           <Link
             to="/9fit/profile"
@@ -85,8 +85,8 @@ export function OSDashboard({
       <section aria-label="Seu caminho no app">
         <StudentBlockTitle
           number="02"
-          title="Seu caminho no app"
-          description="Vá direto ao que você precisa, sem passar por uma nova escolha."
+          title="Seu caminho"
+          description="Direto ao que você precisa."
         />
         <HomeAccessLines
           onNutrition={() => setPanel("nutrition")}
@@ -94,38 +94,38 @@ export function OSDashboard({
         />
       </section>
       <StudentDetailGroup
-        title="Olhar mais de perto"
-        description="Histórico, recuperação e serviços. Abra quando precisar."
+        title="Mais de perto"
+        description="Histórico, recuperação e serviços."
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <StudentActionCard
             icon={ChartNoAxesCombined}
-            title="Histórico da rotina"
-            description="Veja os dias com registros de treino e alimentação."
+            title="Histórico"
+            description="Dias com treino e alimentação."
             onClick={() => setPanel("history")}
           />
           <StudentActionCard
             icon={Moon}
-            title="Sono, energia e recuperação"
-            description="Revise como você está e atualize seu check-in."
+            title="Recuperação"
+            description="Sono, energia e check-in."
             onClick={() => setPanel("recovery")}
           />
           <StudentActionCard
             icon={Layers}
-            title="Serviços e módulos"
-            description="Encontre Staff, conteúdos e os outros serviços do ecossistema."
+            title="Módulos"
+            description="Staff, conteúdos e serviços."
             to="/9fit/modules"
           />
           <StudentActionCard
             icon={ChartNoAxesCombined}
-            title="Registrar no Hub"
-            description="Adicione registros e acompanhe as curvas da sua semana."
+            title="Hub"
+            description="Registros e curvas da semana."
             to="/9fit/hub"
           />
         </div>
       </StudentDetailGroup>
       <section
-        className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-dark-900"
+        className="relative isolate overflow-hidden rounded-3xl border border-foreground/10 bg-card"
         aria-label="Comunidade 9FIT"
       >
         <img
@@ -134,25 +134,25 @@ export function OSDashboard({
           loading="lazy"
           className="absolute inset-0 -z-10 h-full w-full object-cover opacity-25"
         />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black via-black/75 to-transparent" />
+        <div className="absolute inset-0 -z-10 bg-background/80" />
         <div className="flex flex-wrap items-end justify-between gap-5 p-6 sm:p-8">
           <div className="max-w-md">
-            <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
+            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
               <Users size={15} aria-hidden="true" />
-              Juntos, no seu ritmo
+              NINE / COMUNIDADE
             </p>
             <h2 className="mt-3 text-xl font-semibold text-white">
-              Sua rotina também pode ter companhia.
+              Companhia na jornada.
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-white/70">
-              Troque experiências e compartilhe suas conquistas na comunidade.
+              Troque experiências. Compartilhe conquistas.
             </p>
           </div>
           <Link
             to="/9fit/community/entrada"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-black/40 px-4 text-sm text-white hover:border-primary"
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold uppercase tracking-[0.08em] text-primary"
           >
-            Conhecer a comunidade
+            Abrir
             <ChevronRight size={16} aria-hidden="true" />
           </Link>
         </div>
@@ -174,10 +174,10 @@ export function OSDashboard({
             </DialogTitle>
             <DialogDescription>
               {panel === "nutrition"
-                ? "Seu plano e seus registros, com ações para atualizar o dia."
+                ? "Plano e registros do dia."
                 : panel === "history"
-                ? "Consulte os registros confirmados. Dias sem registro não significam que você não fez a atividade."
-                : "Seus relatos ajudam a revisar a sessão. O check-in não é uma avaliação médica."}
+                ? "Registros confirmados. Sem registro não é ausência."
+                : "Check-in não é avaliação médica."}
             </DialogDescription>
           </DialogHeader>
           {panel === "nutrition" && <NutritionTodaySummary interactive />}

@@ -270,13 +270,13 @@ export default function NineFitHub() {
       )}
 
       <div
-        className="optic-content mx-auto w-full max-w-5xl space-y-6 px-4 sm:px-6"
+        className="optic-content mx-auto w-full max-w-5xl space-y-8 px-5"
       >
         <StudentSectionHeader
           flush
-          kicker="9FIT / HUB"
-          title="Sua rotina ganha forma."
-          description="Registre o dia, explore a semana e leve o histórico para suas próximas decisões."
+          kicker="NINE / HUB"
+          title="Seu dia, registrado."
+          description="Estado, registro e módulos — nessa ordem."
           actions={
             <Link
               to="/9fit/progresso"
@@ -286,51 +286,6 @@ export default function NineFitHub() {
             </Link>
           }
         />
-        <div id="ecosystem-grid" className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold tracking-tight">Módulos</h2>
-            <a href="#hub-sync" className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-muted-foreground">
-              Ir ao Sync
-            </a>
-            <Link to="/9fit/modules?view=grid" className="inline-flex min-h-11 items-center text-sm text-primary">
-              Ver em grade
-            </Link>
-          </div>
-          <button
-            type="button"
-            aria-expanded={modulesOpen}
-            aria-controls="hub-modules-panel"
-            onClick={() => {
-              setModulesOpened(true);
-              setModulesOpen((value) => !value);
-            }}
-            className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.02] px-4 py-3 text-left transition-colors hover:border-primary/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-primary/20 bg-primary/[0.08] text-primary">
-              <LayoutGrid size={19} aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold">
-                {modulesOpen ? "Recolher módulos" : "Abrir módulos"}
-              </span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                Staff, Planejamento, Prime Pass, Ajuste, Biblioteca, RON e os demais — toque para {modulesOpen ? "recolher" : "ver"}.
-              </span>
-            </span>
-            <ChevronDown
-              size={19}
-              aria-hidden="true"
-              className={`shrink-0 text-muted-foreground transition-transform ${modulesOpen ? "rotate-180" : ""}`}
-            />
-          </button>
-          <div id="hub-modules-panel" hidden={!modulesOpen}>
-            {modulesOpened && (
-              <Suspense fallback={<div role="status" className="min-h-[38rem] rounded-3xl bg-card p-5">Carregando módulos…</div>}>
-                <HubModules showHeader={false} showAll variant="hologram" />
-              </Suspense>
-            )}
-          </div>
-        </div>
         <OpticStage
           id="hub-sync"
           next={{ id: "hub-records", label: "Registre seu dia" }}
@@ -366,6 +321,54 @@ export default function NineFitHub() {
             <RecordMeaning context={syncContext} />
           )}
         </OpticStage>
+        <div id="ecosystem-grid" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">NINE / MÓDULOS</p>
+              <h2 className="mt-1 text-lg font-semibold tracking-tight">Módulos</h2>
+            </div>
+            <a href="#hub-sync" className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-muted-foreground">
+              Ir ao Sync
+            </a>
+            <Link to="/9fit/modules?view=grid" className="inline-flex min-h-11 items-center text-sm font-semibold uppercase tracking-[0.08em] text-primary">
+              Ver em grade ↗
+            </Link>
+          </div>
+          <button
+            type="button"
+            aria-expanded={modulesOpen}
+            aria-controls="hub-modules-panel"
+            onClick={() => {
+              setModulesOpened(true);
+              setModulesOpen((value) => !value);
+            }}
+            className="flex min-h-14 w-full items-center gap-3 rounded-3xl border border-foreground/[0.08] border-t-[hsl(var(--champagne))]/50 bg-card px-5 py-4 text-left transition-colors hover:border-foreground/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-foreground/15 text-foreground/70">
+              <LayoutGrid size={19} aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold">
+                {modulesOpen ? "Recolher módulos" : "Abrir módulos"}
+              </span>
+              <span className="mt-0.5 block text-xs text-muted-foreground">
+                Staff, Planejamento, Prime Pass, RON e os demais.
+              </span>
+            </span>
+            <ChevronDown
+              size={19}
+              aria-hidden="true"
+              className={`shrink-0 text-muted-foreground transition-transform ${modulesOpen ? "rotate-180" : ""}`}
+            />
+          </button>
+          <div id="hub-modules-panel" hidden={!modulesOpen}>
+            {modulesOpened && (
+              <Suspense fallback={<div role="status" className="min-h-[38rem] rounded-3xl bg-card p-5">Carregando módulos…</div>}>
+                <HubModules showHeader={false} showAll variant="hologram" />
+              </Suspense>
+            )}
+          </div>
+        </div>
         {showDiagnosis && <Suspense fallback={null}><SyncScoreDiagnosisModal
           context={syncContext}
           open={showDiagnosis}
@@ -385,21 +388,21 @@ export default function NineFitHub() {
             />
           </div>
           <StudentDetailGroup
-            title="Outros dados da sua rotina"
-            description="Peso, sequência de check-ins e engajamento registrados."
+            title="Seus dados"
+            description="Peso, sequência e engajamento."
           >
             <div
-              className="flex flex-wrap gap-3 rounded-2xl border border-white/10 p-3 text-xs text-muted-foreground"
+              className="flex flex-wrap gap-x-6 gap-y-2 border-t border-foreground/[0.08] pt-3 text-xs text-muted-foreground"
               aria-label="Resumo do perfil e da rotina"
             >
-              <span>Peso: {weightLabel}</span>
-              <span>Sequência de calibração: {streakLabel}</span>
-              <span>Engajamento: {engagementLabel}</span>
+              <span>Peso <strong className="font-[Georgia,serif] text-base font-normal text-foreground">{weightLabel}</strong></span>
+              <span>Sequência <strong className="font-[Georgia,serif] text-base font-normal text-foreground">{streakLabel}</strong></span>
+              <span>Engajamento <strong className="font-[Georgia,serif] text-base font-normal text-foreground">{engagementLabel}</strong></span>
             </div>
           </StudentDetailGroup>
 
           <StudentDetailGroup
-            title="Seu espaço 9FIT"
+            title="Seu espaço"
             description="Planejamento, equipe e serviços."
             deferContent
           >
@@ -417,8 +420,8 @@ export default function NineFitHub() {
           </StudentDetailGroup>
 
           <StudentDetailGroup
-            title="Explorar novidades"
-            description="Conteúdos e destaques adicionais do ecossistema."
+            title="Novidades"
+            description="Destaques do ecossistema."
             deferContent
           >
             <Suspense fallback={<div role="status" className="h-56 text-sm text-muted-foreground">Carregando…</div>}>

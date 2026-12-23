@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, ArrowRight, Flame, Utensils, Zap, ChevronDown, Activity } from "lucide-react";
+import { ArrowRight, Flame, Utensils, Zap, ChevronDown } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import type { HubScoreStatus } from "@/hooks/useAthleteScores";
 import { useTiltCard } from "@/hooks/useTiltCard";
@@ -21,56 +21,57 @@ interface Props {
   };
 }
 
-const COLOR_LOW = "hsl(var(--destructive))";
-const COLOR_MID = "hsl(var(--primary))";
-const COLOR_HIGH = "hsl(var(--neon-green))";
+// NINE: estado em gelo/champanhe; laranja só pede ação (atenção).
+const COLOR_LOW = "hsl(var(--primary))";
+const COLOR_MID = "hsl(var(--foreground))";
+const COLOR_HIGH = "hsl(var(--champagne))";
 
 function getStatusTheme(score: number | null, status: HubScoreStatus) {
   if (status === "offline" || status === "error") {
     return {
       color: COLOR_LOW,
-      bgGlow: "rgba(255, 59, 48, 0.2)",
+      bgGlow: "rgba(232, 87, 26, 0.12)",
       label: status === "offline" ? "OFFLINE" : "ERRO",
-      badgeClass: "bg-red-500/10 text-red-400 border-red-500/30",
-      dotClass: "bg-red-500 shadow-[0_0_8px_hsl(var(--destructive))]",
+      badgeClass: "text-primary border-primary/40",
+      dotClass: "bg-primary",
     };
   }
   if (score === null || status === "calibrating" || status === "loading") {
     return {
-      color: "hsl(var(--neural))",
-      bgGlow: "rgba(0, 229, 255, 0.2)",
+      color: "rgba(242, 240, 236, 0.45)",
+      bgGlow: "rgba(242, 240, 236, 0.06)",
       label: status === "loading" ? "ATUALIZANDO" : "CALIBRANDO",
-      badgeClass: "bg-cyan-500/10 text-cyan-400 border-cyan-500/30",
-      dotClass: "bg-cyan-400 shadow-[0_0_8px_hsl(var(--neural))]",
+      badgeClass: "text-foreground/70 border-foreground/20",
+      dotClass: "bg-foreground/60",
     };
   }
   if (status === "stale") {
-    return { color: COLOR_MID, bgGlow: "rgba(255, 102, 0, 0.2)", label: "LEITURA ANTERIOR", badgeClass: "bg-orange-500/10 text-orange-400 border-orange-500/30", dotClass: "bg-orange-400" };
+    return { color: COLOR_HIGH, bgGlow: "rgba(201, 168, 106, 0.10)", label: "LEITURA ANTERIOR", badgeClass: "text-[hsl(var(--champagne))] border-[hsl(var(--champagne))]/40", dotClass: "bg-[hsl(var(--champagne))]" };
   }
   if (score >= 80) {
     return {
       color: COLOR_HIGH,
-      bgGlow: "rgba(39, 174, 96, 0.25)",
+      bgGlow: "rgba(201, 168, 106, 0.12)",
       label: "ALTA SINCRONIA",
-      badgeClass: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
-      dotClass: "bg-emerald-400 shadow-[0_0_10px_hsl(var(--neon-green))]",
+      badgeClass: "text-[hsl(var(--champagne))] border-[hsl(var(--champagne))]/40",
+      dotClass: "bg-[hsl(var(--champagne))]",
     };
   }
   if (score >= 60) {
     return {
       color: COLOR_MID,
-      bgGlow: "rgba(255, 102, 0, 0.25)",
+      bgGlow: "rgba(242, 240, 236, 0.06)",
       label: "ESTÁVEL",
-      badgeClass: "bg-orange-500/10 text-orange-400 border-orange-500/30",
-      dotClass: "bg-primary shadow-[0_0_10px_hsl(var(--primary))]",
+      badgeClass: "text-foreground/80 border-foreground/25",
+      dotClass: "bg-foreground",
     };
   }
   return {
     color: COLOR_LOW,
-    bgGlow: "rgba(255, 59, 48, 0.25)",
+    bgGlow: "rgba(232, 87, 26, 0.12)",
     label: "ATENÇÃO",
-    badgeClass: "bg-red-500/10 text-red-400 border-red-500/30",
-    dotClass: "bg-red-500 shadow-[0_0_10px_hsl(var(--destructive))]",
+    badgeClass: "text-primary border-primary/40",
+    dotClass: "bg-primary",
   };
 }
 
@@ -82,7 +83,7 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
   const theme = getStatusTheme(score, status);
 
   const unmeasuredTiltRef = useTiltCard<HTMLDivElement>({
-    haloColor: "rgba(0, 229, 255, 0.22)",
+    haloColor: "rgba(242, 240, 236, 0.08)",
     maxTilt: 4.5,
     scale: 1.012,
   });
@@ -98,29 +99,28 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
       <div
         ref={unmeasuredTiltRef}
         tabIndex={0}
-        className="hub-card-interactive rounded-2xl border border-white/10 bg-gradient-to-b from-card to-background p-5 relative overflow-hidden shadow-xl shadow-black/60 group"
+        className="hub-card-interactive relative overflow-hidden rounded-3xl border border-foreground/[0.08] border-t-[hsl(var(--champagne))]/50 bg-card p-5 sm:p-7"
       >
-        <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent" />
         <div className="relative flex flex-col sm:flex-row items-center gap-5">
           <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
-            <span className="absolute w-20 h-20 rounded-full border border-cyan-500/30 animate-ping-slow" />
+            <span className="absolute w-20 h-20 rounded-full border border-foreground/15" />
             <div className="relative flex flex-col items-center text-center">
-              <Sparkles className="w-6 h-6 mb-1 text-cyan-400 animate-pulse" />
-              <span className="text-[9px] font-mono tracking-widest uppercase text-cyan-400 font-bold">{theme.label}</span>
+              <span className="text-4xl text-foreground/40 font-[Georgia,'Times_New_Roman',serif]">—</span>
+              <span className="mt-1 text-[9px] tracking-[0.18em] uppercase text-foreground/50 font-semibold">{theme.label}</span>
             </div>
           </div>
           <div className="flex-1 text-center sm:text-left">
             <p className="text-sm text-white font-bold font-display leading-snug mb-1">
-              {status === "offline" ? "Você está sem conexão." : status === "error" ? "Não foi possível atualizar seu Sync." : status === "loading" ? "Atualizando seus registros…" : "Seu Sync começa com seus registros."}
+              {status === "offline" ? "Sem conexão." : status === "error" ? "Sync não atualizado." : status === "loading" ? "Lendo seus registros…" : "Seu Sync começa hoje."}
             </p>
             <p className="text-xs text-neutral-400 leading-relaxed mb-3">
-              {status === "offline" || status === "error" ? "Seus registros não foram apagados. Atualize o painel quando a conexão estiver disponível." : "Registre refeições, treinos e recuperação para acompanhar sua consistência."}
+              {status === "offline" || status === "error" ? "Registros preservados. Atualize quando voltar." : "Um check-in e a leitura começa."}
             </p>
-            {status === "calibrating" && <button
+            {(status === "calibrating" || status === "stale") && <button
                onClick={() => setCalibrationOpen(true)}
-              className="inline-flex items-center gap-2 text-xs font-bold tracking-wide px-3.5 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-all active:scale-95"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold uppercase tracking-[0.06em] text-background transition-transform active:scale-[0.99]"
             >
-              Iniciar Calibração <ArrowRight className="w-3.5 h-3.5" />
+              Responder check-in <ArrowRight className="w-4 h-4" />
             </button>}
           </div>
         </div>
@@ -150,7 +150,7 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
       tabIndex={0}
       role="region"
       aria-label="Performance Sync"
-      className="hub-card-interactive rounded-2xl border border-white/[0.09] bg-gradient-to-b from-card via-dark-900 to-background p-5 sm:p-6 relative overflow-hidden shadow-2xl shadow-black/80 group cursor-pointer"
+      className="hub-card-interactive relative cursor-pointer overflow-hidden rounded-3xl border border-foreground/[0.08] border-t-[hsl(var(--champagne))]/50 bg-card p-5 sm:p-7"
       onClick={() => setShowDetails(!showDetails)}
       onKeyDown={(e) => {
         if (e.target !== e.currentTarget) return;
@@ -160,28 +160,11 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
         }
       }}
     >
-      {/* Luz ambiente superior sincronizada com o status */}
-      <div
-        className="absolute -top-16 left-1/2 -translate-x-1/2 w-72 h-36 rounded-full blur-3xl pointer-events-none transition-all duration-700 opacity-30 group-hover:opacity-60"
-        style={{ background: theme.color }}
-      />
-
-      {/* Hairline luminoso dinâmico no topo do card */}
-      <div
-        className="absolute top-0 left-0 right-0 h-[2px] transition-all duration-500 opacity-60 group-hover:opacity-100"
-        style={{
-          background: `linear-gradient(90deg, transparent, ${theme.color}, transparent)`,
-        }}
-      />
-
       {/* Cabeçalho do Card com Título e Status de Performance */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-2">
-        <div className="flex items-center gap-2">
-          <Activity className="w-4 h-4 text-primary" />
-          <span className="text-[11px] font-mono tracking-[0.2em] uppercase font-bold text-white/90">
-            Performance Sync
-          </span>
-        </div>
+        <span className="text-[11px] font-semibold tracking-[0.18em] uppercase text-primary">
+          NINE / SYNC
+        </span>
 
         <div className={`flex items-center px-2 py-0.5 rounded-full border text-[9px] font-mono uppercase font-bold tracking-wider ${theme.badgeClass}`}>
           <span>{theme.label}</span>
@@ -199,7 +182,7 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
               cy="50"
               r="40"
               fill="transparent"
-              stroke="rgba(255, 255, 255, 0.07)"
+              stroke="rgba(242, 240, 236, 0.10)"
               strokeWidth="7"
               strokeDasharray="188 251"
               strokeLinecap="round"
@@ -215,7 +198,6 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
               strokeDasharray={`${(safeScore / 100) * 188} 251`}
               strokeLinecap="round"
               style={{
-                filter: `drop-shadow(0 0 8px ${theme.color})`,
                 transition: "stroke-dasharray 1.2s cubic-bezier(0.16, 1, 0.3, 1)",
               }}
             />
@@ -224,13 +206,13 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
           {/* Display central numérico */}
           <div className="absolute inset-0 flex flex-col items-center justify-center pt-2">
             <div className="flex items-baseline">
-              <span className="text-4xl sm:text-5xl font-black font-display tracking-tight text-white">
+              <span className="text-6xl sm:text-7xl tracking-tight text-foreground font-[Georgia,'Times_New_Roman',serif]">
                 {Math.round(safeScore)}
               </span>
-              <span className="text-xs font-mono text-neutral-400 ml-1">/100</span>
+              <span className="text-xs text-[hsl(var(--champagne))] ml-1">/100</span>
             </div>
             <span className="text-[9px] font-mono tracking-[0.25em] uppercase text-neutral-400 mt-0.5">
-              SYNC SCORE
+              SYNC
             </span>
           </div>
         </div>
@@ -238,28 +220,28 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
 
       {!hidePillars && <>
       <div className="relative z-10 grid grid-cols-3 gap-2 pt-2 border-t border-white/[0.06] text-center">
-        <div className="p-2 rounded-xl bg-white/[0.03] border border-white/[0.05] group-hover:border-primary/30 transition-all">
-          <div className="flex items-center justify-center gap-1 text-primary mb-0.5">
+        <div className="px-2 py-1">
+          <div className="flex items-center justify-center gap-1 text-foreground/50 mb-0.5">
             <Flame className="w-3.5 h-3.5" />
             <span className="text-[9px] font-mono uppercase tracking-wider text-neutral-400">Treino</span>
           </div>
-          <span className="text-xs font-bold font-mono text-white">{treinoTime}</span>
+          <span className="text-lg text-foreground font-[Georgia,'Times_New_Roman',serif]">{treinoTime}</span>
         </div>
 
-        <div className="p-2 rounded-xl bg-white/[0.03] border border-white/[0.05] group-hover:border-primary/30 transition-all">
-          <div className="flex items-center justify-center gap-1 text-emerald-400 mb-0.5">
+        <div className="px-2 py-1">
+          <div className="flex items-center justify-center gap-1 text-foreground/50 mb-0.5">
             <Utensils className="w-3.5 h-3.5" />
             <span className="text-[9px] font-mono uppercase tracking-wider text-neutral-400">Nutri</span>
           </div>
-          <span className="text-xs font-bold font-mono text-white">{nutriKcal}</span>
+          <span className="text-lg text-foreground font-[Georgia,'Times_New_Roman',serif]">{nutriKcal}</span>
         </div>
 
-        <div className="p-2 rounded-xl bg-white/[0.03] border border-white/[0.05] group-hover:border-primary/30 transition-all">
-          <div className="flex items-center justify-center gap-1 text-cyan-400 mb-0.5">
+        <div className="px-2 py-1">
+          <div className="flex items-center justify-center gap-1 text-foreground/50 mb-0.5">
             <Zap className="w-3.5 h-3.5" />
             <span className="text-[9px] font-mono uppercase tracking-wider text-neutral-400">Mobilidade</span>
           </div>
-          <span className="text-xs font-bold font-mono text-white">{moveKcal}</span>
+          <span className="text-lg text-foreground font-[Georgia,'Times_New_Roman',serif]">{moveKcal}</span>
         </div>
       </div>
 
@@ -274,8 +256,8 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
           }}
           className="inline-flex items-center gap-1 text-[10px] font-mono text-neutral-400 hover:text-white transition-colors uppercase tracking-widest"
         >
-          <span>{showDetails ? "Ocultar 5 Pilares" : "Explorar 5 Pilares Neuromotores"}</span>
-          <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${showDetails ? "rotate-180 text-primary" : ""}`} />
+          <span>{showDetails ? "Ocultar pilares" : "Ver os 5 pilares"}</span>
+          <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${showDetails ? "rotate-180 text-[hsl(var(--champagne))]" : ""}`} />
         </button>
       </div>
 
@@ -288,11 +270,11 @@ export function SyncScoreRing({ score, status, breakdown, hidePillars }: Props) 
             transition={{ duration: 0.3 }}
             className="relative z-10 pt-3 mt-2 border-t border-white/[0.06] space-y-2 overflow-hidden"
           >
-            <BreakdownRow label="Treino Neuromotor" value={breakdown.treino} color="hsl(var(--primary))" />
-            <BreakdownRow label="Balanço Nutricional" value={breakdown.nutri} color="hsl(var(--neon-green))" />
-            <BreakdownRow label="Sono & Recuperação" value={breakdown.sono} color="hsl(var(--nine-pro-purple))" />
-            <BreakdownRow label="Mobilidade & Fáscia" value={breakdown.mob} color="hsl(var(--neural))" />
-            <BreakdownRow label="Hidratação Celular" value={breakdown.hidr} color="hsl(var(--rhythm-water))" />
+            <BreakdownRow label="Treino" value={breakdown.treino} color="hsl(var(--foreground))" />
+            <BreakdownRow label="Nutrição" value={breakdown.nutri} color="hsl(var(--foreground))" />
+            <BreakdownRow label="Sono" value={breakdown.sono} color="hsl(var(--foreground))" />
+            <BreakdownRow label="Mobilidade" value={breakdown.mob} color="hsl(var(--foreground))" />
+            <BreakdownRow label="Hidratação" value={breakdown.hidr} color="hsl(var(--foreground))" />
           </motion.div>
         )}
       </AnimatePresence></>}
@@ -311,7 +293,7 @@ function BreakdownRow({ label, value, color }: { label: string; value: number | 
           style={{ width: `${width}%`, backgroundColor: color }}
         />
       </div>
-      <span className="text-[10px] font-mono text-white w-8 text-right font-bold">
+      <span className="w-10 text-right text-sm text-[hsl(var(--champagne))] font-[Georgia,'Times_New_Roman',serif]">
         {value === null ? "—" : `${Math.round(value)}%`}
       </span>
     </div>
