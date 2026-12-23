@@ -51,3 +51,13 @@ export function sessionPhaseSummary(exercises: readonly unknown[]): string {
   const titles = empty.map((key) => SESSION_PHASES.find((item) => item.key === key)?.title ?? key);
   return `${base} · sem etapas: ${titles.join(' e ')}`;
 }
+
+
+/** Título factual: só promete as fases que a prescrição publicou (4.5). */
+export function sessionPhaseHeading(exercises: readonly unknown[]): string {
+  const count = populatedSessionPhases(exercises).length;
+  if (count === 3) return 'Sua sessão em três fases';
+  if (count === 2) return 'Sua sessão em duas fases publicadas';
+  if (count === 1) return 'Sua sessão em uma fase publicada';
+  return 'Fases da sessão';
+}

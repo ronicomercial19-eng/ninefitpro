@@ -1,7 +1,7 @@
 import { OpticStage } from "./OpticStage";
 import { WorkoutPhaseGrid } from './WorkoutPhaseGrid';
 import { phaseExerciseIndexes, SESSION_PHASES, type SessionPhase } from '@/lib/workoutPhases';
-import { resolveInitialSessionPhase, sessionPhaseSummary } from '@/lib/sessionPhaseSelection';
+import { resolveInitialSessionPhase, sessionPhaseHeading, sessionPhaseSummary } from '@/lib/sessionPhaseSelection';
 import { formatWorkoutDose, normalizeExerciseDisplayName } from '@/lib/workoutDose';
 import { isExecutableTraining } from "@/lib/executableTraining";
 import { useNavigate } from "react-router-dom";
@@ -167,7 +167,7 @@ export function WorkoutHome({
         </section>
       </OpticStage>
       {executable && <section aria-label="Fases da prescrição de hoje">
-        <div className="flex items-center justify-between gap-3 text-xs"><h2 className="font-semibold uppercase tracking-wider">Sua sessão em três fases</h2><span className="text-white/50">Toque para explorar</span></div>
+        <div className="flex items-center justify-between gap-3 text-xs"><h2 className="font-semibold uppercase tracking-wider">{sessionPhaseHeading(phaseExercises)}</h2><span className="text-white/50">Toque para explorar</span></div>
         <p className="mt-2 text-xs text-white/50" role="status">{sessionPhaseSummary(phaseExercises)}.</p>
         <WorkoutPhaseGrid exercises={phaseExercises} phase={phase} onChange={setSelectedPhase} />
         <div className="workout-phase-preview" aria-live="polite">
@@ -304,3 +304,4 @@ export function WorkoutHome({
     </div>
   );
 }
+

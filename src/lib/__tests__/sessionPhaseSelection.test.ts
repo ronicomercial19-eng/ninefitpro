@@ -5,6 +5,7 @@ import {
   resolveInitialSessionPhase,
   nextPopulatedSessionPhase,
   sessionPhaseSummary,
+  sessionPhaseHeading,
 } from '../sessionPhaseSelection';
 
 const onlyTraining = [{ sets: 3 }, { sets: 2 }];
@@ -33,4 +34,15 @@ test('CTA de fase vazia aponta para a próxima fase populada', () => {
   assert.equal(nextPopulatedSessionPhase(onlyTraining, 'preparation'), 'training');
   assert.equal(nextPopulatedSessionPhase(onlyTraining, 'recovery'), 'training');
   assert.equal(nextPopulatedSessionPhase(full, 'training'), 'recovery');
+});
+
+
+test('título da sessão conta só as fases publicadas', () => {
+  assert.equal(sessionPhaseHeading(onlyTraining), 'Sua sessão em uma fase publicada');
+  assert.equal(sessionPhaseHeading(full), 'Sua sessão em três fases');
+  assert.equal(sessionPhaseHeading([]), 'Fases da sessão');
+  assert.equal(
+    sessionPhaseHeading([{ sets: 1, _bloco: 'neural' }, { sets: 3 }]),
+    'Sua sessão em duas fases publicadas',
+  );
 });
