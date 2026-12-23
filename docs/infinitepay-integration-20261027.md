@@ -47,27 +47,32 @@ Webhook: https://mfrydtrzjxscbkaiwfnw.supabase.co/functions/v1/infinitepay-webho
 
 Documentação: https://www.infinitepay.io/checkout-documentacao e https://ajuda.infinitepay.io/pt-BR/articles/10766888-como-usar-o-checkout-integrado-da-infinitepay.
 
-## Embed na tela de confirmação: não permitido pelo provedor (verificado em 23/12/2026)
+## Checkout dentro do app (correção do proprietário, 23/12/2026)
 
-Pedido: abrir o checkout InfinitePay embutido na tela de confirmação do 9FIT PRO (R$ 97), pagando ali mesmo, sem sair da tela.
+Correção: esquece embed e nova aba. O checkout abre **ali dentro do app** e o
+comprador volta para a confirmação, com acesso liberado só com `paid`.
 
-A documentação oficial do Checkout Integrado (https://www.infinitepay.io/checkout-documentacao, consultada em 23/12/2026) responde exatamente isso, na seção "Pagamento e checkout":
+A documentação oficial do Checkout Integrado
+(https://www.infinitepay.io/checkout-documentacao) proíbe embutir a página em
+iframe/modal e não oferece checkout transparente nem Pix/QR por API — por
+isso nada de iframe. Dentro do app, sem contornar o provedor:
 
-> "Por segurança, a página não pode ser embutida em iframe ou modal."
-> "O visual não é personalizável, incluindo layout, cores e domínio."
-> "Não existe API que devolva o código Pix ou QR Code, nem checkout transparente, SDK ou tokenização de cartão."
-> "O fluxo é: gere o link pela API, leve o comprador até o link, traga de volta com a redirect_url e atualize o pedido pelo webhook."
+1. "Pagar aqui no app" cria/reutiliza o mesmo pedido vinculado à conta
+   (`action: 'create'`) e abre o checkout na hora, sem segundo clique.
+2. App nativo (Capacitor): `@capacitor/browser` abre o browser interno em
+   tela cheia por cima do app (SFSafariViewController no iOS, Custom Tab no
+   Android). Fechar/concluir dispara `browserFinished` e a confirmação
+   confere o pedido; se `paid` confirmar com ele aberto, o app fecha o
+   browser interno e vai para a confirmação.
+3. Web/PWA: navega na **mesma janela do app** (sem `target=_blank`); a
+   `redirect_url` do provedor retorna para `/9fit/pagamento/retorno`.
+4. A confirmação confere o pedido a cada 5s (`action: 'status'`, até ~5 min)
+   e ao voltar para a tela. Só `paid` — webhook/`/payment_check` no
+   servidor — libera o acesso; retorno de URL sozinho não libera nada.
+5. Falha ao abrir mantém o mesmo pedido e oferece reabrir dentro do app,
+   sem criar pedido novo. `manual_review`/timeout: não pagar de novo.
 
-Conclusão: embed/iframe/modal, checkout transparente e Pix copia-e-cola/QR gerados pela nossa tela **não existem** na InfinitePay hoje. Qualquer iframe apontando para `checkout.infinitepay.io` seria contornar uma trava de segurança declarada do provedor e tende a ser bloqueado (frame-ancestors/X-Frame-Options) — não foi implementado.
-
-### Alternativa implementada na mesma tela (`PurchaseCheckout`)
-
-Sem mudar preço, pedido, webhook nem vínculo conta→acesso:
-
-1. "Preparar pagamento seguro" cria/reutiliza o mesmo pedido vinculado ao usuário autenticado (`action: 'create'`), como antes.
-2. Em vez de `window.location.assign` (que tirava o comprador da tela), a confirmação **permanece aberta** e mostra o painel de pagamento: botão para a página segura da InfinitePay em **nova aba**, "Copiar link de pagamento" (link do checkout, não é código Pix) e, como reserva para webview sem nova aba, "pagar nesta aba".
-3. A tela confere o pedido a cada 5s (`action: 'status'` por `order_nsu`, leitura do pedido já vinculado; até ~5 min) e também ao voltar para a aba (`visibilitychange`). Botão "Já paguei — conferir agora" para conferência manual.
-4. Só o status `paid` — que só existe depois de webhook/`/payment_check` confirmarem no servidor — leva ao retorno e libera o acesso. Retorno de URL sozinho continua sem liberar nada.
-5. `manual_review`/tempo esgotado encerram a espera automática com instrução de não pagar de novo e falar com o suporte.
-
-Não testado com compra real (por instrução). Aceite: print/vídeo logado preparando o pagamento, abrindo a nova aba e voltando para a tela aguardando; liberação real só se prova com pagamento real aprovado pelo proprietário.
+Não testado com compra real (por instrução). Aceite: vídeo logado clicando
+"Pagar aqui no app", checkout abrindo dentro e voltando para a confirmação;
+liberação real só se prova com pagamento real aprovado pelo proprietário.
+Build nativo exige `npx cap sync` para registrar o plugin Browser.
