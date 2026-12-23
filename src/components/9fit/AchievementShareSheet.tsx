@@ -47,9 +47,27 @@ function formatDate(d?: string | Date) {
   return dt.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).replace(".", "");
 }
 
+/**
+ * Base pública do card/QR. O domínio próprio é decisão de marca ainda pendente:
+ * sem VITE_PUBLIC_SHARE_URL, mantém o endereço atual; quando o domínio for
+ * definido, basta configurar a variável (HTTPS) — nenhum domínio é presumido aqui.
+ */
+const DEFAULT_SHARE_BASE_URL = "https://ninefitpro.lovable.app";
+
+function shareBaseUrl(): string {
+  const configured = import.meta.env.VITE_PUBLIC_SHARE_URL?.trim();
+  if (!configured) return DEFAULT_SHARE_BASE_URL;
+  try {
+    const url = new URL(configured);
+    return url.protocol === "https:" ? url.origin : DEFAULT_SHARE_BASE_URL;
+  } catch {
+    return DEFAULT_SHARE_BASE_URL;
+  }
+}
+
 /** URL de deep link de convite, com origem rastreável pelo tipo de conquista. */
 function inviteUrl(contentType: ShareContentType) {
-  return `https://ninefitpro.lovable.app/?ref=share_${contentType}`;
+  return `${shareBaseUrl()}/?ref=share_${contentType}`;
 }
 
 /** QR code gerado via serviço público de imagem — sem dependência nova no bundle. */
@@ -73,6 +91,8 @@ export function AchievementStoryCard({
     <div
       style={{
         width: CARD_W,
+        maxWidth: "100%",
+        boxSizing: "border-box",
         aspectRatio: "9 / 16",
         background: `radial-gradient(120% 80% at 100% 100%, ${t.bgFrom} 0%, #0d0d0d 45%, #050505 100%)`,
         color: "#F2F0EC",
@@ -98,39 +118,39 @@ export function AchievementStoryCard({
       </div>
 
       {/* Conquista */}
-      <div style={{ zIndex: 1 }}>
-        <p style={{ color: t.accent, fontSize: 10, letterSpacing: "0.35em", fontWeight: 800, margin: 0 }}>
+      <div style={{ zIndex: 1, minWidth: 0, maxWidth: "100%" }}>
+        <p style={{ color: t.accent, fontSize: 10, letterSpacing: "0.22em", fontWeight: 800, margin: 0, lineHeight: 1.5, overflowWrap: "break-word" }}>
           {t.icon} {a.kicker.toUpperCase()}
         </p>
-        <h2 style={{ fontWeight: 900, fontStyle: "italic", fontSize: 28, lineHeight: 1.02, letterSpacing: "-0.03em", margin: "10px 0 0" }}>
+        <h2 style={{ fontWeight: 900, fontStyle: "italic", fontSize: a.title.length > 28 ? 20 : a.title.length > 18 ? 24 : 28, lineHeight: 1.05, letterSpacing: "-0.03em", margin: "10px 0 0", maxWidth: "100%", overflowWrap: "break-word" }}>
           {a.title}
         </h2>
         {a.value && (
-          <p style={{ color: t.accent, fontWeight: 900, fontSize: 56, lineHeight: 1, letterSpacing: "-0.04em", margin: "18px 0 0" }}>
+          <p style={{ color: t.accent, fontWeight: 900, fontSize: a.value.length > 24 ? 24 : a.value.length > 12 ? 32 : a.value.length > 8 ? 44 : 56, lineHeight: 1.05, letterSpacing: "-0.04em", margin: "18px 0 0", maxWidth: "100%", overflowWrap: "break-word" }}>
             {a.value}
           </p>
         )}
         {a.delta && (
-          <p style={{ display: "inline-block", marginTop: 10, padding: "4px 10px", borderRadius: 999, background: t.deltaBg, color: t.deltaColor, fontFamily: "'JetBrains Mono', monospace", fontSize: 12, fontWeight: 700 }}>
+          <p style={{ display: "inline-block", marginTop: 10, padding: "4px 10px", borderRadius: 999, background: t.deltaBg, color: t.deltaColor, fontFamily: "'JetBrains Mono', monospace", fontSize: 12, fontWeight: 700, maxWidth: "100%", boxSizing: "border-box", overflowWrap: "break-word" }}>
             {a.delta}
           </p>
         )}
-        {a.subtitle && <p style={{ color: "#F2F0ECAA", fontSize: 12, marginTop: 12, lineHeight: 1.4 }}>{a.subtitle}</p>}
+        {a.subtitle && <p style={{ color: "#F2F0ECAA", fontSize: 12, marginTop: 12, lineHeight: 1.4, maxWidth: "100%", overflowWrap: "break-word" }}>{a.subtitle}</p>}
       </div>
 
       {/* Rodapé */}
-      <div style={{ zIndex: 1, display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-        <div>
+      <div style={{ zIndex: 1, display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, minWidth: 0 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{ fontSize: 9, letterSpacing: "0.3em", color: "#F2F0EC55", margin: 0 }}>ATLETA</p>
-          <p style={{ fontWeight: 800, fontSize: 14, margin: "2px 0 0" }}>{name}</p>
-          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 8, color: "#F2F0EC55" }}>ninefitpro.lovable.app</span>
+          <p style={{ fontWeight: 800, fontSize: 14, margin: "2px 0 0", overflowWrap: "break-word" }}>{name}</p>
+          <span style={{ display: "block", fontFamily: "'JetBrains Mono', monospace", fontSize: 8, color: "#F2F0EC55", overflowWrap: "anywhere" }}>{new URL(shareBaseUrl()).host}</span>
         </div>
         <img
           src={qrCodeSrc(url, t.accent)}
           crossOrigin="anonymous"
           width={42}
           height={42}
-          style={{ borderRadius: 6, background: "#fff", padding: 3 }}
+          style={{ borderRadius: 6, background: "#fff", padding: 3, flexShrink: 0 }}
           alt=""
         />
       </div>

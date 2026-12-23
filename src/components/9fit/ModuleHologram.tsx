@@ -122,7 +122,7 @@ export function ModuleHologram({ modules }: { modules: HologramModule[] }) {
         {paused ? "Retomar efeito" : "Pausar efeito"}
       </button>
       <p className="holo-hint">
-        Toque num módulo para abrir. Use as setas para explorar antes.
+        Deslize para explorar os módulos. Toque num módulo para abrir.
       </p>
       <nav className="holo-selector" aria-label="Escolher módulo">
         {modules.map((item, i) => {
