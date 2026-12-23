@@ -1,4 +1,5 @@
 import { mirrorEvent } from '@/services/intelligenceHub.service';
+import { friendlyErrorCode } from '@/lib/renderRecovery';
 
 const lastSent = new Map<string, number>();
 
@@ -6,6 +7,8 @@ export function clientErrorContext(kind: string, errorId: string) {
   return {
     kind,
     error_id: errorId,
+    // Código curto exibido na tela; cruza relato do usuário com o UUID acima.
+    friendly_code: friendlyErrorCode(errorId),
     release: __APP_RELEASE__,
     route: window.location.pathname,
   };

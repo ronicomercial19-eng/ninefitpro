@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { completionLabel, completionReason } from '@/lib/workoutCompletion';
 import { goalLabel } from '@/lib/athleteGoal';
+import { formatPdiScale } from "@/lib/pdiScale";
 const AgendaPage = lazy(() => import("@/pages/AgendaPage"));
 const RonProfessorPage = lazy(() => import("@/pages/admin/RonProfessorPage"));
 const labels: Record<string, string> = {
@@ -53,8 +54,9 @@ const brDate = (value: string | null | undefined) => {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
   return match ? `${match[3]}/${match[2]}/${match[1]}` : value;
 };
-const text = (value: unknown) =>
-  value == null
+const text = (value: unknown, key?: string, declaredAt?: string | null) =>
+  (key ? formatPdiScale(key, value, declaredAt) : null) ??
+  (value == null
     ? "Não informado"
     : Array.isArray(value)
       ? value.length
@@ -66,7 +68,7 @@ const text = (value: unknown) =>
           : "Não"
         : typeof value === "object"
           ? JSON.stringify(value)
-          : valueLabels[String(value)] ?? String(value);
+          : valueLabels[String(value)] ?? String(value));
 export function CoachStudentPanel({ athleteId }: { athleteId: string }) {
   const q = useCoachStudentContext(athleteId);
   const [panel, setPanel] = useState<string | null>(null);
@@ -252,7 +254,7 @@ export function CoachStudentPanel({ athleteId }: { athleteId: string }) {
             ...d.profile.preferences,
           }).filter(([key, value]) => key !== 'goal' && key !== 'primary_goal' && value != null && value !== '' && !(Array.isArray(value) && !value.length)).map(([key, value]) => (
             <p key={key} className="mt-1 text-sm">
-              <b>{labels[key] || key.replace(/_/g, " ")}:</b> {text(value)}
+              <b>{labels[key] || key.replace(/_/g, " ")}:</b> {text(value, key, d.profile.completed_at)}
             </p>
           ))}
           <p className="mt-3 text-xs text-muted-foreground">

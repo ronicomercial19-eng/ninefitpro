@@ -2,11 +2,14 @@ import { lazy, Suspense, useState } from 'react';
 import { useDailyContext } from '@/hooks/useDailyContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { formatPdiScale } from '@/lib/pdiScale';
 const PDIWizard = lazy(() => import('./PDIWizard').then(module => ({ default: module.PDIWizard })));
 
 const names: Record<string, string> = { goal: 'Objetivo', recovery_rate: 'Recuperação declarada', volume_tolerance: 'Tolerância a volume', peak_window: 'Horário preferido', stress_sensitivity: 'Sensibilidade ao estresse', discomfort_tolerance: 'Tolerância a desconforto', time_horizon: 'Horizonte em semanas', injury_zones: 'Histórico de lesões', dietary_restrictions: 'Restrições alimentares' };
 const labels: Record<string, string> = { morning: 'Manhã', afternoon: 'Tarde', night: 'Noite', performance: 'Performance', aesthetics: 'Estética', longevity: 'Longevidade', recomposition: 'Recomposição', fast: 'Rápida', medium: 'Média', slow: 'Lenta', moderate: 'Moderada', conservative: 'Conservadora', aggressive: 'Agressiva', knee: 'Joelho', shoulder: 'Ombro', back: 'Costas', elbow: 'Cotovelo', ankle: 'Tornozelo', hip: 'Quadril', vegan: 'Vegana', vegetarian: 'Vegetariana', lactose: 'Lactose', gluten: 'Glúten' };
 function display(value: unknown): string { if (Array.isArray(value)) return value.length ? value.map(display).join(', ') : 'Nenhuma declarada'; return labels[String(value)] || String(value); }
+// Escala PDI: unidade/faixa/fonte (1.8); demais campos mantêm display().
+function displayDeclared(key: string, value: unknown, declaredAt: string | null | undefined): string { return formatPdiScale(key, value, declaredAt) ?? display(value); }
 
 export function DynamicPDI() {
   const context = useDailyContext();
@@ -29,7 +32,7 @@ export function DynamicPDI() {
     {context.isError && <button onClick={() => void context.refetch()}>Não consegui ler a ficha. Tentar novamente</button>}
     {profile && <>
       <p className="text-xs text-primary">{profile.complete ? 'Perfil confirmado' : 'Confirme sua ativação inicial'} · {context.data?.streak} dias consecutivos com registros</p>
-      <dl className="grid grid-cols-2 gap-3">{Object.entries(profile.declared).map(([key, value]) => <div key={key}><dt className="text-[10px] uppercase text-muted-foreground">{names[key] || key} · declarado</dt><dd className="text-sm">{display(value)}</dd></div>)}</dl>
+      <dl className="grid grid-cols-2 gap-3">{Object.entries(profile.declared).map(([key, value]) => <div key={key}><dt className="text-[10px] uppercase text-muted-foreground">{names[key] || key} · declarado</dt><dd className="text-sm">{displayDeclared(key, value, profile.completed_at)}</dd></div>)}</dl>
       <button onClick={() => setEdit(true)} className="rounded-xl bg-primary text-primary-foreground px-4 py-2 text-sm">{profile.complete ? 'Editar minha ficha' : 'Confirmar meu perfil'}</button>
       <div className="grid grid-cols-2 gap-3 rounded-xl border border-white/10 p-3"><div><p className="text-xl font-bold">{profile.observed.active_days_30d}</p><p className="text-xs">dias ativos em 30 dias · observado</p></div><div><p className="text-xl font-bold">{profile.observed.completed_workouts_30d}</p><p className="text-xs">treinos concluídos · observado</p></div></div>
       <p className="text-xs text-muted-foreground">Em 30 dias: refeições em {profile.observed.nutrition_days_30d ?? 0} dias · água em {profile.observed.hydration_days_30d ?? 0} dias · {profile.observed.review_days_30d ?? 0} balanços registrados.</p>

@@ -14,6 +14,22 @@ export function createErrorReference(): string {
   return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
 }
 
+/**
+ * Código amigável exibido ao usuário no error boundary (item 3.6).
+ * Derivado de forma estável do UUID de telemetria, sem expô-lo:
+ * o UUID completo vai só para a telemetria (clientErrorReport), e o
+ * código curto permite cruzar o relato do usuário com esse registro.
+ */
+export function friendlyErrorCode(errorId: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < errorId.length; i++) {
+    hash ^= errorId.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  const suffix = hash.toString(36).toUpperCase().padStart(6, "0").slice(-6);
+  return `NINE-${suffix}`;
+}
+
 export function recoveryUrl(href: string, stamp: number): string {
   const url = new URL(href);
   url.searchParams.set("__app_recovery", String(stamp));
