@@ -45,7 +45,7 @@ export function stripRonInternalCodes(content: string): string {
 export function normalizeRonMarkdown(content: string): string {
   if (typeof content !== "string") return "";
   return stripRonInternalCodes(stripRonJsonEnvelope(content))
-    .replace(/\\{1,2}([*#_`\-])/g, '$1')
+    .replace(/\\{1,2}([*#_`-])/g, '$1')
     .replace(/^\s*•\s+/gm, '- ')
     // Marcadores internos do serviço nunca são texto para o professor/aluno.
     .split("\n")
