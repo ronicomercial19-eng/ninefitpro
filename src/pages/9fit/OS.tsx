@@ -13,6 +13,7 @@ import { withTimeout } from "@/lib/withTimeout";
 import { useOnboardings } from '@/hooks/useOnboardings';
 import { Link } from 'react-router-dom';
 
+
 const QuickTrainModal = lazy(() => import("@/components/9fit/QuickTrainModal").then(module => ({ default: module.QuickTrainModal })));
 const MotivationalQuoteModal = lazy(() => import("@/components/9fit/MotivationalQuoteModal").then(module => ({ default: module.MotivationalQuoteModal })));
 
