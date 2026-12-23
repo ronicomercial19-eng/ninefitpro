@@ -1,24 +1,29 @@
-/* Nine Pro student surface: one warm action color and quiet neutral layers. */
+/* Nine Pro student surface — padronização visual total (23/12/2026):
+   preto palco, gelo texto, laranja único #E8571A só pra ação. */
 html[data-ninefit-surface="student"] {
-  --primary: 19 84% 60%;
-  --ring: 19 84% 60%;
-  --background: 210 8% 4%;
-  --card: 210 7% 7%;
-  --elevated: 210 6% 11%;
-  --muted-foreground: 30 3% 67%;
+  --primary: 18 80% 51%;
+  --primary-foreground: 0 0% 4%;
+  --ring: 18 80% 51%;
+  --background: 0 0% 3.5%;
+  --foreground: 36 24% 94%;
+  --card: 0 0% 7%;
+  --elevated: 0 0% 11%;
+  --muted-foreground: 36 10% 72%;
   color-scheme: dark;
 }
 html[data-ninefit-surface="student"] .fitpro-orange {
-  --primary: 19 84% 60%;
-  --ring: 19 84% 60%;
+  --primary: 18 80% 51%;
+  --primary-foreground: 0 0% 4%;
+  --ring: 18 80% 51%;
   --border: 0 0% 100%;
 }
 html[data-ninefit-surface="student"] .fit-os-grid {
-  background-color: #0a0b0c;
-  background-image: radial-gradient(ellipse at 80% 0%, rgb(239 122 69 / .055), transparent 38%);
+  background-color: #090909;
+  background-image: none;
 }
 html[data-ninefit-surface="student"] :where(.fit-os-grid, .optic-page) :where(h1, h2, h3) {
   text-wrap: balance;
+  color: hsl(var(--foreground));
 }
 html[data-ninefit-surface="student"] :where(.fit-os-grid, .optic-page) :where(p, span) {
   overflow-wrap: break-word;
@@ -32,7 +37,7 @@ html[data-ninefit-surface="student"] .student-detail-group > summary::-webkit-de
 html[data-ninefit-surface="student"] .student-detail-group > summary::after {
   content: "+";
   float: right;
-  color: #ef7a45;
+  color: hsl(var(--muted-foreground));
   font-size: 20px;
   line-height: 1;
 }

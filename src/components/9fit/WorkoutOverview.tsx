@@ -1,4 +1,6 @@
 import { isExecutableTraining } from '@/lib/executableTraining';
+import { durationLabel, frequencyLabel, startState, weekdayKeyOf } from '@/lib/todayPrescription';
+import { businessDate } from '@/services/dailyContextRules';
 import { useState, useMemo } from "react";
 import { formatWorkoutDose, normalizeExerciseDisplayName, exerciseDisplayNotes } from '@/lib/workoutDose';
 import { 
@@ -81,7 +83,10 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
   const trainingData = training.training_data;
   const exercises = useMemo(() => trainingData?.exercises ?? [], [trainingData]);
   const exerciseCount = exercises.length || training.training_data?.exercise_count || 0;
-  const duration = training.training_data?.estimated_duration ?? training.training_data?.requested_duration_min ?? estimateMinutes(exercises);
+  // 1.7: declarado (requested) e estimado são fontes diferentes — nunca fundir num número só.
+  const durationText = durationLabel({ requestedMin: training.training_data?.requested_duration_min, estimatedMin: training.training_data?.estimated_duration ?? estimateMinutes(exercises) });
+  const frequencyText = frequencyLabel(training.training_data?.protocol?.weekly_frequency, exercises);
+  const start = startState({ exercises, todayKey: weekdayKeyOf(businessDate()), executable: isExecutableTraining(training) });
   const protocol = training.training_data?.protocol;
   const xpReward = training.training_data?.xp_reward ?? null;
 
@@ -145,7 +150,7 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-40">
       {/* Header */}
       <div className="flex items-center gap-3">
         <button onClick={onBack} aria-label="Voltar aos treinos" className="w-10 h-10 shrink-0 bg-card border border-primary/30 rounded-xl flex items-center justify-center hover:border-primary/50 transition-colors">
@@ -160,14 +165,17 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
         {getTypeIcon()}
       </div>
 
+      {start.isRestDay ? (
+        <p role="status" className="rounded-sm border border-border bg-card p-4 text-sm text-muted-foreground">{start.label}. A prescrição dos outros dias continua abaixo para consulta.</p>
+      ) : (
       <Button
         onClick={onStart}
-        disabled={!isExecutableTraining(training)}
+        disabled={!start.canStart}
         className="w-full nine-pro-gradient nine-pro-clip text-primary-foreground font-black uppercase py-6 text-base hover:opacity-90 transition-opacity"
       >
         <Play className="w-5 h-5 mr-2" />
-        {isExecutableTraining(training) ? "Iniciar treino" : "Prescrição em preparação"}
-      </Button>
+        {start.label}
+      </Button>)}
 
       {/* Protocol Card */}
       {protocol && (
@@ -184,7 +192,7 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
             </div>
             <div>
               <p className="text-[10px] text-muted-foreground">Frequência</p>
-              <p className="text-sm font-bold">{protocol.weekly_frequency}x / sem</p>
+              <p className="text-sm font-bold">{frequencyText ?? "Não informada"}</p>
             </div>
           </div>
           {protocol.observations && (
@@ -208,7 +216,7 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
           <div className="bg-background/50 rounded-sm p-3 text-center">
             <Clock className="w-4 h-4 text-primary mx-auto mb-1" />
             <p className="text-xs text-muted-foreground">Duração</p>
-            <p className="text-lg font-black text-foreground">{duration ? `~${duration}min` : "Não informado"}</p>
+            <p className="text-sm font-black text-foreground">{durationText ?? "Não informado"}</p>
           </div>
           <div className="bg-background/50 rounded-sm p-3 text-center">
             <Zap className="w-4 h-4 text-primary mx-auto mb-1" />
@@ -298,15 +306,16 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
         </div>
       )}
 
-      {/* Start Button */}
+      {/* Start Button: sem CTA em dia de descanso; pb-40 no container evita cobrir o último exercício */}
+      {!start.isRestDay && (
       <Button
         onClick={onStart}
-        disabled={!isExecutableTraining(training)}
+        disabled={!start.canStart}
         className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 w-full nine-pro-gradient nine-pro-clip text-primary-foreground font-black uppercase py-6 text-base hover:opacity-90 transition-opacity"
       >
         <Play className="w-5 h-5 mr-2" />
-        {isExecutableTraining(training) ? "Iniciar treino" : "Prescrição em preparação"}
-      </Button>
+        {start.label}
+      </Button>)}
     </div>
   );
 }

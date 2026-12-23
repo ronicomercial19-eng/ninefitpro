@@ -1,16 +1,24 @@
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, ArrowLeft, LogIn } from "lucide-react";
+import { CheckCircle2, ArrowLeft, LogIn, MessageCircle } from "lucide-react";
+import { DIAGNOSTICO_CHECKOUT_PATH, diagnosticoWhatsappUrl } from "@/lib/diagnosticoCta";
 
-/** Resultado do Diagnóstico: porta de venda do aluno. Título e preço sempre visíveis, sem elemento decorativo por cima. */
+/**
+ * Resultado do Diagnóstico (item 7.1): porta de venda do aluno.
+ * Título e preço sempre visíveis, sem elemento decorativo por cima.
+ * Compra é o CTA primário; WhatsApp é secundário e só aparece com
+ * número real configurado (VITE_WHATSAPP_NUMBER) — sem número, o
+ * secundário é o suporte, nunca um link morto ou placeholder.
+ */
 export default function WhatsAppRedirect() {
   const navigate = useNavigate();
+  const whatsappUrl = diagnosticoWhatsappUrl(import.meta.env.VITE_WHATSAPP_NUMBER as string | undefined);
   return (
     <main className="min-h-screen bg-gradient-to-br from-background to-muted flex items-center justify-center p-4">
       <h1 className="sr-only">Diagnóstico concluído — Comprar 9FIT PRO</h1>
-      <Card className="max-w-md w-full shadow-xl">
-        <CardHeader className="text-center space-y-2">
+      <Card className="relative max-w-md w-full shadow-xl">
+        <CardHeader className="relative z-10 text-center space-y-2">
           <CheckCircle2 className="w-10 h-10 text-primary mx-auto" aria-hidden="true" />
           <CardTitle className="text-2xl font-bold">Diagnóstico concluído!</CardTitle>
           <p className="text-muted-foreground">
@@ -21,11 +29,22 @@ export default function WhatsAppRedirect() {
           </p>
           <p className="text-xs text-muted-foreground">Pagamento único, sem renovação automática. Acesso liberado após a confirmação do pagamento.</p>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <Button className="w-full gap-2" size="lg" onClick={() => navigate("/9fit/checkout/basic", { state: { origin: "diagnostico" } })}>
+        <CardContent className="relative z-10 space-y-4">
+          <Button className="w-full min-h-12 gap-2" size="lg" onClick={() => navigate(DIAGNOSTICO_CHECKOUT_PATH, { state: { origin: "diagnostico" } })}>
             Comprar 9FIT PRO — R$ 97
           </Button>
-          <Button variant="outline" className="w-full gap-2" onClick={() => navigate("/treinar#planos")}>
+          {whatsappUrl ? (
+            <Button asChild variant="outline" className="w-full min-h-12 gap-2">
+              <a href={whatsappUrl} target="_blank" rel="noreferrer">
+                <MessageCircle className="w-4 h-4" aria-hidden="true" /> Tirar dúvida no WhatsApp
+              </a>
+            </Button>
+          ) : (
+            <Button variant="outline" className="w-full min-h-12 gap-2" onClick={() => navigate("/suporte")}>
+              <MessageCircle className="w-4 h-4" aria-hidden="true" /> Tirar dúvida antes de comprar
+            </Button>
+          )}
+          <Button variant="ghost" className="w-full gap-2" onClick={() => navigate("/treinar#planos")}>
             Ver planos e benefícios
           </Button>
           <div className="space-y-2 pt-2">

@@ -50,3 +50,14 @@ export function rhythmCurve(points: readonly RhythmPoint[]) {
 export function rhythmRows(entries: readonly RhythmEntry[], dates: readonly string[], selected: string, entireWeek: boolean) {
   return entries.filter(entry => entireWeek ? dates.includes(entry.date) : entry.date === selected);
 }
+/** Carrossel um-a-um dos gráficos do Hub: próximo/anterior dão a volta; índice direto é limitado ao intervalo. */
+export function rhythmCarouselIndex(current: number, total: number, action: "next" | "previous" | number): number {
+  if (!Number.isFinite(total) || total <= 0) return 0;
+  const safeCurrent = Number.isFinite(current) ? Math.trunc(current) : 0;
+  if (typeof action === "number") {
+    if (!Number.isFinite(action)) return Math.max(0, Math.min(total - 1, safeCurrent));
+    return Math.max(0, Math.min(total - 1, Math.trunc(action)));
+  }
+  const delta = action === "next" ? 1 : -1;
+  return ((safeCurrent + delta) % total + total) % total;
+}

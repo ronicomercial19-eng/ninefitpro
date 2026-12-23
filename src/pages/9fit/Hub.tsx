@@ -19,6 +19,7 @@ import { HeroSyncSection } from "@/components/9fit/HeroSyncSection";
 import { HubRonCard } from "@/components/9fit/HubRonCard";
 import { useUserState } from "@/hooks/useUserState";
 import { Link } from "react-router-dom";
+import { ChevronDown, LayoutGrid } from "lucide-react";
 import { useRealtimeTable } from "@/hooks/useRealtimeTable";
 import { useAthleteScores } from "@/hooks/useAthleteScores";
 import { useOnboardingCheck } from "@/hooks/useOnboardingCheck";
@@ -95,6 +96,10 @@ export default function NineFitHub() {
 
   const { invalidate } = useUserState();
   const [showDiagnosis, setShowDiagnosis] = useState(false);
+  // Caixa de módulos recolhida por padrão (pedido Roni 23/dez): só abre
+  // com clique no botão. Recolher não esconde função — ativar, nunca esconder.
+  const [modulesOpen, setModulesOpen] = useState(false);
+  const [modulesOpened, setModulesOpened] = useState(false);
   const { data: liveScores, status: snapshotStatus, refresh: refreshScores } =
     useAthleteScores(athleteId);
   const {
@@ -317,7 +322,7 @@ export default function NineFitHub() {
           }
         />
         <div id="ecosystem-grid" className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold tracking-tight">Módulos</h2>
             <a href="#hub-sync" className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-muted-foreground">
               Ir ao Sync
@@ -326,9 +331,40 @@ export default function NineFitHub() {
               Ver em grade
             </Link>
           </div>
-          <Suspense fallback={<div role="status" className="min-h-[38rem] rounded-3xl bg-card p-5">Carregando módulos…</div>}>
-            <HubModules showHeader={false} showAll variant="hologram" />
-          </Suspense>
+          <button
+            type="button"
+            aria-expanded={modulesOpen}
+            aria-controls="hub-modules-panel"
+            onClick={() => {
+              setModulesOpened(true);
+              setModulesOpen((value) => !value);
+            }}
+            className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.02] px-4 py-3 text-left transition-colors hover:border-primary/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-primary/20 bg-primary/[0.08] text-primary">
+              <LayoutGrid size={19} aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold">
+                {modulesOpen ? "Recolher módulos" : "Abrir módulos"}
+              </span>
+              <span className="mt-0.5 block text-xs text-muted-foreground">
+                Staff, Planejamento, Prime Pass, Ajuste, Biblioteca, RON e os demais — toque para {modulesOpen ? "recolher" : "ver"}.
+              </span>
+            </span>
+            <ChevronDown
+              size={19}
+              aria-hidden="true"
+              className={`shrink-0 text-muted-foreground transition-transform ${modulesOpen ? "rotate-180" : ""}`}
+            />
+          </button>
+          <div id="hub-modules-panel" hidden={!modulesOpen}>
+            {modulesOpened && (
+              <Suspense fallback={<div role="status" className="min-h-[38rem] rounded-3xl bg-card p-5">Carregando módulos…</div>}>
+                <HubModules showHeader={false} showAll variant="hologram" />
+              </Suspense>
+            )}
+          </div>
         </div>
         <OpticStage
           id="hub-sync"
