@@ -8,7 +8,7 @@ import { NutritionLogForm } from './NutritionLogForm';
 import { toast } from 'sonner';
 import type { Tables } from '@/integrations/supabase/types';
 import { businessDate } from '@/services/dailyContextRules';
-import { MISSING_GOAL_LINE, dietPlanSourceLine, nutritionHeadline, nutritionRead, nutritionReviewFacts } from './nutritionTodayCopy';
+import { MISSING_GOAL_LINE, nutritionHeadline, nutritionRead, nutritionReviewFacts } from './nutritionTodayCopy';
 
 export function NutritionTodaySummary({ interactive = false, date }: {interactive?:boolean; date?:string}) {
   const {athleteId}=useAthleteId();const navigate=useNavigate();
@@ -44,36 +44,45 @@ export function NutritionTodaySummary({ interactive = false, date }: {interactiv
     }catch{toast.error('Não foi possível excluir o registro de água. Tente novamente.');}
     finally{setRemovingWater(false);}
   }
-  const button='rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-semibold text-primary';
+  const button='min-h-11 text-sm font-semibold text-[#F2F0EC]/70 underline underline-offset-4';
+  const primary='min-h-12 w-full rounded-full bg-[#E8571A] px-5 text-sm font-bold uppercase tracking-wide text-[#090909]';
   const read = nutritionRead(data.loading, data.error, data.updatedAt != null);
   const showNumbers = read === 'ready' || read === 'stale';
   if(!athleteId)return <p className="text-sm text-muted-foreground">Conecte seu perfil para acessar os registros nutricionais.</p>;
-  return <section className="rounded-xl border border-white/10 p-4 space-y-4" aria-label="Sua alimentação hoje">
-    <div><h3 className="text-base font-semibold">Sua alimentação hoje</h3><p className="text-xs text-muted-foreground mt-1">{nutritionHeadline(read, data.diet?.diet_name)}{read==='ready'&&data.updatedAt?` · atualizado às ${format(data.updatedAt,'HH:mm')}`:''}</p>{showNumbers&&<p className="text-xs text-muted-foreground mt-0.5">{dietPlanSourceLine(data.diet?.diet_name)}</p>}</div>
-    {(read === 'unread' || read === 'stale') && <div role="alert"><p className="text-sm">{read === 'stale' ? 'A atualização não voltou. Os números abaixo são a última leitura confirmada.' : 'Não foi possível confirmar a alimentação de hoje.'}</p><button className={button} onClick={()=>void data.refresh()}>Tentar novamente</button></div>}
+  return <section className="relative overflow-hidden rounded-[24px] border border-white/10 bg-[#090909] p-5 text-[#F2F0EC] space-y-5" aria-label="Sua alimentação hoje">
+    <div aria-hidden="true" className="absolute inset-x-5 top-0 h-px bg-[#C9A86A]/60" />
+    <div>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E8571A]">NINE / DIETA</p>
+      <h3 className="mt-1 font-serif italic text-3xl leading-none">Alimentação de hoje</h3>
+      <p className="mt-2 text-xs text-[#F2F0EC]/60">{nutritionHeadline(read, data.diet?.diet_name)}{read==='ready'&&data.updatedAt?` · ${format(data.updatedAt,'HH:mm')}`:''}</p>
+    </div>
+    {(read === 'unread' || read === 'stale') && <div role="alert"><p className="text-sm">{read === 'stale' ? 'Última leitura confirmada.' : 'Alimentação de hoje não confirmada.'}</p><button className={button} onClick={()=>void data.refresh()}>Tentar novamente</button></div>}
     {showNumbers && <>
-      <div className="grid grid-cols-3 gap-3 text-sm">
-        <div><p className="text-xs text-muted-foreground">Refeições</p><strong>{data.meals.length}</strong><p className="text-xs">{Math.round(data.totals.calories)} kcal{data.goals.calories?` / ${data.goals.calories}`:''}</p></div>
-        <div><p className="text-xs text-muted-foreground">Proteína</p><strong>{Math.round(data.totals.protein)} g</strong><p className="text-xs">{data.goals.protein?`Meta ${data.goals.protein} g`:MISSING_GOAL_LINE}</p></div>
-        <div><p className="text-xs text-muted-foreground">Água</p><strong>{data.waterMl} ml</strong><p className="text-xs">{data.goals.water?`Meta ${data.goals.water} ml`:MISSING_GOAL_LINE}</p></div>
+      <div>
+        <p className="font-serif italic text-7xl leading-none">{Math.round(data.totals.calories)}<span className="ml-2 text-xl not-italic text-[#C9A86A]">kcal</span></p>
+        <p className="mt-2 text-xs text-[#F2F0EC]/60">{data.meals.length} {data.meals.length===1?'refeição':'refeições'}{data.goals.calories?` · meta ${data.goals.calories} kcal`:''}</p>
+        {(!data.goals.calories || !data.goals.protein || !data.goals.water) && <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E8571A]">{MISSING_GOAL_LINE}</p>}
       </div>
-      <div className="rounded-lg border border-white/10 bg-white/[0.03] p-3"><p className="text-xs text-muted-foreground">Carboidratos registrados</p><p className="text-sm font-semibold">{Math.round(data.totals.carbs)} g</p></div>
-      <p className="text-sm text-neutral-300">{data.meals.length===0?'Comece registrando sua primeira refeição do dia.':'Confira seus registros ou adicione a próxima refeição.'}</p>
+      <div className="border-t border-white/10">
+        <div className="flex items-baseline justify-between border-b border-white/[0.06] py-2"><span className="text-[10px] uppercase tracking-[0.2em] text-[#F2F0EC]/50">Proteína</span><span className="font-serif italic text-2xl">{Math.round(data.totals.protein)} g{data.goals.protein?<span className="ml-2 font-sans text-xs not-italic text-[#C9A86A]">de {data.goals.protein} g</span>:null}</span></div>
+        <div className="flex items-baseline justify-between border-b border-white/[0.06] py-2"><span className="text-[10px] uppercase tracking-[0.2em] text-[#F2F0EC]/50">Água</span><span className="font-serif italic text-2xl">{data.waterMl} ml{data.goals.water?<span className="ml-2 font-sans text-xs not-italic text-[#C9A86A]">de {data.goals.water} ml</span>:null}</span></div>
+        <div className="flex items-baseline justify-between py-2"><span className="text-[10px] uppercase tracking-[0.2em] text-[#F2F0EC]/50">Carboidratos</span><span className="font-serif italic text-2xl text-[#F2F0EC]/80">{Math.round(data.totals.carbs)} g</span></div>
+      </div>
     </>}
-    {read === 'loading' && <p className="text-sm text-muted-foreground">Lendo refeições, água e plano. Ausência de resposta não é dia vazio.</p>}
-    <div className="flex flex-wrap gap-2">
-      {interactive?<button className={button} onClick={()=>{setEditing(null);setForm(true);}}>Registrar refeição</button>:<button className={button} onClick={()=>navigate('/9fit/dieta?action=log')}>Registrar refeição</button>}
-      {interactive?<button className={button} onClick={()=>document.getElementById('plano-alimentar')?.scrollIntoView({behavior:'smooth',block:'start'})}>{data.diet?'Ver meu plano':'Ver plano e registros'}</button>:<button className={button} onClick={()=>navigate('/9fit/dieta')}>Abrir dieta</button>}
+    {read === 'loading' && <p className="text-sm text-[#F2F0EC]/60">Lendo o dia…</p>}
+    <div>
+      {interactive?<button className={primary} onClick={()=>{setEditing(null);setForm(true);}}>Registrar refeição</button>:<button className={primary} onClick={()=>navigate('/9fit/dieta?action=log')}>Registrar refeição</button>}
+      <div className="text-center">{interactive?<button className={button} onClick={()=>document.getElementById('plano-alimentar')?.scrollIntoView({behavior:'smooth',block:'start'})}>{data.diet?'Ver meu plano':'Ver plano e registros'}</button>:<button className={button} onClick={()=>navigate('/9fit/dieta')}>Abrir dieta</button>}</div>
     </div>
     {interactive&&<>
-      <fieldset id="hydration" className="space-y-2 rounded-lg border border-white/10 p-3" disabled={savingWater}>
-        <legend className="text-sm">{waterEditing?'Corrigir registro de água':'Registrar água'}</legend>
-        <div className="flex gap-2"><input aria-label="Quantidade de água em mililitros" type="number" min="1" max="5000" value={waterAmount} onChange={e=>setWaterAmount(e.target.value)} className="min-w-0 w-24 rounded-lg bg-card border border-border p-2 text-sm"/><span className="self-center text-sm">ml</span><button className={button} onClick={()=>void saveWater()}>{savingWater?'Salvando…':waterEditing?'Salvar':'Registrar'}</button></div>
-        {waterEditing&&<button className="text-xs" onClick={()=>{setWaterEditing(null);setWaterAmount('250');}}>Cancelar edição</button>}
+      <fieldset id="hydration" className="space-y-2 border-t border-white/10 pt-4" disabled={savingWater}>
+        <legend className="text-sm">{waterEditing?'Corrigir água':'Água'}</legend>
+        <div className="flex items-center gap-3"><input aria-label="Quantidade de água em mililitros" type="number" min="1" max="5000" value={waterAmount} onChange={e=>setWaterAmount(e.target.value)} className="min-h-11 w-24 rounded-full border border-white/15 bg-transparent p-2 text-sm"/><span className="text-sm text-[#F2F0EC]/60">ml</span><button className="min-h-11 text-sm font-semibold text-[#E8571A] underline underline-offset-4" onClick={()=>void saveWater()}>{savingWater?'Salvando…':waterEditing?'Salvar':'Registrar'}</button></div>
+        {waterEditing&&<button className={button} onClick={()=>{setWaterEditing(null);setWaterAmount('250');}}>Cancelar edição</button>}
       </fieldset>
-      {!data.loading && showNumbers && <div className="space-y-2"><h4 className="text-sm font-semibold">Registros de hoje</h4>{data.meals.length===0&&data.water.length===0&&<p className="text-xs text-muted-foreground">Nenhum registro ainda.</p>}{data.meals.map(m=><div key={m.id} className="flex items-center justify-between gap-3 rounded-lg bg-white/5 p-3"><div><p className="text-sm">{m.meal_name}</p><p className="text-xs text-muted-foreground">{Math.round(Number(m.calories??0))} kcal · {Number(m.protein??0)} g proteína · {Number(m.carbs??0)} g carboidrato{m.adherence_status==='off_plan'?' · fora do plano':m.adherence_status==='on_plan'?' · dentro do plano':''}</p></div><button className="text-xs text-primary" onClick={()=>{setEditing(m);setForm(true);}}>Editar</button></div>)}{data.water.map(w=><div key={w.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/5 p-3 text-xs"><span>Água · {w.amount_ml} ml</span><span className="flex gap-3"><button className="min-h-8 text-primary" onClick={()=>{setWaterEditing(w.id);setWaterAmount(String(w.amount_ml));}}>Editar</button><button className="min-h-8 text-destructive" disabled={removingWater} onClick={()=>void removeWater(w.id)}>Excluir</button></span></div>)}{data.water.length>0&&<button className="min-h-9 text-xs font-semibold text-destructive underline" disabled={removingWater} onClick={()=>void removeWater()}>Zerar água do dia</button>}</div>}
-      <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>window.dispatchEvent(new CustomEvent('9fit:open-ron-concierge',{detail:{prompt:`Quero revisar minha alimentação e discutir um ajuste. ${nutritionReviewFacts(read,{dietName:data.diet?.diet_name,meals:data.meals.length,calories:data.totals.calories,protein:data.totals.protein,waterMl:data.waterMl,goals:data.goals})} Ajude a preparar a revisão, sem alterar a prescrição nem inventar metas.`}}))}>Revisar com RON</button><button className={button} onClick={()=>navigate('/9fit/staff?context=diet_review',{state:{nutritionReview:{dietName:showNumbers?(data.diet?.diet_name || 'Sem dieta ativa'):'Leitura não confirmada',summary:nutritionReviewFacts(read,{dietName:data.diet?.diet_name,meals:data.meals.length,calories:data.totals.calories,protein:data.totals.protein,waterMl:data.waterMl,goals:data.goals})}}})}>Buscar ajuste profissional</button></div>
-      <p className="text-xs text-muted-foreground">A dieta completa contém as refeições prescritas. Mudanças na prescrição precisam de revisão profissional.</p>
+      {!data.loading && showNumbers && <div className="space-y-1 border-t border-white/10 pt-4"><h4 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F2F0EC]/50">Registros de hoje</h4>{data.meals.length===0&&data.water.length===0&&<p className="py-2 text-xs text-[#F2F0EC]/60">Nenhum registro ainda.</p>}{data.meals.map(m=><div key={m.id} className="flex items-center justify-between gap-3 border-b border-white/[0.06] py-1 pr-1"><div className="min-w-0"><p className="truncate text-sm">{m.meal_name}</p><p className="text-xs text-[#F2F0EC]/50">{Math.round(Number(m.calories??0))} kcal · {Number(m.protein??0)} g proteína{m.adherence_status==='off_plan'?' · fora do plano':m.adherence_status==='on_plan'?' · dentro do plano':''}</p></div><button className="min-h-11 shrink-0 px-2 text-sm font-semibold text-[#E8571A]" onClick={()=>{setEditing(m);setForm(true);}}>Editar</button></div>)}{data.water.map(w=><div key={w.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] py-1 pr-1 text-sm"><span>Água · {w.amount_ml} ml</span><span className="flex gap-2"><button className="min-h-11 px-2 font-semibold text-[#E8571A]" onClick={()=>{setWaterEditing(w.id);setWaterAmount(String(w.amount_ml));}}>Editar</button><button className="min-h-11 px-2 text-[#F2F0EC]/60 underline underline-offset-4" disabled={removingWater} onClick={()=>void removeWater(w.id)}>Excluir</button></span></div>)}{data.water.length>0&&<button className={button} disabled={removingWater} onClick={()=>void removeWater()}>Zerar água do dia</button>}</div>}
+      <div className="flex flex-wrap gap-x-5"><button className={button} onClick={()=>window.dispatchEvent(new CustomEvent('9fit:open-ron-concierge',{detail:{prompt:`Quero revisar minha alimentação e discutir um ajuste. ${nutritionReviewFacts(read,{dietName:data.diet?.diet_name,meals:data.meals.length,calories:data.totals.calories,protein:data.totals.protein,waterMl:data.waterMl,goals:data.goals})} Ajude a preparar a revisão, sem alterar a prescrição nem inventar metas.`}}))}>Revisar com RON</button><button className={button} onClick={()=>navigate('/9fit/staff?context=diet_review',{state:{nutritionReview:{dietName:showNumbers?(data.diet?.diet_name || 'Sem dieta ativa'):'Leitura não confirmada',summary:nutritionReviewFacts(read,{dietName:data.diet?.diet_name,meals:data.meals.length,calories:data.totals.calories,protein:data.totals.protein,waterMl:data.waterMl,goals:data.goals})}}})}>Buscar ajuste profissional</button></div>
+      <p className="text-xs text-[#F2F0EC]/50">Prescrição só muda com revisão profissional.</p>
       <NutritionLogForm open={form} onClose={()=>setForm(false)} athleteId={athleteId} meal={editing} onSaved={()=>void data.refresh()}/>
     </>}
   </section>;
