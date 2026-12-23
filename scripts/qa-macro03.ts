@@ -12,6 +12,7 @@ const execution = read("../src/components/9fit/WorkoutExecution.tsx");
 const protocol = read("../src/pages/9fit/Protocolo.tsx");
 const recommendations = read("../src/services/engrenagem/recommendationEngine.ts");
 const ron = read("../src/components/9fit/RonConciergeSheet.tsx");
+const ronStatus = read("../src/components/9fit/RonStatusBar.tsx");
 const ronOperations = read("../src/services/ronOperationalCore.ts");
 const postWorkout = read("../src/components/9fit/PostWorkoutModal.tsx");
 
@@ -40,7 +41,7 @@ assert.match(train, /businessDate\(\)/);
 assert.match(execution, /businessDate\(\)/);
 assert.match(protocol, /AssignedProtocols/);
 assert.match(recommendations, /syncScore: number \| null/);
-assert.match(ron, /syncScore == null \? "Sem leitura"/);
+assert.match(ronStatus, /syncScore == null \? "Sem leitura"/);
 assert.match(weekView, /selectedDate/);
 assert.match(weekView, /PRESCRIÇÃO AUSENTE/);
 assert.match(postWorkout, /fn_submit_workout_feedback/);
