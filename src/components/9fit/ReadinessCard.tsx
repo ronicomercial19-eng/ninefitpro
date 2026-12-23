@@ -92,6 +92,8 @@ export function ReadinessCard({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [details, setDetails] = useState(false);
+  // Treino primeiro: ficha recolhida por padrão (resumo de uma linha), abre no clique. Coach vê aberta.
+  const [expanded, setExpanded] = useState(coach);
   const [original, setOriginal] = useState<any[] | null>(null);
   const [reviewPdi, setReviewPdi] = useState(false);
   const state = query.data;
@@ -180,6 +182,39 @@ export function ReadinessCard({
         )
         .join(" · ");
 
+  // Resumo de uma linha: a ficha não ocupa a tela antes do treino.
+  if (d && !expanded) {
+    const alerts = d.flags.filter((f) =>
+      ["training_alert_reported", "persistent_pain_review", "coach_review_trend"].includes(f)
+    );
+    return (
+      <section className="space-y-2">
+        <button
+          type="button"
+          aria-expanded={false}
+          onClick={() => setExpanded(true)}
+          className="flex w-full items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-card px-4 min-h-11 text-left"
+        >
+          <span className="truncate text-xs text-muted-foreground">
+            <span className="font-semibold uppercase tracking-wider text-primary">
+              {d.status === "applied" ? "Ajuste aplicado" : "Sync registrada"}
+            </span>{" "}
+            · {modes[d.mode]} · {statusText}
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-display uppercase tracking-widest text-primary">
+            Ver ficha <ChevronDown className="h-4 w-4" />
+          </span>
+        </button>
+        {alerts.map((f) => (
+          <p key={f} role="alert" className="rounded-xl border border-amber-400/40 bg-amber-400/5 p-3 text-sm text-amber-200">
+            {flags[f]}
+          </p>
+        ))}
+        {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+      </section>
+    );
+  }
+
   return (
     <section className="readiness-session-card relative overflow-hidden rounded-3xl border border-primary/25 bg-card bg-[radial-gradient(ellipse_at_top_right,hsl(var(--primary)/0.12),transparent_65%)] p-4 sm:p-5 space-y-3">
       <div className="flex items-start justify-between gap-3">
@@ -218,6 +253,11 @@ export function ReadinessCard({
           />
           Atualizar
         </button>
+        {d && (
+          <button type="button" className={ghostBtn} aria-expanded={true} onClick={() => setExpanded(false)}>
+            Recolher ficha
+          </button>
+        )}
       </div>
       {!state?.preferences?.enabled ? (
         <div className="space-y-3">
