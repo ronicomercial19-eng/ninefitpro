@@ -1,6 +1,7 @@
 import { OpticStage } from "./OpticStage";
 import { WorkoutPhaseGrid } from './WorkoutPhaseGrid';
 import { phaseExerciseIndexes, SESSION_PHASES, type SessionPhase } from '@/lib/workoutPhases';
+import { resolveInitialSessionPhase, sessionPhaseSummary } from '@/lib/sessionPhaseSelection';
 import { formatWorkoutDose, normalizeExerciseDisplayName } from '@/lib/workoutDose';
 import { isExecutableTraining } from "@/lib/executableTraining";
 import { useNavigate } from "react-router-dom";
@@ -69,7 +70,7 @@ export function WorkoutHome({
 }: WorkoutHomeProps) {
   const navigate = useNavigate();
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [phase, setPhase] = useState<SessionPhase>('preparation');
+  const [selectedPhase, setSelectedPhase] = useState<SessionPhase | null>(null);
   const { athleteId } = useAthleteId();
   const { level, setLevel } = useWorkoutAssistance(athleteId);
   const activeWorkout = trainings.find(isExecutableTraining) || trainings[0];
@@ -79,6 +80,8 @@ export function WorkoutHome({
     activeWorkout?.training_data?.exercise_count;
   const minutes = activeWorkout?.training_data?.estimated_duration;
   const phaseExercises = (activeWorkout?.training_data?.exercises || []) as Array<{name?: string; sets?: number; reps?: string; rest_seconds?: number}>;
+  // Sem toque explícito, abre na primeira fase com etapas publicadas (4.5).
+  const phase = selectedPhase ?? resolveInitialSessionPhase(phaseExercises);
   const indexes = phaseExerciseIndexes(phaseExercises, phase);
   return (
     <div className="space-y-6">
@@ -140,7 +143,7 @@ export function WorkoutHome({
               </div>
             )}
             {executable && activeWorkout && (
-              <button type="button" onClick={() => onSelectWorkout(activeWorkout, phase)}
+              <button type="button" onClick={() => onSelectWorkout(activeWorkout, resolveInitialSessionPhase(phaseExercises, phase))}
                 className="min-h-12 w-full rounded-2xl bg-primary px-5 text-sm font-bold text-primary-foreground shadow-lg">
                 Treinar · conferir sessão
               </button>
@@ -165,7 +168,8 @@ export function WorkoutHome({
       </OpticStage>
       {executable && <section aria-label="Fases da prescrição de hoje">
         <div className="flex items-center justify-between gap-3 text-xs"><h2 className="font-semibold uppercase tracking-wider">Sua sessão em três fases</h2><span className="text-white/50">Toque para explorar</span></div>
-        <WorkoutPhaseGrid exercises={phaseExercises} phase={phase} onChange={setPhase} />
+        <p className="mt-2 text-xs text-white/50" role="status">{sessionPhaseSummary(phaseExercises)}.</p>
+        <WorkoutPhaseGrid exercises={phaseExercises} phase={phase} onChange={setSelectedPhase} />
         <div className="workout-phase-preview" aria-live="polite">
           <h3>{SESSION_PHASES.find(item => item.key === phase)?.title}</h3>
           {indexes.length ? <ul>{indexes.map(index => <li key={index}><strong>{normalizeExerciseDisplayName(phaseExercises[index].name)}</strong><p>{phaseExercises[index].sets} séries · {formatWorkoutDose(phaseExercises[index])}{phaseExercises[index].rest_seconds != null ? ` · ${phaseExercises[index].rest_seconds} s de descanso` : ''}</p></li>)}</ul> : <p>Seu profissional ainda não publicou etapas desta fase para esta sessão. Consulte as orientações do protocolo.</p>}

@@ -19,6 +19,7 @@ import { businessDate } from "@/services/dailyContextRules";
 import { planningTopic } from "@/services/planningModel";
 import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
 import { goBackOrHome } from "@/lib/ninefitNavigation";
+import { withTimeout } from "@/lib/withTimeout";
 
 /**
  * Planejamento (aluno).
@@ -34,7 +35,16 @@ export default function NineFitPlanejamento() {
     athleteId,
     loading: athleteLoading,
     error: athleteError,
+    retry: retryAthlete,
   } = useAthleteId();
+  // "Localizando seu perfil…" não pode ser estado final (4.4): passados 8s
+  // sem resolver, a tela nomeia a demora e oferece tentar de novo.
+  const [athleteSlow, setAthleteSlow] = useState(false);
+  useEffect(() => {
+    if (!athleteLoading) { setAthleteSlow(false); return; }
+    const timer = setTimeout(() => setAthleteSlow(true), 8000);
+    return () => clearTimeout(timer);
+  }, [athleteLoading]);
   const {
     week: plannedWeek,
     today: workoutToday,
@@ -115,12 +125,16 @@ export default function NineFitPlanejamento() {
     window.addEventListener("9fit:workout-updated", refreshProjection);
 
     const refreshCalendar = async () => {
-      const { data, error } = await supabase
-        .from("daily_workouts")
-        .select("workout_date")
-        .eq("athlete_id", athleteId)
-        .gte("workout_date", format(startOfMonth(visibleMonth), "yyyy-MM-dd"))
-        .lte("workout_date", format(endOfMonth(visibleMonth), "yyyy-MM-dd"));
+      let data: { workout_date: string }[] | null = null;
+      let error: unknown = null;
+      try {
+        ({ data, error } = await withTimeout(supabase
+          .from("daily_workouts")
+          .select("workout_date")
+          .eq("athlete_id", athleteId)
+          .gte("workout_date", format(startOfMonth(visibleMonth), "yyyy-MM-dd"))
+          .lte("workout_date", format(endOfMonth(visibleMonth), "yyyy-MM-dd"))));
+      } catch (e) { error = e; }
       if (active) {
         setScheduledDates(error ? [] : (data || []).map((d) => d.workout_date));
         if (error)
@@ -207,19 +221,48 @@ export default function NineFitPlanejamento() {
         kicker="9FIT // PLANEJAMENTO"
         title="Seu planejamento"
         description="Ciclos, sessões e progressão organizados para sua rotina"
-        actions={<div className="flex items-center gap-2"><button type="button" onClick={() => goBackOrHome(navigate)} aria-label="Voltar" className="rounded-lg border border-white/10 bg-white/[0.03] p-2 text-muted-foreground transition hover:border-primary/40 hover:text-primary"><ChevronLeft className="h-4 w-4" /></button><button type="button" onClick={syncNow} disabled={syncing} aria-label="Sincronizar periodização" title="Sincronizar" className="rounded-lg border border-primary/25 bg-primary/10 p-2 text-primary transition hover:bg-primary/20 disabled:opacity-50">{syncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}</button></div>}
+        actions={<div className="flex items-center gap-2"><button type="button" onClick={() => goBackOrHome(navigate)} aria-label="Voltar" className="rounded-lg border border-white/10 bg-white/[0.03] p-2 text-muted-foreground transition hover:border-primary/40 hover:text-primary"><ChevronLeft className="h-4 w-4" /></button><button type="button" onClick={syncNow} disabled={syncing || !athleteId} aria-label="Sincronizar periodização" title="Sincronizar" className="rounded-lg border border-primary/25 bg-primary/10 p-2 text-primary transition hover:bg-primary/20 disabled:opacity-50">{syncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}</button></div>}
       />
 
       <PdiRoadmapView />
-      {athleteLoading && (
+      {athleteLoading && !athleteSlow && (
         <p className="mx-4 mt-3 text-sm text-muted-foreground" role="status">
           Localizando seu perfil…
         </p>
       )}
+      {athleteLoading && athleteSlow && (
+        <div className="mx-4 mt-3 rounded-xl border border-border p-3" role="status">
+          <p className="text-sm text-muted-foreground">
+            A localização do seu perfil está demorando mais que o normal. Isso
+            não significa que seu planejamento não exista.
+          </p>
+          <button type="button" onClick={() => void retryAthlete()} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">
+            Tentar localizar novamente
+          </button>
+        </div>
+      )}
       {athleteError && (
-        <p className="mx-4 mt-3 text-sm text-destructive" role="alert">
-          {athleteError}
-        </p>
+        <div className="mx-4 mt-3 rounded-xl border border-destructive/40 bg-destructive/10 p-3" role="alert">
+          <p className="text-sm text-destructive">{athleteError}</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Sem o perfil localizado, ciclos e plano não são exibidos — e
+            nenhum ciclo é criado automaticamente.
+          </p>
+          <button type="button" onClick={() => void retryAthlete()} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">
+            Tentar novamente
+          </button>
+        </div>
+      )}
+      {!athleteLoading && !athleteError && !athleteId && (
+        <div className="mx-4 mt-3 rounded-xl border border-border p-3" role="status">
+          <p className="text-sm text-muted-foreground">
+            Perfil de atleta ainda não vinculado a esta conta. Quando o
+            vínculo existir, ciclos publicados e plano aparecem aqui.
+          </p>
+          <button type="button" onClick={() => void retryAthlete()} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">
+            Verificar novamente
+          </button>
+        </div>
       )}
       {workoutError && (
         <p className="mx-4 mt-3 text-sm text-destructive" role="alert">

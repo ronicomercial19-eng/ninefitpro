@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { businessDate } from "@/services/dailyContextRules";
 import { PERIODIZER_STALE, confirmedRead } from "@/lib/periodizerRead";
+import { withTimeout } from "@/lib/withTimeout";
 export function StudentTrainingCycles({
   athleteId,
   professional = false,
@@ -19,12 +20,14 @@ export function StudentTrainingCycles({
     queryKey: ["student-training-cycles", user?.id, athleteId],
     refetchInterval: 30000,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      // Sem timeout, uma resposta perdida deixava "Carregando ciclos…" para
+      // sempre (4.4). Com timeout, cai no estado "leitura não confirmada".
+      const { data, error } = await withTimeout((supabase as any)
         .from("student_training_cycles")
         .select("id,title,start_date,end_date,weeks,created_at")
         .eq("athlete_id", athleteId)
         .order("start_date", { ascending: false })
-        .limit(12);
+        .limit(12));
       if (error) throw error;
       return data as any[];
     },
