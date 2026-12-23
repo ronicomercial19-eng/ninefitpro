@@ -75,13 +75,13 @@ export default function Community() {
         <div className="border-t border-white/10 pt-4 space-y-3">
           <label className="text-sm font-semibold" htmlFor="community-draft">Compartilhe com a comunidade</label>
           <textarea id="community-draft" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} rows={3}
-            placeholder="Como foi seu treino hoje?" className="w-full rounded-xl border border-white/10 bg-[#090909] p-3 text-sm text-[#F2F0EC] placeholder:text-[#F2F0EC]/40" />
-          <button type="button" disabled={!draft.trim() || publishing} onClick={() => void publish()} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#E8571A] px-4 py-3 text-xs font-bold uppercase tracking-[0.2em] text-black disabled:opacity-40">
+            placeholder="Como foi seu treino hoje?" className="w-full rounded-xl border border-white/10 bg-background p-3 text-sm text-foreground placeholder:text-foreground/40" />
+          <button type="button" disabled={!draft.trim() || publishing} onClick={() => void publish()} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-xs font-bold uppercase tracking-[0.2em] text-black disabled:opacity-40">
             <Send className="w-4 h-4" />{publishing ? "Publicando…" : "Publicar"}
           </button>
         </div>
         {feed.isLoading ? (
-          <div className="flex items-center justify-center py-12 text-[#F2F0EC]/60">
+          <div className="flex items-center justify-center py-12 text-foreground/60">
             <Loader2 className="w-5 h-5 animate-spin mr-2" /> Carregando feed…
           </div>
         ) : feed.isError ? (
@@ -158,16 +158,16 @@ function PostComments({ postId, viewer }: { postId: string; viewer: string }) {
 
   return (
     <div className="mt-2 border-t border-white/10">
-      <button type="button" className="min-h-11 text-xs font-semibold uppercase tracking-[0.2em] text-[#F2F0EC]/70"
+      <button type="button" className="min-h-11 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/70"
         aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? "Fechar comentários" : "Ver comentários ou comentar"}
       </button>
       {open && <div className="space-y-3">
         <form className="space-y-2" onSubmit={event => { event.preventDefault(); void send(); }}>
-          <textarea aria-label="Seu comentário" className="w-full rounded-xl border border-white/10 bg-[#090909] p-3 text-sm text-[#F2F0EC] placeholder:text-[#F2F0EC]/40"
+          <textarea aria-label="Seu comentário" className="w-full rounded-xl border border-white/10 bg-background p-3 text-sm text-foreground placeholder:text-foreground/40"
             maxLength={1000} rows={2} placeholder="Escreva um comentário" disabled={sending}
             value={draft} onChange={event => setDraft(event.target.value)} />
-          <button type="submit" disabled={sending || !draft.trim()} className="min-h-11 rounded-full border border-white/20 px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#F2F0EC] disabled:opacity-40">{sending ? "Enviando…" : "Comentar"}</button>
+          <button type="submit" disabled={sending || !draft.trim()} className="min-h-11 rounded-full border border-white/20 px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-foreground disabled:opacity-40">{sending ? "Enviando…" : "Comentar"}</button>
         </form>
         {comments.isPending ? <p role="status">Carregando comentários…</p>
           : comments.isError ? <button type="button" onClick={() => void comments.refetch()} className="min-h-11 rounded-full border border-white/20 px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em]">Tentar de novo</button>
