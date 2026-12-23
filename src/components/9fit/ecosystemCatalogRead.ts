@@ -202,7 +202,6 @@ const CATALOG_ALIASES: Record<string, string> = {
   "9zap": "zap",
   zap_9: "zap",
   protocolos: "protocols",
-  smart_periodizer: "planejamento",
 };
 
 export function canonicalCatalogKey(key: string) {
