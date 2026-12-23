@@ -10,6 +10,7 @@ import {
   resolveTrainingSources,
 } from "@/lib/trainingSources";
 import { isExecutableTraining } from "@/lib/executableTraining";
+import { isExecutableToday, weekdayKeyOf } from "@/lib/todayPrescription";
 import { loadActivitySummary } from "@/services/activitySummary";
 import { format } from "date-fns";
 import { useState, useEffect, useRef } from "react";
@@ -597,7 +598,7 @@ export default function NineFitTrain() {
   const directStart = athleteId && sessionCheckedFor === athleteId && !previousSession &&
     !sessionBusy && !loading && !athleteLoading && !loadError && !prescriptionIssue &&
     !templateWarning && flow === "HOME" && subTab === "train"
-      ? trainings.find(isExecutableTraining) : undefined;
+      ? trainings.find(t => isExecutableTraining(t) && isExecutableToday(t, weekdayKeyOf(businessDate()))) : undefined;
 
   // Execution mode - fullscreen, no bottom nav
   if (flow === "EXECUTION" && selectedTraining && athleteId) {

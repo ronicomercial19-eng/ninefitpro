@@ -12,6 +12,7 @@ import { useAthleteScores } from "@/hooks/useAthleteScores";
 import { supabase } from "@/integrations/supabase/client";
 import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
 import { goBackOrHome } from "@/lib/ninefitNavigation";
+import { shouldMaterialize, weekStartOf } from "@/lib/todayPrescription";
 
 type Ex = {
   id: string;
@@ -84,6 +85,9 @@ export default function NineFitAjusteTreino() {
   const requestedKey = useRef("");
   const loadToken = useRef(0);
   const publishing = useRef(false);
+  const attemptedMaterialize = useRef(new Set<string>());
+  const [materializing, setMaterializing] = useState(false);
+  const [materializeFailed, setMaterializeFailed] = useState(false);
   const { adjustment, loading, error: adjustmentError, generate, apply: recordAcceptedAdjustment, reset: resetAdjustment } = useAdaptiveAdjustment();
 
   const today = businessDate();
@@ -125,8 +129,30 @@ export default function NineFitAjusteTreino() {
       const capValues = ap?.rpe_cap ? String(ap.rpe_cap).split("-").map(Number).filter(Number.isFinite) : [];
       const capMax = capValues.length ? Math.max(...capValues) : null;
       setPeriodization(ap ? { model: ap.plan_name, status: ap.status, phase: ap.current_phase, category: ap.current_phase_category, week: ap.current_week_index ?? null, rpeCap: capMax } : {});
-      setSessionName((dw as any)?.day_name || workoutName);
-      if (!(dw as any)?.id) { setExercises([]); setOriginal([]); setExecutionStatus(null); setDirty({}); return; }
+      setSessionName((dw as any)?.day_name || (ap ? "Sem prescrição para esta data" : workoutName));
+      if (!(dw as any)?.id) {
+        setExercises([]); setOriginal([]); setExecutionStatus(null); setDirty({});
+        // 4.2 causa raiz: protocolo/periodização ativa existe (ex.: "Legs day"
+        // na tela de treino), mas ninguém materializou a prescrição diária em
+        // daily_workouts — o Ajuste só lia essa tabela e dizia "sem prescrição".
+        // Materializa a semana uma vez por data e relê; se nada for gerado,
+        // o fallback abaixo é honesto (descanso ou não publicado), sem inventar treino.
+        const periodizationActive = !!ap && (!ap.status || ["active", "in_progress", "ativo"].includes(String(ap.status)));
+        if (shouldMaterialize({ hasDaily: false, date: selectedDate, today: businessDate(), hasActivePeriodization: periodizationActive, attemptedDates: attemptedMaterialize.current })) {
+          attemptedMaterialize.current.add(selectedDate);
+          setMaterializing(true); setMaterializeFailed(false);
+          try {
+            const { error: generateError } = await supabase.rpc("fn_generate_periodized_week" as any, { p_athlete_id: athleteId, p_week_start: weekStartOf(selectedDate), p_days_week: null });
+            if (generateError) throw generateError;
+            setMaterializing(false);
+            await loadToday();
+          } catch (generateError) {
+            console.error("[AjusteTreino] fn_generate_periodized_week", generateError);
+            setMaterializeFailed(true);
+          } finally { setMaterializing(false); }
+        }
+        return;
+      }
       const { data: executions, error: executionError } = await supabase.from("workout_executions")
         .select("status,daily_workout_id,phase_name").eq("athlete_id", athleteId).eq("workout_date", selectedDate);
       if (token !== loadToken.current) return;
@@ -423,10 +449,18 @@ export default function NineFitAjusteTreino() {
       {mode === "manual" && exercises.length > 0 && <div className="mx-auto mt-3 max-w-2xl px-4"><div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"><p className="text-sm font-semibold">Volume da sessão · {totalSets} séries</p><div className="mt-3 space-y-2">{muscleVolumes.map(([group, sets]) => <div key={group} className="flex items-center gap-2 text-xs"><span className="w-24 truncate">{group}</span><div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${totalSets ? (sets / totalSets) * 100 : 0}%` }} /></div><span>{sets}</span></div>)}</div></div></div>}
 
       <div className="mx-auto mt-6 max-w-2xl space-y-3 px-4">
-        {exercises.length === 0 && !reloading && (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center text-sm text-muted-foreground">
-            Não há prescrição diária salva para esta data. Escolha outra sessão ou crie um treino no Train.
-            <div className="mt-3 flex justify-center gap-3"><button className="text-primary" onClick={() => navigate("/9fit/train")}>Escolher ou gerar treino</button><button className="text-primary" onClick={() => navigate("/9fit/staff")}>Solicitar ajuste à equipe</button></div>
+        {exercises.length === 0 && (materializing || !reloading) && (
+          <div role="status" className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center text-sm text-muted-foreground">
+            {materializing
+              ? "Materializando a prescrição desta data a partir do seu protocolo ativo…"
+              : dailyId
+                ? "Há uma prescrição salva para esta data, mas sem exercícios. Ela precisa de revisão do seu profissional antes de qualquer ajuste ou início."
+                : materializeFailed
+                  ? "Não foi possível materializar a prescrição desta data agora. Tente atualizar; se persistir, fale com seu profissional."
+                  : periodization.model
+                    ? `Seu protocolo ativo (${periodization.model}) não gerou exercícios para esta data${workoutName !== "Treino de Hoje" ? ` — você chegou por “${workoutName}”, mas não há prescrição diária salva` : ""}. Pode ser dia de descanso do protocolo ou prescrição ainda não publicada. Nenhum treino foi inventado.`
+                    : "Não há protocolo ativo nem prescrição diária para esta data. Nenhum treino foi inventado."}
+            {!materializing && <div className="mt-3 flex justify-center gap-3"><button className="text-primary" onClick={() => navigate("/9fit/train")}>Ver minha semana</button><button className="text-primary" onClick={() => navigate("/9fit/staff")}>Solicitar ajuste à equipe</button></div>}
           </div>
         )}
         {exercises.map((ex) => (
