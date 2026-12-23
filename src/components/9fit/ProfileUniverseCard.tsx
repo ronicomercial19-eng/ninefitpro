@@ -79,13 +79,13 @@ export function ProfileUniverseCard({
   kicker?: string;
 }) {
   const className =
-    "group block min-w-0 overflow-hidden rounded-2xl border border-white/[0.12] bg-[linear-gradient(160deg,rgba(255,255,255,0.04),transparent_55%)] text-left shadow-[0_16px_40px_rgba(0,0,0,0.45)] transition-colors hover:border-[#C9A86A]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
+    "group block min-w-0 overflow-hidden rounded-2xl border border-white/[0.12] bg-[linear-gradient(160deg,rgba(255,255,255,0.04),transparent_55%)] text-left shadow-[0_16px_40px_rgba(0,0,0,0.45)] transition-colors hover:border-[hsl(var(--champagne))]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
   const content = (
     <>
       {/* Banner dentro do quadrado: preto, gelo, laranja, serifada sutil. */}
       <span
         aria-hidden="true"
-        className="relative block h-20 overflow-hidden border-b border-[#C9A86A]/25 bg-[hsl(var(--background))]"
+        className="relative block h-20 overflow-hidden border-b border-[hsl(var(--champagne))]/25 bg-[hsl(var(--background))]"
       >
         <BannerMotif variant={index} />
         <span className="absolute left-4 top-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-primary">

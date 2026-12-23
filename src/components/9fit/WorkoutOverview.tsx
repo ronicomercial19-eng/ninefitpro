@@ -166,12 +166,12 @@ export function WorkoutOverview({ training, onBack, onStart }: WorkoutOverviewPr
       </div>
 
       {start.isRestDay && (
-        <p role="status" className="border-l-2 border-[#C9A86A] pl-3 text-sm text-muted-foreground">{start.label}.</p>
+        <p role="status" className="border-l-2 border-[hsl(var(--champagne))] pl-3 text-sm text-muted-foreground">{start.label}.</p>
       )}
 
       {/* Protocol Card */}
       {protocol && (
-        <div className="border-y border-[#C9A86A]/30 py-4">
+        <div className="border-y border-[hsl(var(--champagne))]/30 py-4">
           <p className="text-[10px] text-primary uppercase tracking-widest font-bold mb-2">Protocolo</p>
           <div className="grid grid-cols-2 gap-2 mb-2">
             <div>
