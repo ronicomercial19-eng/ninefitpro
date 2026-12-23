@@ -1,7 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { reportClientError } from "@/lib/clientErrorReport";
-import { classifyRenderFailure, createErrorReference, recoverApplication, shouldAutoRecover, type RenderFailure } from "@/lib/renderRecovery";
+import { classifyRenderFailure, createErrorReference, friendlyErrorCode, recoverApplication, shouldAutoRecover, type RenderFailure } from "@/lib/renderRecovery";
 
 interface Props { children: ReactNode; }
 interface State { hasError: boolean; errorId: string; kind: RenderFailure; recovering: boolean; }
@@ -32,6 +32,27 @@ export class AppErrorBoundary extends Component<Props, State> {
     catch { this.setState({ recovering: false }); }
   };
 
+  /**
+   * Voltar sem recarregar o app: os providers (sessão, cache de consultas)
+   * ficam montados acima do boundary, então o estado deles é preservado.
+   * O reset limpa o erro para a tela anterior montar; sem histórico,
+   * só o reset (remonta a tela atual).
+   */
+  private goBack = () => {
+    if (window.history.length > 1) window.history.back();
+    this.setState({ hasError: false, errorId: "", recovering: false });
+  };
+
+  /**
+   * Tentar de novo: erro de render remonta a tela sem reload (estado dos
+   * providers preservado). Só module_load (chunk velho pós-deploy) precisa
+   * da recuperação completa com navegação.
+   */
+  private retry = () => {
+    if (this.state.kind === "module_load") { void this.recover(); return; }
+    this.setState({ hasError: false, errorId: "", recovering: false });
+  };
+
   render() {
     if (!this.state.hasError) return this.props.children;
     const offline = typeof navigator !== "undefined" && !navigator.onLine;
@@ -45,10 +66,15 @@ export class AppErrorBoundary extends Component<Props, State> {
                 ? "Uma parte da tela não carregou. Tente abrir a versão atual do app."
                 : "A tela não conseguiu carregar. Tente novamente."}
           </p>
-          <p className="text-xs text-muted-foreground">Código: {this.state.errorId}</p>
-          <Button onClick={() => void this.recover()} disabled={this.state.recovering} className="w-full">
-            {this.state.recovering ? "Recuperando…" : "Tentar novamente"}
-          </Button>
+          <p className="text-xs text-muted-foreground">Código: {friendlyErrorCode(this.state.errorId)}</p>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={this.goBack} disabled={this.state.recovering} className="flex-1">
+              Voltar
+            </Button>
+            <Button onClick={this.retry} disabled={this.state.recovering} className="flex-1">
+              {this.state.recovering ? "Recuperando…" : "Tentar novamente"}
+            </Button>
+          </div>
         </section>
       </main>
     );

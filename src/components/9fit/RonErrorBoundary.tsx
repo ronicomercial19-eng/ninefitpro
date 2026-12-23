@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { reportClientError } from "@/lib/clientErrorReport";
-import { classifyRenderFailure, createErrorReference } from "@/lib/renderRecovery";
+import { classifyRenderFailure, createErrorReference, friendlyErrorCode } from "@/lib/renderRecovery";
 
 interface Props {
   children: ReactNode;
@@ -47,7 +47,7 @@ export class RonErrorBoundary extends Component<Props, State> {
               ? "Você está sem conexão. Conecte-se e tente de novo — sua tela continua onde estava."
               : "Algo falhou ao abrir o chat. Sua tela continua onde estava; tente de novo ou feche e siga no app."}
           </p>
-          <p className="mt-2 text-xs text-muted-foreground">Código: {this.state.errorId}</p>
+          <p className="mt-2 text-xs text-muted-foreground">Código: {friendlyErrorCode(this.state.errorId)}</p>
           <div className="mt-4 flex gap-2">
             <button
               type="button"
