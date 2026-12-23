@@ -73,20 +73,20 @@ export default function NineFitBiblioteca() {
   }, [reloadKey, activeSection]);
 
   return (
-    <div className="min-h-screen bg-[#090909] pb-28 text-[#F2F0EC]">
+    <div className="min-h-screen bg-background pb-28 text-foreground">
       <header className="px-5 pt-8 pb-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#E8571A]">NINE / BIBLIOTECA</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">NINE / BIBLIOTECA</p>
         <div className="mt-3 flex items-end gap-4">
-          <span className="[font-family:Georgia,'Times_New_Roman',serif] text-7xl leading-none text-[#F2F0EC]">{loading ? "—" : items.length}</span>
-          <p className="pb-1 text-sm text-[#F2F0EC]/60">{error ? "Leitura falhou." : loading ? "Lendo o acervo." : `conteúdos em ${labels[activeSection]}.`}</p>
+          <span className="[font-family:Georgia,'Times_New_Roman',serif] text-7xl leading-none text-foreground">{loading ? "—" : items.length}</span>
+          <p className="pb-1 text-sm text-foreground/60">{error ? "Leitura falhou." : loading ? "Lendo o acervo." : `conteúdos em ${labels[activeSection]}.`}</p>
         </div>
       </header>
 
-      <div className="px-5 mb-8 flex gap-2 overflow-x-auto scrollbar-hide">{sections.map((section) => <button key={section} type="button" onClick={() => setActiveSection(section)} className={`shrink-0 rounded-full border px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] ${activeSection === section ? "border-[#F2F0EC] bg-[#F2F0EC] text-black" : "border-white/10 text-[#F2F0EC]/60"}`}>{labels[section]}</button>)}</div>
+      <div className="px-5 mb-8 flex gap-2 overflow-x-auto scrollbar-hide">{sections.map((section) => <button key={section} type="button" onClick={() => setActiveSection(section)} className={`shrink-0 rounded-full border px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] ${activeSection === section ? "border-foreground bg-foreground text-black" : "border-white/10 text-foreground/60"}`}>{labels[section]}</button>)}</div>
 
       {athleteError && (
         <div className="px-5 mb-4">
-          <div className="rounded-2xl border border-[#C9A86A]/25 p-4 text-center">
+          <div className="rounded-2xl border border-[hsl(var(--champagne))]/25 p-4 text-center">
             <p className="text-xs">{athleteError}</p>
           </div>
         </div>
@@ -95,26 +95,26 @@ export default function NineFitBiblioteca() {
       <div className="px-5 grid grid-cols-2 gap-4">
         {loading && (
           <div className="col-span-2 flex justify-center py-10">
-            <Loader2 className="w-5 h-5 animate-spin text-[#F2F0EC]/60" />
+            <Loader2 className="w-5 h-5 animate-spin text-foreground/60" />
           </div>
         )}
         {!loading && error && (
-          <div className="col-span-2 rounded-2xl border border-[#C9A86A]/25 p-6 flex flex-col items-center text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#E8571A]">NINE / BIBLIOTECA</p>
+          <div className="col-span-2 rounded-2xl border border-[hsl(var(--champagne))]/25 p-6 flex flex-col items-center text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">NINE / BIBLIOTECA</p>
             <p className="mt-3 text-sm font-semibold">Acervo não lido.</p>
-            <button onClick={() => setReloadKey((k) => k + 1)} className="mt-5 min-h-12 w-full rounded-full bg-[#E8571A] px-4 py-3 text-xs font-bold uppercase tracking-[0.2em] text-black">Tentar de novo{reloadKey > 0 ? ` (${reloadKey + 1})` : ""}</button>
-            <div className="mt-4 flex flex-wrap justify-center gap-4 text-xs text-[#F2F0EC]/60">
+            <button onClick={() => setReloadKey((k) => k + 1)} className="mt-5 min-h-12 w-full rounded-full bg-primary px-4 py-3 text-xs font-bold uppercase tracking-[0.2em] text-black">Tentar de novo{reloadKey > 0 ? ` (${reloadKey + 1})` : ""}</button>
+            <div className="mt-4 flex flex-wrap justify-center gap-4 text-xs text-foreground/60">
               <a href="/9fit/healthflix" className="underline underline-offset-4">HealthFlix</a>
               <a href="/9fit/protocols" className="underline underline-offset-4">Protocolos</a>
             </div>
           </div>
         )}
         {!loading && !error && items.length === 0 && (
-          <div className="col-span-2 rounded-2xl border border-[#C9A86A]/25 p-6 flex flex-col items-center text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#E8571A]">NINE / BIBLIOTECA</p>
+          <div className="col-span-2 rounded-2xl border border-[hsl(var(--champagne))]/25 p-6 flex flex-col items-center text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">NINE / BIBLIOTECA</p>
             <p className="mt-3 text-sm font-semibold">Nada nesta seção ainda.</p>
-            <a href="/9fit/healthflix" className="mt-5 flex min-h-12 w-full items-center justify-center rounded-full bg-[#E8571A] px-4 py-3 text-xs font-bold uppercase tracking-[0.2em] text-black">Abrir HealthFlix</a>
-            <a href="/9fit/protocols" className="mt-4 text-xs text-[#F2F0EC]/60 underline underline-offset-4">Protocolos</a>
+            <a href="/9fit/healthflix" className="mt-5 flex min-h-12 w-full items-center justify-center rounded-full bg-primary px-4 py-3 text-xs font-bold uppercase tracking-[0.2em] text-black">Abrir HealthFlix</a>
+            <a href="/9fit/protocols" className="mt-4 text-xs text-foreground/60 underline underline-offset-4">Protocolos</a>
           </div>
         )}
         {!loading && !error && items.map((it, i) => {
@@ -139,16 +139,16 @@ export default function NineFitBiblioteca() {
                     onError={() => setBrokenThumbs((prev) => new Set(prev).add(it.id))} />
                 ) : (
                   <>
-                    {locked ? <Lock className="w-6 h-6 text-[#F2F0EC]/50" /> : url ? <Play className="w-6 h-6 text-[#C9A86A]" /> : <BookOpen className="w-6 h-6 text-[#F2F0EC]/50" />}
-                    <span className="[font-family:Georgia,'Times_New_Roman',serif] text-2xl leading-none text-[#C9A86A]">{String(i + 1).padStart(2, "0")}</span>
+                    {locked ? <Lock className="w-6 h-6 text-foreground/50" /> : url ? <Play className="w-6 h-6 text-[hsl(var(--champagne))]" /> : <BookOpen className="w-6 h-6 text-foreground/50" />}
+                    <span className="[font-family:Georgia,'Times_New_Roman',serif] text-2xl leading-none text-[hsl(var(--champagne))]">{String(i + 1).padStart(2, "0")}</span>
                   </>
                 )}
               </div>
-              <div className="border-t border-[#C9A86A]/20 px-3 py-3">
-                <p className="text-[9px] font-semibold uppercase tracking-[0.3em] text-[#E8571A]">NINE / {labels[activeSection]}</p>
+              <div className="border-t border-[hsl(var(--champagne))]/20 px-3 py-3">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.3em] text-primary">NINE / {labels[activeSection]}</p>
                 <p className="mt-1.5 text-xs font-semibold break-words">{title}</p>
-                <p className="mt-1 flex items-center gap-1 text-[9px] uppercase tracking-[0.2em] text-[#F2F0EC]/50">
-                  {locked ? "Com plano ativo" : it.assigned ? <><CheckCircle2 className="w-2.5 h-2.5 text-[#C9A86A]" /> Atribuído</> : url ? (it.category || it.type || "conteúdo") : "Abrir acervo"} {!locked && it.external && <ExternalLink className="w-2.5 h-2.5" />}
+                <p className="mt-1 flex items-center gap-1 text-[9px] uppercase tracking-[0.2em] text-foreground/50">
+                  {locked ? "Com plano ativo" : it.assigned ? <><CheckCircle2 className="w-2.5 h-2.5 text-[hsl(var(--champagne))]" /> Atribuído</> : url ? (it.category || it.type || "conteúdo") : "Abrir acervo"} {!locked && it.external && <ExternalLink className="w-2.5 h-2.5" />}
                 </p>
               </div>
             </motion.a>

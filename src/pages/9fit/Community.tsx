@@ -55,18 +55,18 @@ export default function Community() {
   };
 
   return (
-    <div className="min-h-screen bg-[#090909] pb-28 flex flex-col text-[#F2F0EC]">
+    <div className="min-h-screen bg-background pb-28 flex flex-col text-foreground">
       <header className="px-5 pt-8 pb-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#E8571A]">NINE / COMUNIDADE</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">NINE / COMUNIDADE</p>
         <div className="mt-3 flex items-end gap-4">
           <span className="[font-family:Georgia,'Times_New_Roman',serif] text-7xl leading-none">{feed.data ? feed.data.length : "—"}</span>
-          <p className="pb-1 text-sm text-[#F2F0EC]/60">{feed.isLoading ? "Lendo o feed." : feed.isError ? "Feed não lido." : "publicações. A sua entra abaixo."}</p>
+          <p className="pb-1 text-sm text-foreground/60">{feed.isLoading ? "Lendo o feed." : feed.isError ? "Feed não lido." : "publicações. A sua entra abaixo."}</p>
         </div>
       </header>
 
       <div className="flex-1 px-5 space-y-4">
-        <div className="flex items-center justify-between text-xs text-[#F2F0EC]/60">
-          <h2 className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#F2F0EC]">Publicações</h2>
+        <div className="flex items-center justify-between text-xs text-foreground/60">
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.3em] text-foreground">Publicações</h2>
           <div className="flex items-center gap-4">
             <Link className="underline underline-offset-4" to="/9fit/events">Eventos</Link>
             <a href={COMMUNITY_URL} target="_blank" rel="noreferrer" className="flex items-center gap-1 underline underline-offset-4"><ExternalLink className="w-3 h-3" /> Comunidade</a>
@@ -74,31 +74,31 @@ export default function Community() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#C9A86A]/25 bg-white/[0.02] p-4 space-y-3">
-          <label className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#E8571A]" htmlFor="community-draft">NINE / Sua publicação</label>
+        <div className="rounded-2xl border border-[hsl(var(--champagne))]/25 bg-white/[0.02] p-4 space-y-3">
+          <label className="text-[11px] font-semibold uppercase tracking-[0.3em] text-primary" htmlFor="community-draft">NINE / Sua publicação</label>
           <textarea id="community-draft" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} rows={3}
-            placeholder="Como foi seu treino hoje?" className="w-full rounded-xl border border-white/10 bg-[#090909] p-3 text-sm text-[#F2F0EC] placeholder:text-[#F2F0EC]/40" />
-          <button type="button" disabled={!draft.trim() || publishing} onClick={() => void publish()} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#E8571A] px-4 py-3 text-xs font-bold uppercase tracking-[0.2em] text-black disabled:opacity-40">
+            placeholder="Como foi seu treino hoje?" className="w-full rounded-xl border border-white/10 bg-background p-3 text-sm text-foreground placeholder:text-foreground/40" />
+          <button type="button" disabled={!draft.trim() || publishing} onClick={() => void publish()} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-xs font-bold uppercase tracking-[0.2em] text-black disabled:opacity-40">
             <Send className="w-4 h-4" />{publishing ? "Publicando…" : "Publicar"}
           </button>
         </div>
         {feed.isLoading ? (
-          <div className="flex items-center justify-center py-12 text-[#F2F0EC]/60">
+          <div className="flex items-center justify-center py-12 text-foreground/60">
             <Loader2 className="w-5 h-5 animate-spin mr-2" /> Carregando feed…
           </div>
         ) : feed.isError ? (
-          <div className="rounded-2xl border border-[#C9A86A]/25 p-6 text-center">
+          <div className="rounded-2xl border border-[hsl(var(--champagne))]/25 p-6 text-center">
             <h2 className="text-sm font-semibold">Feed não lido.</h2>
-            <button type="button" disabled={feed.isFetching} onClick={() => void feed.refetch()} className="mt-5 min-h-12 w-full rounded-full bg-[#E8571A] px-4 py-3 text-xs font-bold uppercase tracking-[0.2em] text-black disabled:opacity-40">Tentar de novo</button>
+            <button type="button" disabled={feed.isFetching} onClick={() => void feed.refetch()} className="mt-5 min-h-12 w-full rounded-full bg-primary px-4 py-3 text-xs font-bold uppercase tracking-[0.2em] text-black disabled:opacity-40">Tentar de novo</button>
           </div>
         ) : feed.data && feed.data.length > 0 ? (
           feed.data.map((post) => (
-            <article key={post.id} className="rounded-2xl border border-white/[0.08] border-t-[#C9A86A]/30 bg-white/[0.02] p-4">
-              {post.author && <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#C9A86A]">{post.author}</p>}
+            <article key={post.id} className="rounded-2xl border border-white/[0.08] border-t-[hsl(var(--champagne))]/30 bg-white/[0.02] p-4">
+              {post.author && <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.25em] text-[hsl(var(--champagne))]">{post.author}</p>}
               <p className="whitespace-pre-wrap break-words text-sm">{post.content}</p>
               <div className="mt-2 flex items-center justify-between">
-                <p className="text-[11px] text-[#F2F0EC]/50">{new Date(post.created_at).toLocaleString("pt-BR")}</p>
-                <button type="button" onClick={() => void cheer(post.id)} className="inline-flex min-h-9 items-center gap-1 text-xs text-[#F2F0EC]/70" aria-label="Apoiar publicação">
+                <p className="text-[11px] text-foreground/50">{new Date(post.created_at).toLocaleString("pt-BR")}</p>
+                <button type="button" onClick={() => void cheer(post.id)} className="inline-flex min-h-9 items-center gap-1 text-xs text-foreground/70" aria-label="Apoiar publicação">
                   <Heart className="w-4 h-4" />{post.cheer_count > 0 ? post.cheer_count : "Apoiar"}
                 </button>
               </div>
@@ -106,9 +106,9 @@ export default function Community() {
             </article>
           ))
         ) : (
-          <div className="rounded-2xl border border-[#C9A86A]/25 p-6 text-center">
+          <div className="rounded-2xl border border-[hsl(var(--champagne))]/25 p-6 text-center">
             <h2 className="text-sm font-semibold">Nenhuma publicação ainda.</h2>
-            <p className="mt-2 text-xs text-[#F2F0EC]/60">A primeira é a sua, acima.</p>
+            <p className="mt-2 text-xs text-foreground/60">A primeira é a sua, acima.</p>
           </div>
         )}
       </div>
@@ -160,23 +160,23 @@ function PostComments({ postId, viewer }: { postId: string; viewer: string }) {
 
   return (
     <div className="mt-2 border-t border-white/10">
-      <button type="button" className="min-h-11 text-xs font-semibold uppercase tracking-[0.2em] text-[#F2F0EC]/70"
+      <button type="button" className="min-h-11 text-xs font-semibold uppercase tracking-[0.2em] text-foreground/70"
         aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? "Fechar comentários" : "Ver comentários ou comentar"}
       </button>
       {open && <div className="space-y-3">
         <form className="space-y-2" onSubmit={event => { event.preventDefault(); void send(); }}>
-          <textarea aria-label="Seu comentário" className="w-full rounded-xl border border-white/10 bg-[#090909] p-3 text-sm text-[#F2F0EC] placeholder:text-[#F2F0EC]/40"
+          <textarea aria-label="Seu comentário" className="w-full rounded-xl border border-white/10 bg-background p-3 text-sm text-foreground placeholder:text-foreground/40"
             maxLength={1000} rows={2} placeholder="Escreva um comentário" disabled={sending}
             value={draft} onChange={event => setDraft(event.target.value)} />
-          <button type="submit" disabled={sending || !draft.trim()} className="min-h-11 rounded-full border border-white/20 px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#F2F0EC] disabled:opacity-40">{sending ? "Enviando…" : "Comentar"}</button>
+          <button type="submit" disabled={sending || !draft.trim()} className="min-h-11 rounded-full border border-white/20 px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-foreground disabled:opacity-40">{sending ? "Enviando…" : "Comentar"}</button>
         </form>
         {comments.isPending ? <p role="status">Carregando comentários…</p>
           : comments.isError ? <button type="button" onClick={() => void comments.refetch()} className="min-h-11 rounded-full border border-white/20 px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em]">Tentar de novo</button>
           : !comments.data.length ? <p className="text-sm">Ainda não há comentários.</p>
           : <ul aria-label="Últimos 50 comentários" className="space-y-3">
-            {comments.data.map(row => <li key={row.id} className="border-t border-[#C9A86A]/20 pt-3">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-[#C9A86A]">{row.user_id === viewer ? "Você" : "Participante"} · {new Date(row.created_at).toLocaleString("pt-BR")}</p>
+            {comments.data.map(row => <li key={row.id} className="border-t border-[hsl(var(--champagne))]/20 pt-3">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-[hsl(var(--champagne))]">{row.user_id === viewer ? "Você" : "Participante"} · {new Date(row.created_at).toLocaleString("pt-BR")}</p>
               <p className="mt-1 whitespace-pre-wrap break-words text-sm">{row.content}</p>
             </li>)}
           </ul>}
