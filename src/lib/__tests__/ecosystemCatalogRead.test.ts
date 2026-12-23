@@ -84,7 +84,7 @@ describe("leitura do catálogo do ecossistema", () => {
 
 it("agrupa variantes de SmartTreino sem mesclar o periodizador", () => {
   const keys = ["smarttreino", "Smart_Treino", "smart-treino", "ajuste_treino", "Ajuste Treino", "smart_periodizer"].map(canonicalCatalogKey);
-  assert.deepEqual([...new Set(keys)], ["smarttreino", "smart_periodizer"]);
+  assert.deepEqual([...new Set(keys)], ["smarttreino", "planejamento"]);
 });
 
 describe("Hub nome → estado → ação, sem duplicado (3.8/4.7)", () => {

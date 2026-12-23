@@ -22,7 +22,7 @@ export function StudentTrainingCycles({
     queryFn: async () => {
       // Sem timeout, uma resposta perdida deixava "Carregando ciclos…" para
       // sempre (4.4). Com timeout, cai no estado "leitura não confirmada".
-      const { data, error } = await withTimeout((supabase as any)
+      const { data, error } = await withTimeout<{ data: any[] | null; error: Error | null }>((supabase as any)
         .from("student_training_cycles")
         .select("id,title,start_date,end_date,weeks,created_at")
         .eq("athlete_id", athleteId)

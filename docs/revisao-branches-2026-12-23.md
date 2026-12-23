@@ -18,7 +18,12 @@ Data baseada no último commit de cada referência remota após fetch. Os trabal
 | fix/l2c-card-stories-gramatica | Integrada por cherry-pick |
 | fix/padronizacao-visual-total | Integrada por cherry-pick |
 | fix/ron-crash-boundary-local | Integrada por cherry-pick |
+| fix/l3a-hub-estado-duplicados-vazios | Integrada por cherry-pick |
+| fix/l3b-planejamento-fases-sessao | Integrada por cherry-pick |
+| fix/l3c-staff-suporte-entrada-unica | Dois commits integrados por cherry-pick |
 
 O fluxo da Comunidade abre a landing do FitPro e o botão Entrar direciona ao feed existente. A integração com o banco separado da Nine Comunidade permanece fora desse fluxo.
 
-Validação do lote integrado com 290 testes automatizados. A validação no navegador do novo fluxo permanece pendente.
+Validação do lote integrado com 301 testes automatizados. A validação no navegador do novo fluxo permanece pendente.
+
+Na segunda revisão, a expectativa do teste do periodizador foi ajustada para a chave canônica planejamento.
