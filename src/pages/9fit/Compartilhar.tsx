@@ -8,6 +8,7 @@ import { useAthleteId } from '@/hooks/useAthleteId';
 import { useAthleteScores } from '@/hooks/useAthleteScores';
 import { useActivitySummary } from '@/hooks/useActivitySummary';
 import { loadProgressScreen } from '@/services/activitySummary';
+import { workoutMilestone, WORKOUT_COUNT_LABELS } from '@/lib/workoutCounts';
 import { Loader2, Activity, Trophy, Dumbbell, Calendar, ClipboardCheck, Share2, ArrowRight } from 'lucide-react';
 
 
@@ -35,17 +36,20 @@ export default function NineFitCompartilhar() {
   useEffect(() => {
     if (!loading && !error && params.get('template') === 'id_card') setAchievement({ contentType: 'id_card', kicker: 'MEU PERFIL', title: 'Meu perfil 9FIT', subtitle: name });
   }, [loading, error, params, name]);
+  const milestone = workoutMilestone(activity.data?.total);
   const templates = [
-    { type: 'sync_score', label: 'Índice de rotina (SYNC)', value: score == null ? null : `${score}%`, subtitle: 'Percepção e cobertura de registros; não é avaliação fisiológica.' },
-    { type: 'personal_record', label: 'Último recorde registrado', value: record ? `${record.exercicio} · ${record.valor} ${record.unidade || ''}` : null, subtitle: record ? `Registro de ${record.data}` : 'Nenhum recorde confirmado no Histórico.' },
-    { type: 'workout_completed', label: 'Treinos concluídos', value: activity.data?.total ? `${activity.data.total} treinos concluídos` : null, subtitle: 'Total de sessões com conclusão registrada.' },
-    { type: 'weekly_recap', label: 'Resumo semanal', value: activity.data?.week ? `${activity.data.week} treinos nesta semana` : null, subtitle: 'Sessões concluídas de segunda-feira até hoje.' },
-    { type: 'assessment_completed', label: 'Última avaliação', value: screen?.avaliacao_atual?.score_atual == null ? null : `${screen.avaliacao_atual.score_atual}`, subtitle: screen?.avaliacao_atual?.data || 'Nenhuma avaliação confirmada.' },
+    { type: 'sync_score', label: 'Índice de rotina (SYNC)', value: score == null ? null : `${score}%`, subtitle: 'Percepção e cobertura de registros; não é avaliação fisiológica.', unlocked: false },
+    { type: 'personal_record', label: 'Último recorde registrado', value: record ? `${record.exercicio} · ${record.valor} ${record.unidade || ''}` : null, subtitle: record ? `Registro de ${record.data}` : 'Nenhum recorde confirmado no Histórico.', unlocked: false },
+    // Marco do roadmap é 10 no histórico: abaixo disso é progresso, não
+    // conquista desbloqueada. Valor é só o número; o título não se repete.
+    { type: 'workout_completed', label: 'Treinos concluídos no histórico', value: activity.data?.total ? `${activity.data.total}` : null, subtitle: milestone ? `${milestone.label}. Em 30 dias: ${activity.data?.last30d ?? 0}.` : 'Total de sessões com conclusão registrada.', unlocked: milestone?.reached ?? false },
+    { type: 'weekly_recap', label: 'Resumo semanal', value: activity.data?.week ? `${activity.data.week} treinos nesta semana` : null, subtitle: 'Sessões concluídas de segunda-feira até hoje.', unlocked: false },
+    { type: 'assessment_completed', label: 'Última avaliação', value: screen?.avaliacao_atual?.score_atual == null ? null : `${screen.avaliacao_atual.score_atual}`, subtitle: screen?.avaliacao_atual?.data || 'Nenhuma avaliação confirmada.', unlocked: false },
   ] as const;
   return <div className="min-h-screen bg-background pb-28 p-5">
     <h1 className="text-3xl font-display">Compartilhar meu progresso</h1><p className="mt-2 text-sm text-muted-foreground">Os mesmos registros usados no Histórico. Cards sem dados confirmados ficam indisponíveis.</p>
     {loading ? <Loader2 className="mt-8 animate-spin" /> : error ? <div role="alert" className="mt-6"><p>Não foi possível confirmar seus dados para compartilhar.</p><button onClick={() => { void activity.refetch(); void progress.refetch(); void scores.refresh(); }}>Tentar novamente</button></div> : <>
-      <div className="mt-6 rounded-xl border border-white/10 p-4"><p>{name}</p><p className="text-sm text-muted-foreground">SYNC: {score == null ? 'Sem leitura atual' : `${score}%`} · {activity.data?.total ?? 0} treinos concluídos</p></div>
+      <div className="mt-6 rounded-xl border border-white/10 p-4"><p>{name}</p><p className="text-sm text-muted-foreground">SYNC: {score == null ? 'Sem leitura atual' : `${score}%`} · {activity.data?.total ?? 0} {WORKOUT_COUNT_LABELS.history} · {activity.data?.last30d ?? 0} em 30 dias</p></div>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {templates.map(template => {
           const Icon = {
@@ -61,7 +65,7 @@ export default function NineFitCompartilhar() {
               key={template.type} 
               type="button" 
               disabled={template.value === null} 
-              onClick={() => setAchievement({ contentType: template.type, kicker: 'MEU PROGRESSO', title: template.label, value: template.value!, subtitle: `${template.subtitle} · ${name}` })} 
+              onClick={() => setAchievement({ contentType: template.type, kicker: template.unlocked ? 'CONQUISTA DESBLOQUEADA' : 'MEU PROGRESSO', title: template.label, value: template.value!, subtitle: `${template.subtitle} · ${name}`, unlocked: template.unlocked })} 
               className="group relative overflow-hidden rounded-2xl bg-card p-6 text-left border border-white/5 hover:border-primary/50 transition-all hover:shadow-[0_0_20px_rgba(var(--primary-rgb),0.15)] disabled:opacity-50 disabled:hover:border-white/5 disabled:hover:shadow-none"
             >
               <div className="flex items-center gap-4">
