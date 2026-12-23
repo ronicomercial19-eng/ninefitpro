@@ -13,6 +13,13 @@ CREATE OR REPLACE FUNCTION private.fitpro_completion_guard()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE v_seconds numeric; v_sets boolean;
 BEGIN
+ IF NEW.professor_confirmed_by IS NOT NULL THEN
+  IF auth.uid() IS NULL OR coalesce((auth.jwt()->>'is_anonymous')::boolean,false)
+     OR NOT coalesce(private.fitpro_can_manage_athlete(NEW.athlete_id),false)
+     OR NEW.professor_confirmed_by IS DISTINCT FROM auth.uid() THEN
+   RAISE EXCEPTION 'professor_confirmation_required' USING ERRCODE='42501';
+  END IF;
+ END IF;
  IF NEW.status='completed' AND NEW.professor_confirmed_by IS NOT NULL THEN
   NEW.completion_valid:=true;
   NEW.completion_validation_reason:=NULL;

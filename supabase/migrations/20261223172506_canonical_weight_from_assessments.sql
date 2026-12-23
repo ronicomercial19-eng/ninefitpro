@@ -90,28 +90,5 @@ begin
   return new;
 end $$;
 
--- Reconciliação única do que já divergiu: peso atual passa a ser a
--- medição mais recente, salvo edição de perfil ainda mais nova.
-update public.athletes at
-   set peso_kg = latest.peso
-  from (
-    select distinct on (a.athlete_id)
-           a.athlete_id, a.peso, a.data_avaliacao
-      from public.avaliacoes_unificadas a
-     where a.athlete_id is not null
-       and a.peso is not null
-       and a.peso > 0
-       and a.peso <= 700
-     order by a.athlete_id, a.data_avaliacao desc, a.created_at desc
-  ) latest
- where at.id = latest.athlete_id
-   and at.peso_kg is distinct from latest.peso
-   and not exists (
-     select 1
-       from public.athlete_weight_history h
-      where h.athlete_id = at.id
-        and h.source <> 'baseline'
-        and h.created_at::date > latest.data_avaliacao
-   );
-
+-- Existing measurements are preserved. Synchronization applies to future writes.
 notify pgrst, 'reload schema';
