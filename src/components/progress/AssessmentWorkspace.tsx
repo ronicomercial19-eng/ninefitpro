@@ -1,7 +1,7 @@
 import { assessmentPeriod } from "../../lib/assessmentPeriod";
 import { CheckinCorporalCard } from '@/components/9fit/CheckinCorporalCard';
 import { StrengthReferenceHints } from './StrengthReferenceHints';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { withTimeout } from '@/lib/withTimeout';
 import { Link, useNavigate } from 'react-router-dom';
@@ -99,7 +99,8 @@ function useHub(athleteId:string) {
 
  const [hub,setHub]=useState<AssessmentHub|null>(null),[error,setError]=useState<string|null>(null),[loading,setLoading]=useState(true),[revision,setRevision]=useState(0);
  useEffect(()=>{const refresh=()=>setRevision(r=>r+1);['9fit:sync_updated','9fit:profile-updated','9fit:workout-updated','focus'].forEach(e=>window.addEventListener(e,refresh));return()=>['9fit:sync_updated','9fit:profile-updated','9fit:workout-updated','focus'].forEach(e=>window.removeEventListener(e,refresh));},[]);
- useEffect(()=>{let active=true;setLoading(true);setError(null);setHub(null);loadAssessmentHub(athleteId).then(data=>{if(active)setHub(data)}).catch(e=>{if(active)setError(permissionMessage(e))}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[athleteId,revision]);
+ const hubAthlete=useRef<string|null>(null);
+ useEffect(()=>{let active=true;setLoading(true);setError(null);if(hubAthlete.current!==athleteId){hubAthlete.current=athleteId;setHub(null);}loadAssessmentHub(athleteId).then(data=>{if(active)setHub(data)}).catch(e=>{if(active)setError(permissionMessage(e))}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[athleteId,revision]);
  return {hub,error,loading,revision,refresh:()=>{invalidateAssessmentHub(athleteId);setRevision(r=>r+1)}};
 }
 // mode='professional': professor vê o aluno selecionado. Ações de autoatendimento (check-in corporal, metas, preferências, autoavaliação)
@@ -126,17 +127,17 @@ export function AssessmentWorkspace({athleteId,initialView='resumo',basePath='/9
  if (view === 'resumo' || view === 'historico') return <div className={`assessment-workspace ${professional ? "" : "progress-art"}`} data-testid="assessment-workspace">
   {!professional&&<Link className="aw-button" to="/9fit/progresso/recordes"><Trophy size={18} aria-hidden="true"/>Meus recordes · compartilhar card ou vídeo</Link>}
    <header className="aw-header"><div>{!professional&&<p className="pa-kicker">NINE PRO / PROGRESSO</p>}<h2>{professional?`Avaliação física${athleteName?` · ${athleteName}`:''}`:<>Sua evolução,<br/>com perspectiva.</>}</h2><p className="aw-muted">{professional?'Histórico, métricas e detalhes do aluno':'Suas métricas, em um só lugar'}</p></div><button className="aw-icon" type="button" onClick={refresh} aria-label="Atualizar métricas"><RefreshCw size={18} className={loading ? 'animate-spin' : ''}/></button></header>
-   {loading && <p className="aw-empty" role="status">{professional?'Carregando métricas do aluno…':'Carregando suas métricas…'}</p>}
-   {error && <div className="aw-error" role="alert">{error}<button type="button" onClick={refresh}>Tentar novamente</button></div>}
-   {!loading && !error && hub && <>{!professional&&<nav className="pa-route-grid" aria-label="Explorar progresso">{[{route:'meta',title:'Minhas metas',text:'Objetivos e projeções',Icon:Target},{route:'capacidades',title:'Capacidades',text:'Seu mapa de desempenho',Icon:Activity},{route:'reavaliacao',title:'Reavaliação',text:'Planeje o próximo registro',Icon:CalendarDays}].map(({route,title,text,Icon})=><Link key={route} to={`${basePath}/${route}`}><Icon size={21} aria-hidden="true"/><span><strong>{title}</strong><small>{text}</small></span><ArrowUpRight size={15} aria-hidden="true"/></Link>)}</nav>}<MetricHistory hub={hub} assessmentPath={assessmentPath}/>{hub.can_manage && <CheckinCorporalCard onSaved={refresh}/>}{hub.can_manage && <Link className="aw-button" to={guidedPath}>Registrar avaliação</Link>}{registerLink}<footer className="aw-module-footer"><Link to={`${basePath}/meta`}>Metas</Link><Link to={`${basePath}/capacidades`}>Capacidades</Link><Link to={`${basePath}/reavaliacao`}>Reavaliação</Link>{!professional&&<Link to={`${basePath}/fontes`}>Fontes e privacidade</Link>}</footer></>}
+   {loading && !hub && <p className="aw-empty" role="status">{professional?'Carregando métricas do aluno…':'Carregando suas métricas…'}</p>}
+   {error && <div className="aw-error" role="alert">{hub?'A atualização não voltou. Os números abaixo são a última leitura confirmada. ':''}{error}<button type="button" onClick={refresh}>Tentar novamente</button></div>}
+   {hub && <>{!professional&&<nav className="pa-route-grid" aria-label="Explorar progresso">{[{route:'meta',title:'Minhas metas',text:'Objetivos e projeções',Icon:Target},{route:'capacidades',title:'Capacidades',text:'Seu mapa de desempenho',Icon:Activity},{route:'reavaliacao',title:'Reavaliação',text:'Planeje o próximo registro',Icon:CalendarDays}].map(({route,title,text,Icon})=><Link key={route} to={`${basePath}/${route}`}><Icon size={21} aria-hidden="true"/><span><strong>{title}</strong><small>{text}</small></span><ArrowUpRight size={15} aria-hidden="true"/></Link>)}</nav>}<MetricHistory hub={hub} assessmentPath={assessmentPath}/>{hub.can_manage && <CheckinCorporalCard onSaved={refresh}/>}{hub.can_manage && <Link className="aw-button" to={guidedPath}>Registrar avaliação</Link>}{registerLink}<footer className="aw-module-footer"><Link to={`${basePath}/meta`}>Metas</Link><Link to={`${basePath}/capacidades`}>Capacidades</Link><Link to={`${basePath}/reavaliacao`}>Reavaliação</Link>{!professional&&<Link to={`${basePath}/fontes`}>Fontes e privacidade</Link>}</footer></>}
  </div>;
  return <div className={`assessment-workspace ${professional ? "" : "progress-art"}`} data-testid="assessment-workspace">
  <header className="aw-header"><div>{!professional&&<p className="pa-kicker">NINE PRO / PROGRESSO</p>}<h2>{professional?'Avaliação física':view==='meta'?'Um objetivo. Seu caminho.':'Progresso'}</h2><p className="aw-muted">{professional?athleteName??'Avaliações do aluno':'Minhas avaliações'}</p></div><button className="aw-icon" type="button" onClick={refresh} aria-label="Atualizar avaliações"><RefreshCw size={18} className={loading?'animate-spin':''}/></button></header>
  {hub?.unavailable_features?.length ? <p role="status" className="aw-note">Alguns indicadores estão temporariamente indisponíveis. <button type="button" onClick={refresh}>Tentar novamente</button></p> : null}
  {view!=='meta'&&<TabBarProgresso value={view} onChange={navigate}/>}
- {loading&&<p className="aw-empty" role="status">{professional?'Carregando avaliações do aluno…':'Carregando suas avaliações…'}</p>}
- {error&&<div className="aw-error" role="alert">{error}<button type="button" onClick={refresh}>Tentar novamente</button></div>}
- {!loading&&!error&&hub&&<>
+ {loading&&!hub&&<p className="aw-empty" role="status">{professional?'Carregando avaliações do aluno…':'Carregando suas avaliações…'}</p>}
+ {error&&<div className="aw-error" role="alert">{hub?'A atualização não voltou. Os números abaixo são a última leitura confirmada. ':''}{error}<button type="button" onClick={refresh}>Tentar novamente</button></div>}
+ {hub&&<>
  {view==='capacidades'&&<><header><h3>{professional?'Capacidades do aluno':'Minhas capacidades'}</h3><p className="aw-muted">Medidas dos seus testes, com data e evolução. Avaliações guiadas e profissionais aparecem juntas.</p></header><MetricHistory hub={hub} assessmentPath={assessmentPath} capacityOnly/>{hub.can_manage && <Link className="aw-button" to={guidedPath}>Registrar avaliação</Link>}{registerLink}</>}
  {view==='meta'&&<><Back onClick={()=>navigate('resumo')}/><div className="pa-section-heading"><div><p className="pa-kicker">DIREÇÃO / CONSISTÊNCIA / EVOLUÇÃO</p><h3>Metas e projeções</h3></div><Target size={24} aria-hidden="true"/></div>{!hub.goals.length&&<Empty>Cadastre sua primeira meta para acompanhar o caminho até ela.</Empty>}{hub.goals.map(goal=><AssessmentGoalCard key={goal.id} goal={goal} rows={rows} onReassessment={()=>navigate('reavaliacao')}/>)}{hub.can_manage&&<details className="aw-card pa-goal-manage"><summary>Adicionar meta ou atualizar valores <ChevronDown size={18} aria-hidden="true"/></summary><MetasSection/></details>}</>}
  {view==='reavaliacao'&&<><Back onClick={()=>setView('resumo')}/><Reassessment hub={hub} athleteId={athleteId} current={current}/></>}

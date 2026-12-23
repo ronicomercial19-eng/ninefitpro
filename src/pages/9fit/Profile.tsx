@@ -295,6 +295,12 @@ export default function NineFitProfile() {
 
         {/* Identidade e contexto; pontos ficam em uma camada secundária. */}
         <section className="px-4 mt-5">
+          {fichaNotice === "loading" && (
+            <div role="status" aria-label="Carregando seu perfil" className="space-y-3">
+              <div className="h-40 rounded-3xl border border-border bg-card animate-shimmer" />
+              <p className="text-xs text-muted-foreground">Lendo sua ficha…</p>
+            </div>
+          )}
           {fichaNotice === "unlinked" && (
             <p className="rounded-xl border border-border p-4 text-sm">
               {IDENTITY_COPY.unlinked}
