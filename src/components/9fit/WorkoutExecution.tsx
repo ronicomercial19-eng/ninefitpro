@@ -1,7 +1,7 @@
 import { useReadiness } from '@/hooks/useReadiness';
 import { WorkoutPhaseGrid } from './WorkoutPhaseGrid';
 import { exerciseSessionPhase, phaseExerciseIndexes, SESSION_PHASES, type SessionPhase } from '@/lib/workoutPhases';
-import { nextPopulatedSessionPhase, resolveInitialSessionPhase, sessionPhaseSummary } from '@/lib/sessionPhaseSelection';
+import { nextPopulatedSessionPhase, resolveInitialSessionPhase } from '@/lib/sessionPhaseSelection';
 import { readinessRpc } from '@/services/readiness';
 import { withTimeout } from '@/lib/withTimeout';
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -831,7 +831,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
           <ArrowLeft className="w-5 h-5 text-foreground" />
         </button>
         <div className="min-w-0 flex-1">
-          <p className="text-xs text-primary font-bold uppercase tracking-widest">Em Execução</p>
+          <p className="text-xs text-primary font-bold uppercase tracking-widest">{isStructured && visibleIndexes.length > 0 ? `${SESSION_PHASES.find(item => item.key === phase)?.title} · Etapa ${visiblePosition + 1} de ${visibleIndexes.length}` : 'Em execução'}</p>
           <p className="text-sm font-bold text-foreground break-words leading-snug">{liveTraining.training_name}</p>
         </div>
         <div className="flex items-center gap-2">
@@ -872,14 +872,9 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
         </div>
       )}
 
-      {isStructured && <section className="mx-auto w-full max-w-5xl px-4" aria-label="Sua sessão em fases">
-        <div className="mt-5 flex items-center justify-between gap-3"><h1 className="text-2xl font-bold tracking-tight">Sua sessão</h1><span className="text-xs text-muted-foreground">Prescrição do profissional</span></div>
+      {isStructured && <section className="mx-auto w-full max-w-5xl px-4" aria-label="Onde você está na sessão">
         <WorkoutPhaseGrid exercises={exercises} phase={phase} onChange={changePhase} completed={completedSets} />
-        <p className="mb-1 text-sm text-muted-foreground" aria-live="polite">{SESSION_PHASES.find(item => item.key === phase)?.description}</p>
-        <p className="mb-4 text-xs text-muted-foreground" role="status">{sessionPhaseSummary(exercises)}.</p>
       </section>}
-      {/* Wearable */}
-      <details className="mx-4 my-2 rounded-xl border p-3 text-sm"><summary className="cursor-pointer text-muted-foreground">Conectar relógio ou sensor</summary><WearableConnectBox isWorkoutActive={executionStatus!=='completed'} /></details>
 
       {dailyOverride && Boolean(dailyOverride.exercises || dailyOverride.intensity_pct || dailyOverride.fatigue_adjustment) && (
         <div className="mx-4 mb-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 flex items-center gap-2 text-xs text-primary">
@@ -894,17 +889,11 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
 
 
       {readiness.data?.preferences?.enabled&&readiness.data.decision?.mode==='low'&&<p role="status" className="mx-4 mb-3 rounded-2xl border border-primary/25 p-3 text-sm">Hoje, priorize a técnica. {readiness.data.decision.flags.includes('no_failure_sets')?'A Sync orienta não fazer séries até a falha.':''} {readiness.data.decision.status==='applied'&&readiness.data.decision.warmup_add_min>0?`Inclua ${readiness.data.decision.warmup_add_min} minutos adicionais de aquecimento.`:''}</p>}
-      <section className="mx-4 mb-4 rounded-2xl border border-primary/25 bg-card p-4 space-y-3" aria-label="Progresso do treino">
-        <div className="flex justify-between text-sm"><strong>{doneSets} de {totalSets} séries</strong><span role="status">{persisting?'Salvando série…':user && readWorkoutOffline(user.id).operations.some(item=>item.params.p_execution_id===executionId)?'Salvo neste aparelho · sincronização pendente':'Registros salvos'}</span></div>
-        <progress className="h-2 w-full accent-orange-500" value={doneSets} max={totalSets||1} aria-label="Séries concluídas"/>
-        {currentExercise && <Button className="h-auto min-h-12 w-full whitespace-normal bg-neutral-100 text-neutral-950 hover:bg-white py-3" disabled={persisting||safetyPaused||timerRunning||executionStatus==='completed'} onClick={()=>nextSet!==undefined?void toggleSet(currentIdx,nextSet):followingIndex!==undefined?setCurrentIdx(followingIndex):phase==='preparation'?changePhase('training'):phase==='training'?changePhase('recovery'):void handleFinishWorkout()}>{timerRunning?'Descanse antes da próxima série':nextSet!==undefined?`Registrar série ${nextSet+1} · ${normalizeExerciseDisplayName(currentExercise.name)}`:followingIndex!==undefined?'Próxima etapa':phase==='preparation'?'Ir para o treino':phase==='training'?'Ir para o pós-treino':'Revisar e concluir sessão'}</Button>}
-        {timerRunning && <Button variant="outline" className="min-h-11 w-full" onClick={()=>{setTimerRunning(false);setTimerSeconds(0);}}>Encerrar descanso</Button>}
-      </section>
       {/* Content Area */}
-      <div className="flex-1 overflow-auto px-4 pb-4">
+      <div className="flex-1 overflow-auto px-4 pb-6">
         {isStructured && visibleIndexes.length > 0 ? (
           /* Structured Exercise View */
-          <div className="space-y-4">
+          <div className="space-y-3">
             {/* Exercise Navigation */}
             <div className="flex items-center justify-between">
               <button
@@ -914,8 +903,8 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">
-                Etapa {visiblePosition + 1} de {visibleIndexes.length}
+              <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider" aria-live="polite">
+                {currentExercise && nextSet !== undefined ? `Série ${nextSet + 1} de ${currentExercise.sets || 3}` : 'Séries registradas'}
               </p>
               <button
                 aria-label="Próximo exercício" onClick={() => followingIndex !== undefined && setCurrentIdx(followingIndex)}
@@ -926,7 +915,6 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
               </button>
             </div>
 
-            <Button variant="outline" onClick={openExecutionVideo} disabled={!currentExercise}><Play className="mr-2 h-4 w-4" />Ver execução</Button>
             {/* Current Exercise Card */}
             {currentExercise && (
               <div className="workout-exercise-card bg-card border border-white/10 rounded-3xl overflow-hidden">
@@ -964,7 +952,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
 
                 <div className="p-4 space-y-3">
                   <div>
-                    <h3 className="text-lg font-black text-foreground">{normalizeExerciseDisplayName(currentExercise.name)}</h3>
+                    <div className="flex items-start justify-between gap-3"><h2 className="text-2xl font-black leading-tight text-foreground">{normalizeExerciseDisplayName(currentExercise.name)}</h2><button type="button" onClick={openExecutionVideo} className="flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-primary"><Play className="h-4 w-4" aria-hidden="true" />Execução</button></div>
                     <div className="flex gap-1 mt-1 flex-wrap">
                       {currentExercise.target_muscles?.map((m: string) => (
                         <Badge key={m} variant="secondary" className="text-xs">{m}</Badge>
@@ -978,24 +966,24 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
                   </div>
 
                   {/* Prescription */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <div className="bg-muted/50 rounded p-2 text-center">
+                  <div className="grid grid-cols-4 gap-2">
+                    <div className="bg-muted/50 rounded-lg px-1 py-2 text-center">
                       <p className="text-[10px] text-muted-foreground uppercase">Séries</p>
-                      <p className="text-xl font-black text-foreground">{currentExercise.sets}</p>
+                      <p className="text-base font-black text-foreground">{currentExercise.sets}</p>
                     </div>
-                    <div className="bg-muted/50 rounded p-2 text-center min-w-0">
+                    <div className="bg-muted/50 rounded-lg px-1 py-2 text-center min-w-0">
                       <p className="text-[10px] text-muted-foreground uppercase">Reps</p>
                       <p className="text-sm sm:text-base font-bold leading-tight break-words text-primary">{formatWorkoutDose(currentExercise)}</p>
                     </div>
-                    <div className="bg-muted/50 rounded p-2 text-center">
+                    <div className="bg-muted/50 rounded-lg px-1 py-2 text-center">
                       <p className="text-[10px] text-muted-foreground uppercase">Descanso</p>
-                      <p className="text-xl font-black text-foreground">{currentExercise.rest_seconds != null ? `${currentExercise.rest_seconds}s` : "—"}</p>
+                      <p className="text-base font-black text-foreground">{currentExercise.rest_seconds != null ? `${currentExercise.rest_seconds}s` : "—"}</p>
                     </div>
-                    <div className="bg-muted/50 rounded p-2 text-center">
+                    <div className="bg-muted/50 rounded-lg px-1 py-2 text-center">
                       <p className="text-[10px] text-muted-foreground uppercase flex items-center justify-center gap-0.5">
                         <Gauge className="w-2.5 h-2.5" /> Cadência
                       </p>
-                      <p className="text-xl font-black text-foreground">{currentExercise.tempo || "—"}</p>
+                      <p className="text-base font-black text-foreground">{currentExercise.tempo || "—"}</p>
                     </div>
                   </div>
 
@@ -1003,7 +991,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
                   {!focusModeOpen && assistance && <details className="rounded-xl border p-3"><summary className="cursor-pointer text-sm font-semibold">Orientação e ajuda durante a série</summary><div className="pt-3">{assistance}</div></details>}
                   {/* Set Tracking */}
                   <div>
-                    <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Séries completadas</p>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Suas séries</p>
                     <div className="flex flex-wrap gap-2">
                       {Array.from({ length: currentExercise.sets || 3 }).map((_, i) => {
                         const done = completedSets[`${currentIdx}`]?.[i] || false;
@@ -1012,10 +1000,12 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
                             key={i}
                             aria-label={`Série ${i+1}: ${done?"concluída":"pendente"}`} aria-pressed={done} disabled={persisting||safetyPaused||executionStatus==='completed'}
                             onClick={() => toggleSet(currentIdx, i)}
-                            className={`w-10 h-10 rounded-lg border-2 flex items-center justify-center font-bold text-sm transition-all ${
+                            className={`w-11 h-11 rounded-lg border-2 flex items-center justify-center font-bold text-sm transition-all ${
                               done
                                 ? "bg-primary border-primary text-primary-foreground"
-                                : "border-border text-muted-foreground hover:border-primary/50"
+                                : i === nextSet
+                                  ? "border-primary text-primary ring-2 ring-primary/40"
+                                  : "border-border text-muted-foreground hover:border-primary/50"
                             }`}
                           >
                             {done ? <Check className="w-4 h-4" /> : i + 1}
@@ -1036,7 +1026,7 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
 
             {/* Exercise List Mini */}
             <div className="space-y-1">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">Todos os exercícios</p>
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">{SESSION_PHASES.find(item => item.key === phase)?.title} · exercícios</p>
               {exercises.map((ex, idx: number) => {
                 if (!visibleIndexes.includes(idx)) return null;
                 const series = Number(ex.sets) || 3;
@@ -1046,13 +1036,14 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
                   <button
                     key={idx}
                     onClick={() => setCurrentIdx(idx)}
-                    className={`w-full flex items-center gap-2 p-2 rounded text-left text-sm transition-colors ${
-                      idx === currentIdx ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/50"
-                    } ${allDone ? "line-through opacity-60" : ""}`}
+                    aria-current={idx === currentIdx ? 'step' : undefined}
+                    className={`w-full flex min-h-11 items-center gap-2 px-2 py-1.5 rounded-lg text-left text-sm transition-colors ${
+                      idx === currentIdx ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground hover:bg-muted/50"
+                    } ${allDone ? "opacity-60" : ""}`}
                   >
                     <span className="w-5 text-xs font-bold">{idx + 1}.</span>
                     <span className="flex-1 truncate">{normalizeExerciseDisplayName(ex.name)}</span>
-                    <span className="text-xs tabular-nums">{completed}/{series} séries{ex.reps ? ` · ${ex.reps} rep.` : ""}</span>
+                    <span className="text-xs tabular-nums">{allDone ? "Feita" : idx === currentIdx ? "Agora" : `${completed}/${series} séries`}</span>
                     {allDone && <Check className="w-3 h-3 text-primary" />}
                   </button>
                 );
@@ -1065,7 +1056,6 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
             <p>Seu profissional ainda não publicou etapas de {SESSION_PHASES.find(item => item.key === phase)?.title.toLowerCase()} nesta sessão. As orientações e os materiais continuam no protocolo.</p>
             {nextPopulatedSessionPhase(exercises, phase) && <button type="button" className="mt-4 flex min-h-12 w-full items-center justify-center rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground" onClick={() => changePhase(nextPopulatedSessionPhase(exercises, phase)!)}>Ir para {SESSION_PHASES.find(item => item.key === nextPopulatedSessionPhase(exercises, phase))?.title}</button>}
             <a className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline" href="/9fit/protocolo">Consultar protocolo</a>
-            <p>Você pode escolher outra fase no grid acima. A troca não conclui etapas.</p>
           </section>
         ) : stillResolving ? (
           <div className="flex flex-col items-center justify-center h-64 gap-2">
@@ -1088,10 +1078,17 @@ export function WorkoutExecution({ training, athleteId, onFinish, onBack, initia
             <p className="text-muted-foreground">Nenhum conteúdo disponível</p>
           </div>
         )}
+        <details className="mt-4 rounded-xl border p-3 text-sm"><summary className="flex min-h-11 cursor-pointer items-center text-muted-foreground">Conectar relógio ou sensor</summary><WearableConnectBox isWorkoutActive={executionStatus!=='completed'} /></details>
       </div>
 
       {/* Bottom Controls */}
-      <div className="flex-shrink-0 bg-card border-t border-border">
+      <div className="flex-shrink-0 bg-card border-t border-border pb-[env(safe-area-inset-bottom)]">
+      <section className="px-4 pt-3 pb-1 space-y-2" aria-label="Progresso e próxima ação">
+        <div className="flex items-baseline justify-between gap-3 text-xs"><strong className="text-sm">{doneSets} de {totalSets} séries</strong><span role="status">{persisting?'Salvando série…':user && readWorkoutOffline(user.id).operations.some(item=>item.params.p_execution_id===executionId)?'Salvo neste aparelho · sincronização pendente':'Registros salvos'}</span></div>
+        <progress className="h-2 w-full accent-orange-500" value={doneSets} max={totalSets||1} aria-label="Séries concluídas"/>
+        {currentExercise && <Button className="h-auto min-h-14 w-full whitespace-normal bg-primary text-base font-bold text-primary-foreground hover:bg-primary/90 py-3" disabled={persisting||safetyPaused||timerRunning||executionStatus==='completed'} onClick={()=>nextSet!==undefined?void toggleSet(currentIdx,nextSet):followingIndex!==undefined?setCurrentIdx(followingIndex):phase==='preparation'?changePhase('training'):phase==='training'?changePhase('recovery'):void handleFinishWorkout()}>{timerRunning?'Descanse antes da próxima série':nextSet!==undefined?`Registrar série ${nextSet+1}`:followingIndex!==undefined?'Próxima etapa':phase==='preparation'?'Ir para o treino':phase==='training'?'Ir para o pós-treino':'Revisar e concluir sessão'}</Button>}
+        {timerRunning && <Button variant="ghost" className="min-h-11 w-full text-muted-foreground" onClick={()=>{setTimerRunning(false);setTimerSeconds(0);}}>Encerrar descanso</Button>}
+      </section>
         {/* Rest Timer */}
         <div className="px-4 py-3 border-b border-border">
           <div className="flex items-center justify-between">
