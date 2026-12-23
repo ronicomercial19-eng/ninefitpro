@@ -6,8 +6,6 @@ import {
   ChevronLeft, 
   ChevronRight, 
   Utensils, 
-  Plus, 
-  Flame,
   Apple,
   Beef,
   Droplets,
@@ -30,7 +28,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { NutritionLogForm } from "@/components/9fit/NutritionLogForm";
 import { FoodScannerModal } from "@/components/9fit/FoodScannerModal";
 import { useSearchParams } from 'react-router-dom';
@@ -395,7 +392,7 @@ export default function NineFitDieta() {
   return (
     <div className="min-h-screen bg-background" style={{paddingBottom:"calc(15rem + env(safe-area-inset-bottom))"}}>
       {/* Header */}
-      <div className="px-4 pt-6 pb-4 flex items-center justify-between">
+      <div className="px-5 pt-6 pb-4 flex items-center justify-between">
         <button 
           onClick={() => setCurrentDate(d => new Date(d.setDate(d.getDate() - 1)))}
           className="p-2 hover:bg-muted rounded-sm transition-colors"
@@ -416,18 +413,18 @@ export default function NineFitDieta() {
       </div>
 
       {cacheSavedAt && isDayCacheStale({ savedAt: cacheSavedAt }) && (
-        <p role="status" className="px-4 mb-2 text-xs text-muted-foreground">
+        <p role="status" className="px-5 mb-2 text-xs text-muted-foreground">
           Leitura salva neste aparelho às {format(new Date(cacheSavedAt), "HH:mm")} — atualiza quando houver conexão.
         </p>
       )}
       <div className="px-4 mb-4"><NutritionTodaySummary interactive date={format(currentDate, "yyyy-MM-dd")} /></div>
       <ExternalNutritionApps />
       {loading ? (
-        <div className="px-4">
+        <div className="px-5">
           <DietaSkeleton />
         </div>
-      ) : dietError ? <div role="alert" className="px-4"><p>Não foi possível confirmar seu plano alimentar.</p><Button onClick={() => void fetchAssignedDiets()}>Tentar novamente</Button></div> : assignedDiets.length === 0 ? (
-        <div id="plano-alimentar" className="px-4 space-y-5 scroll-mt-4">
+      ) : dietError ? <div role="alert" className="px-5"><p>Não foi possível confirmar seu plano alimentar.</p><Button onClick={() => void fetchAssignedDiets()}>Tentar novamente</Button></div> : assignedDiets.length === 0 ? (
+        <div id="plano-alimentar" className="px-5 space-y-5 scroll-mt-4">
           {/* Scanner de Alimentos IA Banner */}
           <div className="rounded-3xl border border-white/10 bg-background p-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -474,7 +471,7 @@ export default function NineFitDieta() {
           </div>
         </div>
       ) : (
-        <div id="plano-alimentar" className="px-4 space-y-6 scroll-mt-4">
+        <div id="plano-alimentar" className="px-5 space-y-6 scroll-mt-4">
           {/* Scanner de Alimentos IA Banner */}
           <div className="rounded-3xl border border-white/10 bg-background p-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -603,10 +600,10 @@ export default function NineFitDieta() {
                 {todayMeals.map((meal) => (
                   <div key={meal.id} className="flex items-center justify-between gap-3 border-t border-white/[0.06] py-3 pr-20">
                     <div>
-                      <p className="text-sm font-bold text-foreground">{meal.meal_name}</p>
+                      <p className="text-sm">{meal.meal_name}</p>
                       <p className="text-[10px] text-muted-foreground">{meal.calories} kcal • P:{meal.protein}g C:{meal.carbs}g G:{meal.fat}g</p>
                     </div>
-                    <button onClick={() => deleteMeal(meal.id)} className="p-1.5 text-muted-foreground hover:text-red-400 transition-colors">
+                    <button aria-label="Excluir refeição" onClick={() => deleteMeal(meal.id)} className="min-h-11 shrink-0 px-2 text-[#F2F0EC]/50 hover:text-[#F2F0EC] transition-colors">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>

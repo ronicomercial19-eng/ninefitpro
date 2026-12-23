@@ -8,7 +8,7 @@ import { NutritionLogForm } from './NutritionLogForm';
 import { toast } from 'sonner';
 import type { Tables } from '@/integrations/supabase/types';
 import { businessDate } from '@/services/dailyContextRules';
-import { MISSING_GOAL_LINE, dietPlanSourceLine, nutritionHeadline, nutritionRead, nutritionReviewFacts } from './nutritionTodayCopy';
+import { MISSING_GOAL_LINE, nutritionHeadline, nutritionRead, nutritionReviewFacts } from './nutritionTodayCopy';
 
 export function NutritionTodaySummary({ interactive = false, date }: {interactive?:boolean; date?:string}) {
   const {athleteId}=useAthleteId();const navigate=useNavigate();
