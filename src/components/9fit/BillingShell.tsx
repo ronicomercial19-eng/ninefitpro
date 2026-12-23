@@ -45,12 +45,12 @@ export function BillingShell({
               const complete = index < activeIndex;
               const current = index === activeIndex;
               return (
-                <div key={item.key} className="flex min-w-0 flex-1 items-center gap-2">
+                <div key={item.key} aria-current={current ? "step" : undefined} className="flex min-w-0 flex-1 flex-col items-center gap-1 sm:flex-row sm:gap-2">
                   <div className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-[10px] font-bold transition ${complete ? 'border-primary bg-primary text-primary-foreground' : current ? 'border-primary bg-primary/15 text-primary' : 'border-white/15 text-muted-foreground'}`}>
                     {complete ? <Check className="h-3.5 w-3.5" /> : index + 1}
                   </div>
-                  <span className={`whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.06em] sm:tracking-[0.14em] ${current ? 'text-foreground' : 'text-muted-foreground'}`}>{item.label}</span>
-                  {index < steps.length - 1 && <div className={`h-px min-w-1 flex-1 ${index < activeIndex ? 'bg-primary/70' : 'bg-white/10'}`} />}
+                  <span className={`text-center text-[10px] font-semibold uppercase tracking-[0.06em] sm:tracking-[0.14em] ${current ? 'text-foreground' : 'text-muted-foreground'}`}>{item.label}</span>
+                  {index < steps.length - 1 && <div className={`hidden h-px min-w-1 flex-1 sm:block ${index < activeIndex ? 'bg-primary/70' : 'bg-white/10'}`} />}
                 </div>
               );
             })}

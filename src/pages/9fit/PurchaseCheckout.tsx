@@ -1,6 +1,6 @@
 import { MeasurementChoice, checkoutAttribution, recordCheckout } from "@/components/9fit/MeasurementChoice";
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { COMMERCIAL_PLANS } from '@/config/commercialOffer';
 import { paymentOperation } from '@/services/infinitepayCheckout';
@@ -13,6 +13,8 @@ import { BillingCard, BillingShell } from '@/components/9fit/BillingShell';
 
 export function PurchaseCheckout({ period }: { period: 'basic'|'annual' }) {
   const { user, loading } = useAuth(), navigate = useNavigate();
+  const { state } = useLocation();
+  const fromDiagnostico = period === "basic" && state?.origin === "diagnostico";
   const access = usePaidAccess();
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
   const request = useRef(''), generation = useRef(0);
@@ -40,7 +42,6 @@ export function PurchaseCheckout({ period }: { period: 'basic'|'annual' }) {
     } catch (e) { if (revision === generation.current) setError((e as Error)?.message || 'Não foi possível iniciar o pagamento. Nenhuma cobrança foi feita. Tente novamente.'); }
     finally { if (revision === generation.current) setBusy(false); }
   }
-  const fromDiagnostico = (() => { try { return sessionStorage.getItem("9fit:diagnostico-resultado") === "1"; } catch { return false; } })();
   return <BillingShell step="checkout" title="Confirme seu acesso" backTo={fromDiagnostico ? "/whatsapp-redirect" : "/9fit/planos"} backLabel={fromDiagnostico ? "Voltar ao resultado" : "Voltar aos planos"}>
     <div className="space-y-4">
       <BillingCard>

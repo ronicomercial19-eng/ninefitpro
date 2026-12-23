@@ -22,7 +22,7 @@ export default function WhatsAppRedirect() {
           <p className="text-xs text-muted-foreground">Pagamento único, sem renovação automática. Acesso liberado após a confirmação do pagamento.</p>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Button className="w-full gap-2" size="lg" onClick={() => { try { sessionStorage.setItem("9fit:diagnostico-resultado", "1"); } catch { /* resultado continua acessível pela rota */ } navigate("/9fit/checkout/basic"); }}>
+          <Button className="w-full gap-2" size="lg" onClick={() => navigate("/9fit/checkout/basic", { state: { origin: "diagnostico" } })}>
             Comprar 9FIT PRO — R$ 97
           </Button>
           <Button variant="outline" className="w-full gap-2" onClick={() => navigate("/treinar#planos")}>
