@@ -614,7 +614,7 @@ export default function NineFitTrain() {
   }
 
   return (
-    <div className="optic-page fitpro-orange min-h-screen bg-background text-neutral-100 pb-28 selection:bg-primary selection:text-black relative">
+    <div className="optic-page fitpro-orange min-h-screen bg-background text-neutral-100 pb-[calc(7rem+env(safe-area-inset-bottom))] selection:bg-primary selection:text-black relative">
       <div className="optic-content mx-auto max-w-5xl">
         {previousSession && (
           <section className="mx-4 mt-4 rounded-2xl border border-primary/40 bg-primary/10 p-4 space-y-3">
