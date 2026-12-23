@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { rhythmCurve, rhythmRows, rhythmSelection, rhythmSeries, rhythmWeek, type RhythmEntry } from "../../components/9fit/hubRhythm";
+import { rhythmCarouselIndex, rhythmCurve, rhythmRows, rhythmSelection, rhythmSeries, rhythmWeek, type RhythmEntry } from "../../components/9fit/hubRhythm";
 import { businessDate } from "../../services/dailyContextRules";
 
 const end = "2026-11-21";
@@ -66,5 +66,15 @@ describe("ondas reais do Hub", () => {
     assert.ok(points.every(point => point.records === 0 && point.value === 0));
     assert.equal(rhythmCurve(points).max, 1);
     assert.ok(!/NaN|Infinity/.test(rhythmCurve(points).line));
+  });
+  it("carrossel um-a-um avança, volta e dá a volta nas pontas", () => {
+    assert.equal(rhythmCarouselIndex(0, 4, "next"), 1);
+    assert.equal(rhythmCarouselIndex(3, 4, "next"), 0);
+    assert.equal(rhythmCarouselIndex(0, 4, "previous"), 3);
+    assert.equal(rhythmCarouselIndex(2, 4, "previous"), 1);
+    assert.equal(rhythmCarouselIndex(0, 4, 2), 2);
+    assert.equal(rhythmCarouselIndex(0, 4, 99), 3);
+    assert.equal(rhythmCarouselIndex(0, 4, -1), 0);
+    assert.equal(rhythmCarouselIndex(0, 0, "next"), 0);
   });
 });

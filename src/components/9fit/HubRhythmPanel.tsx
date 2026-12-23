@@ -52,9 +52,10 @@ export function HubRhythmPanel({
         {open && (
           <div className="space-y-4 border-t border-white/10 p-3 sm:p-5">
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Toque em uma data para consultar o dia nos quatro gráficos. Cada
-              curva tem sua própria escala; sem registro não significa atividade
-              não realizada.
+              Um gráfico por vez: use as setas laterais para passar de Água a
+              Nutrição, Treino e Mente. Toque em uma data para consultar o dia;
+              cada curva tem sua própria escala e sem registro não significa
+              atividade não realizada.
             </p>
             <HubRhythmCharts {...chart} />
             {children}
