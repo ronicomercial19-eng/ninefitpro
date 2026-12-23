@@ -58,7 +58,7 @@ const Index = () => {
     "Registro de sessões, cargas e evolução",
     "Avaliação guiada e histórico das suas medidas",
     "Ajustes de treino conforme o contexto informado",
-    "Suporte pelo app, com resposta por e-mail em até 24 horas"
+    "Suporte pelo app e por e-mail, com registro em protocolo e sem prazo garantido de resposta"
   ];
 
   return (
@@ -287,7 +287,7 @@ const Index = () => {
 
             <p className="text-sm text-gray-400 mt-6 flex items-center justify-center gap-2">
               <Mail className="w-4 h-4" />
-              Suporte por e-mail em até 24 horas
+              Suporte pelo app e por e-mail, sem prazo garantido de resposta
             </p>
           </div>
         </div>
@@ -340,7 +340,7 @@ const Index = () => {
               <h4 className="font-semibold mb-4 text-white">Contato</h4>
               <ul className="space-y-2 text-gray-400 text-sm">
                 <li>📧 9fit.nine@gmail.com</li>
-                <li>Resposta em até 24 horas</li>
+                <li>Sem prazo garantido de resposta — guarde o protocolo</li>
               </ul>
             </div>
           </div>

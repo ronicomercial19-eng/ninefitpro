@@ -8,7 +8,7 @@ export const OFFER_BENEFITS = [
   'Registro de sessões, cargas e evolução',
   'Avaliação guiada e histórico das suas medidas',
   'Ajustes de treino conforme o contexto informado',
-  'Suporte pelo app, com resposta por e-mail em até 24 horas',
+  'Suporte pelo app e por e-mail, com registro em protocolo e sem prazo garantido de resposta',
 ];
 function studentPlan<T extends 'basic' | 'annual'>(id: T, link: string) {
   const { amountCents, currency, months } = CHECKOUT_PRODUCTS[id];
