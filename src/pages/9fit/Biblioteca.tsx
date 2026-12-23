@@ -6,24 +6,9 @@ import { BookOpen, Loader2, ExternalLink, Lock, Play, CheckCircle2 } from "lucid
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
+import { normalizeLibraryItems, type LibraryCard } from "@/lib/libraryCatalog";
 
-interface LibItem {
-  id?: string;
-  title?: string;
-  name?: string;
-  category?: string;
-  type?: string;
-  thumbnail?: string | null;
-  cover?: string | null;
-  url?: string | null;
-  detail_url?: string | null;
-  playerUrl?: string | null;
-  detailUrl?: string | null;
-  locked?: boolean;
-  tier?: string;
-  assigned?: boolean;
-  completed?: boolean;
-}
+type LibItem = LibraryCard & { locked?: boolean; assigned?: boolean };
 
 const sections = ["videos", "infoproducts", "apps", "nineMethods", "challenges", "assessments", "certifications"] as const;
 const labels: Record<string, string> = { videos: "Vídeos", infoproducts: "Infoprodutos", apps: "Apps", nineMethods: "Métodos", challenges: "Desafios", assessments: "Avaliações", certifications: "Certificações" };
@@ -36,6 +21,7 @@ export default function NineFitBiblioteca() {
   const [reloadKey, setReloadKey] = useState(0);
   const [activeSection, setActiveSection] = useState<(typeof sections)[number]>("videos");
   const [, setTier] = useState<string | null>(null);
+  const [brokenThumbs, setBrokenThumbs] = useState<ReadonlySet<string>>(new Set());
 
   useEffect(() => {
     let active = true;
@@ -51,22 +37,31 @@ export default function NineFitBiblioteca() {
           assessments: ["assessments", "avaliacoes"],
           certifications: ["certifications", "certificacoes"],
         };
-        const { data, error: readError } = await withTimeout(
-          supabase.from("library_items" as any)
-            .select("id,name,category,type,thumbnail_url,player_url,payload")
-            .in("type", aliases[activeSection]).order("name").limit(200),
-        );
-        if (readError) throw readError;
-        let items: LibItem[] = ((data as any[]) ?? [])
-          .filter((r) => r?.payload?.fitpro_hidden !== true)
-          .map((r) => ({ id: r.id, title: r.name, category: r.category, type: r.type, thumbnail: r.thumbnail_url, playerUrl: r.player_url }));
+        // Fonte única (libraryCatalog): lê o acervo inteiro da seção
+        // (Core mostra 127; limit fixo cortava) e deduplica aliases.
+        const rows: any[] = [];
+        for (let offset = 0; ; offset += 500) {
+          const { data, error: readError } = await withTimeout(
+            supabase.from("library_items" as any)
+              .select("id,external_id,slug,name,category,type,thumbnail_url,player_url,payload,updated_at")
+              .in("type", aliases[activeSection]).order("name").order("id")
+              .range(offset, offset + 499),
+          );
+          if (readError) throw readError;
+          rows.push(...((data as any[]) ?? []));
+          if (((data as any[]) ?? []).length < 500) break;
+        }
+        let items: LibItem[] = normalizeLibraryItems(rows);
         if (activeSection === "nineMethods") {
           const { data: protos } = await supabase.from("biohacker_protocols" as any)
             .select("id,name,category").eq("status", "active").limit(50);
-          items = [...items, ...(((protos as any[]) ?? []).map((pr) => ({
-            id: pr.id, title: pr.name, category: pr.category,
-            url: `/9fit/protocols/${pr.category}/${pr.id}`,
-          })))];
+          items = normalizeLibraryItems([
+            ...rows,
+            ...(((protos as any[]) ?? []).map((pr) => ({
+              id: pr.id, name: pr.name, category: pr.category, type: "nineMethods",
+              player_url: `/9fit/protocols/${pr.category}/${pr.id}`,
+            }))),
+          ]);
         }
         if (!active) return;
         setTier(null); setItems(items);
@@ -121,32 +116,36 @@ export default function NineFitBiblioteca() {
           </div>
         )}
         {!loading && !error && items.map((it, i) => {
-          const title = it.title || it.name || "Sem título";
-          const thumb = it.thumbnail || it.cover || null;
-          const url = it.playerUrl || it.url || it.detailUrl || it.detail_url || null;
+          const title = it.title;
+          const thumb = it.thumbnail && !brokenThumbs.has(it.id) ? it.thumbnail : null;
+          const url = it.playerUrl;
           const locked = Boolean(it.locked);
           return (
             <motion.a
-              key={(it.id || title) + i}
+              key={it.id}
               href={locked ? "/9fit/planos" : url || (activeSection === "videos" ? "/9fit/healthflix" : "/9fit/protocols")}
-              target={!locked && url ? "_blank" : undefined}
+              target={!locked && it.external ? "_blank" : undefined}
               rel="noopener noreferrer"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: Math.min(i * 0.02, 0.4) }}
               className={`glass-mission rounded-xl overflow-hidden block ${locked ? "opacity-60" : ""}`}
             >
-              <div className="aspect-video bg-white/[0.03] flex items-center justify-center">
+              <div className="aspect-video bg-white/[0.03] flex flex-col items-center justify-center gap-1">
                 {thumb ? (
-                  <img src={thumb} alt={title} className="w-full h-full object-cover" loading="lazy" />
+                  <img src={thumb} alt={title} className="w-full h-full object-cover" loading="lazy"
+                    onError={() => setBrokenThumbs((prev) => new Set(prev).add(it.id))} />
                 ) : (
-                  locked ? <Lock className="w-6 h-6 text-muted-foreground" /> : it.playerUrl ? <Play className="w-6 h-6 text-primary" /> : <BookOpen className="w-6 h-6 text-muted-foreground" />
+                  <>
+                    {locked ? <Lock className="w-6 h-6 text-muted-foreground" /> : url ? <Play className="w-6 h-6 text-primary" /> : <BookOpen className="w-6 h-6 text-muted-foreground" />}
+                    <span className="text-[9px] uppercase tracking-widest text-muted-foreground">Sem miniatura</span>
+                  </>
                 )}
               </div>
               <div className="px-2 py-2">
                 <p className="text-xs text-foreground break-words">{title}</p>
                 <p className="text-[9px] text-muted-foreground mt-0.5 uppercase tracking-widest flex items-center gap-1">
-                  {locked ? "Disponível com acesso ativo ao plano" : it.assigned ? <><CheckCircle2 className="w-2.5 h-2.5 text-primary" /> Atribuído</> : url ? (it.category || it.type || "conteúdo") : "Abrir no acervo interno"} {!locked && url && <ExternalLink className="w-2.5 h-2.5" />}
+                  {locked ? "Disponível com acesso ativo ao plano" : it.assigned ? <><CheckCircle2 className="w-2.5 h-2.5 text-primary" /> Atribuído</> : url ? (it.category || it.type || "conteúdo") : "Link do treino indisponível · abrir acervo interno"} {!locked && it.external && <ExternalLink className="w-2.5 h-2.5" />}
                 </p>
               </div>
             </motion.a>
