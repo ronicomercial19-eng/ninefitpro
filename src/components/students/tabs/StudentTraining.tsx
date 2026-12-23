@@ -38,6 +38,7 @@ import { CreateWorkoutForm } from "@/components/students/CreateWorkoutForm";
 import { PeriodizationAssignDialog } from "@/components/students/PeriodizationAssignDialog";
 import { SovereignOverridePanel } from "@/components/students/SovereignOverridePanel";
 import {TrainingAssignmentEditor} from '../TrainingAssignmentEditor';
+import { ProfessorSessionCompletion } from "@/components/students/ProfessorSessionCompletion";
 interface Student {
   id: string;
   nome: string;
@@ -551,6 +552,8 @@ export function StudentTraining({
           </Button>
         </DialogContent>
       </Dialog>
+
+      <ProfessorSessionCompletion studentId={student.id} studentName={student.nome} />
 
       {/* Sovereign Override Panel */}
       <SovereignOverridePanel studentId={student.id} />

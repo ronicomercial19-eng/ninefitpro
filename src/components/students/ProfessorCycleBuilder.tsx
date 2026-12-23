@@ -7,7 +7,7 @@ import { businessDate } from "@/services/dailyContextRules";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ProfessorPrescription } from "./ProfessorPrescription";
-import { periodizationPhases } from "@/lib/periodizationWorkout";
+import { periodizationPhases, resolvePhaseIndex } from "@/lib/periodizationWorkout";
 import { cycleWeek, cycleDayRevision, cycleDayApproved, cycleWeekApproved, type CycleDraft } from "@/lib/cycleReview";
 import { toast } from "sonner";
 
@@ -58,7 +58,10 @@ function Builder({ athleteId, name, openReviewRequest }: { athleteId: string; na
     },
   });
   const phases = periodizationPhases(plan.data?.mesocycles);
-  const selectedPhase = phases.find(phase => String(phase.index) === phaseIndex) ?? phases[0];
+  // Seleção explícita inválida (plano trocou) não cai na fase 0 em silêncio:
+  // volta a exigir escolha. Sem seleção, a primeira fase é o padrão visível.
+  const selectedPhase = phaseIndex === "" ? phases[0]
+    : phases.find(phase => String(phase.index) === resolvePhaseIndex(phases, phaseIndex));
   const phaseKey = selectedPhase?.index;
   useEffect(() => { setApprovals({}); setReviewed(false); }, [start, plan.data?.id, plan.data?.updated_at, phaseKey]);
   useEffect(() => { setReviewed(false); setPublished(false); }, [start, weeks, title, q.data]);
