@@ -25,21 +25,14 @@ export type Achievement = {
 };
 
 /** Paleta por tipo de conquista — cores fixas em hex (renderização estável no html2canvas). */
-type Theme = { accent: string; accentSoft: string; bgFrom: string; deltaColor: string; deltaBg: string; icon: string };
+type Theme = { accent: string; accentSoft: string; bgFrom: string; deltaColor: string; deltaBg: string };
 
+const NINE_THEME: Theme = { accent: "#E8571A", accentSoft: "#E8571A33", bgFrom: "#1a0d05", deltaColor: "#C9A86A", deltaBg: "#C9A86A22" };
 const THEMES: Record<ShareContentType, Theme> = {
-  personal_record: { accent: "#E8571A", accentSoft: "#E8571A33", bgFrom: "#2a1206", deltaColor: "#39FF14", deltaBg: "#39FF1422", icon: "🏆" },
-  assessment_completed: { accent: "#3AA0FF", accentSoft: "#3AA0FF33", bgFrom: "#08192a", deltaColor: "#3AA0FF", deltaBg: "#3AA0FF22", icon: "📊" },
-  quick_workout_completed: { accent: "#FFC01E", accentSoft: "#FFC01E33", bgFrom: "#2a2206", deltaColor: "#FFC01E", deltaBg: "#FFC01E22", icon: "⚡" },
-  sync_score: { accent: "#B84DFF", accentSoft: "#B84DFF33", bgFrom: "#1c0a2a", deltaColor: "#B84DFF", deltaBg: "#B84DFF22", icon: "🧬" },
-  weekly_recap: { accent: "#E8571A", accentSoft: "#E8571A33", bgFrom: "#0d0d0d", deltaColor: "#39FF14", deltaBg: "#39FF1422", icon: "📅" },
-  workout_completed: { accent: "#E8571A", accentSoft: "#E8571A33", bgFrom: "#2a1206", deltaColor: "#39FF14", deltaBg: "#39FF1422", icon: "💪" },
-  first_workout: { accent: "#E8571A", accentSoft: "#E8571A33", bgFrom: "#2a1206", deltaColor: "#39FF14", deltaBg: "#39FF1422", icon: "🔥" },
-  id_card: { accent: "#B84DFF", accentSoft: "#B84DFF33", bgFrom: "#1c0a2a", deltaColor: "#B84DFF", deltaBg: "#B84DFF22", icon: "🪪" },
-  id_card_upgrade: { accent: "#B84DFF", accentSoft: "#B84DFF33", bgFrom: "#1c0a2a", deltaColor: "#B84DFF", deltaBg: "#B84DFF22", icon: "🪪" },
-  goal_achieved: { accent: "#E8571A", accentSoft: "#E8571A33", bgFrom: "#2a1206", deltaColor: "#39FF14", deltaBg: "#39FF1422", icon: "🎯" },
-  level_up: { accent: "#FFC01E", accentSoft: "#FFC01E33", bgFrom: "#2a2206", deltaColor: "#FFC01E", deltaBg: "#FFC01E22", icon: "⭐" },
-  streak_7: { accent: "#E8571A", accentSoft: "#E8571A33", bgFrom: "#2a1206", deltaColor: "#39FF14", deltaBg: "#39FF1422", icon: "🔥" },
+  personal_record: NINE_THEME, assessment_completed: NINE_THEME, quick_workout_completed: NINE_THEME,
+  sync_score: NINE_THEME, weekly_recap: NINE_THEME, workout_completed: NINE_THEME,
+  first_workout: NINE_THEME, id_card: NINE_THEME, id_card_upgrade: NINE_THEME,
+  goal_achieved: NINE_THEME, level_up: NINE_THEME, streak_7: NINE_THEME,
 };
 
 const CARD_W = 270; // preview 9:16 → 270 x 480
@@ -111,8 +104,8 @@ export function AchievementStoryCard({
     >
       {/* Wordmark */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontWeight: 900, fontStyle: "italic", letterSpacing: "-0.02em", fontSize: 18 }}>
-          9FIT<span style={{ color: t.accent }}>PRO</span>
+        <span style={{ fontWeight: 900, letterSpacing: "0.14em", fontSize: 15 }}>
+          NINE<span style={{ color: t.accent }}>.</span>
         </span>
         <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 9, letterSpacing: "0.3em", color: "#F2F0EC66" }}>
           {formatDate(a.date).toUpperCase()}
@@ -122,13 +115,13 @@ export function AchievementStoryCard({
       {/* Conquista */}
       <div style={{ zIndex: 1, minWidth: 0, maxWidth: "100%" }}>
         <p style={{ color: t.accent, fontSize: 10, letterSpacing: "0.22em", fontWeight: 800, margin: 0, lineHeight: 1.5, overflowWrap: "break-word" }}>
-          {t.icon} {a.kicker.toUpperCase()}
+          {a.kicker.toUpperCase()}
         </p>
-        <h2 style={{ fontWeight: 900, fontStyle: "italic", fontSize: a.title.length > 28 ? 20 : a.title.length > 18 ? 24 : 28, lineHeight: 1.05, letterSpacing: "-0.03em", margin: "10px 0 0", maxWidth: "100%", overflowWrap: "break-word" }}>
+        <h2 style={{ fontWeight: 700, fontFamily: "Georgia, 'Times New Roman', serif", fontSize: a.title.length > 28 ? 20 : a.title.length > 18 ? 24 : 28, lineHeight: 1.05, letterSpacing: "-0.03em", margin: "10px 0 0", maxWidth: "100%", overflowWrap: "break-word" }}>
           {a.title}
         </h2>
         {a.value && (
-          <p style={{ color: t.accent, fontWeight: 900, fontSize: a.value.length > 24 ? 24 : a.value.length > 12 ? 32 : a.value.length > 8 ? 44 : 56, lineHeight: 1.05, letterSpacing: "-0.04em", margin: "18px 0 0", maxWidth: "100%", overflowWrap: "break-word" }}>
+          <p style={{ color: "#F2F0EC", fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: "italic", fontWeight: 400, fontSize: a.value.length > 24 ? 24 : a.value.length > 12 ? 32 : a.value.length > 8 ? 44 : 56, lineHeight: 1.05, letterSpacing: "-0.04em", margin: "18px 0 0", maxWidth: "100%", overflowWrap: "break-word" }}>
             {a.value}
           </p>
         )}

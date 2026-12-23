@@ -192,7 +192,7 @@ export default function NineFitProfile() {
         {
           icon: ShoppingBag,
           label: "Loja 9FIT",
-          sub: "Explore os produtos da nossa loja",
+          sub: "Produtos NINE",
           route: "/9fit/store",
         },
         {
@@ -204,7 +204,7 @@ export default function NineFitProfile() {
         {
           icon: CreditCard,
           label: "Pagamento e plano",
-          sub: "Consulte seu acesso e as condições",
+          sub: "Acesso e condições",
           route: "/9fit/planos",
         },
         {
@@ -216,7 +216,7 @@ export default function NineFitProfile() {
         {
           icon: Shield,
           label: "Meus dados",
-          sub: "Nome, idade, altura e sua ficha pessoal",
+          sub: "Sua ficha pessoal",
           action: "ficha",
         },
         {
@@ -228,7 +228,7 @@ export default function NineFitProfile() {
         {
           icon: Shield,
           label: "Termos e segurança",
-          sub: "Condições do acesso e segurança da conta",
+          sub: "Acesso e segurança",
           action: "termos",
         },
       ],
@@ -239,7 +239,7 @@ export default function NineFitProfile() {
         {
           icon: TrendingUp,
           label: "Meus recordes",
-          sub: "Compartilhe seu ciclo em card ou vídeo",
+          sub: "Card ou vídeo do ciclo",
           route: "/9fit/progresso/recordes",
         },
         {
@@ -269,7 +269,7 @@ export default function NineFitProfile() {
         {
           icon: Share2,
           label: "Compartilhar conquistas",
-          sub: "Cards dos seus registros",
+          sub: "Cards dos registros",
           route: "/9fit/compartilhar",
         },
       ],
@@ -295,7 +295,7 @@ export default function NineFitProfile() {
           flush
           kicker="9FIT / PERFIL"
           title="O plano começa por você."
-          description="Mantenha seus dados e preferências alinhados à sua rotina."
+          description="Dados e preferências."
         />
 
         {/* Identidade e contexto; pontos ficam em uma camada secundária. */}
@@ -401,28 +401,24 @@ export default function NineFitProfile() {
             <StudentBlockTitle
               number="01"
               title="O que orienta seu plano"
-              description="Objetivo, tempo disponível e restrições precisam continuar fazendo sentido para você."
+              description="Objetivo, tempo, restrições."
             />
             <ProfileUniverseCard
               icon={Brain}
               title="Revisar minha ficha"
-              description="Confira objetivos e preferências. Use a revisão para informar o que mudou na sua rotina."
+              description="Objetivos e preferências."
               onClick={() => setFichaOpen(true)}
               index={0}
               kicker="NINE / FICHA"
             />
-            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-              Atualizar a ficha informa seu contexto. Confira no Treino se uma
-              mudança foi aplicada à sessão; restrições pedem revisão com seu
-              profissional.
-            </p>
+
           </section>
         )}
         {fichaNotice === "ready" && (
           <div className="mt-6 px-4">
             <StudentDetailGroup
               title="Seus primeiros passos no app"
-              description="Retome sua apresentação, ativação ou as missões de uso."
+              description="Apresentação e missões."
             >
               <OnboardingsCard />
             </StudentDetailGroup>
@@ -438,8 +434,8 @@ export default function NineFitProfile() {
                 title={section.title}
                 description={
                   index === 0
-                    ? "Acesso, privacidade e preferências sob seu controle."
-                    : "Encontre sua programação, seus registros e sua equipe."
+                    ? "Acesso e privacidade."
+                    : "Programação, registros, equipe."
                 }
               />
               <div className="grid gap-3 sm:grid-cols-2">
