@@ -1,3 +1,4 @@
+import { studentFirstName } from "@/lib/studentGreeting";
 import { useSyncScore } from "@/hooks/useSyncScore";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
 import { OSDashboard } from "@/components/9fit/OSDashboard";
@@ -16,7 +17,7 @@ const QuickTrainModal = lazy(() => import("@/components/9fit/QuickTrainModal").t
 const MotivationalQuoteModal = lazy(() => import("@/components/9fit/MotivationalQuoteModal").then(module => ({ default: module.MotivationalQuoteModal })));
 
 export default function NineFitOS() {
-  const { user, profile } = useAuth();
+  const { profile } = useAuth();
   const { athleteId, athleteName, loading: athleteLoading } = useAthleteId();
   const onboardings = useOnboardings(!!athleteId);
   const { data: scores } = useAthleteScores(athleteId);
@@ -26,7 +27,7 @@ export default function NineFitOS() {
   const [cycleRetry, setCycleRetry] = useState(0);
   const [showQuickTrain, setShowQuickTrain] = useState(false);
   const [showMotivationalQuote, setShowMotivationalQuote] = useState(false);
-  const name = (athleteName || profile?.full_name || user?.email?.split("@")[0] || "Atleta").split(" ")[0];
+  const name = studentFirstName(athleteName, profile?.full_name);
 
   useEffect(() => {
     const handlerTrain = () => setShowQuickTrain(true);

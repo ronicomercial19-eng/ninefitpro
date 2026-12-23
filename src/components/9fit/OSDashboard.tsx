@@ -63,7 +63,7 @@ export function OSDashboard({
       <StudentSectionHeader
         flush
         kicker="9FIT / INÍCIO"
-        title={`Bom ter você aqui, ${name}.`}
+        title={name ? `Bom ter você aqui, ${name}.` : "Bom ter você aqui."}
         description="Seu contexto de hoje. Uma orientação para começar."
         actions={
           <Link

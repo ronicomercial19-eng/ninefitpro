@@ -1,3 +1,4 @@
+import { studentFirstName } from "@/lib/studentGreeting";
 import { OpticStage } from "@/components/9fit/OpticStage";
 import { useSyncScore } from "@/hooks/useSyncScore";
 import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
@@ -235,12 +236,7 @@ export default function NineFitHub() {
     };
   }, [invalidate]);
 
-  const name = (
-    athleteName ||
-    profile?.full_name ||
-    user?.email?.split("@")[0] ||
-    "Atleta"
-  ).split(" ")[0];
+  const name = studentFirstName(athleteName, profile?.full_name);
   const fichaNotice = identityNotice(athleteLoading, athleteId, identityError);
   const snapshotReadStatus = athleteLoading ? "loading" : snapshotStatus;
   const weightLabel = hubFactLabel(
