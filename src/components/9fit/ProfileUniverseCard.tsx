@@ -1,4 +1,4 @@
-import { ArrowUpRight, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 /**
@@ -92,7 +92,7 @@ export function ProfileUniverseCard({
           {kicker}
         </span>
         <span
-          className="absolute bottom-2 left-4 text-4xl leading-none text-[hsl(var(--foreground)/0.92)]"
+          className="absolute bottom-2 left-4 text-4xl leading-none text-champagne"
           style={{ fontFamily: SERIF, fontStyle: "italic" }}
         >
           {String(index + 1).padStart(2, "0")}
@@ -106,14 +106,6 @@ export function ProfileUniverseCard({
         <span className="block text-sm font-semibold text-foreground">{title}</span>
         <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
           {description}
-        </span>
-        <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
-          Abrir
-          <ArrowUpRight
-            size={14}
-            className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            aria-hidden="true"
-          />
         </span>
       </span>
     </>

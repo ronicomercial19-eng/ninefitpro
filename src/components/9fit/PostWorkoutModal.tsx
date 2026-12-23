@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
-  Flame, Clock, Star, Trophy, TrendingUp, ChevronRight, Zap, Heart, Share2
+  Flame, Clock, Trophy, TrendingUp, ChevronRight, Zap, Share2
 } from "lucide-react";
 
 interface PostWorkoutModalProps {
@@ -22,17 +22,9 @@ interface PostWorkoutModalProps {
 
 type Step = "pse" | "summary" | "share";
 
-const RPE_LABELS: Record<number, { label: string; emoji: string; color: string }> = {
-  1: { label: "Muito Fácil", emoji: "😴", color: "text-green-400" },
-  2: { label: "Fácil", emoji: "😌", color: "text-green-400" },
-  3: { label: "Leve", emoji: "🙂", color: "text-green-500" },
-  4: { label: "Moderado", emoji: "😐", color: "text-yellow-400" },
-  5: { label: "Moderado+", emoji: "😤", color: "text-yellow-500" },
-  6: { label: "Difícil", emoji: "💪", color: "text-orange-400" },
-  7: { label: "Intenso", emoji: "🔥", color: "text-orange-500" },
-  8: { label: "Muito Intenso", emoji: "😰", color: "text-red-400" },
-  9: { label: "Exaustivo", emoji: "🥵", color: "text-red-500" },
-  10: { label: "Máximo", emoji: "💀", color: "text-red-600" },
+const RPE_LABELS: Record<number, { label: string }> = {
+  1: { label: "Muito fácil" }, 2: { label: "Fácil" }, 3: { label: "Leve" }, 4: { label: "Moderado" }, 5: { label: "Moderado+" },
+  6: { label: "Difícil" }, 7: { label: "Intenso" }, 8: { label: "Muito intenso" }, 9: { label: "Exaustivo" }, 10: { label: "Máximo" },
 };
 
 export function PostWorkoutModal({ open, onClose, athleteId, executionId, trainingName }: PostWorkoutModalProps) {
@@ -98,7 +90,7 @@ export function PostWorkoutModal({ open, onClose, athleteId, executionId, traini
 ` +
     `RPE ${rpe}/10 · ${duration} min · ${caloriesBurned} kcal · +${xpGained} XP
 ` +
-    `Rumo à próxima sessão! 💪 #9FIT`;
+    `NINE.`;
 
   const handleShare = async () => {
     try {
@@ -130,7 +122,7 @@ export function PostWorkoutModal({ open, onClose, athleteId, executionId, traini
           <div className="p-6 space-y-6">
             <div className="text-center">
               <Trophy className="w-10 h-10 text-primary mx-auto mb-2" />
-              <h2 className="text-xl font-black uppercase tracking-tight text-foreground">Treino Concluído!</h2>
+              <h2 className="font-serif italic text-3xl text-foreground">Treino concluído</h2>
               <p className="text-xs text-muted-foreground mt-1">Como foi sua sessão?</p>
             </div>
 
@@ -140,9 +132,8 @@ export function PostWorkoutModal({ open, onClose, athleteId, executionId, traini
                 Esforço Percebido (RPE)
               </label>
               <div className="text-center mb-4">
-                <span className="text-4xl">{rpeInfo.emoji}</span>
-                <p className={`text-lg font-black ${rpeInfo.color}`}>{rpe}/10</p>
-                <p className="text-xs text-muted-foreground">{rpeInfo.label}</p>
+                <p className="font-serif italic text-8xl leading-none text-foreground">{rpe}<span className="text-2xl text-muted-foreground">/10</span></p>
+                <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.25em] text-primary">{rpeInfo.label}</p>
               </div>
               <Slider
                 value={[rpe]}
@@ -179,7 +170,7 @@ export function PostWorkoutModal({ open, onClose, athleteId, executionId, traini
                 <Flame className="w-4 h-4 text-primary" />
                 <span className="text-sm text-muted-foreground">Calorias estimadas</span>
               </div>
-              <span className="text-lg font-black text-foreground">{calculatedCalories} kcal</span>
+              <span className="font-serif italic text-2xl text-foreground">{calculatedCalories} kcal</span>
             </div>
 
             {/* Notes */}
@@ -211,26 +202,17 @@ export function PostWorkoutModal({ open, onClose, athleteId, executionId, traini
               <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-3">
                 <Zap className="w-8 h-8 text-primary" />
               </div>
-              <h2 className="text-2xl font-black uppercase tracking-tight text-foreground">Seu relato foi salvo</h2>
+              <h2 className="font-serif italic text-3xl text-foreground">Relato salvo</h2>
               <p className={`text-sm font-bold mt-1 ${getMessage().color}`}>{getMessage().text}</p>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
-              <div className="bg-card border border-border rounded-sm p-3">
-                <Star className="w-5 h-5 text-yellow-500 mx-auto mb-1" />
-                <p className="text-xl font-black text-foreground">+{xpGained}</p>
-                <p className="text-[10px] text-muted-foreground uppercase">XP</p>
-              </div>
-              <div className="bg-card border border-border rounded-sm p-3">
-                <Flame className="w-5 h-5 text-primary mx-auto mb-1" />
-                <p className="text-xl font-black text-foreground">{caloriesBurned}</p>
-                <p className="text-[10px] text-muted-foreground uppercase">KCAL estimadas</p>
-              </div>
-              <div className="bg-card border border-border rounded-sm p-3">
-                <Heart className="w-5 h-5 text-red-400 mx-auto mb-1" />
-                <p className="text-xl font-black text-foreground">{rpe}/10</p>
-                <p className="text-[10px] text-muted-foreground uppercase">RPE</p>
-              </div>
+            <div className="grid grid-cols-3 border-t border-white/10">
+              {([[`+${xpGained}`, "XP"], [`${caloriesBurned}`, "kcal estimadas"], [`${rpe}/10`, "RPE"]] as const).map(([value, label]) => (
+                <div key={label} className="py-4">
+                  <p className="font-serif italic text-4xl leading-none text-foreground">{value}</p>
+                  <p className="mt-1 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
+                </div>
+              ))}
             </div>
 
             {lastRpe !== null && (
@@ -247,8 +229,7 @@ export function PostWorkoutModal({ open, onClose, athleteId, executionId, traini
             )}
 
             <p className="rounded-2xl border border-primary/20 bg-primary/5 p-4 text-left text-xs leading-relaxed text-muted-foreground">Seu esforço e suas observações ficam disponíveis no histórico para revisar as próximas sessões com seu professor. Esforço maior não significa treino melhor; esse registro não confirma um novo ajuste.</p>
-            <div className="space-y-2">
-              <Button onClick={onClose} className="w-full rounded-xl py-6">Concluir e continuar</Button>
+            <div className="space-y-1">
               <Button
                 onClick={() => setStep("share")}
                 className="w-full bg-primary text-primary-foreground font-bold py-6"
@@ -256,6 +237,7 @@ export function PostWorkoutModal({ open, onClose, athleteId, executionId, traini
                 <Share2 className="w-4 h-4 mr-2" />
                 Compartilhar resultado
               </Button>
+              <Button onClick={onClose} variant="ghost" className="w-full text-muted-foreground">Concluir</Button>
             </div>
           </div>
         ) : (
@@ -265,26 +247,26 @@ export function PostWorkoutModal({ open, onClose, athleteId, executionId, traini
               <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-3">
                 <Share2 className="w-8 h-8 text-primary" />
               </div>
-              <h2 className="text-xl font-black uppercase tracking-tight text-foreground">Mostre seu resultado</h2>
+              <h2 className="font-serif italic text-3xl text-foreground">Seu resultado</h2>
               <p className="text-xs text-muted-foreground mt-1">{trainingName}</p>
             </div>
 
-            <div className="bg-card border border-border rounded-sm p-4 grid grid-cols-2 gap-3 text-left">
+            <div className="border-t border-white/10 py-4 grid grid-cols-2 gap-4 text-left">
               <div>
                 <p className="text-[10px] text-muted-foreground uppercase">RPE</p>
-                <p className="text-lg font-black text-foreground">{rpe}/10</p>
+                <p className="font-serif italic text-3xl text-foreground">{rpe}/10</p>
               </div>
               <div>
                 <p className="text-[10px] text-muted-foreground uppercase">Duração</p>
-                <p className="text-lg font-black text-foreground">{duration} min</p>
+                <p className="font-serif italic text-3xl text-foreground">{duration} min</p>
               </div>
               <div>
                 <p className="text-[10px] text-muted-foreground uppercase">Calorias</p>
-                <p className="text-lg font-black text-foreground">{caloriesBurned} kcal</p>
+                <p className="font-serif italic text-3xl text-foreground">{caloriesBurned} kcal</p>
               </div>
               <div>
                 <p className="text-[10px] text-muted-foreground uppercase">XP</p>
-                <p className="text-lg font-black text-foreground">+{xpGained}</p>
+                <p className="font-serif italic text-3xl text-foreground">+{xpGained}</p>
               </div>
             </div>
 

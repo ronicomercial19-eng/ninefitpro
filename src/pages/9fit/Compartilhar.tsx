@@ -8,8 +8,8 @@ import { useAthleteId } from '@/hooks/useAthleteId';
 import { useAthleteScores } from '@/hooks/useAthleteScores';
 import { useActivitySummary } from '@/hooks/useActivitySummary';
 import { loadProgressScreen } from '@/services/activitySummary';
-import { workoutMilestone, WORKOUT_COUNT_LABELS } from '@/lib/workoutCounts';
-import { Loader2, Activity, Trophy, Dumbbell, Calendar, ClipboardCheck, Share2, ArrowRight } from 'lucide-react';
+import { workoutMilestone } from '@/lib/workoutCounts';
+import { Loader2 } from 'lucide-react';
 
 
 export default function NineFitCompartilhar() {
@@ -37,54 +37,68 @@ export default function NineFitCompartilhar() {
     if (!loading && !error && params.get('template') === 'id_card') setAchievement({ contentType: 'id_card', kicker: 'MEU PERFIL', title: 'Meu perfil 9FIT', subtitle: name });
   }, [loading, error, params, name]);
   const milestone = workoutMilestone(activity.data?.total);
+  // Edição Cards 1: papel gelo, jornal premium — eyebrow, número-herói pulsante,
+  // provas em hairline, rodapé "Segue." Sem registro sussurra (só "—").
+  const proof = {
+    recorde: record ? { label: 'RECORDE', value: `${record.exercicio} · ${record.valor} ${record.unidade || ''}`.trim() } : null,
+    historico: activity.data?.total ? { label: 'HISTÓRICO', value: `${activity.data.total} treinos` } : null,
+    semana: activity.data?.week ? { label: 'SEMANA', value: `${activity.data.week} treinos` } : null,
+    sync: score == null ? null : { label: 'SYNC', value: `${score}%` },
+  };
   const templates = [
-    { type: 'sync_score', label: 'Índice de rotina (SYNC)', value: score == null ? null : `${score}%`, subtitle: 'Percepção e cobertura de registros; não é avaliação fisiológica.', unlocked: false },
-    { type: 'personal_record', label: 'Último recorde registrado', value: record ? `${record.exercicio} · ${record.valor} ${record.unidade || ''}` : null, subtitle: record ? `Registro de ${record.data}` : 'Nenhum recorde confirmado no Histórico.', unlocked: false },
+    { type: 'sync_score', label: 'SYNC', section: 'SYNC', value: score == null ? null : `${score}%`, unlocked: false, proofs: [proof.recorde, proof.historico] },
+    { type: 'personal_record', label: 'Recorde', section: 'RECORDE', value: record ? `${record.valor} ${record.unidade || ''}`.trim() : null, unlocked: false, proofs: [proof.historico, proof.semana] },
     // Marco do roadmap é 10 no histórico: abaixo disso é progresso, não
     // conquista desbloqueada. Valor é só o número; o título não se repete.
-    { type: 'workout_completed', label: 'Treinos concluídos no histórico', value: activity.data?.total ? `${activity.data.total}` : null, subtitle: milestone ? `${milestone.label}. Em 30 dias: ${activity.data?.last30d ?? 0}.` : 'Total de sessões com conclusão registrada.', unlocked: milestone?.reached ?? false },
-    { type: 'weekly_recap', label: 'Resumo semanal', value: activity.data?.week ? `${activity.data.week} treinos nesta semana` : null, subtitle: 'Sessões concluídas de segunda-feira até hoje.', unlocked: false },
-    { type: 'assessment_completed', label: 'Última avaliação', value: screen?.avaliacao_atual?.score_atual == null ? null : `${screen.avaliacao_atual.score_atual}`, subtitle: screen?.avaliacao_atual?.data || 'Nenhuma avaliação confirmada.', unlocked: false },
+    { type: 'workout_completed', label: milestone?.reached ? milestone.label : 'Treinos', section: 'HISTÓRICO', value: activity.data?.total ? `${activity.data.total}` : null, unlocked: milestone?.reached ?? false, proofs: [proof.semana, proof.sync] },
+    { type: 'weekly_recap', label: 'Semana', section: 'SEMANA', value: activity.data?.week ? `${activity.data.week}` : null, unlocked: false, proofs: [proof.sync, proof.historico] },
+    { type: 'assessment_completed', label: 'Avaliação', section: 'AVALIAÇÃO', value: screen?.avaliacao_atual?.score_atual == null ? null : `${screen.avaliacao_atual.score_atual}`, unlocked: false, proofs: [proof.sync, proof.historico] },
   ] as const;
   return <div className="min-h-screen bg-background pb-28 p-5">
-    <h1 className="text-3xl font-display">Compartilhar meu progresso</h1><p className="mt-2 text-sm text-muted-foreground">Os mesmos registros usados no Histórico. Cards sem dados confirmados ficam indisponíveis.</p>
+    <div className="flex items-baseline justify-between gap-4">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">NINE / Compartilhar</p>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-champagne">Edição 01</p>
+    </div>
+    <h1 className="mt-3 font-serif italic text-4xl leading-tight">A prova, em números.</h1>
     {loading ? <Loader2 className="mt-8 animate-spin" /> : error ? <div role="alert" className="mt-6"><p>Não foi possível confirmar seus dados para compartilhar.</p><button onClick={() => { void activity.refetch(); void progress.refetch(); void scores.refresh(); }}>Tentar novamente</button></div> : <>
-      <div className="mt-6 rounded-xl border border-white/10 p-4"><p>{name}</p><p className="text-sm text-muted-foreground">SYNC: {score == null ? 'Sem leitura atual' : `${score}%`} · {activity.data?.total ?? 0} {WORKOUT_COUNT_LABELS.history} · {activity.data?.last30d ?? 0} em 30 dias</p></div>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        {templates.map(template => {
-          const Icon = {
-            sync_score: Activity,
-            personal_record: Trophy,
-            workout_completed: Dumbbell,
-            weekly_recap: Calendar,
-            assessment_completed: ClipboardCheck
-          }[template.type] || Share2;
-
+        {templates.map((template, index) => {
+          const empty = template.value === null;
+          const hero = template.value?.match(/^(.*?)(%|\s\S+)?$/);
           return (
-            <button 
-              key={template.type} 
-              type="button" 
-              disabled={template.value === null} 
-              onClick={() => setAchievement({ contentType: template.type, kicker: template.unlocked ? 'CONQUISTA DESBLOQUEADA' : 'MEU PROGRESSO', title: template.label, value: template.value!, subtitle: `${template.subtitle} · ${name}`, unlocked: template.unlocked })} 
-              className="group relative overflow-hidden rounded-2xl bg-card p-6 text-left border border-white/5 hover:border-primary/50 transition-all hover:shadow-[0_0_20px_rgba(var(--primary-rgb),0.15)] disabled:opacity-50 disabled:hover:border-white/5 disabled:hover:shadow-none"
+            <button
+              key={template.type}
+              type="button"
+              disabled={empty}
+              aria-label={empty ? `${template.label}: sem registro` : `Compartilhar ${template.label}: ${template.value}`}
+              onClick={() => setAchievement({ contentType: template.type, kicker: template.unlocked ? 'CONQUISTA' : 'NINE', title: template.label, value: template.value!, subtitle: name, unlocked: template.unlocked })}
+              className={`group relative flex min-h-60 flex-col overflow-hidden border border-[hsl(var(--ink)/0.15)] bg-paper p-6 text-left text-ink transition-colors disabled:cursor-default ${index === 0 ? 'sm:col-span-2' : ''}`}
             >
-              <div className="flex items-center gap-4">
-                <div className="p-3 rounded-full bg-primary/10 text-primary">
-                  <Icon className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="font-display font-black text-lg text-foreground/90">{template.label}</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5">{template.subtitle.split('·')[0]}</p>
-                </div>
-              </div>
-              <div className="mt-6">
-                <p className="text-2xl font-black text-primary font-display tracking-tight">
-                  {template.value ?? 'Sem registro'}
-                </p>
-              </div>
-              <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                <ArrowRight className="w-5 h-5 text-primary" />
-              </div>
+              <span aria-hidden="true" className="edition-nine pointer-events-none absolute -right-4 -top-10 select-none font-serif italic text-[11rem] leading-none">9</span>
+              <span className="relative flex items-baseline justify-between gap-4">
+                <span className={`text-[10px] font-semibold uppercase tracking-[0.22em] ${empty ? 'text-[hsl(var(--ink)/0.4)]' : 'text-primary'}`}>NINE / {template.section}</span>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-champagne">Edição 01</span>
+              </span>
+              <span className={`mt-6 font-serif italic mb-6 leading-none ${empty ? 'text-4xl text-muted-foreground/50' : index === 0 ? 'text-8xl text-foreground' : 'text-6xl text-foreground'}`}>
+                {empty ? '—' : <>{hero?.[1]}<span className="text-[0.38em] not-italic text-primary">{hero?.[2] ?? ''}</span></>}
+              </span>
+              <span className="relative mb-6 block h-[3px] w-full bg-[hsl(var(--ink)/0.12)]">
+                {!empty && <span className="edition-bar block h-full origin-left bg-primary" style={{ width: template.type === 'sync_score' && score != null ? `${Math.max(0, Math.min(100, score))}%` : '100%' }} />}
+              </span>
+              {!empty && template.proofs.some(Boolean) && (
+                <span className="relative mb-6 block w-full">
+                  {template.proofs.filter(Boolean).map((line) => (
+                    <span key={line!.label} className="flex items-baseline justify-between gap-4 border-t border-[hsl(var(--ink)/0.15)] py-2 text-xs">
+                      <span className="font-semibold uppercase tracking-[0.18em] text-[hsl(var(--ink)/0.55)]">{line!.label}</span>
+                      <span className="text-right text-ink">{line!.value}</span>
+                    </span>
+                  ))}
+                </span>
+              )}
+              <span className="relative mt-auto flex w-full items-baseline justify-between gap-4 border-t border-[hsl(var(--ink)/0.15)] pt-3">
+                <span className="font-serif italic text-base text-ink">Segue.</span>
+                <span className="font-serif italic text-sm text-[hsl(var(--ink)/0.7)]">Rony Napoleão</span>
+              </span>
             </button>
           );
         })}

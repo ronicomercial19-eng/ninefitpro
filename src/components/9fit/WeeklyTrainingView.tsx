@@ -245,13 +245,7 @@ export function WeeklyTrainingView({ athleteId, onExecuteToday, initialDate }: W
             } ${isDone ? "opacity-75" : ""}`}
           >
             {/* Fundo Retangular Escuro com Gradiente Direcional e Vinheta */}
-            <div className="absolute inset-0 bg-gradient-to-r from-dark-900 via-dark-900 to-background pointer-events-none" />
-            <div className="absolute inset-0 bg-[radial-gradient(#ffffff06_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
             
-            {/* Hairline luminoso sutil no topo do card ativo */}
-            {isToday && (
-              <div className="absolute top-0 inset-x-8 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
-            )}
 
             {/* Layout em Grid / Split Horizontal no estilo da referência */}
             <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 min-h-[140px]">
@@ -264,20 +258,20 @@ export function WeeklyTrainingView({ athleteId, onExecuteToday, initialDate }: W
                       DIA 0{i + 1} // {d.day_label.toUpperCase()}
                     </span>
                     {isToday && (
-                      <span className="px-1.5 py-0.5 rounded bg-primary/20 text-primary text-[8px] font-mono font-bold tracking-wider uppercase border border-primary/30 animate-pulse">
+                      <span className="text-[9px] font-mono font-bold tracking-[0.2em] uppercase text-primary">
                         HOJE
                       </span>
                     )}
                     {isDone && (
-                      <span className="px-1.5 py-0.5 rounded bg-[hsl(var(--neon-cyan)/0.2)] text-[hsl(var(--neon-cyan))] text-[8px] font-mono font-bold tracking-wider uppercase border border-[hsl(var(--neon-cyan)/0.3)]">
+                      <span className="text-[9px] font-mono font-bold tracking-[0.2em] uppercase text-foreground/70">
                         CONCLUÍDO
                       </span>
                     )}
-                    {isSkipped && <span className="px-1.5 py-0.5 rounded bg-primary/15 text-primary text-[8px] font-mono font-bold tracking-wider uppercase border border-primary/30">PULADO</span>}
+                    {isSkipped && <span className="text-[9px] font-mono font-bold tracking-[0.2em] uppercase text-muted-foreground">PULADO</span>}
                   </div>
 
                   {/* Headline de Alto Impacto: tipografia robusta, clean, sem serafins */}
-                  <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white font-display leading-tight">
+                  <h3 className="font-serif italic text-2xl sm:text-3xl tracking-tight text-foreground leading-tight">
                     {isRest ? "Recuperação Ativa & Descanso" : isUnplanned ? "Sem treino prescrito" : `Sessão de Força ${d.day_label}`}
                   </h3>
 

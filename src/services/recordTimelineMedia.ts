@@ -5,33 +5,72 @@ export function drawRecordCard(canvas: HTMLCanvasElement, card: TimelineCard, pr
   if (canvas.width !== 1080) canvas.width = 1080;
   if (canvas.height !== 1350) canvas.height = 1350;
   const ctx = canvas.getContext("2d"); if (!ctx) throw Error("Não foi possível criar o card.");
-  ctx.fillStyle = "#08090b"; ctx.fillRect(0, 0, 1080, 1350); ctx.fillStyle = "#ef7a45"; ctx.fillRect(0, 0, 14, 1350);
-  ctx.font = "700 28px system-ui"; ctx.fillText("9FIT / PROGRESSO", 72, 95); ctx.fillStyle = "#ffffff"; ctx.font = "800 64px system-ui"; ctx.fillText("SEUS RECORDES.", 72, 190);
-  ctx.font = "500 28px system-ui"; ctx.fillText(card.name.slice(0, 42), 72, 244); ctx.fillStyle = "#b9bbc3"; ctx.font = "24px system-ui"; ctx.fillText(`${fmt(card.start)} — ${fmt(card.end)}`, 72, 292);
-  ctx.fillStyle = "#ef7a45"; ctx.font = "700 34px system-ui"; ctx.fillText(`${card.sessions} treinos concluídos no período`, 72, 362);
-  const months: [string,number][] = [];
-  const firstMonth = new Date(`${card.start.slice(0,7)}-01T12:00:00Z`), lastMonth = new Date(`${card.end.slice(0,7)}-01T12:00:00Z`);
-  const monthCount = (lastMonth.getUTCFullYear()-firstMonth.getUTCFullYear())*12+lastMonth.getUTCMonth()-firstMonth.getUTCMonth()+1;
-  const bucketSize = Math.max(1,Math.ceil(monthCount/12)), counts = new Map(card.months);
-  for(let index=0;index<monthCount;index+=bucketSize){
-    let count=0;const label=new Date(Date.UTC(firstMonth.getUTCFullYear(),firstMonth.getUTCMonth()+index,1)).toISOString().slice(0,7);
-    for(let offset=index;offset<Math.min(monthCount,index+bucketSize);offset++)count+=counts.get(new Date(Date.UTC(firstMonth.getUTCFullYear(),firstMonth.getUTCMonth()+offset,1)).toISOString().slice(0,7))||0;
-    months.push([label,count]);
-  }
-  const max = Math.max(1, ...months.map(([, value]) => value));
-  months.forEach(([month, count], index) => { const width = 850 / Math.max(1, months.length), height = 110 * count / max * progress;
-    ctx.fillStyle = "#ef7a45"; ctx.fillRect(76 + index * width, 510 - height, Math.max(8, width - 15), height);
-    ctx.fillStyle = "#b9bbc3"; ctx.font = "18px system-ui"; ctx.fillText(`${month.slice(5)}/${month.slice(2, 4)}`, 76 + index * width, 545); });
-  const shown = card.records.slice(0, Math.max(1, Math.ceil(card.records.length * progress)));
+  // Edição Cards 1: papel gelo, jornal premium, 9 vazado, barra laranja.
+  const INK = "#090909", LARANJA = "#E8571A", CHAMPANHE = "#C9A86A", MUTED = "rgba(9,9,9,0.55)", HAIRLINE = "rgba(9,9,9,0.15)";
+  ctx.fillStyle = "#EFE9DC"; ctx.fillRect(0, 0, 1080, 1350);
+  const X = 84, W = 1080 - X * 2;
+  // 9 vazado no fundo
+  ctx.textBaseline = "alphabetic"; ctx.textAlign = "right";
+  ctx.strokeStyle = "rgba(9,9,9,0.14)"; ctx.lineWidth = 2;
+  ctx.font = "italic 400 760px Georgia, 'Times New Roman', serif";
+  ctx.strokeText("9", 1120, 620);
+  ctx.textAlign = "left";
+  // Eyebrow NINE / RECORDES + EDIÇÃO 01
+  ctx.fillStyle = LARANJA; ctx.font = "700 28px system-ui";
+  ctx.fillText("N I N E  /  R E C O R D E S", X, 118);
+  ctx.fillStyle = CHAMPANHE; ctx.textAlign = "right";
+  ctx.fillText("E D I Ç Ã O  0 1", X + W, 118); ctx.textAlign = "left";
+  // Título serifado itálico
+  ctx.fillStyle = INK; ctx.font = "italic 400 72px Georgia, 'Times New Roman', serif";
+  ctx.fillText("A prova, em números.", X, 216);
+  ctx.fillStyle = MUTED; ctx.font = "26px system-ui";
+  ctx.fillText(`${fmt(card.start)} — ${fmt(card.end)}`, X, 264);
+  const hero = card.records.length ? [...card.records].sort((a, b) => b.weight_kg - a.weight_kg)[0] : null;
+  // Estado: 1 palavra
+  ctx.fillStyle = LARANJA; ctx.font = "700 30px system-ui";
+  ctx.fillText(hero ? "R E C O R D E" : "J O R N A D A", X, 360);
+  // Número-herói: maior recorde, serifada itálica gigante gelo no palco
+  const heroText = hero ? `${hero.weight_kg.toLocaleString("pt-BR")} kg` : `${card.sessions}`;
+  let size = 330;
+  ctx.font = `italic 400 ${size}px Georgia, 'Times New Roman', serif`;
+  while (ctx.measureText(heroText).width > W && size > 90) { size -= 10; ctx.font = `italic 400 ${size}px Georgia, 'Times New Roman', serif`; }
+  ctx.globalAlpha = Math.max(0.15, Math.min(1, progress));
+  ctx.fillStyle = INK; ctx.fillText(heroText, X - 6, 360 + size * 0.92);
+  ctx.globalAlpha = 1;
+  const heroBottom = 360 + size * 0.92;
+  ctx.fillStyle = INK; ctx.font = "italic 400 54px Georgia, 'Times New Roman', serif";
+  let heroName = hero ? hero.exercise_name : "treinos concluídos";
+  while (ctx.measureText(heroName).width > W && heroName.length > 10) heroName = heroName.slice(0, -2);
+  ctx.fillText(heroName, X, heroBottom + 84);
+  // Barra laranja (cheia no exportado; enchendo é do card em tela)
+  ctx.fillStyle = "rgba(9,9,9,0.12)"; ctx.fillRect(X, heroBottom + 112, W, 6);
+  ctx.fillStyle = LARANJA; ctx.fillRect(X, heroBottom + 112, W * Math.max(0, Math.min(1, progress)), 6);
+  // Delta/prova em champanhe: máx. 2 números secundários
+  ctx.fillStyle = CHAMPANHE; ctx.font = "500 34px system-ui";
+  ctx.fillText(hero ? `HISTÓRICO  ${card.sessions} treinos · ${card.records.length} recordes` : `${card.records.length} recordes registrados`, X, heroBottom + 172);
+  // Lista hairline: demais recordes, sem caixa, sem gráfico de dashboard
+  const rest = card.records.filter((r) => r !== hero).slice(0, 4);
+  const shown = rest.slice(0, Math.max(0, Math.ceil(rest.length * progress)));
   shown.forEach((record, index) => {
-    const y = 615 + index * 76; ctx.fillStyle = "#ffffff"; ctx.font = "600 27px system-ui";
-    let name = record.exercise_name; while (ctx.measureText(name).width > 660 && name.length > 10) name = name.slice(0, -2); if (name !== record.exercise_name) name += "…";
-    ctx.fillText(name, 76, y); ctx.fillStyle = "#ef7a45"; ctx.font = "700 28px system-ui"; ctx.fillText(`${record.weight_kg.toLocaleString("pt-BR")} kg`, 790, y);
-    ctx.fillStyle = "#b9bbc3"; ctx.font = "20px system-ui"; ctx.fillText(new Date(record.recorded_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }), 76, y + 29);
+    const y = heroBottom + 264 + index * 92;
+    ctx.fillStyle = HAIRLINE; ctx.fillRect(X, y - 44, W, 1);
+    ctx.fillStyle = INK; ctx.font = "400 34px system-ui";
+    let name = record.exercise_name;
+    while (ctx.measureText(name).width > W - 240 && name.length > 10) name = name.slice(0, -2);
+    if (name !== record.exercise_name) name += "…";
+    ctx.fillText(name, X, y);
+    ctx.fillStyle = CHAMPANHE; ctx.textAlign = "right";
+    ctx.fillText(`${record.weight_kg.toLocaleString("pt-BR")} kg`, X + W, y); ctx.textAlign = "left";
   });
-  if (!card.records.length) { ctx.fillStyle = "#ffffff"; ctx.font = "28px system-ui"; ctx.fillText("Seu ciclo de treinos, registrado.", 76, 635); }
-  ctx.fillStyle = "#b9bbc3"; ctx.font = "20px system-ui"; ctx.fillText("Cargas registradas · sem estimativas de 1RM", 76, 1278);
-  ctx.fillText(`9FIT${card.pages && card.pages > 1 ? ` · Card ${(card.page || 0) + 1}/${card.pages}` : ""}`, 76, 1314);
+  // Rodapé da edição: Segue. + Rony Napoleão; nome/página sussurram acima
+  ctx.fillStyle = HAIRLINE; ctx.fillRect(X, 1196, W, 1);
+  ctx.fillStyle = MUTED; ctx.font = "26px system-ui";
+  ctx.fillText(card.name.slice(0, 42), X, 1168);
+  if (card.pages && card.pages > 1) { ctx.textAlign = "right"; ctx.fillText(`${(card.page || 0) + 1}/${card.pages}`, X + W, 1168); ctx.textAlign = "left"; }
+  ctx.fillStyle = INK; ctx.font = "italic 400 44px Georgia, 'Times New Roman', serif";
+  ctx.fillText("Segue.", X, 1264);
+  ctx.fillStyle = MUTED; ctx.textAlign = "right";
+  ctx.fillText("Rony Napoleão", X + W, 1264); ctx.textAlign = "left";
 }
 export async function recordCardFile(card: TimelineCard) {
   const canvas = document.createElement("canvas"); drawRecordCard(canvas, card);

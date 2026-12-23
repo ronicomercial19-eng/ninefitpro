@@ -766,7 +766,6 @@ function EcosystemModuleCard({
               {m.name}
             </p>
             <p className="text-[11px] leading-snug text-white/60 mt-0.5">{label}</p>
-            <p className="text-[11px] leading-snug text-neutral-300 mt-0.5">{m.description}</p>
             <span className="block text-xs font-semibold text-primary mt-1">{canOpen ? accessibilityLabel : blockedLabel}</span>
           </div>
         </div>
@@ -828,7 +827,6 @@ function EcosystemModuleCard({
             {m.name}
           </p>
           <p className="text-[11px] leading-snug text-white/60 mt-0.5">{label}</p>
-          <p className="text-[11px] leading-snug text-neutral-300 mt-0.5">{m.description}</p>
           <span className="block text-xs font-semibold text-primary mt-1">{canOpen ? accessibilityLabel : blockedLabel}</span>
         </div>
         <div className="w-7 h-7 rounded-lg flex items-center justify-center border border-white/10 bg-white/[0.03] group-hover:border-primary/50 group-hover:bg-primary/10 transition-all shrink-0">

@@ -32,6 +32,9 @@
     --popover-foreground: 0 0% 98%;
 
     --primary: 18 100% 59%;              /* Nine Pro orange */
+    --champagne: 38 42% 60%;             /* delta/detalhe editorial, nunca fundo */
+    --paper: 41 37% 90%;                 /* #EFE9DC papel gelo — Edição Cards 1 */
+    --ink: 0 0% 4%;                      /* #090909 tinta sobre papel */
     --primary-foreground: 0 0% 100%;
 
     --secondary: 0 0% 16%;
@@ -259,6 +262,31 @@
   }
 
   .text-ninefit-orange { color: hsl(var(--primary)); }
+  .text-champagne { color: hsl(var(--champagne)); }
+  .border-champagne { border-color: hsl(var(--champagne)); }
+  /* Edição Cards 1: jornal premium em papel gelo */
+  .bg-paper { background-color: hsl(var(--paper)); }
+  .text-paper { color: hsl(var(--paper)); }
+  .bg-ink { background-color: hsl(var(--ink)); }
+  .text-ink { color: hsl(var(--ink)); }
+  .border-ink { border-color: hsl(var(--ink)); }
+  .edition-nine {
+    color: transparent;
+    -webkit-text-stroke: 1px hsl(var(--ink) / 0.16);
+  }
+  .edition-hero { animation: edition-pulse 2.8s ease-in-out infinite; transform-origin: left bottom; }
+  .edition-bar { animation: edition-fill 1.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes edition-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.025); }
+  }
+  @keyframes edition-fill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .edition-hero, .edition-bar { animation: none; }
+  }
   .bg-ninefit-orange { background-color: hsl(var(--primary)); }
   .border-ninefit-orange { border-color: hsl(var(--primary)); }
 

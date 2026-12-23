@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Trophy, Flame, Dumbbell, Star, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
 import { supabase } from "@/integrations/supabase/client";
 import { SkeletonCard } from "@/components/9fit/SkeletonCard";
@@ -58,41 +58,22 @@ export default function NineFitSocial() {
     }
   };
 
-  const getIcon = (type: string) => {
-    switch (type) {
-      case "level_up": return <Star className="w-5 h-5 text-yellow-500" />;
-      case "streak": return <Flame className="w-5 h-5 text-orange-500" />;
-      default: return <Dumbbell className="w-5 h-5 text-primary" />;
-    }
-  };
-
   return (
     <div className="min-h-screen bg-background pb-24">
       <div className="px-4 pt-6 pb-4">
-        <h1 className="text-2xl font-black italic uppercase tracking-tighter text-foreground">
-          Ranking dos atletas
-        </h1>
-        <p className="text-xs text-muted-foreground uppercase tracking-widest mt-1">
-          Classificação por XP e nível
-        </p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">NINE<span className="text-foreground">.</span> / Ranking</p>
+        <h1 className="mt-1 font-serif italic text-4xl text-foreground">Atletas</h1>
       </div>
 
       {/* Leaderboard */}
       <div className="px-4 mb-6">
-        <div className="flex items-center gap-2 mb-3">
-          <Trophy className="w-4 h-4 text-yellow-500" />
-          <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
-            Ranking
-          </h2>
-        </div>
-
         {loading ? (
           <div className="space-y-3">
             <SkeletonCard />
             <SkeletonCard />
           </div>
         ) : loadError ? (
-          <div className="bg-card border border-border rounded-sm p-8 text-center" role="alert">
+          <div className="border-t border-white/10 py-8" role="alert">
             <Users className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
             <p className="text-sm text-muted-foreground">
               Não foi possível carregar o ranking agora. Isso não significa XP zerado.
@@ -102,48 +83,22 @@ export default function NineFitSocial() {
             </button>
           </div>
         ) : achievements.length === 0 ? (
-          <div className="bg-card border border-border rounded-sm p-8 text-center">
+          <div className="border-t border-white/10 py-8">
             <Users className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
             <p className="text-sm text-muted-foreground">
               Nenhum XP confirmado ainda. O XP entra quando um treino é concluído e registrado — concluir o treino de hoje é o primeiro passo para aparecer aqui.
             </p>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div>
             {achievements.map((a, i) => (
-              <div
-                key={a.id}
-                className={`flex items-center gap-3 p-3 rounded-sm border transition-all ${
-                  i < 3
-                    ? "bg-primary/10 border-primary/30"
-                    : "bg-card border-border"
-                }`}
-              >
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm ${
-                  i === 0 ? "bg-yellow-500 text-yellow-950" :
-                  i === 1 ? "bg-gray-300 text-gray-800" :
-                  i === 2 ? "bg-orange-400 text-orange-950" :
-                  "bg-muted text-muted-foreground"
-                }`}>
-                  {i + 1}
+              <div key={a.id} className="flex items-baseline gap-4 border-t border-white/10 py-4">
+                <span className={`w-14 shrink-0 font-serif italic text-4xl leading-none ${i === 0 ? "text-champagne" : "text-foreground/70"}`}>{i + 1}º</span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-foreground">{a.name}</p>
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Nível {a.level}</p>
                 </div>
-
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-foreground truncate">
-                    {a.name}
-                  </p>
-                  <p className="text-[10px] text-muted-foreground">
-                    {a.message}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {getIcon(a.type)}
-                  <div className="text-right">
-                    <p className="text-xs font-bold text-primary">Lv.{a.level}</p>
-                    <p className="text-[10px] text-muted-foreground">{a.total_xp} XP</p>
-                  </div>
-                </div>
+                <p className="shrink-0 font-serif italic text-2xl leading-none text-foreground">{a.total_xp.toLocaleString("pt-BR")}<span className="ml-1 text-[10px] not-italic font-sans uppercase tracking-widest text-muted-foreground">XP</span></p>
               </div>
             ))}
           </div>

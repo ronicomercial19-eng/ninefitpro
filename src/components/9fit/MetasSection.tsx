@@ -137,7 +137,7 @@ export function MetasSection() {
             <div key={m.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold flex items-center gap-1.5">
-                  {m.status === "concluida" && <Check className="w-3.5 h-3.5 text-[hsl(var(--neon-cyan))]" />}
+                  {m.status === "concluida" && <Check className="w-3.5 h-3.5 text-champagne" />}
                   {m.titulo}
                 </p>
                 <span className="text-[10px] text-muted-foreground">
@@ -146,7 +146,7 @@ export function MetasSection() {
               </div>
               <div className="h-1.5 bg-white/10 rounded-full mt-2 overflow-hidden">
                 <div
-                  className={`h-full ${m.status === "concluida" ? "bg-[hsl(var(--neon-cyan))]" : "bg-primary"}`}
+                  className={`h-full ${m.status === "concluida" ? "bg-[hsl(var(--champagne))]" : "bg-primary"}`}
                   style={{ width: `${pct}%` }}
                 />
               </div>
@@ -234,7 +234,7 @@ export function MetasSection() {
               className="w-full max-w-sm space-y-3" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <p className="text-center text-primary font-display text-2xl">Meta batida! 🎯</p>
+              <p className="text-center text-primary font-display text-2xl">Meta batida</p>
               <ShareableCard
                 contentType="goal_achieved"
                 title={celebrating.titulo}

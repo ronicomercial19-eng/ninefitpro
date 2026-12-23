@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { BottomNavigation } from "@/components/9fit/BottomNavigation";
-import { ExternalLink, Users, Loader2, Heart, Send } from "lucide-react";
+import { ExternalLink, Loader2, Heart, Send } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -61,7 +61,7 @@ export default function Community() {
         <div className="flex items-center justify-between">
           <div>
             <p className="text-label">9FIT • COMUNIDADE</p>
-            <h1 className="text-display text-2xl mt-1">Comunidade</h1>
+            <h1 className="font-serif italic text-3xl mt-1">Comunidade</h1>
           </div>
           <a
             href={COMMUNITY_URL}
@@ -88,7 +88,7 @@ export default function Community() {
           </Button>
         </div>
 
-        <div className="rounded-2xl border bg-card p-4 space-y-3">
+        <div className="border-t border-white/10 pt-4 space-y-3">
           <label className="text-sm font-semibold" htmlFor="community-draft">Compartilhe com a comunidade</label>
           <textarea id="community-draft" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} rows={3}
             placeholder="Como foi seu treino hoje?" className="w-full rounded-xl border bg-background p-3 text-sm" />
@@ -101,56 +101,25 @@ export default function Community() {
             <Loader2 className="w-5 h-5 animate-spin mr-2" /> Carregando feed…
           </div>
         ) : feed.isError ? (
-          <div className="rounded-2xl border border-primary/20 bg-card p-6 text-center">
-            <Users className="mx-auto mb-3 w-8 h-8 text-primary" />
-            <h2 className="font-semibold">Não foi possível ler o feed</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              A leitura do feed falhou nesta tentativa. Tente de novo aqui mesmo.
-            </p>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-              <Button size="sm" variant="outline" disabled={feed.isFetching} onClick={() => void feed.refetch()}>
-                Tentar novamente
-              </Button>
-              <a
-                href={COMMUNITY_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 text-sm text-primary underline"
-              >
-                <ExternalLink className="w-3 h-3" /> Abrir comunidade
-              </a>
-            </div>
+          <div className="border-t border-white/10 py-6 text-sm" role="alert">
+            <p>Feed indisponível agora. <button type="button" disabled={feed.isFetching} onClick={() => void feed.refetch()} className="min-h-11 font-semibold text-primary underline underline-offset-4">Tentar novamente</button></p>
           </div>
         ) : feed.data && feed.data.length > 0 ? (
           feed.data.map((post) => (
-            <article key={post.id} className="rounded-xl border bg-card p-4">
+            <article key={post.id} className="border-t border-white/10 py-4">
               {post.author && <p className="mb-1 text-xs font-semibold text-primary">{post.author}</p>}
               <p className="whitespace-pre-wrap break-words text-sm">{post.content}</p>
               <div className="mt-2 flex items-center justify-between">
                 <p className="text-[11px] text-muted-foreground">{new Date(post.created_at).toLocaleString("pt-BR")}</p>
                 <button type="button" onClick={() => void cheer(post.id)} className="inline-flex min-h-9 items-center gap-1 text-xs text-primary" aria-label="Apoiar publicação">
-                  <Heart className="w-4 h-4" />{post.cheer_count > 0 ? post.cheer_count : "Apoiar"}
+                  <Heart className="w-4 h-4" />{post.cheer_count > 0 ? <span className="font-serif italic text-2xl leading-none text-champagne">{post.cheer_count}</span> : "Apoiar"}
                 </button>
               </div>
               {user?.id && <PostComments key={user.id} postId={post.id} viewer={user.id} />}
             </article>
           ))
         ) : (
-          <div className="rounded-2xl border border-primary/20 bg-card p-6 text-center">
-            <Users className="mx-auto mb-3 w-8 h-8 text-primary" />
-            <h2 className="font-semibold">Nenhuma publicação ainda</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Seja o primeiro: publique acima e o post aparece para quem tem acesso a esta comunidade.
-            </p>
-            <a
-              href={COMMUNITY_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-4 inline-flex items-center gap-2 text-sm text-primary underline"
-            >
-              <ExternalLink className="w-3 h-3" /> Abrir comunidade
-            </a>
-          </div>
+          <p className="border-t border-white/10 py-6 text-sm text-muted-foreground">Nenhuma publicação ainda. A primeira pode ser a sua.</p>
         )}
       </div>
 
@@ -216,7 +185,7 @@ function PostComments({ postId, viewer }: { postId: string; viewer: string }) {
           : comments.isError ? <Button variant="outline" onClick={() => void comments.refetch()}>Tentar carregar comentários novamente</Button>
           : !comments.data.length ? <p className="text-sm">Ainda não há comentários.</p>
           : <ul aria-label="Últimos 50 comentários" className="space-y-3">
-            {comments.data.map(row => <li key={row.id} className="rounded-xl bg-muted/40 p-3">
+            {comments.data.map(row => <li key={row.id} className="border-t border-white/[0.06] py-3">
               <p className="text-xs text-muted-foreground">{row.user_id === viewer ? "Você" : "Participante"} · {new Date(row.created_at).toLocaleString("pt-BR")}</p>
               <p className="mt-1 whitespace-pre-wrap break-words text-sm">{row.content}</p>
             </li>)}

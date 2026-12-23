@@ -276,7 +276,6 @@ export default function NineFitHub() {
           flush
           kicker="9FIT / HUB"
           title="Sua rotina ganha forma."
-          description="Registre o dia, explore a semana e leve o histórico para suas próximas decisões."
           actions={
             <Link
               to="/9fit/progresso"
@@ -386,7 +385,6 @@ export default function NineFitHub() {
           </div>
           <StudentDetailGroup
             title="Outros dados da sua rotina"
-            description="Peso, sequência de check-ins e engajamento registrados."
           >
             <div
               className="flex flex-wrap gap-3 rounded-2xl border border-white/10 p-3 text-xs text-muted-foreground"
@@ -400,7 +398,6 @@ export default function NineFitHub() {
 
           <StudentDetailGroup
             title="Seu espaço 9FIT"
-            description="Planejamento, equipe e serviços."
             deferContent
           >
             <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Carregando…</p>}><FitOSConsoleDock
@@ -418,7 +415,6 @@ export default function NineFitHub() {
 
           <StudentDetailGroup
             title="Explorar novidades"
-            description="Conteúdos e destaques adicionais do ecossistema."
             deferContent
           >
             <Suspense fallback={<div role="status" className="h-56 text-sm text-muted-foreground">Carregando…</div>}>
