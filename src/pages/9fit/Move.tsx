@@ -783,7 +783,7 @@ export default function NineFitMove() {
   const livePaceSeconds = currentSpeedKmh !== null && currentSpeedKmh >= 4 ? 3600 / currentSpeedKmh : null;
   const paceMarker = targetPace != null && livePaceSeconds != null
     ? Math.max(0, Math.min(100, (livePaceSeconds - targetPace + 40) / 80 * 100)) : null;
-  const guidedButtonClass = 'min-h-11 rounded-xl border border-primary/30 px-4 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40 disabled:cursor-not-allowed';
+  const guidedButtonClass = 'min-h-11 rounded-full border border-white/15 px-4 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8571A] disabled:opacity-40 disabled:cursor-not-allowed';
   const durationLabel = (value: number) => `${Math.floor(value / 3600).toString().padStart(2, '0')}:${Math.floor(value % 3600 / 60).toString().padStart(2, '0')}:${Math.floor(value % 60).toString().padStart(2, '0')}`;
 
   const share = async () => {
@@ -833,7 +833,15 @@ export default function NineFitMove() {
       </div>}
       <StudentSectionHeader kicker="A ELITE · ENDURANCE" title="Move" description="O mapa é o palco. O número é a prova." actions={<div className="flex items-center gap-2"><span className="hidden rounded-md border border-[#C9A86A]/30 px-2 py-1 text-[9px] font-data uppercase tracking-[0.3em] text-[#C9A86A] sm:inline">Google Maps</span><button type="button" onClick={() => setVoiceAudio(!voiceAudio)} className="rounded-lg border border-white/10 bg-white/[0.03] p-2 text-muted-foreground transition hover:border-primary/40 hover:text-primary" title={voiceAudio ? "Áudio ativo" : "Áudio silenciado"}>{voiceAudio ? <Volume2 className="h-4 w-4 text-primary" /> : <VolumeX className="h-4 w-4" />}</button></div>} />
 
-      {gpsError && <p role="alert" className="mx-5 mb-4 rounded-2xl border border-amber-400/30 bg-amber-400/[0.06] p-4 text-sm">{gpsError}</p>}
+      {gpsError && <p role="alert" className="mx-5 mb-4 rounded-2xl border border-[#C9A86A]/30 p-4 text-sm">{gpsError}</p>}
+
+      <div className="mx-5 mb-4 flex items-end gap-4" aria-label="Estado da corrida">
+        <span className="[font-family:Georgia,'Times_New_Roman',serif] text-5xl leading-none text-[#C9A86A]">{String(Math.floor(distanceKm) + 1).padStart(2, "0")}</span>
+        <p className="pb-0.5 text-sm text-[#F2F0EC]/60">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#E8571A]">NINE / MOVE</span>
+          <span className="mt-1 block">{running ? (isPaused ? "Pausado." : "Correndo.") : runMode === "guided" ? "Guiada, pronta." : "Livre, pronta."} Km {Math.floor(distanceKm) + 1}.</span>
+        </p>
+      </div>
 
       {!running && !savingActivity && !saveFailed && <section className="mx-5 mb-4 rounded-[4px] border border-white/10 bg-white/[0.02] p-4" aria-label="Modo de corrida">
         <div className="grid grid-cols-2 gap-2" role="group" aria-label="Livre ou Guiada">
@@ -1028,8 +1036,8 @@ export default function NineFitMove() {
 
       {/* BOTÕES DE CONTROLE DA CORRIDA */}
       <div className="mx-5 mt-4 space-y-2.5">
-        {saveFailed && <button type="button" disabled={savingActivity} onClick={()=>void stopAndSave()} className="w-full rounded-xl border border-primary p-4 text-primary">{savingActivity?'Salvando…':'Tentar salvar atividade novamente'}</button>}
-        {running && <button type="button" onClick={() => setTouchLocked(true)} className="w-full rounded-xl border border-primary/40 bg-primary/10 py-3.5 text-sm font-bold text-primary active:scale-[0.98]">Travar toque (celular no bolso)</button>}
+        {saveFailed && <button type="button" disabled={savingActivity} onClick={()=>void stopAndSave()} className="w-full rounded-full bg-[#E8571A] p-4 text-xs font-bold uppercase tracking-[0.2em] text-black disabled:opacity-40">{savingActivity?'Salvando…':'Tentar salvar atividade novamente'}</button>}
+        {running && <button type="button" onClick={() => setTouchLocked(true)} className="w-full rounded-full border border-white/20 py-3.5 text-sm font-semibold text-[#F2F0EC] active:scale-[0.98]">Travar toque (celular no bolso)</button>}
         {!running ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {runMode === 'free' && <button
@@ -1044,7 +1052,7 @@ export default function NineFitMove() {
               <button
                 type="button"
                 onClick={startSimulation} disabled={savingActivity || saveFailed || (runMode === 'guided' && !canStartGuided)}
-                className="w-full py-4 rounded-xl font-semibold border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-xs cursor-pointer"
+                className="w-full py-4 rounded-full font-semibold border border-white/20 text-[#F2F0EC]/80 hover:border-white/40 active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-xs cursor-pointer"
               >
                 <Sparkles className="w-4 h-4" />
                 Simulação local
@@ -1056,7 +1064,7 @@ export default function NineFitMove() {
             <button
               type="button"
               onClick={togglePause}
-              className="py-3.5 rounded-xl font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-sm cursor-pointer"
+              className="py-3.5 rounded-full font-semibold border border-white/20 text-[#F2F0EC] hover:border-white/40 active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-sm cursor-pointer"
             >
               {isPaused ? <Play className="w-4 h-4 fill-current" /> : <Pause className="w-4 h-4" />}
               {isPaused ? "Retomar" : "Pausar"}
@@ -1064,7 +1072,7 @@ export default function NineFitMove() {
             <button
               type="button"
               onClick={stopAndSave}
-              className="py-3.5 rounded-xl font-bold bg-red-600 hover:bg-red-500 text-white active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-sm shadow-lg shadow-red-600/30 cursor-pointer"
+              className="py-3.5 rounded-full font-bold bg-[#E8571A] text-black uppercase tracking-[0.15em] hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-sm cursor-pointer"
             >
               <Square className="w-4 h-4 fill-current" />
               Finalizar Corrida
@@ -1083,10 +1091,10 @@ export default function NineFitMove() {
             <button
               type="button"
               onClick={share}
-              className="w-full py-3 rounded-xl border border-primary/40 text-primary hover:bg-primary/10 font-semibold flex items-center justify-center gap-2 text-xs transition-colors cursor-pointer"
+              className="w-full py-3 rounded-full border border-white/20 text-[#F2F0EC] hover:border-white/40 font-semibold flex items-center justify-center gap-2 text-xs transition-colors cursor-pointer"
             >
               <Share2 className="w-4 h-4" />
-              Compartilhar Resumo da Rota
+              Compartilhar rota
             </button>
             <button
               type="button"
@@ -1101,13 +1109,13 @@ export default function NineFitMove() {
                   })
                 );
               }}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-primary/20 via-primary/10 to-transparent border border-primary/30 text-white hover:border-primary font-bold flex items-center justify-between px-4 text-xs transition-colors cursor-pointer"
+              className="w-full py-3 rounded-full border border-[#C9A86A]/40 text-[#F2F0EC] hover:border-[#C9A86A] font-semibold flex items-center justify-between px-4 text-xs transition-colors cursor-pointer"
             >
               <span className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-primary" />
-                Pedir Análise Pós-Corrida ao RON IA
+                <Sparkles className="w-4 h-4 text-[#C9A86A]" />
+                Análise pós-corrida · RON
               </span>
-              <ChevronRight className="w-4 h-4 text-primary" />
+              <ChevronRight className="w-4 h-4 text-[#C9A86A]" />
             </button>
           </div>
         )}
@@ -1119,8 +1127,7 @@ export default function NineFitMove() {
           <span className="uppercase tracking-[0.25em] text-[10px]">A ELITE · Diretriz Biomecânica</span>
         </div>
         <p className="leading-relaxed">
-          Mantenha a cadência entre 165 e 175 passos por minuto para diminuir a força de impacto
-          nas articulações dos joelhos e quadril. A respiração ritmada 3:3 otimiza a oxigenação.
+          Cadência 165–175/min. Respiração 3:3.
         </p>
       </div>
 

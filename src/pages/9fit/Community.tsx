@@ -6,7 +6,6 @@ import { ExternalLink, Loader2, Heart, Send } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
 
 import { COMMUNITY_URL } from "@/lib/communityUrl";
 import NineFitSocial from "@/pages/9fit/Social";
@@ -71,41 +70,18 @@ export default function Community() {
             <p className="text-label">9FIT • COMUNIDADE</p>
             <h1 className="font-serif italic text-3xl mt-1">Comunidade</h1>
           </div>
-          <a
-            href={COMMUNITY_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="text-xs text-muted-foreground hover:text-primary flex items-center gap-1"
-          >
-            <ExternalLink className="w-3 h-3" /> Abrir comunidade
-          </a>
-        </div>
-      </div>
-
-      <div className="flex-1 px-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold">Publicações</h2>
-          <Link className="text-sm text-primary underline" to="/9fit/events">Eventos</Link>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={feed.isFetching}
-            onClick={() => void feed.refetch()}
-          >
-            Atualizar
-          </Button>
         </div>
 
         <div className="border-t border-white/10 pt-4 space-y-3">
           <label className="text-sm font-semibold" htmlFor="community-draft">Compartilhe com a comunidade</label>
           <textarea id="community-draft" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} rows={3}
-            placeholder="Como foi seu treino hoje?" className="w-full rounded-xl border bg-background p-3 text-sm" />
-          <Button size="sm" disabled={!draft.trim() || publishing} onClick={() => void publish()}>
-            <Send className="w-4 h-4 mr-2" />{publishing ? "Publicando…" : "Publicar"}
-          </Button>
+            placeholder="Como foi seu treino hoje?" className="w-full rounded-xl border border-white/10 bg-[#090909] p-3 text-sm text-[#F2F0EC] placeholder:text-[#F2F0EC]/40" />
+          <button type="button" disabled={!draft.trim() || publishing} onClick={() => void publish()} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#E8571A] px-4 py-3 text-xs font-bold uppercase tracking-[0.2em] text-black disabled:opacity-40">
+            <Send className="w-4 h-4" />{publishing ? "Publicando…" : "Publicar"}
+          </button>
         </div>
         {feed.isLoading ? (
-          <div className="flex items-center justify-center py-12 text-muted-foreground">
+          <div className="flex items-center justify-center py-12 text-[#F2F0EC]/60">
             <Loader2 className="w-5 h-5 animate-spin mr-2" /> Carregando feed…
           </div>
         ) : feed.isError ? (
@@ -182,19 +158,19 @@ function PostComments({ postId, viewer }: { postId: string; viewer: string }) {
 
   return (
     <div className="mt-2 border-t border-white/10">
-      <button type="button" className="min-h-11 text-sm font-semibold text-primary"
+      <button type="button" className="min-h-11 text-xs font-semibold uppercase tracking-[0.2em] text-[#F2F0EC]/70"
         aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? "Fechar comentários" : "Ver comentários ou comentar"}
       </button>
       {open && <div className="space-y-3">
         <form className="space-y-2" onSubmit={event => { event.preventDefault(); void send(); }}>
-          <textarea aria-label="Seu comentário" className="w-full rounded-xl border bg-background p-3 text-sm"
+          <textarea aria-label="Seu comentário" className="w-full rounded-xl border border-white/10 bg-[#090909] p-3 text-sm text-[#F2F0EC] placeholder:text-[#F2F0EC]/40"
             maxLength={1000} rows={2} placeholder="Escreva um comentário" disabled={sending}
             value={draft} onChange={event => setDraft(event.target.value)} />
-          <Button type="submit" disabled={sending || !draft.trim()}>{sending ? "Enviando…" : "Comentar"}</Button>
+          <button type="submit" disabled={sending || !draft.trim()} className="min-h-11 rounded-full border border-white/20 px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#F2F0EC] disabled:opacity-40">{sending ? "Enviando…" : "Comentar"}</button>
         </form>
         {comments.isPending ? <p role="status">Carregando comentários…</p>
-          : comments.isError ? <Button variant="outline" onClick={() => void comments.refetch()}>Tentar carregar comentários novamente</Button>
+          : comments.isError ? <button type="button" onClick={() => void comments.refetch()} className="min-h-11 rounded-full border border-white/20 px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em]">Tentar de novo</button>
           : !comments.data.length ? <p className="text-sm">Ainda não há comentários.</p>
           : <ul aria-label="Últimos 50 comentários" className="space-y-3">
             {comments.data.map(row => <li key={row.id} className="border-t border-white/[0.06] py-3">
