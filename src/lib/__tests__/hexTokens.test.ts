@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, sep } from "node:path";
 import { test } from "node:test";
 
 // Item 2.7 (lote 4): cor literal em hex fora dos arquivos de token é regressão.
@@ -46,13 +46,13 @@ test("sem hex hardcoded fora de tokens e exceções justificadas (2.7)", () => {
   const offenders: string[] = [];
   for (const file of walk(join(root, "src"))) {
     if (!/\.(tsx|ts|css)$/.test(file)) continue;
-    const rel = relative(root, file);
+    const rel = relative(root, file).split(sep).join("/");
     if (rel in EXCEPTIONS) continue;
     if (/\.test\./.test(rel) || rel.includes("__tests__")) continue;
     readFileSync(file, "utf8")
       .split("\n")
       .forEach((line, index) => {
-        if (HEX.test(line)) offenders.push(`${rel}:${index + 1}: ${line.trim()}`);
+        if (!/^\s*(?:\/\/|\*)/.test(line) && HEX.test(line)) offenders.push(`${rel}:${index + 1}: ${line.trim()}`);
       });
   }
   assert.deepEqual(

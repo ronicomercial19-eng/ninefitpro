@@ -154,6 +154,8 @@ export default function NineFitDieta() {
     setAssignedDiets(cache.assignedDiets as DietAssignment[]);
     setDietMode(cache.dietMode);
     setCaloriesGoal(cache.caloriesGoal);
+    if (cache.mealsConfirmed) logsConfirmedKey.current = `${athleteId}:${format(currentDate, "yyyy-MM-dd")}`;
+    dietsConfirmed.current = cache.dietsConfirmed === true;
     setTodayMeals(cache.todayMeals);
     setConsumed(cache.consumed);
     setCacheSavedAt(cache.savedAt);
@@ -190,7 +192,7 @@ export default function NineFitDieta() {
     setConsumed(totals);
     const existing = readDietDayCache(aid, today);
     writeDietDayCache({
-      athleteId: aid, date: today, savedAt: Date.now(),
+      athleteId: aid, date: today, savedAt: Date.now(), mealsConfirmed: true, dietsConfirmed: existing?.dietsConfirmed,
       assignedDiets: existing?.assignedDiets ?? [], dietMode: existing?.dietMode ?? 'self_guided',
       caloriesGoal: existing?.caloriesGoal ?? null, todayMeals: meals, consumed: totals,
     });
@@ -238,7 +240,7 @@ export default function NineFitDieta() {
       const todayKey = format(new Date(), "yyyy-MM-dd");
       const existing = readDietDayCache(athleteId, todayKey);
       writeDietDayCache({
-        athleteId, date: todayKey, savedAt: Date.now(), assignedDiets: validDiets,
+        athleteId, date: todayKey, savedAt: Date.now(), mealsConfirmed: existing?.mealsConfirmed, dietsConfirmed: true, assignedDiets: validDiets,
         dietMode: mode, caloriesGoal: goal > 0 ? goal : null,
         todayMeals: existing?.todayMeals ?? [],
         consumed: existing?.consumed ?? { calories: 0, protein: 0, carbs: 0, fat: 0 },

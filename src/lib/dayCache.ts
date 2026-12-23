@@ -4,6 +4,8 @@ export type DietDayCache = {
   athleteId: string;
   date: string;
   savedAt: number;
+  mealsConfirmed?: boolean;
+  dietsConfirmed?: boolean;
   assignedDiets: unknown[];
   dietMode: 'assigned' | 'self_guided' | 'inactive';
   caloriesGoal: number | null;

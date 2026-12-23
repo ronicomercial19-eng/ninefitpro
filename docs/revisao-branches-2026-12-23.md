@@ -1,29 +1,37 @@
 # Revisão de branches de 23/12/2026
 
-Data baseada no último commit de cada referência remota após fetch. Os trabalhos originais foram preservados.
+25 branches de hoje conferidas. As referências originais foram preservadas.
 
 | Branch | Resultado |
 |---|---|
-| feat/design-hub-graficos-modulos-perfil | Integrada por cherry-pick |
-| feat/offline-pwa-dia | Pendente · armazenamento local de dados nutricionais e sincronização precisam de revisão específica |
-| feat/push-preferencias-dispatch | Pendente · inclui função de envio e migração; validar permissões e ambiente de push |
-| fix/ajuste-treino-hoje-honesto | Integrada por cherry-pick |
-| fix/biblioteca-pro-dedupe-fonte-unica | Pendente · altera políticas de leitura no banco |
-| fix/cache-sem-zero-falso | Sem diferença de arquivos em relação à base da branch |
-| fix/comunidade-nativa-sem-embed | Fluxo implementado em bd7369f4; branch preservada |
-| fix/dado-peso-imc-identidade | Pendente · conflito em OS.tsx e migração de dados |
-| fix/diagnostico-cta-whatsapp-secundario | Integrada por cherry-pick |
-| fix/l1b-fonte-unica-treinos-relogio | Pendente · conflito em três componentes de treino |
-| fix/l2a-core-prescrever-sessao-concluida | Pendente · RPC e migração de conclusão pelo professor |
-| fix/l2c-card-stories-gramatica | Integrada por cherry-pick |
-| fix/padronizacao-visual-total | Integrada por cherry-pick |
-| fix/ron-crash-boundary-local | Integrada por cherry-pick |
-| fix/l3a-hub-estado-duplicados-vazios | Integrada por cherry-pick |
-| fix/l3b-planejamento-fases-sessao | Integrada por cherry-pick |
-| fix/l3c-staff-suporte-entrada-unica | Dois commits integrados por cherry-pick |
+| feat/design-hub-graficos-modulos-perfil | Integrada e conciliada com a main |
+| feat/offline-pwa-dia | Integrada e conciliada com a main |
+| feat/periodizacao-uso-no-app | Integrada e conciliada com a main |
+| feat/push-preferencias-dispatch | Integrada e conciliada com a main |
+| fix/ajuste-treino-hoje-honesto | Integrada e conciliada com a main |
+| fix/biblioteca-pro-dedupe-fonte-unica | Integrada e conciliada com a main |
+| fix/cache-sem-zero-falso | Já incorporada |
+| fix/comunidade-nativa-sem-embed | Substituída pelo fluxo de landing e feed nativo em bd7369f4 |
+| fix/core-alunos-duplicados-contagem | Integrada e conciliada com a main |
+| fix/dado-peso-imc-identidade | Integrada e conciliada com a main |
+| fix/diagnostico-cta-whatsapp-secundario | Integrada e conciliada com a main |
+| fix/dieta-zeros-scanner-metas | Integrada e conciliada com a main |
+| fix/escalas-perfil-error-boundary | Integrada e conciliada com a main |
+| fix/hex-hardcoded-icones-linha | Integrada e conciliada com a main |
+| fix/l1b-fonte-unica-treinos-relogio | Integrada e conciliada com a main |
+| fix/l2a-core-prescrever-sessao-concluida | Integrada e conciliada com a main |
+| fix/l2c-card-stories-gramatica | Integrada e conciliada com a main |
+| fix/l3a-hub-estado-duplicados-vazios | Integrada e conciliada com a main |
+| fix/l3b-planejamento-fases-sessao | Integrada e conciliada com a main |
+| fix/l3c-staff-suporte-entrada-unica | Integrada e conciliada com a main |
+| fix/landing-fotos-svg | Recebida pela main no PR 170 |
+| fix/padronizacao-visual-total | Integrada e conciliada com a main |
+| fix/performance-rotas-imagens | Integrada e conciliada com a main |
+| fix/planejamento-fases-sessao | Integrada e conciliada com a main |
+| fix/ron-crash-boundary-local | Integrada e conciliada com a main |
 
-O fluxo da Comunidade abre a landing do FitPro e o botão Entrar direciona ao feed existente. A integração com o banco separado da Nine Comunidade permanece fora desse fluxo.
+364 testes automatizados aprovados. Conflitos conciliados preservando o modo offline, as preferências de push, o carregamento de telas e as correções de nomenclatura.
 
-Validação do lote integrado com 301 testes automatizados. A validação no navegador do novo fluxo permanece pendente.
+As quatro migrações foram aplicadas após revisão e verificação transacional. A confirmação do professor teve teste isolado de autoria. A sincronização de peso vale para novos registros, sem reconciliação em massa de dados históricos.
 
-Na segunda revisão, a expectativa do teste do periodizador foi ajustada para a chave canônica planejamento.
+A função send-push foi publicada. O recebimento de push em dispositivo real e os fluxos completos com contas de teste ainda precisam de validação integrada.
