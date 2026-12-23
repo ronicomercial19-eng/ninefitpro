@@ -11,6 +11,7 @@ import { safeExternalAppUrl } from "@/lib/externalApps";
 
 import { toast } from "sonner";
 import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
+import { PushPreferencesCard } from "@/components/9fit/PushPreferencesCard";
 
 interface NotificationRow {
   id: string;
@@ -150,6 +151,7 @@ export default function NineFitNotificacoes() {
       <StudentSectionHeader kicker="9FIT // ALERTAS" title="Notificações" description={unread > 0 ? `${unread} não lida(s)` : "Tudo em dia"} actions={unread > 0 ? <button type="button" onClick={markAll} className="flex items-center gap-1 rounded-lg border border-primary/25 bg-primary/10 px-2.5 py-2 text-[10px] font-semibold uppercase tracking-wider text-primary"><CheckCheck className="h-3.5 w-3.5" /> Marcar todas</button> : undefined} />
 
       <div className="px-4 space-y-2">
+        <PushPreferencesCard />
         {loading && <p className="text-[10px] text-muted-foreground">Carregando notificações...</p>}
         {error && !loading && (
           <button onClick={() => void load()} className="text-[11px] text-muted-foreground underline underline-offset-2">

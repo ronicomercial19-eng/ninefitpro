@@ -17,3 +17,11 @@ self.addEventListener('notificationclick',event=>{
   return clients.openWindow(target);
  }));
 });
+
+self.addEventListener('pushsubscriptionchange',event=>{
+ // Re-subscribe with the same key; the app re-links the rotated endpoint
+ // to the signed-in account on next open (usePushNotifications).
+ const key=event.oldSubscription?.options?.applicationServerKey;
+ if(!key)return;
+ event.waitUntil(self.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key}).catch(()=>{}));
+});

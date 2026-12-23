@@ -14,9 +14,24 @@ function urlBase64ToUint8Array(base64String: string) {
   return Uint8Array.from([...rawData].map((c) => c.charCodeAt(0)));
 }
 
+export type PushPermission = NotificationPermission | "unsupported";
+
+function unsupportedReason(): string | null {
+  if (typeof window === "undefined") return "unsupported";
+  if ("serviceWorker" in navigator && "PushManager" in window && "Notification" in window) return null;
+  // iOS Safari only exposes Web Push to an installed (standalone) PWA.
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone = window.matchMedia?.("(display-mode: standalone)").matches
+    || (navigator as any).standalone === true;
+  return ios && !standalone ? "ios_install_required" : "unsupported";
+}
+
 export function usePushNotifications() {
   const { user } = useAuth();
-  const [supported] = useState(() => typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window);
+  const [reason] = useState(unsupportedReason);
+  const supported = reason === null;
+  const [permission, setPermission] = useState<PushPermission>(() =>
+    reason === null ? Notification.permission : "unsupported");
   const [subscribed, setSubscribed] = useState(false);
   const [loading, setLoading] = useState(false);
   const owner = useRef(user?.id);
@@ -31,7 +46,21 @@ export function usePushNotifications() {
       const sub = await reg?.pushManager.getSubscription();
       if (!sub) return;
       const { data, error } = await withTimeout(supabase.from('push_subscriptions').select('endpoint').eq('user_id',expected).eq('endpoint',sub.endpoint).maybeSingle());
-      if (owner.current === expected) setSubscribed(!error && !!data);
+      if (error) throw error;
+      if (!data && Notification.permission === "granted") {
+        // Endpoint rotated (pushsubscriptionchange) or row was pruned:
+        // re-link this device to the signed-in account, no prompt needed.
+        const json = sub.toJSON() as any;
+        const { error: upsertError } = await withTimeout(supabase.from("push_subscriptions" as any).upsert({
+          user_id: expected, endpoint: json.endpoint,
+          p256dh: json.keys.p256dh, auth: json.keys.auth,
+          user_agent: navigator.userAgent.slice(0, 300),
+        }, { onConflict: "endpoint" }));
+        if (upsertError) throw upsertError;
+        if (owner.current === expected) setSubscribed(true);
+        return;
+      }
+      if (owner.current === expected) setSubscribed(!!data);
     } catch { if(owner.current === expected) setSubscribed(false); }
   }, [supported, user?.id]);
 
@@ -51,6 +80,7 @@ export function usePushNotifications() {
     const expected = user.id;
     try {
       const permission = await Notification.requestPermission();
+      setPermission(permission);
       if(owner.current !== expected) return;
       if (permission !== "granted") {
         toast.error("Permissão de notificação negada");
@@ -81,6 +111,7 @@ export function usePushNotifications() {
         endpoint: subJson.endpoint,
         p256dh: subJson.keys.p256dh,
         auth: subJson.keys.auth,
+        user_agent: navigator.userAgent.slice(0, 300),
       }, { onConflict: "endpoint" }));
 
       if (error) throw error;
@@ -115,5 +146,32 @@ export function usePushNotifications() {
     }
   };
 
-  return { supported, subscribed, loading, subscribe, unsubscribe };
+  /** Local notification through the service worker: proves permission +
+   *  worker on this device without any server push. */
+  const testLocal = async () => {
+    if (!supported) { toast.error("Push não suportado neste navegador"); return false; }
+    try {
+      const reg = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+      if (Notification.permission !== "granted") {
+        toast.error("Permissão de notificação não concedida neste aparelho");
+        return false;
+      }
+      await reg.showNotification("Nine Pro — teste neste aparelho", {
+        body: "Se você viu isto, permissão e service worker estão ok aqui.",
+        icon: "/icons/icon-192.png",
+        badge: "/icons/icon-192.png",
+        data: { url: "/9fit/notificacoes" },
+      });
+      return true;
+    } catch (e: any) {
+      toast.error("Teste local falhou: " + e.message);
+      return false;
+    }
+  };
+
+  return {
+    supported, unsupportedReason: reason, permission, subscribed, loading,
+    subscribe, unsubscribe, testLocal, refresh: checkSubscription,
+  };
 }
