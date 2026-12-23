@@ -19,7 +19,7 @@ export function AppSupport({ initialMessage = "" }: { initialMessage?: string } 
   }
   return <section id="suporte" className="rounded-xl border border-border p-4 space-y-3" aria-label="Suporte NINE FIT">
     <h2 className="font-bold">Suporte NINE FIT</h2>
-    <p className="text-sm text-muted-foreground">Canal único de suporte de uso e acesso. Ao enviar, você recebe um protocolo de registro. Hoje não há plantão nem prazo garantido de resposta — o retorno, quando houver, vai para o e-mail da sua conta. Não é consulta profissional nem atendimento de urgência.</p>
+    <p className="text-sm text-muted-foreground">Canal único de suporte de uso e acesso. Ao enviar, você recebe um protocolo de registro. Hoje sem plantão e sem prazo garantido de resposta — o retorno, quando houver, vai para o e-mail da sua conta. Não é consulta profissional nem atendimento de urgência.</p>
     {!subject && !message && <div className="space-y-2 rounded-lg border border-border p-3">
       <p className="text-sm">Conversa vazia? Comece por um destes — a gente prepara o texto e você revisa antes de enviar. Nada é enviado agora.</p>
       <div className="flex flex-wrap gap-2">
