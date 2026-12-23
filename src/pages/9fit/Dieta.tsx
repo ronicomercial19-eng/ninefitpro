@@ -6,17 +6,13 @@ import {
   ChevronLeft, 
   ChevronRight, 
   Utensils, 
-  Plus, 
-  Flame,
   Apple,
   Beef,
   Droplets,
   Loader2,
   CheckCircle,
-  Eye,
   ExternalLink,
   Globe,
-  FileText,
   X,
   Calendar,
   Trash2,
@@ -32,13 +28,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { NutritionLogForm } from "@/components/9fit/NutritionLogForm";
 import { FoodScannerModal } from "@/components/9fit/FoodScannerModal";
 import { useSearchParams } from 'react-router-dom';
 import { NutritionTodaySummary } from '@/components/9fit/NutritionTodaySummary';
 import { isDayCacheStale, readDietDayCache, writeDietDayCache } from '@/lib/dayCache';
-import { MISSING_GOAL_LINE, dietPlanName, dietPlanSourceLine, nutritionRead } from '@/components/9fit/nutritionTodayCopy';
+import { dietPlanName, dietPlanSourceLine, nutritionRead } from '@/components/9fit/nutritionTodayCopy';
 
 interface DietAssignment {
   id: string;
@@ -348,16 +343,13 @@ export default function NineFitDieta() {
   };
 
   const getTypeBadge = (type: string) => {
-    if (type === 'link') {
-      return <Badge className="bg-blue-100 text-blue-800"><Globe className="w-3 h-3 mr-1" />Link</Badge>;
-    }
-    return <Badge className="bg-purple-100 text-purple-800"><FileText className="w-3 h-3 mr-1" />Documento</Badge>;
+    return <span className="text-[10px] uppercase tracking-[0.2em] text-[#C9A86A]">{type === 'link' ? 'Link' : 'Documento'}</span>;
   };
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-screen bg-[#090909] text-[#F2F0EC]" style={{ paddingBottom: "calc(6rem + env(safe-area-inset-bottom))" }}>
       {/* Header */}
-      <div className="px-4 pt-6 pb-4 flex items-center justify-between">
+      <div className="px-5 pt-6 pb-4 flex items-center justify-between">
         <button 
           onClick={() => setCurrentDate(d => new Date(d.setDate(d.getDate() - 1)))}
           className="p-2 hover:bg-muted rounded-sm transition-colors"
@@ -365,7 +357,8 @@ export default function NineFitDieta() {
           <ChevronLeft className="w-5 h-5 text-foreground" />
         </button>
         <div className="text-center">
-          <h1 className="text-lg font-bold text-foreground capitalize">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E8571A]">NINE / DIETA</p>
+          <h1 className="font-serif italic text-2xl capitalize">
             {format(currentDate, "EEEE, d 'de' MMMM", { locale: ptBR })}
           </h1>
         </div>
@@ -378,84 +371,65 @@ export default function NineFitDieta() {
       </div>
 
       {cacheSavedAt && isDayCacheStale({ savedAt: cacheSavedAt }) && (
-        <p role="status" className="px-4 mb-2 text-xs text-muted-foreground">
+        <p role="status" className="px-5 mb-2 text-xs text-muted-foreground">
           Leitura salva neste aparelho às {format(new Date(cacheSavedAt), "HH:mm")} — atualiza quando houver conexão.
         </p>
       )}
-      <div className="px-4 mb-4"><NutritionTodaySummary interactive date={format(currentDate, "yyyy-MM-dd")} /></div>
+      <div className="px-5 mb-8"><NutritionTodaySummary interactive date={format(currentDate, "yyyy-MM-dd")} /></div>
       {loading ? (
-        <div className="px-4">
+        <div className="px-5">
           <DietaSkeleton />
         </div>
-      ) : dietError ? <div role="alert" className="px-4"><p>Não foi possível confirmar seu plano alimentar.</p><Button onClick={() => void fetchAssignedDiets()}>Tentar novamente</Button></div> : assignedDiets.length === 0 ? (
-        <div id="plano-alimentar" className="px-4 space-y-5 scroll-mt-4">
+      ) : dietError ? <div role="alert" className="px-5"><p>Não foi possível confirmar seu plano alimentar.</p><Button onClick={() => void fetchAssignedDiets()}>Tentar novamente</Button></div> : assignedDiets.length === 0 ? (
+        <div id="plano-alimentar" className="px-5 space-y-5 scroll-mt-4">
           {/* Scanner de Alimentos IA Banner */}
-          <div className="rounded-xl bg-gradient-to-r from-primary/20 via-card to-black border border-primary/30 p-3.5 shadow-md flex items-center justify-between gap-3">
+          <div className="relative overflow-hidden rounded-[24px] border border-white/10 bg-[#090909] p-5 flex items-center justify-between gap-3"><div aria-hidden="true" className="absolute inset-x-5 top-0 h-px bg-[#C9A86A]/60" />
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center text-primary shrink-0 shadow-inner">
-                <ScanLine className="w-5 h-5 animate-pulse" />
+              <div className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center text-[#E8571A] shrink-0">
+                <ScanLine className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <span className="text-[9px] font-mono uppercase tracking-wider text-primary font-bold block">
-                  NOVO // SCANNER DE ALIMENTO IA
+                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E8571A] block">
+                  NINE / SCANNER
                 </span>
-                <p className="text-sm font-bold text-white truncate">Escanear Prato ou Rótulo</p>
-                <p className="text-[11px] text-neutral-400 truncate">Foto rápida calcula calorias e macros</p>
+                <p className="font-serif italic text-xl truncate">Escanear prato</p>
               </div>
             </div>
             <Button
               size="sm"
               onClick={() => setShowScanner(true)}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold shrink-0 text-xs shadow cursor-pointer"
+              className="min-h-11 shrink-0 bg-transparent px-2 text-sm font-bold uppercase tracking-wide text-[#E8571A] underline underline-offset-4 hover:bg-transparent hover:text-[#E8571A] cursor-pointer"
             >
               <Camera className="w-3.5 h-3.5 mr-1.5" />
               Escanear
             </Button>
           </div>
 
-          <div className="bg-card border border-border rounded-sm p-5">
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">Modo {dietMode === "self_guided" ? "autoguiado" : "sem plano ativo"}</p>
-            <h2 className="text-lg font-bold text-foreground mt-1">Construa sua consistência alimentar</h2>
-            <p className="text-sm text-muted-foreground mt-2">Registre refeições, acompanhe médias e ajuste suas escolhas com apoio do RON.</p>
-          </div>
-          <div className="bg-card border border-border rounded-sm p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Calorias registradas hoje</span>
-              <div className="flex items-center gap-1.5">
-                <Button size="sm" onClick={() => setShowScanner(true)} className="bg-primary text-primary-foreground font-semibold text-xs">
-                  <Camera className="w-3.5 h-3.5 mr-1" />Escanear
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => setShowLogForm(true)} className="text-xs">
-                  <Plus className="w-3 h-3 mr-1" />Manual
-                </Button>
-              </div>
-            </div>
-            {logsKnown ? <p className="text-2xl font-bold text-foreground mt-2">{consumed.calories} kcal</p>
-              : logsRead === 'loading' ? <div aria-label="Lendo o diário alimentar" className="h-8 w-32 mt-2 bg-muted rounded-sm animate-shimmer" />
-              : <p className="text-sm text-muted-foreground mt-2">Diário não confirmado. <button className="text-primary font-semibold underline" onClick={() => athleteId && void fetchNutritionLogs(athleteId)}>Tentar novamente</button></p>}
-            <p className="text-xs text-muted-foreground mt-1">{caloriesGoal?`Meta prescrita: ${caloriesGoal} kcal`:MISSING_GOAL_LINE}</p>
+          <div className="border-t border-white/10 py-5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E8571A]">NINE / PLANO</p>
+            <h2 className="font-serif italic text-3xl mt-1">Consistência alimentar</h2>
+            <p className="text-xs text-[#F2F0EC]/60 mt-2">{dietMode === "self_guided" ? "Modo autoguiado" : "Sem plano ativo"}</p>
           </div>
         </div>
       ) : (
-        <div id="plano-alimentar" className="px-4 space-y-6 scroll-mt-4">
+        <div id="plano-alimentar" className="px-5 space-y-6 scroll-mt-4">
           {/* Scanner de Alimentos IA Banner */}
-          <div className="rounded-xl bg-gradient-to-r from-primary/20 via-card to-black border border-primary/30 p-3.5 shadow-md flex items-center justify-between gap-3">
+          <div className="relative overflow-hidden rounded-[24px] border border-white/10 bg-[#090909] p-5 flex items-center justify-between gap-3"><div aria-hidden="true" className="absolute inset-x-5 top-0 h-px bg-[#C9A86A]/60" />
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center text-primary shrink-0 shadow-inner">
-                <ScanLine className="w-5 h-5 animate-pulse" />
+              <div className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center text-[#E8571A] shrink-0">
+                <ScanLine className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <span className="text-[9px] font-mono uppercase tracking-wider text-primary font-bold block">
-                  NOVO // SCANNER DE ALIMENTO IA
+                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E8571A] block">
+                  NINE / SCANNER
                 </span>
-                <p className="text-sm font-bold text-white truncate">Escanear Prato ou Rótulo</p>
-                <p className="text-[11px] text-neutral-400 truncate">Calcule proteínas, calorias e porções</p>
+                <p className="font-serif italic text-xl truncate">Escanear prato</p>
               </div>
             </div>
             <Button
               size="sm"
               onClick={() => setShowScanner(true)}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold shrink-0 text-xs shadow cursor-pointer"
+              className="min-h-11 shrink-0 bg-transparent px-2 text-sm font-bold uppercase tracking-wide text-[#E8571A] underline underline-offset-4 hover:bg-transparent hover:text-[#E8571A] cursor-pointer"
             >
               <Camera className="w-3.5 h-3.5 mr-1.5" />
               Escanear
@@ -464,21 +438,19 @@ export default function NineFitDieta() {
 
           {/* Assigned Diets Section */}
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-wider text-foreground mb-3 flex items-center gap-2">
-              <Utensils className="w-4 h-4 text-primary" />
-              Meus Planos Alimentares
-            </h2>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E8571A]">NINE / PLANO</p>
+            <h2 className="font-serif italic text-3xl mb-4 mt-1">Meu plano</h2>
             
             <div className="space-y-3">
               {assignedDiets.map((diet) => (
                 <div
                   key={diet.id}
-                  className="bg-card border border-border rounded-sm p-4 transition-all hover:border-primary/50"
+                  className="relative overflow-hidden rounded-[24px] border border-white/10 bg-[#090909] p-5"
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-bold text-foreground">{dietPlanName(diet.diet_name)}</h3>
+                        <h3 className="font-serif italic text-2xl">{dietPlanName(diet.diet_name)}</h3>
                         {getTypeBadge(diet.diet_type)}
                       </div>
                       
@@ -501,13 +473,9 @@ export default function NineFitDieta() {
                     </div>
                   </div>
                   
-                  <Button
-                    onClick={() => handleOpenDiet(diet)}
-                    className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-                  >
-                    <Eye className="w-4 h-4 mr-2" />
-                    Ver Completo
-                  </Button>
+                  <button onClick={() => handleOpenDiet(diet)} className="min-h-11 text-sm font-bold uppercase tracking-wide text-[#E8571A]">
+                    Abrir plano ↗
+                  </button>
                 </div>
               ))}
             </div>
@@ -516,51 +484,29 @@ export default function NineFitDieta() {
           {/* Daily Nutrition Tracking */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-                <Flame className="w-4 h-4 text-primary" />
-                Acompanhamento Diário
-              </h2>
-              <div className="flex items-center gap-1.5">
-                <Button size="sm" onClick={() => setShowScanner(true)} className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-xs cursor-pointer">
-                  <Camera className="w-3.5 h-3.5 mr-1" />Escanear
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => setShowLogForm(true)} className="border-primary text-primary hover:bg-primary/10 text-xs cursor-pointer">
-                  <Plus className="w-3 h-3 mr-1" />Manual
-                </Button>
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E8571A]">NINE / DIA</p>
+                <h2 className="font-serif italic text-3xl mt-1">Acompanhamento</h2>
               </div>
             </div>
 
-            {/* Calorie Progress Bar */}
-            <div className="bg-card border border-border rounded-sm p-4 mb-3">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs text-muted-foreground">Calorias</span>
-                <span className="text-sm font-bold text-foreground">{logsKnown ? `${consumed.calories} kcal` : '—'}{caloriesGoal?` / ${caloriesGoal}`:` · ${MISSING_GOAL_LINE.toLocaleLowerCase('pt-BR')}`}</span>
-              </div>
-              <div className="w-full h-3 bg-muted rounded-full overflow-hidden">
-                <div 
-                  className="h-full bg-gradient-to-r from-primary to-primary/70 rounded-full transition-all duration-500" 
-                  style={{ width: `${logsKnown && caloriesGoal?Math.min(100, (consumed.calories / caloriesGoal) * 100):0}%` }}
-                />
-              </div>
-              <div className="grid grid-cols-3 gap-2 mt-3">
-                <div className="text-center">
-                  <p className="text-xs text-muted-foreground">Proteína</p>
-                  <p className="text-sm font-bold text-foreground">{logsKnown ? `${consumed.protein}g` : '—'}</p>
+            {/* Estado do dia: macros hairline; kcal/meta vivem so no palco (resumo) */}
+            <div className="border-t border-white/10 mb-4">
+              {caloriesGoal ? (
+                <div className="py-3">
+                  <div className="h-px w-full bg-white/10 overflow-hidden">
+                    <div className="h-full bg-[#C9A86A] transition-all duration-500" style={{ width: `${logsKnown ? Math.min(100, (consumed.calories / caloriesGoal) * 100) : 0}%` }} />
+                  </div>
                 </div>
-                <div className="text-center">
-                  <p className="text-xs text-muted-foreground">Carbs</p>
-                  <p className="text-sm font-bold text-foreground">{logsKnown ? `${consumed.carbs}g` : '—'}</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-xs text-muted-foreground">Gordura</p>
-                  <p className="text-sm font-bold text-foreground">{logsKnown ? `${consumed.fat}g` : '—'}</p>
-                </div>
-              </div>
+              ) : null}
+              <div className="flex items-baseline justify-between border-b border-white/[0.06] py-2"><span className="text-[10px] uppercase tracking-[0.2em] text-[#F2F0EC]/50">Proteína</span><span className="font-serif italic text-2xl">{logsKnown ? `${consumed.protein} g` : '—'}</span></div>
+              <div className="flex items-baseline justify-between border-b border-white/[0.06] py-2"><span className="text-[10px] uppercase tracking-[0.2em] text-[#F2F0EC]/50">Carboidratos</span><span className="font-serif italic text-2xl">{logsKnown ? `${consumed.carbs} g` : '—'}</span></div>
+              <div className="flex items-baseline justify-between py-2"><span className="text-[10px] uppercase tracking-[0.2em] text-[#F2F0EC]/50">Gordura</span><span className="font-serif italic text-2xl">{logsKnown ? `${consumed.fat} g` : '—'}</span></div>
             </div>
 
             {/* Today's meals */}
             {!logsKnown ? (
-              <div className="bg-card border border-border rounded-sm p-4 text-center">
+              <div className="border-t border-white/10 py-5 text-center">
                 {logsRead === 'loading'
                   ? <p role="status" className="text-xs text-muted-foreground">Lendo as refeições do dia…</p>
                   : <p className="text-xs text-muted-foreground">Refeições não confirmadas. <button className="text-primary font-semibold underline" onClick={() => athleteId && void fetchNutritionLogs(athleteId)}>Tentar novamente</button></p>}
@@ -568,19 +514,19 @@ export default function NineFitDieta() {
             ) : todayMeals.length > 0 ? (
               <div className="space-y-2">
                 {todayMeals.map((meal) => (
-                  <div key={meal.id} className="bg-card border border-border rounded-sm p-3 flex items-center justify-between">
+                  <div key={meal.id} className="flex items-center justify-between gap-3 border-b border-white/[0.06] py-2 pr-1">
                     <div>
-                      <p className="text-sm font-bold text-foreground">{meal.meal_name}</p>
+                      <p className="text-sm">{meal.meal_name}</p>
                       <p className="text-[10px] text-muted-foreground">{meal.calories} kcal • P:{meal.protein}g C:{meal.carbs}g G:{meal.fat}g</p>
                     </div>
-                    <button onClick={() => deleteMeal(meal.id)} className="p-1.5 text-muted-foreground hover:text-red-400 transition-colors">
+                    <button aria-label="Excluir refeição" onClick={() => deleteMeal(meal.id)} className="min-h-11 shrink-0 px-2 text-[#F2F0EC]/50 hover:text-[#F2F0EC] transition-colors">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="bg-card border border-border rounded-sm p-4 text-center">
+              <div className="border-t border-white/10 py-5 text-center">
                 <p className="text-xs text-muted-foreground">Nenhuma refeição registrada hoje</p>
               </div>
             )}
@@ -677,26 +623,6 @@ export default function NineFitDieta() {
           athleteId={athleteId}
           onSaved={() => { setCurrentDate(new Date()); if (athleteId) void fetchNutritionLogs(athleteId); }}
         />
-      )}
-
-      {/* Floating Action Buttons */}
-      {athleteId && !showScanner && !showLogForm && (
-        <div className="fixed bottom-24 right-4 flex flex-col gap-2.5 z-40">
-          <button
-            onClick={() => setShowScanner(true)}
-            className="w-12 h-12 bg-card border border-primary/50 text-primary rounded-full shadow-xl flex items-center justify-center hover:scale-105 transition-transform"
-            title="Escanear Prato / Alimento com IA"
-          >
-            <Camera className="w-5 h-5 animate-pulse" />
-          </button>
-          <button
-            onClick={() => setShowLogForm(true)}
-            className="w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-xl flex items-center justify-center hover:scale-105 transition-transform"
-            title="Registrar Refeição Manualmente"
-          >
-            <Plus className="w-6 h-6" />
-          </button>
-        </div>
       )}
 
       <BottomNavigation />
