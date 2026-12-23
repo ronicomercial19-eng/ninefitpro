@@ -20,8 +20,9 @@ const clip = (text: string | undefined, max: number) =>
  * exporta fielmente: sem `filter: blur` nem `aspect-ratio` — o brilho é um radial-gradient e a proporção
  * vem de padding percentual. O que aparece na tela é o que sai na imagem.
  */
-export function ShareableCard({ contentType, title, stat }: Props) {
+export function ShareableCard({ contentType, title, subtitle, stat }: Props) {
   const accent = "#E8571A";
+  const champagne = "#C9A86A";
   const ref = useRef<HTMLDivElement>(null);
   const { share, sharing } = useShareEvent(contentType);
 
@@ -37,13 +38,14 @@ export function ShareableCard({ contentType, title, stat }: Props) {
             position: "relative",
             width: "100%",
             paddingBottom: "125%",
-            borderRadius: 24,
+            borderRadius: 4,
             overflow: "hidden",
-            color: "#F2F0EC",
-            border: "1px solid rgba(242,240,236,0.14)",
-            background: "#0B0B0C",
+            color: "#090909",
+            border: "1px solid rgba(9,9,9,0.15)",
+            background: "#EFE9DC",
           }}
         >
+          <span aria-hidden="true" style={{ position: "absolute", top: -70, right: -18, fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: "italic", fontSize: 300, lineHeight: 1, color: "transparent", WebkitTextStroke: "1px rgba(9,9,9,0.16)" }}>9</span>
           <div
             style={{
               position: "absolute",
@@ -58,14 +60,14 @@ export function ShareableCard({ contentType, title, stat }: Props) {
               textAlign: "left",
             }}
           >
-            {/* Topo: marca e data */}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{ width: 18, height: 3, borderRadius: 2, background: accent, display: "inline-block" }} />
-                <span style={{ fontSize: 13, fontWeight: 800, letterSpacing: "0.14em" }}>NINE<span style={{ color: accent }}>.</span></span>
-              </div>
-              <span style={{ fontSize: 11, letterSpacing: "0.12em", color: "rgba(255,255,255,0.45)" }}>
-                {new Date().toLocaleDateString("pt-BR")}
+            {/* Edição 01: eyebrow + edição, título serifado, número-herói,
+                prova em hairline, rodapé "Segue." Premium sussurra. */}
+            <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
+              <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", color: accent }}>
+                NINE / {clip(stat?.label, 24) || "Prova"}
+              </span>
+              <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", color: champagne }}>
+                Edição 01
               </span>
             </div>
 
@@ -75,6 +77,7 @@ export function ShareableCard({ contentType, title, stat }: Props) {
                 style={{
                   fontFamily: "Georgia, 'Times New Roman', serif",
                   fontWeight: 400,
+                  fontStyle: "italic",
                   fontSize: titleSize,
                   lineHeight: 1.08,
                   letterSpacing: "-0.01em",
@@ -86,18 +89,27 @@ export function ShareableCard({ contentType, title, stat }: Props) {
               </h2>
             </div>
 
-            {/* Base: número e assinatura */}
+            {/* Base: número-herói, prova hairline e rodapé da edição */}
             <div>
               {stat && (
-                <div style={{ marginBottom: 14 }}>
-                  <p style={{ margin: 0, fontSize: 10, letterSpacing: "0.22em", textTransform: "uppercase", color: "rgba(255,255,255,0.45)" }}>
-                    {stat.label}
-                  </p>
-                  <p style={{ margin: "2px 0 0", color: "#F2F0EC", fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: "italic", fontWeight: 400, fontSize: 72, lineHeight: 1 }}>
-                    {stat.value}
-                  </p>
-                </div>
+                <p style={{ margin: 0, color: "#090909", fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: "italic", fontWeight: 400, fontSize: 88, lineHeight: 1 }}>
+                  {stat.value}
+                </p>
               )}
+              <div style={{ marginTop: 16, height: 3, background: "rgba(9,9,9,0.12)" }}>
+                <div style={{ height: "100%", width: "100%", background: accent }} />
+              </div>
+              {subtitle && (
+                <p style={{ margin: "18px 0 0", paddingTop: 12, borderTop: "1px solid rgba(9,9,9,0.15)", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(9,9,9,0.6)" }}>
+                  {clip(subtitle, 48)}
+                </p>
+              )}
+              <div style={{ marginTop: 18, paddingTop: 12, borderTop: "1px solid rgba(9,9,9,0.15)", display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
+                <span style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: "italic", fontSize: 16, color: "#090909" }}>Segue.</span>
+                <span style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: "italic", fontSize: 14, color: "rgba(9,9,9,0.7)" }}>
+                  Rony Napoleão
+                </span>
+              </div>
             </div>
           </div>
         </div>

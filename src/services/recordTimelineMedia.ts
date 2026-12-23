@@ -5,43 +5,56 @@ export function drawRecordCard(canvas: HTMLCanvasElement, card: TimelineCard, pr
   if (canvas.width !== 1080) canvas.width = 1080;
   if (canvas.height !== 1350) canvas.height = 1350;
   const ctx = canvas.getContext("2d"); if (!ctx) throw Error("Não foi possível criar o card.");
-  // Identidade NINE: preto palco, gelo texto, laranja só estado, champanhe delta.
-  const GELO = "#F2F0EC", LARANJA = "#E8571A", CHAMPANHE = "#C9A86A", MUTED = "rgba(242,240,236,0.55)";
-  ctx.fillStyle = "#0B0B0C"; ctx.fillRect(0, 0, 1080, 1350);
+  // Edição Cards 1: papel gelo, jornal premium, 9 vazado, barra laranja.
+  const INK = "#090909", LARANJA = "#E8571A", CHAMPANHE = "#C9A86A", MUTED = "rgba(9,9,9,0.55)", HAIRLINE = "rgba(9,9,9,0.15)";
+  ctx.fillStyle = "#EFE9DC"; ctx.fillRect(0, 0, 1080, 1350);
   const X = 84, W = 1080 - X * 2;
-  // Wordmark discreto + período
-  ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
-  ctx.fillStyle = GELO; ctx.font = "700 34px system-ui"; ctx.fillText("NINE", X, 118);
-  ctx.fillStyle = LARANJA; ctx.fillText(".", X + ctx.measureText("NINE").width, 118);
-  ctx.fillStyle = MUTED; ctx.font = "26px system-ui"; ctx.textAlign = "right";
-  ctx.fillText(`${fmt(card.start)} — ${fmt(card.end)}`, X + W, 118); ctx.textAlign = "left";
+  // 9 vazado no fundo
+  ctx.textBaseline = "alphabetic"; ctx.textAlign = "right";
+  ctx.strokeStyle = "rgba(9,9,9,0.14)"; ctx.lineWidth = 2;
+  ctx.font = "italic 400 760px Georgia, 'Times New Roman', serif";
+  ctx.strokeText("9", 1120, 620);
+  ctx.textAlign = "left";
+  // Eyebrow NINE / RECORDES + EDIÇÃO 01
+  ctx.fillStyle = LARANJA; ctx.font = "700 28px system-ui";
+  ctx.fillText("N I N E  /  R E C O R D E S", X, 118);
+  ctx.fillStyle = CHAMPANHE; ctx.textAlign = "right";
+  ctx.fillText("E D I Ç Ã O  0 1", X + W, 118); ctx.textAlign = "left";
+  // Título serifado itálico
+  ctx.fillStyle = INK; ctx.font = "italic 400 72px Georgia, 'Times New Roman', serif";
+  ctx.fillText("A prova, em números.", X, 216);
+  ctx.fillStyle = MUTED; ctx.font = "26px system-ui";
+  ctx.fillText(`${fmt(card.start)} — ${fmt(card.end)}`, X, 264);
   const hero = card.records.length ? [...card.records].sort((a, b) => b.weight_kg - a.weight_kg)[0] : null;
   // Estado: 1 palavra
   ctx.fillStyle = LARANJA; ctx.font = "700 30px system-ui";
-  ctx.fillText(hero ? "R E C O R D E" : "J O R N A D A", X, 300);
+  ctx.fillText(hero ? "R E C O R D E" : "J O R N A D A", X, 360);
   // Número-herói: maior recorde, serifada itálica gigante gelo no palco
   const heroText = hero ? `${hero.weight_kg.toLocaleString("pt-BR")} kg` : `${card.sessions}`;
   let size = 330;
   ctx.font = `italic 400 ${size}px Georgia, 'Times New Roman', serif`;
   while (ctx.measureText(heroText).width > W && size > 90) { size -= 10; ctx.font = `italic 400 ${size}px Georgia, 'Times New Roman', serif`; }
   ctx.globalAlpha = Math.max(0.15, Math.min(1, progress));
-  ctx.fillStyle = GELO; ctx.fillText(heroText, X - 6, 300 + size * 0.92);
+  ctx.fillStyle = INK; ctx.fillText(heroText, X - 6, 360 + size * 0.92);
   ctx.globalAlpha = 1;
-  const heroBottom = 300 + size * 0.92;
-  ctx.fillStyle = GELO; ctx.font = "italic 400 54px Georgia, 'Times New Roman', serif";
+  const heroBottom = 360 + size * 0.92;
+  ctx.fillStyle = INK; ctx.font = "italic 400 54px Georgia, 'Times New Roman', serif";
   let heroName = hero ? hero.exercise_name : "treinos concluídos";
   while (ctx.measureText(heroName).width > W && heroName.length > 10) heroName = heroName.slice(0, -2);
   ctx.fillText(heroName, X, heroBottom + 84);
+  // Barra laranja (cheia no exportado; enchendo é do card em tela)
+  ctx.fillStyle = "rgba(9,9,9,0.12)"; ctx.fillRect(X, heroBottom + 112, W, 6);
+  ctx.fillStyle = LARANJA; ctx.fillRect(X, heroBottom + 112, W * Math.max(0, Math.min(1, progress)), 6);
   // Delta/prova em champanhe: máx. 2 números secundários
   ctx.fillStyle = CHAMPANHE; ctx.font = "500 34px system-ui";
-  ctx.fillText(hero ? `+${card.sessions} treinos · ${card.records.length} recordes` : `${card.records.length} recordes registrados`, X, heroBottom + 148);
+  ctx.fillText(hero ? `HISTÓRICO  ${card.sessions} treinos · ${card.records.length} recordes` : `${card.records.length} recordes registrados`, X, heroBottom + 172);
   // Lista hairline: demais recordes, sem caixa, sem gráfico de dashboard
   const rest = card.records.filter((r) => r !== hero).slice(0, 4);
   const shown = rest.slice(0, Math.max(0, Math.ceil(rest.length * progress)));
   shown.forEach((record, index) => {
-    const y = heroBottom + 240 + index * 92;
-    ctx.fillStyle = "rgba(242,240,236,0.14)"; ctx.fillRect(X, y - 44, W, 1);
-    ctx.fillStyle = GELO; ctx.font = "400 34px system-ui";
+    const y = heroBottom + 264 + index * 92;
+    ctx.fillStyle = HAIRLINE; ctx.fillRect(X, y - 44, W, 1);
+    ctx.fillStyle = INK; ctx.font = "400 34px system-ui";
     let name = record.exercise_name;
     while (ctx.measureText(name).width > W - 240 && name.length > 10) name = name.slice(0, -2);
     if (name !== record.exercise_name) name += "…";
@@ -49,10 +62,15 @@ export function drawRecordCard(canvas: HTMLCanvasElement, card: TimelineCard, pr
     ctx.fillStyle = CHAMPANHE; ctx.textAlign = "right";
     ctx.fillText(`${record.weight_kg.toLocaleString("pt-BR")} kg`, X + W, y); ctx.textAlign = "left";
   });
-  // Assinatura mínima: nome (escolha de quem compartilha) + página, sem rodapé explicativo
-  ctx.fillStyle = MUTED; ctx.font = "28px system-ui";
-  ctx.fillText(card.name.slice(0, 42), X, 1264);
-  if (card.pages && card.pages > 1) { ctx.textAlign = "right"; ctx.fillText(`${(card.page || 0) + 1}/${card.pages}`, X + W, 1264); ctx.textAlign = "left"; }
+  // Rodapé da edição: Segue. + Rony Napoleão; nome/página sussurram acima
+  ctx.fillStyle = HAIRLINE; ctx.fillRect(X, 1196, W, 1);
+  ctx.fillStyle = MUTED; ctx.font = "26px system-ui";
+  ctx.fillText(card.name.slice(0, 42), X, 1168);
+  if (card.pages && card.pages > 1) { ctx.textAlign = "right"; ctx.fillText(`${(card.page || 0) + 1}/${card.pages}`, X + W, 1168); ctx.textAlign = "left"; }
+  ctx.fillStyle = INK; ctx.font = "italic 400 44px Georgia, 'Times New Roman', serif";
+  ctx.fillText("Segue.", X, 1264);
+  ctx.fillStyle = MUTED; ctx.textAlign = "right";
+  ctx.fillText("Rony Napoleão", X + W, 1264); ctx.textAlign = "left";
 }
 export async function recordCardFile(card: TimelineCard) {
   const canvas = document.createElement("canvas"); drawRecordCard(canvas, card);

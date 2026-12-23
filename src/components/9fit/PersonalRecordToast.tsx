@@ -99,25 +99,26 @@ export function PersonalRecordToastContainer() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -20, scale: 0.95 }}
           transition={{ type: "spring", stiffness: 400, damping: 28 }}
-          className="pointer-events-auto relative w-full max-w-md overflow-hidden rounded-2xl border border-white/15 bg-background p-5 text-foreground"
+          className="pointer-events-auto relative w-full max-w-md overflow-hidden border border-[hsl(var(--ink)/0.15)] bg-paper p-5 text-ink"
         >
+          <span aria-hidden="true" className="edition-nine pointer-events-none absolute -right-3 -top-10 select-none font-serif italic text-[9rem] leading-none">9</span>
           <div className="relative z-10 flex items-start gap-3.5">
             {/* Content Details */}
             <div className="flex-1 min-w-0 pr-6">
               <div className="flex items-center gap-1.5 mb-1">
-                <span className="text-[10px] font-mono font-bold tracking-[0.25em] uppercase text-primary">
-                  Recorde
+                <span className="text-[10px] font-bold tracking-[0.22em] uppercase text-primary">
+                  NINE / Recorde <span className="ml-2 text-champagne">Edição 01</span>
                 </span>
               </div>
 
-              <h4 className="font-serif italic text-xl truncate leading-tight text-foreground">
+              <h4 className="font-serif italic text-xl truncate leading-tight text-ink">
                 {activeRecord.exerciseName}
               </h4>
 
               {/* Metric Breakdown */}
               <div className="flex items-baseline gap-2 mt-2">
                 <div className="flex items-baseline gap-1">
-                  <span className="font-serif italic text-6xl leading-none text-foreground">
+                  <span className="edition-hero inline-block font-serif italic text-6xl leading-none text-ink">
                     {current}
                   </span>
                   <span className="text-sm text-champagne">
@@ -138,7 +139,7 @@ export function PersonalRecordToastContainer() {
               </div>
 
               {prev !== undefined && prev !== null && prev > 0 && (
-                <p className="text-[11px] font-mono text-neutral-400 mt-1">
+                <p className="text-[11px] text-[hsl(var(--ink)/0.55)] mt-1">
                   Antes: <span className="text-champagne">{prev} {unit}</span>
                 </p>
               )}
@@ -147,15 +148,19 @@ export function PersonalRecordToastContainer() {
             {/* Close Button */}
             <button
               onClick={() => setActiveRecord(null)}
-              className="absolute top-3 right-3 text-neutral-400 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors"
+              className="absolute top-3 right-3 p-1 text-[hsl(var(--ink)/0.55)] transition-colors hover:text-ink"
               aria-label="Fechar notificação de recorde"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Bottom Progress Bar */}
-          <div className="mt-3 w-full bg-white/10 h-0.5 rounded-full overflow-hidden">
+          <div className="relative mt-4 flex items-baseline justify-between gap-4 border-t border-[hsl(var(--ink)/0.15)] pt-3">
+            <span className="font-serif italic text-sm">Segue.</span>
+            <span className="font-serif italic text-xs text-[hsl(var(--ink)/0.7)]">Rony Napoleão</span>
+          </div>
+          {/* Barra laranja da edição (tempo do toast) */}
+          <div className="relative mt-3 h-[3px] w-full overflow-hidden bg-[hsl(var(--ink)/0.12)]">
             <motion.div
               initial={{ width: "100%" }}
               animate={{ width: "0%" }}
