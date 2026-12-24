@@ -343,11 +343,11 @@ export default function NineFitDieta() {
   };
 
   const getTypeBadge = (type: string) => {
-    return <span className="text-[10px] uppercase tracking-[0.2em] text-[#C9A86A]">{type === 'link' ? 'Link' : 'Documento'}</span>;
+    return <span className="text-[10px] uppercase tracking-[0.2em] text-[hsl(var(--diet-champagne))]">{type === 'link' ? 'Link' : 'Documento'}</span>;
   };
 
   return (
-    <div className="min-h-screen bg-[#090909] text-[#F2F0EC]" style={{ paddingBottom: "calc(6rem + env(safe-area-inset-bottom))" }}>
+    <div className="min-h-screen bg-background text-foreground" style={{ paddingBottom: "calc(6rem + env(safe-area-inset-bottom))" }}>
       {/* Header */}
       <div className="px-5 pt-6 pb-4 flex items-center justify-between">
         <button 
@@ -357,7 +357,7 @@ export default function NineFitDieta() {
           <ChevronLeft className="w-5 h-5 text-foreground" />
         </button>
         <div className="text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E8571A]">NINE / DIETA</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">NINE / DIETA</p>
           <h1 className="font-serif italic text-2xl capitalize">
             {format(currentDate, "EEEE, d 'de' MMMM", { locale: ptBR })}
           </h1>
@@ -383,13 +383,13 @@ export default function NineFitDieta() {
       ) : dietError ? <div role="alert" className="px-5"><p>Não foi possível confirmar seu plano alimentar.</p><Button onClick={() => void fetchAssignedDiets()}>Tentar novamente</Button></div> : assignedDiets.length === 0 ? (
         <div id="plano-alimentar" className="px-5 space-y-5 scroll-mt-4">
           {/* Scanner de Alimentos IA Banner */}
-          <div className="relative overflow-hidden rounded-[24px] border border-white/10 bg-[#090909] p-5 flex items-center justify-between gap-3"><div aria-hidden="true" className="absolute inset-x-5 top-0 h-px bg-[#C9A86A]/60" />
+          <div className="relative overflow-hidden rounded-[24px] border border-white/10 bg-background p-5 flex items-center justify-between gap-3"><div aria-hidden="true" className="absolute inset-x-5 top-0 h-px bg-[hsl(var(--diet-champagne))]/60" />
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center text-[#E8571A] shrink-0">
+              <div className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center text-primary shrink-0">
                 <ScanLine className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E8571A] block">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary block">
                   NINE / SCANNER
                 </span>
                 <p className="font-serif italic text-xl truncate">Escanear prato</p>
@@ -398,7 +398,7 @@ export default function NineFitDieta() {
             <Button
               size="sm"
               onClick={() => setShowScanner(true)}
-              className="min-h-11 shrink-0 bg-transparent px-2 text-sm font-bold uppercase tracking-wide text-[#E8571A] underline underline-offset-4 hover:bg-transparent hover:text-[#E8571A] cursor-pointer"
+              className="min-h-11 shrink-0 bg-transparent px-2 text-sm font-bold uppercase tracking-wide text-primary underline underline-offset-4 hover:bg-transparent hover:text-primary cursor-pointer"
             >
               <Camera className="w-3.5 h-3.5 mr-1.5" />
               Escanear
@@ -406,21 +406,21 @@ export default function NineFitDieta() {
           </div>
 
           <div className="border-t border-white/10 py-5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E8571A]">NINE / PLANO</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">NINE / PLANO</p>
             <h2 className="font-serif italic text-3xl mt-1">Consistência alimentar</h2>
-            <p className="text-xs text-[#F2F0EC]/60 mt-2">{dietMode === "self_guided" ? "Modo autoguiado" : "Sem plano ativo"}</p>
+            <p className="text-xs text-foreground/60 mt-2">{dietMode === "self_guided" ? "Modo autoguiado" : "Sem plano ativo"}</p>
           </div>
         </div>
       ) : (
         <div id="plano-alimentar" className="px-5 space-y-6 scroll-mt-4">
           {/* Scanner de Alimentos IA Banner */}
-          <div className="relative overflow-hidden rounded-[24px] border border-white/10 bg-[#090909] p-5 flex items-center justify-between gap-3"><div aria-hidden="true" className="absolute inset-x-5 top-0 h-px bg-[#C9A86A]/60" />
+          <div className="relative overflow-hidden rounded-[24px] border border-white/10 bg-background p-5 flex items-center justify-between gap-3"><div aria-hidden="true" className="absolute inset-x-5 top-0 h-px bg-[hsl(var(--diet-champagne))]/60" />
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center text-[#E8571A] shrink-0">
+              <div className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center text-primary shrink-0">
                 <ScanLine className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E8571A] block">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary block">
                   NINE / SCANNER
                 </span>
                 <p className="font-serif italic text-xl truncate">Escanear prato</p>
@@ -429,7 +429,7 @@ export default function NineFitDieta() {
             <Button
               size="sm"
               onClick={() => setShowScanner(true)}
-              className="min-h-11 shrink-0 bg-transparent px-2 text-sm font-bold uppercase tracking-wide text-[#E8571A] underline underline-offset-4 hover:bg-transparent hover:text-[#E8571A] cursor-pointer"
+              className="min-h-11 shrink-0 bg-transparent px-2 text-sm font-bold uppercase tracking-wide text-primary underline underline-offset-4 hover:bg-transparent hover:text-primary cursor-pointer"
             >
               <Camera className="w-3.5 h-3.5 mr-1.5" />
               Escanear
@@ -438,14 +438,14 @@ export default function NineFitDieta() {
 
           {/* Assigned Diets Section */}
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E8571A]">NINE / PLANO</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">NINE / PLANO</p>
             <h2 className="font-serif italic text-3xl mb-4 mt-1">Meu plano</h2>
             
             <div className="space-y-3">
               {assignedDiets.map((diet) => (
                 <div
                   key={diet.id}
-                  className="relative overflow-hidden rounded-[24px] border border-white/10 bg-[#090909] p-5"
+                  className="relative overflow-hidden rounded-[24px] border border-white/10 bg-background p-5"
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1">
@@ -473,7 +473,7 @@ export default function NineFitDieta() {
                     </div>
                   </div>
                   
-                  <button onClick={() => handleOpenDiet(diet)} className="min-h-11 text-sm font-bold uppercase tracking-wide text-[#E8571A]">
+                  <button onClick={() => handleOpenDiet(diet)} className="min-h-11 text-sm font-bold uppercase tracking-wide text-primary">
                     Abrir plano ↗
                   </button>
                 </div>
@@ -485,7 +485,7 @@ export default function NineFitDieta() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E8571A]">NINE / DIA</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">NINE / DIA</p>
                 <h2 className="font-serif italic text-3xl mt-1">Acompanhamento</h2>
               </div>
             </div>
@@ -495,13 +495,13 @@ export default function NineFitDieta() {
               {caloriesGoal ? (
                 <div className="py-3">
                   <div className="h-px w-full bg-white/10 overflow-hidden">
-                    <div className="h-full bg-[#C9A86A] transition-all duration-500" style={{ width: `${logsKnown ? Math.min(100, (consumed.calories / caloriesGoal) * 100) : 0}%` }} />
+                    <div className="h-full bg-[hsl(var(--diet-champagne))] transition-all duration-500" style={{ width: `${logsKnown ? Math.min(100, (consumed.calories / caloriesGoal) * 100) : 0}%` }} />
                   </div>
                 </div>
               ) : null}
-              <div className="flex items-baseline justify-between border-b border-white/[0.06] py-2"><span className="text-[10px] uppercase tracking-[0.2em] text-[#F2F0EC]/50">Proteína</span><span className="font-serif italic text-2xl">{logsKnown ? `${consumed.protein} g` : '—'}</span></div>
-              <div className="flex items-baseline justify-between border-b border-white/[0.06] py-2"><span className="text-[10px] uppercase tracking-[0.2em] text-[#F2F0EC]/50">Carboidratos</span><span className="font-serif italic text-2xl">{logsKnown ? `${consumed.carbs} g` : '—'}</span></div>
-              <div className="flex items-baseline justify-between py-2"><span className="text-[10px] uppercase tracking-[0.2em] text-[#F2F0EC]/50">Gordura</span><span className="font-serif italic text-2xl">{logsKnown ? `${consumed.fat} g` : '—'}</span></div>
+              <div className="flex items-baseline justify-between border-b border-white/[0.06] py-2"><span className="text-[10px] uppercase tracking-[0.2em] text-foreground/50">Proteína</span><span className="font-serif italic text-2xl">{logsKnown ? `${consumed.protein} g` : '—'}</span></div>
+              <div className="flex items-baseline justify-between border-b border-white/[0.06] py-2"><span className="text-[10px] uppercase tracking-[0.2em] text-foreground/50">Carboidratos</span><span className="font-serif italic text-2xl">{logsKnown ? `${consumed.carbs} g` : '—'}</span></div>
+              <div className="flex items-baseline justify-between py-2"><span className="text-[10px] uppercase tracking-[0.2em] text-foreground/50">Gordura</span><span className="font-serif italic text-2xl">{logsKnown ? `${consumed.fat} g` : '—'}</span></div>
             </div>
 
             {/* Today's meals */}
@@ -519,7 +519,7 @@ export default function NineFitDieta() {
                       <p className="text-sm">{meal.meal_name}</p>
                       <p className="text-[10px] text-muted-foreground">{meal.calories} kcal • P:{meal.protein}g C:{meal.carbs}g G:{meal.fat}g</p>
                     </div>
-                    <button aria-label="Excluir refeição" onClick={() => deleteMeal(meal.id)} className="min-h-11 shrink-0 px-2 text-[#F2F0EC]/50 hover:text-[#F2F0EC] transition-colors">
+                    <button aria-label="Excluir refeição" onClick={() => deleteMeal(meal.id)} className="min-h-11 shrink-0 px-2 text-foreground/50 hover:text-foreground transition-colors">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
