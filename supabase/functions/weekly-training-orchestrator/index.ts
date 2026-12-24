@@ -24,19 +24,17 @@ function hasCriticalSignal(values: string[]) {
   return /dor|les[aã]o|agudo|overload|sobrecarga|cr[ií]tic|parar|interven[cç][aã]o imediata|risco/.test(text);
 }
 
-async function invoke(url: string, secret: string, body: unknown) {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-weekly-training-secret": secret },
-    body: JSON.stringify(body),
-  });
-  const payload = await response.json().catch(() => ({}));
-  return { ok: response.ok, status: response.status, payload };
-}
-
-// Motivos retornados por prescrever_treino que indicam bloqueio estrutural (não um erro de
-// execução): sem sentido insistir nos outros dias da semana, pois o motivo vai se repetir.
-const BLOCKING_MOTIVOS = new Set(["sem_periodizacao_ativa", "protocolo_nao_encontrado", "aluno_nao_encontrado", "protocolo_modalidade_incompativel"]);
+// O contexto de feedback (protocol_feedback + sync_score_logs +
+// workout_executions, com trava de sinal crítico) é coletado inline
+// abaixo, por aluno. Antes daqui saía um invoke para a Edge Function
+// "training-feedback-loop", que não existe neste repo: a chamada falhava
+// para todo aluno, o catch marcava "failed" e a semana nunca era gerada
+// (fn_generate_periodized_week nunca era alcançada). Não reintroduzir
+// chamada a função inexistente; se um dia ela existir, ela entra como
+// etapa opcional que não bloqueia a geração da semana.
+//
+// Cron: migration 20261224150000 instala o job INATIVO. Ativação só
+// pós-merge, com palavra do Roni.
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -53,7 +51,13 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json().catch(() => ({}));
+    if (body?.week_start && !/^\d{4}-\d{2}-\d{2}$/.test(body.week_start)) {
+      return json({ success: false, error: "invalid_week_start" }, 400);
+    }
     const week = body?.week_start ? new Date(`${body.week_start}T00:00:00Z`) : nextMonday();
+    if (Number.isNaN(week.getTime())) {
+      return json({ success: false, error: "invalid_week_start" }, 400);
+    }
     const weekStart = dateOnly(week);
     const weekEndDate = new Date(week);
     weekEndDate.setUTCDate(weekEndDate.getUTCDate() + 6);
@@ -75,10 +79,14 @@ Deno.serve(async (req) => {
       .eq("status", "active");
     if (rulesError) throw rulesError;
 
-    await admin.from("training_automation_runs").update({ total_athletes: rules?.length ?? 0 }).eq("id", run.id);
+    // Uma semana por aluno: regra ativa duplicada sobrescreveria o item
+    // (unique run_id+athlete_id) e contaria o aluno duas vezes.
+    const uniqueRules = [...new Map((rules ?? []).map((rule: any) => [rule.aluno_id, rule])).values()];
+
+    await admin.from("training_automation_runs").update({ total_athletes: uniqueRules.length }).eq("id", run.id);
     let generated = 0, blocked = 0, failed = 0, processed = 0;
 
-    for (const rule of rules ?? []) {
+    for (const rule of uniqueRules) {
       const summary: Record<string, unknown> = { weekly_frequency: rule.weekly_frequency, rpe_target: rule.rpe_target };
       try {
         const [feedbackResult, syncResult, executionsResult] = await Promise.all([
@@ -108,9 +116,6 @@ Deno.serve(async (req) => {
           blocked++;
           await admin.from("training_automation_items").update({ error_message: "critical_feedback_requires_review" }).eq("id", item?.id ?? "");
         } else {
-          const feedbackLoop = await invoke(`${url}/functions/v1/training-feedback-loop`, schedulerSecret, { athlete_id: rule.aluno_id, macro_rules_id: rule.id, week_start: weekStart });
-          if (!feedbackLoop.ok) throw new Error(`feedback_loop_failed:${feedbackLoop.status}`);
-
           // Share exactly the same frequency, calendar and preservation rules as FitPro.
           const {data: weekResult,error: weekError}=await admin.rpc("fn_generate_periodized_week",{
             p_athlete_id:rule.aluno_id,p_week_start:weekStart,
