@@ -6,7 +6,7 @@ import { prefetchNeighbors, prefetchRoute } from "@/lib/routePrefetch";
 
 /**
  * Bottom Navigation v5 — canonical FitPro structure.
- * Início (OS) · Treino · Prime (destaque central) · Hub · Perfil
+ * Início (OS) · Treino · Planos (destaque central, desligado) · Hub · Perfil
  *
  * Performance (5.8): vizinhas pré-carregam no ocioso e no toque/hover/foco;
  * a troca usa transition, então a tela atual continua visível enquanto a
@@ -15,18 +15,18 @@ import { prefetchNeighbors, prefetchRoute } from "@/lib/routePrefetch";
 const navItems = [
   { icon: House, label: "INÍCIO", path: "/9fit/os" },
   { icon: Dumbbell, label: "TREINO", path: "/9fit/train" },
-  { icon: Crown, label: "PRIME", path: "/9fit/primepass", center: true },
+  { icon: Crown, label: "PLANOS", path: "/9fit/planos", center: true },
   { icon: LayoutGrid, label: "HUB", path: "/9fit/hub" },
   { icon: UserRound, label: "PERFIL", path: "/9fit/profile" },
 ];
 const ARIA_LABELS: Record<string, string> = {
   "INÍCIO": "Início",
   "TREINO": "Treino",
-  "PRIME": "Prime",
+  "PLANOS": "Planos",
   "HUB": "Hub",
   "PERFIL": "Perfil",
 };
-// Temporário: preserva a rota e o componente Prime para reativação.
+// Desligado: assinatura tem porta única em /9fit/planos; centro não volta sem decisão do Roni.
 const SHOW_CENTER_PRIME = false;
 
 export function BottomNavigation() {

@@ -92,7 +92,7 @@ function MessageDraft() {
 function PrimeExplorer() {
   const [interest, setInterest] = useState('Treino');
   const benefits: Record<string, string> = { Treino: 'Explore periodização e acompanhamento de evolução.', Recuperação: 'Conheça os protocolos de recuperação e acompanhamento.', Assistente: 'Explore o RON e recursos de orientação.' };
-  return <div className="space-y-3"><h4 className="font-bold">Explore o que importa para você</h4><div className="flex flex-wrap gap-2">{Object.keys(benefits).map(value => <button type="button" className={button} aria-pressed={interest === value} key={value} onClick={() => setInterest(value)}>{value}</button>)}</div><p className="rounded-xl bg-primary/10 p-4 text-sm">{benefits[interest]}</p><p className="text-xs text-muted-foreground">Consulte planos, preços e disponibilidade no Prime Pass. Explorar não inicia uma assinatura.</p></div>;
+  return <div className="space-y-3"><h4 className="font-bold">Explore o que importa para você</h4><div className="flex flex-wrap gap-2">{Object.keys(benefits).map(value => <button type="button" className={button} aria-pressed={interest === value} key={value} onClick={() => setInterest(value)}>{value}</button>)}</div><p className="rounded-xl bg-primary/10 p-4 text-sm">{benefits[interest]}</p><p className="text-xs text-muted-foreground">Consulte planos e condições na Assinatura do app. Explorar não inicia uma assinatura, e não há benefício extra além do acesso contratado.</p></div>;
 }
 
 export function ModuleExperience({ moduleKey, name }: Props) {

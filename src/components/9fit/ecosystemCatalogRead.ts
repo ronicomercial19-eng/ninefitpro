@@ -27,7 +27,7 @@ const PARTNERS = new Set(["staff", "store", "foods", "events"]);
 const MODULE_STATE: Record<string, string> = {
   staff: "Profissionais e agendamento fora da rotina do app",
   smarttreino: "Ativo no app · ajuste do treino prescrito",
-  prime_pass: "Mesma tela de Planos · acesso contratado, sem benefício extra de Prime Pass",
+  prime_pass: "Assinatura do app · acesso contratado, sem benefício extra",
   biblioteca: "Ativo no app · materiais do professor",
   ron: "Ativo no app · assistente com o seu contexto",
   progress: "Ativo no app · avaliações e histórico",

@@ -9,9 +9,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
 import { COMMUNITY_URL } from "@/lib/communityUrl";
+import NineFitSocial from "@/pages/9fit/Social";
+import { useEffect } from "react";
 
 export default function Community() {
   const { user } = useAuth();
+  // Link antigo /9fit/social redireciona para cá com #ranking.
+  useEffect(() => {
+    if (window.location.hash === "#ranking") {
+      document.getElementById("ranking")?.scrollIntoView({ block: "start" });
+    }
+  }, []);
   const [draft, setDraft] = useState("");
   const [publishing, setPublishing] = useState(false);
   const feed = useQuery({
@@ -153,6 +161,10 @@ export default function Community() {
           </div>
         )}
       </div>
+
+      <section id="ranking" className="scroll-mt-4" aria-label="Ranking dos atletas">
+        <NineFitSocial embedded />
+      </section>
 
       <BottomNavigation />
     </div>
