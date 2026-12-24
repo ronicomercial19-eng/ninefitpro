@@ -5,6 +5,7 @@ import { ClipboardList, BarChart3, RefreshCw } from 'lucide-react';
 import { COMMERCIAL_PLANS, OFFER_SCOPE, SUPPORT_EMAIL, commercialPlanHref } from '@/config/commercialOffer';
 import { PlansHeroBackdrop } from '@/components/9fit/PlansHero';
 import { PaywallPlans } from '@/components/9fit/PaywallPlans';
+import { trackFunnel } from '@/lib/funnelAnalytics';
 
 const steps = [
   { Icon: ClipboardList, title: 'Planeje e execute', text: 'Siga o planejamento e registre sessões e cargas no dia a dia.' },
@@ -18,6 +19,7 @@ export default function Treinar() {
   useEffect(() => {
     if (hash === '#planos') document.getElementById('planos')?.scrollIntoView({ block: 'start' });
   }, [hash]);
+  useEffect(() => { trackFunnel('landing_view', 'treinar'); }, []);
   return (
     <main className="relative isolate min-h-screen overflow-x-hidden bg-background text-white">
       <Helmet>
@@ -49,7 +51,7 @@ export default function Treinar() {
       <section id="planos" className="relative z-10 mx-auto max-w-lg scroll-mt-6 px-5 pb-12">
         <h2 className="font-display text-3xl font-extrabold tracking-tight">Escolha o período de acesso</h2>
         <p className="mb-6 mt-2 text-sm text-neutral-400">Um produto digital, com os mesmos benefícios no mensal e no anual.</p>
-        <PaywallPlans plans={COMMERCIAL_PLANS} hrefFor={commercialPlanHref} />
+        <PaywallPlans plans={COMMERCIAL_PLANS} hrefFor={commercialPlanHref} onContinue={() => trackFunnel('buy_click', 'treinar')} />
         <p className="mt-6 text-xs text-neutral-500">{OFFER_SCOPE}</p>
       </section>
 

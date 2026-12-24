@@ -1,4 +1,5 @@
 import { MeasurementChoice, checkoutAttribution, recordCheckout } from "@/components/9fit/MeasurementChoice";
+import { trackFunnel } from "@/lib/funnelAnalytics";
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -15,6 +16,9 @@ export function PurchaseCheckout({ period }: { period: 'basic'|'annual' }) {
   const { user, loading } = useAuth(), navigate = useNavigate();
   const { state } = useLocation();
   const fromDiagnostico = period === "basic" && state?.origin === "diagnostico";
+  // Chegada ao checkout no denominador agregado. InitiateCheckout continua
+  // só no pixel consentido (recordCheckout), sem duplicar aqui.
+  useEffect(() => { trackFunnel("checkout_view", fromDiagnostico ? "diagnostico" : "checkout"); }, [fromDiagnostico]);
   const access = usePaidAccess();
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
   const request = useRef(''), generation = useRef(0);

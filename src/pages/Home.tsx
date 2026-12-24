@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
+import { trackFunnel } from '@/lib/funnelAnalytics';
 import { Helmet } from 'react-helmet-async';
 import { ArrowRight, BarChart3, Briefcase, Dumbbell, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -34,6 +36,10 @@ export default function Home() {
   const { user, userRole, roleStatus, loading } = useAuth();
   const location = useLocation();
   const [params] = useSearchParams();
+  // Denominador do funil: só conta quando a landing pública é de fato exibida
+  // (logado é redirecionado antes e não vira "visita").
+  const showLanding = !loading && !user;
+  useEffect(() => { if (showLanding) trackFunnel('landing_view', 'landing'); }, [showLanding]);
   const authReturn = /[?&](entry|code|token_hash|error)=/.test(location.search) || /access_token|error_description/.test(location.hash);
   if (authReturn) return <Navigate to={`/auth${location.search}${location.hash}`} replace />;
   if (user && roleStatus === 'ready') return <Navigate to={loginDestination(userRole)} replace />;
@@ -107,7 +113,7 @@ export default function Home() {
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">Seu acesso ao app</p>
           <h2 id="student-plans-title" className="mb-2 mt-3 font-display text-3xl font-extrabold tracking-tight">Escolha seu ritmo.</h2>
           <p className="mb-6 text-sm text-neutral-400">Os mesmos recursos, por 1 ou 12 meses.</p>
-          <PaywallPlans plans={COMMERCIAL_PLANS} initialPlanId={params.get('plan')} hrefFor={commercialPlanHref} />
+          <PaywallPlans plans={COMMERCIAL_PLANS} initialPlanId={params.get('plan')} hrefFor={commercialPlanHref} onContinue={() => trackFunnel('buy_click', 'landing')} />
           <p className="mt-4 text-center text-xs leading-relaxed text-neutral-400">Escolha o plano → entre ou crie sua conta → pague com segurança.</p>
         </div>
       </section>

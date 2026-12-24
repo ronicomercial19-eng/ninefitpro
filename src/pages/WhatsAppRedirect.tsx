@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { trackFunnel } from "@/lib/funnelAnalytics";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ArrowLeft, LogIn, MessageCircle } from "lucide-react";
@@ -13,6 +15,9 @@ import { DIAGNOSTICO_CHECKOUT_PATH, diagnosticoWhatsappUrl } from "@/lib/diagnos
  */
 export default function WhatsAppRedirect() {
   const navigate = useNavigate();
+  // Fim do Diagnóstico no funil (o questionário de 7 perguntas vive fora
+  // deste repo; diagnostico_start entra quando a 1ª pergunta estiver aqui).
+  useEffect(() => { trackFunnel("diagnostico_complete", "diagnostico"); }, []);
   const whatsappUrl = diagnosticoWhatsappUrl(import.meta.env.VITE_WHATSAPP_NUMBER as string | undefined);
   return (
     <main className="min-h-screen bg-gradient-to-br from-background to-muted flex items-center justify-center p-4">
@@ -30,7 +35,7 @@ export default function WhatsAppRedirect() {
           <p className="text-xs text-muted-foreground">Pagamento único, sem renovação automática. Acesso liberado após a confirmação do pagamento.</p>
         </CardHeader>
         <CardContent className="relative z-10 space-y-4">
-          <Button className="w-full min-h-12 gap-2" size="lg" onClick={() => navigate(DIAGNOSTICO_CHECKOUT_PATH, { state: { origin: "diagnostico" } })}>
+          <Button className="w-full min-h-12 gap-2" size="lg" onClick={() => { trackFunnel("buy_click", "diagnostico"); navigate(DIAGNOSTICO_CHECKOUT_PATH, { state: { origin: "diagnostico" } }); }}>
             Comprar 9FIT PRO — R$ 97
           </Button>
           {whatsappUrl ? (
