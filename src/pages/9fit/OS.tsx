@@ -69,6 +69,14 @@ export default function NineFitOS() {
   }, [athleteId, athleteLoading, cycleRetry]);
   return (
     <div className="fit-os-grid min-h-screen bg-background pb-28">
+      <OSDashboard
+        name={name}
+        syncScore={sync.value}
+        scoreStatus={athleteLoading ? "loading" : sync.status}
+        weekly={scores?.weekly ?? null}
+        cycleStatus={cycleStatus}
+      />
+      {/* Avisos chegam depois das consultas: ficam abaixo para não empurrar a tela (CLS). */}
       {onboardings.data?.current === 'ativacao_rapida' && (
         <section className="mx-4 mt-3 rounded-xl border border-primary/30 bg-primary/10 p-4" aria-label="Primeiros passos">
           <p className="text-sm font-semibold">Prepare seu app em três respostas</p>
@@ -84,13 +92,6 @@ export default function NineFitOS() {
           </button>
         </div>
       )}
-      <OSDashboard
-        name={name}
-        syncScore={sync.value}
-        scoreStatus={athleteLoading ? "loading" : sync.status}
-        weekly={scores?.weekly ?? null}
-        cycleStatus={cycleStatus}
-      />
       <Suspense fallback={null}>
         {showQuickTrain && <QuickTrainModal open onClose={() => setShowQuickTrain(false)} />}
         {showMotivationalQuote && <MotivationalQuoteModal open onClose={() => setShowMotivationalQuote(false)} />}
