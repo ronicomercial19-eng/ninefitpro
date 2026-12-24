@@ -5,11 +5,31 @@ import {
   pushSkipReason, safePushUrl, serializePushPreferences,
 } from '../pushPreferences';
 
-test('defaults: everything on, quiet hours off', () => {
+test('defaults: training categories on, comercial OFF, quiet hours off', () => {
   const prefs = normalizePushPreferences(null);
   assert.equal(prefs.push, true);
-  assert.deepEqual(prefs.categories, { treino: true, refeicao: true, agua: true, mensagens: true });
+  assert.deepEqual(prefs.categories, {
+    treino: true, refeicao: true, agua: true, mente: true,
+    resgate: true, mensagens: true, comercial: false,
+  });
   assert.equal(prefs.quietHours.enabled, false);
+  // Mapa anti-spam defaults: teto 5/dia, silêncio 22h-06h, gap 90min.
+  assert.equal(prefs.schedule.dailyCap, 5);
+  assert.equal(prefs.schedule.quietStart, '22:00');
+  assert.equal(prefs.schedule.quietEnd, '06:00');
+  assert.equal(prefs.schedule.minGapMinutes, 90);
+  assert.equal(prefs.schedule.trainingTime, null);
+});
+
+test('comercial only on explicit opt-in; schedule config is bounded', () => {
+  assert.equal(normalizePushPreferences({ pushCategories: { comercial: true } }).categories.comercial, true);
+  const prefs = normalizePushPreferences({
+    pushSchedule: { trainingTime: '18:30', dailyCap: 99, trainingDays: [1, 3, 5, 9] },
+  });
+  assert.equal(prefs.schedule.trainingTime, '18:30');
+  assert.equal(prefs.schedule.dailyCap, 10);
+  assert.deepEqual(prefs.schedule.trainingDays, [1, 3, 5]);
+  assert.deepEqual(normalizePushPreferences(serializePushPreferences(prefs)), prefs);
 });
 
 test('stored preferences merge and round-trip without losing opt-outs', () => {

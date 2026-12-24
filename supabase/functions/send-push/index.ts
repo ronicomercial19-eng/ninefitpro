@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
 
       const { data: notification, error: notificationError } = await admin
         .from("notifications")
-        .select("id, user_id, type, title, message, action_url")
+        .select("id, user_id, type, event_type, title, message, action_url")
         .eq("id", notificationId)
         .single();
       if (notificationError || !notification) return json(404, { error: "notification_not_found" });
@@ -102,7 +102,9 @@ Deno.serve(async (req) => {
         .eq("user_id", recipientId)
         .maybeSingle();
       const prefs = normalizePushPreferences(profile?.notification_preferences);
-      const skipped = pushSkipReason(prefs, classifyPushCategory(notification));
+      const skipped = pushSkipReason(prefs, classifyPushCategory({
+        ...notification, type: notification.event_type ?? notification.type,
+      }));
       if (skipped) return json(200, { success: true, sent: 0, removed: 0, skipped });
 
       payload = JSON.stringify({
