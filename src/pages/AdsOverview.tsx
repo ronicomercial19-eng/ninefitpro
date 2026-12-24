@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { funnelSummary, type FunnelRow } from "@/lib/funnelAnalytics";
 
 type Snapshot = { campaign: string; spend_cents: number; impressions: number; clicks: number; checkouts: number; purchases: number };
 type Report = { entries: Snapshot[]; orders: { paid: number; revenue_cents: number } };
@@ -13,6 +14,55 @@ async function overview(day: string, entry?: Snapshot): Promise<Report> {
   const { data, error } = await supabase.rpc("fn_ads_overview" as never, { p_day: day, p_entry: entry ?? null } as never);
   if (error || !data) throw new Error(error?.code === "23505" ? "Esta campanha já foi registrada nessa data." : "Não foi possível confirmar os dados. Verifique o acesso e tente novamente.");
   return data as Report;
+}
+
+type FunnelReport = { rows: FunnelRow[]; paid: number };
+
+/** Funil com denominador: visitas → Diagnóstico → clique → checkout → pago.
+ *  Contagem agregada sem identificador (docs/ANALYTICS_FUNIL.md). */
+function FunnelOverview() {
+  const [days, setDays] = useState(7);
+  const report = useQuery({
+    queryKey: ["funnel-overview", days],
+    queryFn: async (): Promise<FunnelReport> => {
+      const fmt = (d: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(d);
+      const to = new Date();
+      const from = new Date(to.getTime() - (days - 1) * 86400000);
+      const { data, error } = await supabase.rpc("fn_funnel_overview" as never, { p_from: fmt(from), p_to: fmt(to) } as never);
+      if (error || !data) throw new Error("Não foi possível consultar o funil. A migration do funil já foi aplicada?");
+      return data as FunnelReport;
+    },
+    retry: false,
+  });
+  const summary = report.data ? funnelSummary(report.data.rows) : [];
+  const landing = summary[0]?.hits ?? 0;
+  const paid = report.data?.paid ?? 0;
+  return <section className="rounded-2xl border border-border bg-card p-5">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h2 className="text-xl">Funil — visitas até o checkout</h2>
+      <div className="flex gap-2" role="group" aria-label="Período do funil">
+        {[7, 30].map((d) => <button key={d} onClick={() => setDays(d)} aria-pressed={days === d}
+          className={`rounded-lg border px-3 py-1.5 ${days === d ? "bg-primary text-primary-foreground" : "border-border"}`}>{d} dias</button>)}
+      </div>
+    </div>
+    <p className="mt-1 text-sm text-muted-foreground">Sessões por etapa (1× por sessão), contagem agregada sem identificar ninguém. Pago = pedidos confirmados de todas as origens no período.</p>
+    {report.isError ? <p role="alert" className="mt-3">{report.error.message}</p>
+    : !report.data ? <p role="status" className="mt-3">Consultando funil…</p>
+    : <div className="mt-4 overflow-x-auto"><table className="w-full text-left text-sm">
+        <thead><tr className="border-b border-border text-muted-foreground">
+          <th className="py-2 pr-3 font-medium">Etapa</th><th className="py-2 pr-3 font-medium">Sessões</th>
+          <th className="py-2 pr-3 font-medium">% da etapa anterior</th><th className="py-2 font-medium">% das visitas</th></tr></thead>
+        <tbody>
+          {summary.map((row) => <tr key={row.stage} className="border-b border-border/50">
+            <td className="py-2 pr-3">{row.label}</td>
+            <td className="py-2 pr-3 tabular-nums">{row.hits}</td>
+            <td className="py-2 pr-3 tabular-nums">{row.fromPreviousPct === null ? "—" : `${row.fromPreviousPct}%`}</td>
+            <td className="py-2 tabular-nums">{row.fromLandingPct === null ? "—" : `${row.fromLandingPct}%`}</td></tr>)}
+          <tr><td className="py-2 pr-3 font-medium">Pago confirmado</td>
+            <td className="py-2 pr-3 tabular-nums">{paid}</td><td className="py-2 pr-3">—</td>
+            <td className="py-2 tabular-nums">{landing ? `${Math.round((paid / landing) * 1000) / 10}%` : "—"}</td></tr>
+        </tbody></table></div>}
+  </section>;
 }
 
 export default function AdsOverview() {
@@ -46,6 +96,7 @@ export default function AdsOverview() {
   }
   return <main className="mx-auto max-w-5xl space-y-6 p-5">
     <h1 className="nine-core-title">Anúncios</h1>
+    <FunnelOverview />
     <label className="block max-w-xs text-sm">Dia em São Paulo
       <input className={input} type="date" max={today} value={day} disabled={busy} onChange={e => { setDay(e.target.value); setNotice(""); }} />
     </label>
