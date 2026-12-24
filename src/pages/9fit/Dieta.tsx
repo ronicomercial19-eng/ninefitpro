@@ -1,3 +1,5 @@
+import { DIET_PLAN_ANCHOR_ID } from "@/components/9fit/nutritionTodayCopy";
+import { Plus, Flame } from "lucide-react";
 import { withTimeout } from '@/lib/withTimeout';
 import { useState, useEffect, useRef } from "react";
 import { format, parseISO, isAfter, isBefore, isEqual } from "date-fns";

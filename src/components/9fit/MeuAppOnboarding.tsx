@@ -1,3 +1,4 @@
+import { meuAppVideoModules, meuAppVideosPublished, type MeuAppVideoResolved } from "@/config/meuAppVideos";
 import { useEffect, useState } from "react";
 import { CheckCircle2, Circle, PlayCircle } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";

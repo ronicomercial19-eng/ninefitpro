@@ -1,3 +1,4 @@
+import { usePaidAccess } from "@/hooks/usePaidAccess";
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, ChevronRight, X } from 'lucide-react';
@@ -59,6 +60,7 @@ export function UpsellBanner({
   };
 
   // Quem já paga não recebe upsell.
+  const paidAccess = usePaidAccess();
   if (paidAccess.allowed) return null;
   if (!visible) return <ContextualPaywall open={paywallOpen} onClose={() => setPaywallOpen(false)} context={context} />;
 
