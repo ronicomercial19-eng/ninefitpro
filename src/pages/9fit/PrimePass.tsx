@@ -47,10 +47,10 @@ export default function NineFitPrimePass() {
           <MeasurementChoice />
           <p className="text-sm text-muted-foreground mt-2">9FIT PRO: um produto digital, com os mesmos benefícios no mensal e no anual.</p>
           <p className="mt-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm text-muted-foreground">
-            <span className="font-semibold text-foreground">Prime Pass: </span>
+            <span className="font-semibold text-foreground">Assinatura: </span>
             {prime?.entitlement === "active" || prime?.entitlement === "trial"
-              ? "seu acesso está ativo neste plano. Não há benefício extra de Prime Pass além do acesso contratado — profissionais e serviços são à parte, via Staff."
-              : "é o acesso ao 9FIT PRO pelos planos abaixo. Não prometemos benefício de parceiro, desconto ou acesso VIP além do que está escrito nesta página."}
+              ? "seu acesso está ativo neste plano. Não há benefício extra além do acesso contratado — profissionais e serviços são à parte, via Staff."
+              : "é o acesso ao 9FIT PRO pelos planos abaixo. Os benefícios são só os escritos nesta página — profissionais e serviços são à parte, via Staff."}
           </p>
         </div>
       </header>

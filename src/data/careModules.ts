@@ -77,7 +77,7 @@ export const CARE_MODULES = [
   {
     key: "foods",
     title: "Registros de alimentação",
-    studentPaths: ["/9fit/foods"],
+    studentPaths: ["/9fit/dieta"],
     professionalPath: "/app/acompanhamento",
     actionLabel: "Revisar registros compartilhados",
     cycle:
@@ -113,7 +113,7 @@ export const CARE_MODULES = [
   {
     key: "community",
     title: "Comunidade e social",
-    studentPaths: ["/9fit/community", "/9fit/social", "/9fit/events"],
+    studentPaths: ["/9fit/community", "/9fit/events"],
     professionalPath: "/app/community",
     actionLabel: "Abrir gestão de comunidade",
     cycle:
@@ -165,7 +165,7 @@ export const CARE_MODULES = [
   {
     key: "kitchen",
     title: "Cozinha e receitas",
-    studentPaths: ["/9fit/kitchen"],
+    studentPaths: ["/9fit/dieta"],
     professionalPath: "/app/alunos",
     actionLabel: "Abrir acompanhamento",
     cycle:
