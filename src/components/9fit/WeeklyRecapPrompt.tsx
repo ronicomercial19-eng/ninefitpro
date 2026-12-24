@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAthleteId } from "@/hooks/useAthleteId";
 import type { Achievement } from "@/components/9fit/AchievementShareSheet";
 import { weeklyRecapFromReads } from "@/components/9fit/weeklyRecap";
+import { browserLocalStorage, readScopedItem, writeScopedItem } from "@/lib/userScopedStorage";
 
 const AchievementShareSheet = lazy(() =>
   import("@/components/9fit/AchievementShareSheet").then((module) => ({ default: module.AchievementShareSheet }))
@@ -18,6 +19,8 @@ function isoWeekKey(d = new Date()) {
   return `${date.getUTCFullYear()}-W${weekNo}`;
 }
 
+// Marca de exibição isolada por atleta: outra conta no mesmo aparelho
+// não perde (nem herda) o recap da semana. Chave legada sem dono é inerte.
 const STORAGE_KEY = "9fit_weekly_recap_shown";
 
 /**
@@ -68,7 +71,7 @@ export function WeeklyRecapPrompt() {
     if (!athleteId) return;
     const weekKey = isoWeekKey();
     if (typeof window === "undefined") return;
-    if (window.localStorage.getItem(STORAGE_KEY) === weekKey) return;
+    if (readScopedItem(browserLocalStorage(), STORAGE_KEY, athleteId) === weekKey) return;
     let cancelled = false;
 
     (async () => {
@@ -77,7 +80,7 @@ export function WeeklyRecapPrompt() {
         if (!user || cancelled) return;
         const recap = await buildWeeklyRecap(athleteId, user.id);
         if (!recap || cancelled) return;
-        window.localStorage.setItem(STORAGE_KEY, weekKey);
+        writeScopedItem(browserLocalStorage(), STORAGE_KEY, athleteId, weekKey);
         setAchievement(recap);
       } catch {
         // Falha não marca a semana. A próxima visita ao Hub pode ler de novo.

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { campaignFromSearch, type Campaign } from "../../../supabase/functions/_shared/adsContract";
+import { adsRevokedKey, browserLocalStorage, clearAdsRevokedLocally, isAdsRevokedLocally, markAdsRevokedLocally } from "@/lib/userScopedStorage";
 
 const enabled = import.meta.env.VITE_ADS_MEASUREMENT === "true";
 let session: { owner: string; campaign: Campaign | null } | undefined;
@@ -16,7 +17,9 @@ export async function recordPaidOrder(owner:string, orderId:string, plan:Student
   try {
     const choice = await supabase.rpc("fn_ads_choice" as never);
     const { data } = await supabase.auth.getSession();
-    if (!choice.error && choice.data === true && data.session?.user.id === owner)
+    // Veto local da própria conta: retirada neste aparelho ainda não
+    // confirmada no servidor também bloqueia o Purchase.
+    if (!choice.error && choice.data === true && data.session?.user.id === owner && !isAdsRevokedLocally(browserLocalStorage(), owner))
       sendPixel(true, "Purchase", "purchase-" + orderId, plan);
   } catch { /* Measurement cannot block payment confirmation. */ }
 }
@@ -46,7 +49,15 @@ function Choice({owner}: {owner:string}) {
       setBusy(false);
       setError(!!error);
       if (error || data !== true) session = undefined;
-      if (!error) setAllowed(data === true ? true : data === false ? false : null);
+      // Servidor é canônico, mas a retirada feita NESTE aparelho (marcador
+      // isolado por conta) veta a medição até aceitar de novo aqui — é a
+      // leitura que faltava: antes o marcador só era ouvido via evento de
+      // outra aba e nunca na abertura.
+      if (!error) {
+        const locallyRevoked = isAdsRevokedLocally(browserLocalStorage(), owner);
+        if (locallyRevoked) session = undefined;
+        setAllowed(data === true && !locallyRevoked ? true : data === false || locallyRevoked ? false : null);
+      }
     });
     return () => { current = false; };
   }, [owner]);
@@ -63,7 +74,9 @@ function Choice({owner}: {owner:string}) {
       sendPixel(true, "ViewContent", "view-" + visit, plan);
     }
     const clear = (e:StorageEvent) => {
-      if (e.key === "9fit:ads-revoked") { setAllowed(false); session = undefined; }
+      // Só a retirada da PRÓPRIA conta nesta aba/na outra derruba a medição;
+      // marcador de outra conta no mesmo aparelho não afeta esta.
+      if (e.key === adsRevokedKey(owner) && e.newValue) { setAllowed(false); session = undefined; }
     };
     window.addEventListener("storage",clear);
     return () => { confirmedOwner = undefined; window.removeEventListener("storage",clear); };
@@ -75,11 +88,13 @@ function Choice({owner}: {owner:string}) {
     setError(false);
     if (!value) {
       setAllowed(false);
-      try { localStorage.setItem("9fit:ads-revoked", String(Date.now())); } catch { /* optional */ }
+      markAdsRevokedLocally(browserLocalStorage(), owner);
     }
     try {
       const result = await supabase.rpc("fn_ads_choice" as never, { p_accept: value } as never);
       if (result.error || result.data !== value) throw new Error();
+      // Aceite confirmado limpa o veto local da própria conta.
+      if (value) clearAdsRevokedLocally(browserLocalStorage(), owner);
       setAllowed(value);
     } catch { setAllowed(null); setError(true); }
     finally { setBusy(false); }

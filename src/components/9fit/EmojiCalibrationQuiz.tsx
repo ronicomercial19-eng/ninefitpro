@@ -11,6 +11,7 @@ import { businessDate, fetchDailyContext } from '@/services/dailyContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { refreshReadiness } from '@/services/readiness';
+import { browserLocalStorage, writeScopedItem } from '@/lib/userScopedStorage';
 
 type Q = { key: string; label: string; emojis: { e: string; v: number; l: string }[] };
 
@@ -32,6 +33,8 @@ const QUESTIONS: Q[] = [
     { e: "🙂", v: 3, l: "média" }, { e: "🔥", v: 4, l: "alta" }, { e: "🚀", v: 5, l: "explosiva" }] },
 ];
 
+// Data do check-in é dado pessoal: gravada isolada por atleta, nunca na
+// chave legada sem dono (que outra conta herdaria no mesmo aparelho).
 const STORAGE_KEY = "9fit:emoji_quiz_date";
 
 function todayISO() {
@@ -119,7 +122,7 @@ export function EmojiCalibrationQuiz({ onComplete, showReadiness = true }: { onC
     }
     if(actor.current!==owner)return;
     savingRef.current=false;setSaving(false);
-    try { localStorage.setItem(STORAGE_KEY, businessDate()); } catch { /* Storage is optional. */ }
+    writeScopedItem(browserLocalStorage(), STORAGE_KEY, owner, businessDate());
     setDone(true);
     onComplete?.(null);
     toast.success('Calibração salva. Atualizando a Sync em todas as telas.');

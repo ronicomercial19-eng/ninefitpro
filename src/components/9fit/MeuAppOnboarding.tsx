@@ -3,6 +3,7 @@ import { CheckCircle2, Circle, PlayCircle } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { browserLocalStorage, readScopedItem, writeScopedItem } from "@/lib/userScopedStorage";
 
 /**
  * Onboarding guiado do app (Perfil > Onboardings > Conhecer o app).
@@ -28,12 +29,14 @@ const MODULES: OnboardingModule[] = [
   { id: "progresso", title: "Histórico e avaliações", desc: "Acompanhar evolução e registrar reavaliações.", duration: "3 min", videoUrl: null },
 ];
 
+// Espelho local isolado por conta: a chave legada sem dono não é lida
+// (dono desconhecido) nem apagada; a conta repovoa via activation_events.
 const STORAGE_KEY = "9fit:meu-app-onboarding";
 const eventKey = (id: string) => `tour_${id.replace(/-/g, "_")}`;
 
-function readDone(): string[] {
+function readDone(ownerId: string | null | undefined): string[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readScopedItem(browserLocalStorage(), STORAGE_KEY, ownerId);
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed.filter((v) => typeof v === "string") : [];
   } catch {
@@ -48,7 +51,9 @@ export function MeuAppOnboarding() {
   const [openId, setOpenId] = useState<string | null>(MODULES[0].id);
 
   useEffect(() => {
-    setDone(readDone());
+    // Trocar de conta reseta para o espelho da conta atual antes de mesclar
+    // o que a conta confirma — nada da conta anterior atravessa.
+    setDone(readDone(user?.id));
     if (!user) return;
     let cancelled = false;
     (async () => {
@@ -83,11 +88,8 @@ export function MeuAppOnboarding() {
     const nowDone = !done.includes(id);
     setDone((prev) => {
       const next = prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id];
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        /* armazenamento indisponível: segue só em memória */
-      }
+      // Sem conta identificada, nada pessoal é gravado (só memória).
+      writeScopedItem(browserLocalStorage(), STORAGE_KEY, user?.id, JSON.stringify(next));
       return next;
     });
     void persist(id, nowDone);
