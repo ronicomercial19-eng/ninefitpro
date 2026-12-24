@@ -95,5 +95,9 @@ verify_jwt = false
 [functions.weekly-training-orchestrator]
 verify_jwt = false
 
+# Cron chama sem JWT; a função valida x-smart-notifications-secret no código.
+[functions.smart-notifications]
+verify_jwt = false
+
 [functions.core-os-dispatch]
 verify_jwt = false
