@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 const modules = [
@@ -10,20 +9,39 @@ const modules = [
   { key: 'quick', label: 'Treino rápido', to: '/9fit/train?quick=1' },
   { key: 'move', label: 'Corrida GPS', to: '/9fit/move' },
 ];
+
+/**
+ * Chips roláveis com os 6 módulos visíveis: nenhum fica escondido atrás
+ * de dropdown/setas. O ativo vem destacado e rola para a vista; tocar
+ * num chip navega em 1 toque (Treino rápido preserva o onQuick).
+ */
 export function TrainModuleNav({ active, onQuick }: { active: string; onQuick?: () => void }) {
-  const navigate = useNavigate(), [open, setOpen] = useState(false);
-  const index = Math.max(0, modules.findIndex(item => item.key === active));
-  function select(next: number) {
-    const module = modules[(next + modules.length) % modules.length];
-    setOpen(false);
+  const navigate = useNavigate();
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const activeRef = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    // Rola só a faixa de chips (nunca a página) até o módulo ativo.
+    const list = listRef.current, chip = activeRef.current;
+    if (list && chip) list.scrollLeft = chip.offsetLeft - (list.clientWidth - chip.clientWidth) / 2;
+  }, [active]);
+  function select(module: (typeof modules)[number]) {
     if (module.key === 'quick' && onQuick) onQuick(); else navigate(module.to);
   }
-  return <nav className="relative z-20 mb-5" aria-label="Módulos do Treino" onKeyDown={event => { if (event.key === 'Escape') setOpen(false); }}>
-    <div className="grid grid-cols-[48px_1fr_48px] items-center rounded-full border border-white/10 bg-card text-white">
-      <button type="button" aria-label="Módulo anterior" onClick={() => select(index - 1)} className="grid min-h-12 place-items-center rounded-full text-white/60"><ChevronLeft size={18} /></button>
-      <button type="button" aria-expanded={open} aria-controls="train-module-options" onClick={() => setOpen(!open)} className="flex min-h-12 items-center justify-center gap-2 text-sm font-semibold">{modules[index].label}<ChevronDown size={15} aria-hidden="true" /></button>
-      <button type="button" aria-label="Próximo módulo" onClick={() => select(index + 1)} className="grid min-h-12 place-items-center rounded-full text-white/60"><ChevronRight size={18} /></button>
+  return <nav aria-label="Módulos do Treino" className="mb-5">
+    <div ref={listRef} className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {modules.map(item => {
+        const isActive = item.key === active;
+        return <button
+          type="button"
+          key={item.key}
+          ref={isActive ? activeRef : undefined}
+          aria-current={isActive ? 'page' : undefined}
+          onClick={() => select(item)}
+          className={isActive
+            ? 'min-h-12 shrink-0 rounded-full border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground'
+            : 'min-h-12 shrink-0 rounded-full border border-white/10 bg-card px-4 text-sm font-medium text-white/70 hover:border-primary/40 hover:text-white'}
+        >{item.label}</button>;
+      })}
     </div>
-    {open && <div id="train-module-options" className="absolute inset-x-0 top-full mt-2 rounded-2xl border border-white/15 bg-card p-2 shadow-xl">{modules.map((item, i) => <button type="button" key={item.key} aria-current={i === index ? 'page' : undefined} onClick={() => select(i)} className="flex min-h-12 w-full items-center justify-between rounded-xl px-4 text-left text-sm text-white hover:bg-white/10">{item.label}{i === index && <Check size={15} className="text-primary" aria-hidden="true" />}</button>)}</div>}
   </nav>;
 }

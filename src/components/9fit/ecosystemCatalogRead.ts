@@ -45,6 +45,9 @@ const MODULE_STATE: Record<string, string> = {
   postura_pro: "Ativo no app · avaliação e correção postural",
   protocols: "Ativo no app · protocolos do dia",
   train: "Ativo no app · treino prescrito de hoje",
+  social: "Ativo no app · ranking de alunos por XP e nível",
+  collections: "Ativo no app · coleções e programas",
+  pos_treino: "Ativo no app · resposta ao treino concluído",
 };
 
 const MODULE_ACTION: Record<string, string> = {
@@ -68,6 +71,9 @@ const MODULE_ACTION: Record<string, string> = {
   postura_pro: "Avaliar postura",
   protocols: "Ver protocolos",
   train: "Abrir treino de hoje",
+  social: "Ver ranking",
+  collections: "Ver coleções",
+  pos_treino: "Registrar pós-treino",
 };
 
 export function moduleActionCopy(key: string): string {
@@ -202,6 +208,13 @@ const CATALOG_ALIASES: Record<string, string> = {
   "9zap": "zap",
   zap_9: "zap",
   protocolos: "protocols",
+  ranking: "social",
+  colecoes: "collections",
+  "coleções": "collections",
+  "pos-treino": "pos_treino",
+  postreino: "pos_treino",
+  post_workout: "pos_treino",
+  feedback: "pos_treino",
 };
 
 export function canonicalCatalogKey(key: string) {
