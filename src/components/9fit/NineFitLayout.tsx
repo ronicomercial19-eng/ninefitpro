@@ -10,6 +10,7 @@ import { useDailyContext } from '@/hooks/useDailyContext';
 import { withTimeout } from "@/lib/withTimeout";
 import { clearLocalSupabaseSession, getSessionWithBootRetry, isInvalidSessionError } from "@/lib/authRecovery";
 import {PaidAccessGate} from './PaidAccessGate';
+import {isPublicOfferRoute} from '@/lib/publicEntryRoutes';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { reportClientError } from '@/lib/clientErrorReport';
@@ -40,6 +41,7 @@ export function NineFitLayout({ children }: NineFitLayoutProps) {
   const [isLoading, setIsLoading] = useState(cachedFirstAccess === undefined);
   const [isAuthenticated, setIsAuthenticated] = useState(cachedFirstAccess === true);
   const [pendingFirstAccess, setPendingFirstAccess] = useState(false);
+  const [isGuestOffer, setIsGuestOffer] = useState(false);
   const [gateError, setGateError] = useState<string | null>(null);
   const [retryKey, setRetryKey] = useState(0);
   const navigate = useNavigate();
@@ -56,9 +58,16 @@ export function NineFitLayout({ children }: NineFitLayoutProps) {
       if (!active) return;
 
       if (!session) {
+        // Deslogado vê a oferta/planos; só a área do aluno exige login.
+        if (isPublicOfferRoute(location.pathname)) {
+          setIsGuestOffer(true);
+          setIsAuthenticated(true);
+          return;
+        }
         go("/9fit/login");
         return;
       }
+      setIsGuestOffer(false);
 
       const path = location.pathname;
       const onHome = path === '/9fit/hub';
@@ -134,7 +143,7 @@ export function NineFitLayout({ children }: NineFitLayoutProps) {
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        if (event === "SIGNED_OUT" || !session) {
+        if ((event === "SIGNED_OUT" || !session) && !isPublicOfferRoute(location.pathname)) {
           go("/9fit/login");
         }
       },
@@ -186,6 +195,9 @@ export function NineFitLayout({ children }: NineFitLayoutProps) {
   }
 
   if (!isAuthenticated) return null;
+
+  // Oferta pública: sem TopBar/RON/gate de assinatura para quem não logou.
+  if (isGuestOffer) return <>{children}</>;
 
   // Não monta TopBar/RonBubble nas telas isoladas (onboarding/first-access)
   const isOnboardingFlow =
