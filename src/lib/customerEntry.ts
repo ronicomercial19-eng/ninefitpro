@@ -3,15 +3,38 @@ export const PAYMENT_RETURN = '/9fit/pagamento/retorno';
 const KEY = '9fit:entry-intent:v1';
 export type EntryIntent = 'start' | 'payment_return' | 'purchase';
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+// Intenção pré-login expira 24h após o PRIMEIRO registro: reler/revisitar a
+// entrada não renova o prazo (sem expiração deslizante) e valor vencido ou
+// inválido é apagado na leitura, não fica guardado para sempre no aparelho.
+export const ENTRY_INTENT_TTL_MS = 24 * 60 * 60 * 1000;
+function readTimed<T extends string>(store: Store | undefined, key: string, field: string, allowed: readonly T[], now: number): { value: T; at: number } | null {
+  try {
+    const raw = store?.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    const value = parsed?.[field];
+    const at = parsed?.at;
+    if (!allowed.includes(value) || typeof at !== 'number' || !Number.isFinite(at) || at > now || now - at > ENTRY_INTENT_TTL_MS) {
+      try { store?.removeItem(key); } catch { /* Optional. */ }
+      return null;
+    }
+    return { value, at };
+  } catch {
+    try { store?.removeItem(key); } catch { /* Optional. */ }
+    return null;
+  }
+}
+function rememberTimed<T extends string>(store: Store | undefined, key: string, field: string, allowed: readonly T[], value: T, now: number) {
+  // Mesma intenção já registrada e ainda válida: mantém o relógio original.
+  const existing = readTimed(store, key, field, allowed, now);
+  if (existing?.value === value) return;
+  try { store?.setItem(key, JSON.stringify({ [field]: value, at: now })); } catch { /* Optional browser storage. */ }
+}
 export function rememberEntry(store: Store | undefined, intent: EntryIntent, now = Date.now()) {
-  try { store?.setItem(KEY, JSON.stringify({ intent, at: now })); } catch { /* Optional browser storage. */ }
+  rememberTimed(store, KEY, 'intent', ['start','payment_return','purchase'] as const, intent, now);
 }
 export function readEntry(store: Store | undefined, now = Date.now()): EntryIntent | null {
-  try {
-    const value = JSON.parse(store?.getItem(KEY) || 'null');
-    if (!value || !['start','payment_return','purchase'].includes(value.intent) || typeof value.at !== 'number' || value.at > now || now - value.at > 86400000) return null;
-    return value.intent;
-  } catch { return null; }
+  return readTimed(store, KEY, 'intent', ['start','payment_return','purchase'] as const, now)?.value ?? null;
 }
 export function clearEntry(store?: Store) { try { store?.removeItem(KEY); } catch { /* Optional. */ } }
 export function entryStorage(): Store | undefined { try { return localStorage; } catch { return undefined; } }
@@ -21,14 +44,10 @@ export function entryStorage(): Store | undefined { try { return localStorage; }
 const PLAN_KEY = '9fit:purchase-plan:v1';
 export type PurchasePlan = 'basic' | 'annual';
 export function rememberPlan(store: Store | undefined, plan: PurchasePlan, now = Date.now()) {
-  try { store?.setItem(PLAN_KEY, JSON.stringify({ plan, at: now })); } catch { /* Optional browser storage. */ }
+  rememberTimed(store, PLAN_KEY, 'plan', ['basic','annual'] as const, plan, now);
 }
 export function readPlan(store: Store | undefined, now = Date.now()): PurchasePlan | null {
-  try {
-    const value = JSON.parse(store?.getItem(PLAN_KEY) || 'null');
-    if (!value || !['basic','annual'].includes(value.plan) || typeof value.at !== 'number' || value.at > now || now - value.at > 86400000) return null;
-    return value.plan;
-  } catch { return null; }
+  return readTimed(store, PLAN_KEY, 'plan', ['basic','annual'] as const, now)?.value ?? null;
 }
 export function clearPlan(store?: Store) { try { store?.removeItem(PLAN_KEY); } catch { /* Optional. */ } }
 export function planDestination(destination: string, plan: PurchasePlan | null) {

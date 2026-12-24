@@ -5,6 +5,8 @@ import { ContextualPaywall } from './ContextualPaywall';
 import type { MonetizationContext } from '@/services/monetization';
 import { trackMonetizationEvent } from '@/services/monetization';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/contexts/AuthContext';
+import { browserLocalStorage, readScopedItem, writeScopedItem } from '@/lib/userScopedStorage';
 
 interface Props {
   context: MonetizationContext;
@@ -34,20 +36,24 @@ export function UpsellBanner({
   variant = 'primary',
   className,
 }: Props) {
+  const { user, loading } = useAuth();
   const [visible, setVisible] = useState(false);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const style = VARIANT_STYLE[variant];
+  // Cooldown isolado por conta: dispensar numa conta não silencia a oferta
+  // para outra conta no mesmo aparelho. Sem conta, nada é lido/gravado.
   const fullKey = `9fit_upsell_${storageKey}_dismissed`;
 
   useEffect(() => {
-    const last = Number(localStorage.getItem(fullKey) || 0);
+    if (loading) return;
+    const last = Number(readScopedItem(browserLocalStorage(), fullKey, user?.id) || 0);
     const elapsed = Date.now() - last;
-    if (elapsed > cooldownHours * 3600_000) setVisible(true);
-  }, [fullKey, cooldownHours]);
+    setVisible(elapsed > cooldownHours * 3600_000);
+  }, [fullKey, cooldownHours, loading, user?.id]);
 
   const dismiss = (e: React.MouseEvent) => {
     e.stopPropagation();
-    localStorage.setItem(fullKey, String(Date.now()));
+    writeScopedItem(browserLocalStorage(), fullKey, user?.id, String(Date.now()));
     trackMonetizationEvent('dismiss_paywall', null, context);
     setVisible(false);
   };

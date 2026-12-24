@@ -202,7 +202,8 @@ export default function NineFitPlanejamento() {
           await mark("first_plan");
           window.dispatchEvent(new Event("9fit:activation-updated"));
           localStorage.setItem(`${FIRST_PLAN_KEY}:${athleteId}`, "1");
-          localStorage.setItem(FIRST_PLAN_KEY, "1");
+          // Sem escrita na chave legada sem dono: ela vazava entre contas
+          // e nenhum código a lê. A marca válida é a isolada por atleta.
         }
       } catch {
         marking.current = null;
