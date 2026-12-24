@@ -13,7 +13,12 @@ const CATEGORIES: { key: keyof PushPreferences["categories"]; label: string }[] 
   { key: "treino", label: "Treino" },
   { key: "refeicao", label: "Refeição" },
   { key: "agua", label: "Água" },
+  { key: "mente", label: "Pausa mental" },
+  { key: "resgate", label: "Volta quando sumir" },
   { key: "mensagens", label: "Mensagens" },
+  // Comercial desligado por padrão (decisão do Roni pendente); o aluno
+  // pode ligar, nunca vem ligado sozinho.
+  { key: "comercial", label: "Comercial (ofertas)" },
 ];
 
 /**
@@ -121,6 +126,25 @@ export function PushPreferencesCard() {
                 />
               </label>
             ))}
+          </div>
+
+          <div className="space-y-2 border-t border-primary/10 pt-3">
+            <label className="flex items-center justify-between gap-3 text-sm text-foreground">
+              Horário do treino
+              <input
+                type="time" value={prefs.schedule.trainingTime ?? ""} disabled={saving}
+                onChange={(e) =>
+                  void save({ ...prefs, schedule: { ...prefs.schedule, trainingTime: e.target.value || null } })}
+                className="rounded-md bg-background px-2 py-1 text-foreground"
+                aria-label="Horário fixo do treino"
+              />
+            </label>
+            <p className="text-[11px] text-muted-foreground">
+              Com horário definido, aviso 2h antes e na hora. Máximo de{" "}
+              {prefs.schedule.dailyCap} push por dia, silêncio das{" "}
+              {prefs.schedule.quietStart} às {prefs.schedule.quietEnd} — e o que
+              você já registrou não gera aviso.
+            </p>
           </div>
 
           <div className="space-y-2 border-t border-primary/10 pt-3">

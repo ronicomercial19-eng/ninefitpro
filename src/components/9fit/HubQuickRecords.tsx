@@ -25,9 +25,12 @@ export function HubQuickRecords({
   athleteId,
   userId,
   onToday,
+  initialFocus,
 }: {
   athleteId: string;
   userId: string;
+  /** Deep link de push: abre já no registro de 1 toque da categoria. */
+  initialFocus?: "agua" | "refeicao" | "mente";
   onToday?: (snapshot: {
     athleteId: string;
     date: string;
@@ -180,6 +183,18 @@ export function HubQuickRecords({
       events.forEach((event) => window.removeEventListener(event, update));
     };
   }, [athleteId, userId, date]);
+
+  // Push deep link: refeição já abre a escolha; água/mente focam o botão
+  // de 1 toque. Não registra sozinho — o toque do aluno confirma.
+  const focusApplied = useRef(false);
+  useEffect(() => {
+    if (!initialFocus || focusApplied.current || readyContext !== contextKey) return;
+    focusApplied.current = true;
+    if (initialFocus === "refeicao") setChoice(true);
+    const target = { agua: "Água", refeicao: "Nutrição", mente: "Mente" }[initialFocus];
+    document.querySelector<HTMLElement>(`[data-push-focus="${target}"]`)
+      ?.focus({ preventScroll: true });
+  }, [initialFocus, readyContext, contextKey]);
 
   const today = entries.filter((row) => row.date === date);
   const now = new Intl.DateTimeFormat("en-GB", {
@@ -355,6 +370,7 @@ export function HubQuickRecords({
               variant="outline"
               key={category}
               type="button"
+              data-push-focus={category}
               disabled={
                 !!busy ||
                 done ||
