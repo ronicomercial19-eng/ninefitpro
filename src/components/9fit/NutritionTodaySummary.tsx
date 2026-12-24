@@ -1,4 +1,4 @@
-import { dietPlanSourceLine } from "./nutritionTodayCopy";
+import { dietPlanSourceLine, DIET_PLAN_ANCHOR_ID, dietPlanAction } from "./nutritionTodayCopy";
 import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
@@ -13,6 +13,13 @@ import { MISSING_GOAL_LINE, nutritionHeadline, nutritionRead, nutritionReviewFac
 
 export function NutritionTodaySummary({ interactive = false, date }: {interactive?:boolean; date?:string}) {
   const {athleteId}=useAthleteId();const navigate=useNavigate();
+  const openPlan = () => {
+    const target = document.getElementById(DIET_PLAN_ANCHOR_ID);
+    const action = dietPlanAction(!!target);
+    if (action.kind === 'navigate') navigate(action.to);
+    else target?.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+
   const data=useNutritionToday(athleteId, date);
   const [form,setForm]=useState(false),[editing,setEditing]=useState<Tables<'nutrition_logs'>|null>(null);
   const [waterAmount,setWaterAmount]=useState('250'),[savingWater,setSavingWater]=useState(false);
@@ -68,7 +75,7 @@ export function NutritionTodaySummary({ interactive = false, date }: {interactiv
     {read === 'loading' && <p className="text-sm text-muted-foreground">Lendo refeições, água e plano. Ausência de resposta não é dia vazio.</p>}
     <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
       {interactive?<button className={primary} onClick={()=>{setEditing(null);setForm(true);}}>Registrar refeição</button>:<button className={primary} onClick={()=>navigate('/9fit/dieta?action=log')}>Registrar refeição</button>}
-      {interactive?<button className={button} onClick={()=>document.getElementById('plano-alimentar')?.scrollIntoView({behavior:'smooth',block:'start'})}>{data.diet?'Ver meu plano':'Ver plano e registros'}</button>:<button className={button} onClick={()=>navigate('/9fit/dieta')}>Abrir dieta</button>}
+      {interactive?<button className={button} onClick={openPlan}>{data.diet?'Ver meu plano':'Ver plano e registros'}</button>:<button className={button} onClick={()=>navigate('/9fit/dieta')}>Abrir dieta</button>}
     </div>
     {interactive&&<>
       <fieldset id="hydration" className="space-y-2 border-t border-white/10 pt-3" disabled={savingWater}>
