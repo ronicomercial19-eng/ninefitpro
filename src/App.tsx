@@ -21,7 +21,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { canonicalRedirectTarget } from "@/lib/canonicalRoutes";
 import { AppErrorBoundary } from "./components/system/AppErrorBoundary";
 import { AppBootScreen } from "./components/system/AppBootScreen";
 const AgendaPage = lazy(() => import("./pages/AgendaPage"));
@@ -64,12 +65,9 @@ const AulasCreditos = lazy(() => import("./pages/9fit/AulasCreditos"));
 const NineFitProfile = lazy(() => import("./pages/9fit/Profile"));
 const NineFitOnboarding = lazy(() => import("./pages/9fit/Onboarding"));
 const NineFitDieta = lazy(() => import("./pages/9fit/Dieta"));
-const NineFitFoods = lazy(() => import("./pages/9fit/Foods"));
 const NineFitMensagens = lazy(() => import("./pages/9fit/Mensagens"));
 const NineFitNotificacoes = lazy(() => import("./pages/9fit/Notificacoes"));
 const NineFitFirstAccess = lazy(() => import("./pages/9fit/FirstAccess"));
-const NineFitSocial = lazy(() => import("./pages/9fit/Social"));
-const CommunityLanding = lazy(() => import("./pages/9fit/CommunityLanding"));
 const NineFitCommunity = lazy(() => import("./pages/9fit/Community"));
 const ExternalModuleExit = lazy(() => import("./pages/9fit/ExternalModuleExit"));
 const NineFitStaff = lazy(() => import("./pages/9fit/Staff"));
@@ -79,7 +77,6 @@ const NineFitHealthFlix = lazy(() => import("./pages/9fit/HealthFlix"));
 const NineFitPrimePass = lazy(() => import("./pages/9fit/PrimePass"));
 const NineFitHabitFlow = lazy(() => import("./pages/9fit/HabitFlow"));
 const NineFitEliteBio = lazy(() => import("./pages/9fit/EliteBioHacking"));
-const NineFitKitchen = lazy(() => import("./pages/9fit/Kitchen"));
 const NineFitRecovery = lazy(() => import("./pages/9fit/Recovery"));
 const NineFitProtocolo = lazy(() => import("./pages/9fit/Protocolo"));
 const NineFitOferta = lazy(() => import("./pages/9fit/Oferta"));
@@ -122,6 +119,17 @@ import { EcoEmbed } from "./components/9fit/EcoEmbed";
 import { SovereignBootstrap } from "./middleware/SovereignBootstrap";
 
 import { useAppSplash } from "@/hooks/useAppSplash";
+
+/**
+ * Rota antiga de função que ganhou porta única (canonicalRoutes.ts):
+ * redireciona preservando query/hash, fora do NineFitLayout para o guest
+ * de link velho de oferta chegar na oferta pública sem cair no login.
+ */
+function LegacyRouteRedirect() {
+  const location = useLocation();
+  const target = canonicalRedirectTarget(location.pathname, location.search, location.hash);
+  return <Navigate to={target ?? "/9fit/os"} replace />;
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -348,27 +356,27 @@ const App = () => (
             {/* /9fit/stats removida em 13/09 - tela duplicada de /9fit/progresso, sem callers restantes */}
             <Route path="/9fit/profile" element={<NineFitLayout><NineFitProfile /></NineFitLayout>} />
             <Route path="/9fit/dieta" element={<NineFitLayout><NineFitDieta /></NineFitLayout>} />
-            <Route path="/9fit/foods" element={<NineFitLayout><NineFitFoods /></NineFitLayout>} />
+            <Route path="/9fit/foods" element={<LegacyRouteRedirect />} />
             <Route path="/9fit/acompanhamento" element={<NineFitLayout><StudentCarePage /></NineFitLayout>} />
             <Route path="/9fit/mensagens" element={<NineFitLayout><NineFitMensagens /></NineFitLayout>} />
             <Route path="/9fit/nexus" element={<NineFitLayout><StudentNexus /></NineFitLayout>} />
             <Route path="/9fit/notificacoes" element={<NineFitLayout><NineFitNotificacoes /></NineFitLayout>} />
-            <Route path="/9fit/social" element={<NineFitLayout><NineFitSocial /></NineFitLayout>} />
-            <Route path="/9fit/community/entrada" element={<NineFitLayout><CommunityLanding /></NineFitLayout>} />
+            <Route path="/9fit/social" element={<LegacyRouteRedirect />} />
+            <Route path="/9fit/community/entrada" element={<LegacyRouteRedirect />} />
             <Route path="/9fit/community" element={<NineFitLayout><NineFitCommunity /></NineFitLayout>} />
             <Route path="/9fit/staff" element={<NineFitLayout><NineFitStaff /></NineFitLayout>} />
             <Route path="/9fit/os" element={<NineFitLayout><NineFitOS /></NineFitLayout>} />
             <Route path="/9fit/ron" element={<NineFitLayout><NineFitRon /></NineFitLayout>} />
             <Route path="/9fit/healthflix" element={<NineFitLayout><NineFitHealthFlix /></NineFitLayout>} />
-            <Route path="/9fit/primepass" element={<NineFitLayout><NineFitPrimePass /></NineFitLayout>} />
+            <Route path="/9fit/primepass" element={<LegacyRouteRedirect />} />
             <Route path="/9fit/habit-flow" element={<NineFitLayout><NineFitHabitFlow /></NineFitLayout>} />
             <Route path="/9fit/habitflow" element={<NineFitLayout><NineFitHabitFlow /></NineFitLayout>} />
             <Route path="/9fit/elite-bio" element={<NineFitLayout><NineFitEliteBio /></NineFitLayout>} />
-            <Route path="/9fit/kitchen" element={<NineFitLayout><NineFitKitchen /></NineFitLayout>} />
+            <Route path="/9fit/kitchen" element={<LegacyRouteRedirect />} />
             <Route path="/9fit/recovery" element={<NineFitLayout><NineFitRecovery /></NineFitLayout>} />
             <Route path="/9fit/protocolo" element={<NineFitLayout><NineFitProtocolo /></NineFitLayout>} />
             <Route path="/9fit/planos" element={<NineFitLayout><NineFitPrimePass /></NineFitLayout>} />
-            <Route path="/9fit/prime" element={<NineFitLayout><NineFitPrimePass /></NineFitLayout>} />
+            <Route path="/9fit/prime" element={<LegacyRouteRedirect />} />
             <Route path="/9fit/oferta/:offerId" element={<NineFitOferta />} />
             <Route path="/9fit/checkout/:offerId" element={<NineFitCheckout />} />
             <Route path="/9fit/checkout/success" element={<NineFitCheckoutSuccess />} />
@@ -388,8 +396,8 @@ const App = () => (
             <Route path="/9fit/avaliacao/:id/:section" element={<NineFitLayout><NineFitAssessmentPages /></NineFitLayout>} />
             <Route path="/9fit/postura-pro" element={<NineFitLayout><NineFitPosturaPro /></NineFitLayout>} />
             <Route path="/9fit/progresso/recordes" element={<NineFitLayout><NineFitProgresso /></NineFitLayout>} />
-            <Route path="/9fit/premium" element={<NineFitLayout><NineFitPrimePass /></NineFitLayout>} />
-            <Route path="/9fit/billing" element={<NineFitLayout><NineFitPrimePass /></NineFitLayout>} />
+            <Route path="/9fit/premium" element={<LegacyRouteRedirect />} />
+            <Route path="/9fit/billing" element={<LegacyRouteRedirect />} />
             <Route path="/9fit/store" element={<Navigate to="/9fit/native-system?app=store" replace />} />
             <Route path="/9fit/events" element={<NineFitLayout><ExternalModuleExit moduleKey="events" /></NineFitLayout>} />
             <Route path="/9fit/academy" element={<NineFitLayout><ExternalModuleExit moduleKey="academy" /></NineFitLayout>} />

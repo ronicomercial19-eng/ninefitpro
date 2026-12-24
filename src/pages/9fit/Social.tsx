@@ -13,7 +13,7 @@ interface Achievement {
   message: string;
 }
 
-export default function NineFitSocial() {
+export default function NineFitSocial({ embedded = false }: { embedded?: boolean } = {}) {
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -59,7 +59,7 @@ export default function NineFitSocial() {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className={embedded ? "bg-background" : "min-h-screen bg-background pb-24"}>
       <div className="px-4 pt-6 pb-4">
         <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">NINE<span className="text-foreground">.</span> / Ranking</p>
         <h1 className="mt-1 font-serif italic text-4xl text-foreground">Atletas</h1>
@@ -105,7 +105,7 @@ export default function NineFitSocial() {
         )}
       </div>
 
-      <BottomNavigation />
+      {!embedded && <BottomNavigation />}
     </div>
   );
 }

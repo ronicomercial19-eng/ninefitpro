@@ -146,18 +146,9 @@ export function getSquadInsights(ctx: EngrenagemContext): SquadInsight[] {
     });
   }
 
-  // SIGMA — premium
-  if (!ctx.isPremium && ctx.level >= 3) {
-    insights.push({
-      id: 'sigma-prime',
-      squad: 'SIGMA',
-      title: 'Você é candidato ao PRIME',
-      message: 'Protocolos elite + RON ilimitado liberam sua próxima curva.',
-      cta: { label: 'Explorar PRIME', route: '/9fit/prime' },
-      priority: 'medium',
-      icon: 'premium',
-    });
-  }
+  // Sem insight de upsell PRIME: Prime não é produto (sem benefício extra
+  // além da assinatura) e isPremium nunca era ligado — a promessa antiga
+  // ("protocolos elite + RON ilimitado") não tinha entrega nem gate.
 
   return insights.sort((a, b) => {
     const w = { high: 0, medium: 1, low: 2 };

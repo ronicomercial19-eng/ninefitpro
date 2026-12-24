@@ -35,6 +35,7 @@ import { NutritionLogForm } from "@/components/9fit/NutritionLogForm";
 import { FoodScannerModal } from "@/components/9fit/FoodScannerModal";
 import { useSearchParams } from 'react-router-dom';
 import { NutritionTodaySummary } from '@/components/9fit/NutritionTodaySummary';
+import { EcoEmbed } from '@/components/9fit/EcoEmbed';
 import { isDayCacheStale, readDietDayCache, writeDietDayCache } from '@/lib/dayCache';
 import { dietPlanName, dietPlanSourceLine, nutritionRead } from '@/components/9fit/nutritionTodayCopy';
 
@@ -115,6 +116,45 @@ function injectMobileViewport(html: string): string {
     return html.replace(/<html([^>]*)>/i, `<html$1><head>${viewportTag}${mobileStyles}</head>`);
   }
   return `<!DOCTYPE html><html><head>${viewportTag}${mobileStyles}</head><body>${html}</body></html>`;
+}
+
+/**
+ * Apps externos de alimentação (antigas rotas /9fit/foods e /9fit/kitchen,
+ * hoje redirect para cá): continuam acessíveis, sem esconder módulo. São
+ * outro aplicativo — podem pedir acesso próprio e o registro lá não
+ * sincroniza com a Dieta nativa acima.
+ */
+function ExternalNutritionApps() {
+  const [external, setExternal] = useState<null | { title: string; url: string }>(null);
+  useEffect(() => {
+    if (window.location.hash === '#apps-alimentacao') {
+      document.getElementById('apps-alimentacao')?.scrollIntoView({ block: 'start' });
+    }
+  }, []);
+  if (external) return <EcoEmbed title={external.title} url={external.url} backTo="/9fit/dieta#apps-alimentacao" />;
+  const kitchenUrl = (import.meta as any).env?.VITE_KITCHEN_EMBED_URL || "https://9foods.lovable.app";
+  return (
+    <section id="apps-alimentacao" className="px-4 mb-4 scroll-mt-4" aria-label="Aplicativos externos de alimentação">
+      <div className="rounded-xl border border-white/10 p-4 space-y-3">
+        <h2 className="text-base font-semibold">9Foods e 9Kitchen (aplicativos externos)</h2>
+        <p className="text-sm text-muted-foreground">
+          Abrem fora do 9FIT e podem pedir um acesso próprio — o login do app não
+          entra automaticamente lá. Registros feitos neles não atualizam sua água
+          e suas refeições aqui; para sincronizar, use a Dieta nativa acima.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setExternal({ title: "9Foods", url: "https://ninefoodss.lovable.app" })}
+            className="min-h-11 rounded-lg border border-primary/30 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
+            Abrir 9Foods mesmo assim
+          </button>
+          <button type="button" onClick={() => setExternal({ title: "9KITCHEN — 9Foods", url: kitchenUrl })}
+            className="min-h-11 rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold">
+            Abrir 9Kitchen mesmo assim
+          </button>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 export default function NineFitDieta() {
@@ -381,6 +421,7 @@ export default function NineFitDieta() {
         </p>
       )}
       <div className="px-4 mb-4"><NutritionTodaySummary interactive date={format(currentDate, "yyyy-MM-dd")} /></div>
+      <ExternalNutritionApps />
       {loading ? (
         <div className="px-4">
           <DietaSkeleton />

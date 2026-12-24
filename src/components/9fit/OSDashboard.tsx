@@ -149,7 +149,7 @@ export function OSDashboard({
             </p>
           </div>
           <Link
-            to="/9fit/community/entrada"
+            to="/9fit/community"
             className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-black/40 px-4 text-sm text-white hover:border-primary"
           >
             Conhecer a comunidade
