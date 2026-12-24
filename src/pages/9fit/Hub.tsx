@@ -18,7 +18,7 @@ import { BottomNavigation } from "@/components/9fit/BottomNavigation";
 import { HeroSyncSection } from "@/components/9fit/HeroSyncSection";
 import { HubRonCard } from "@/components/9fit/HubRonCard";
 import { useUserState } from "@/hooks/useUserState";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { ChevronDown, LayoutGrid } from "lucide-react";
 import { useRealtimeTable } from "@/hooks/useRealtimeTable";
 import { useAthleteScores } from "@/hooks/useAthleteScores";
@@ -66,6 +66,29 @@ export default function NineFitHub() {
 
   const { invalidate } = useUserState();
   const [showDiagnosis, setShowDiagnosis] = useState(false);
+  // Deep link de push (?registro=agua|refeicao|mente|sync): abre já no
+  // registro de 1 toque e marca o push agendado como lido (engajamento
+  // do anti-spam não pode contar clique como ignorado).
+  const [searchParams, setSearchParams] = useSearchParams();
+  const registro = searchParams.get("registro");
+  const [pushFocus] = useState<"agua" | "refeicao" | "mente" | undefined>(() =>
+    registro === "agua" || registro === "refeicao" || registro === "mente"
+      ? registro : undefined);
+  useEffect(() => {
+    if (!registro || !user?.id) return;
+    void supabase.from("notifications").update({ is_read: true })
+      .eq("user_id", user.id).eq("is_read", false)
+      .like("event_type", "push_schedule:%");
+    const timer = window.setTimeout(() => {
+      document.getElementById("hub-records")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      const next = new URLSearchParams(searchParams);
+      next.delete("registro");
+      setSearchParams(next, { replace: true });
+    }, 350);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [registro, user?.id]);
   // Caixa de módulos recolhida por padrão (pedido Roni 23/dez): só abre
   // com clique no botão. Recolher não esconde função — ativar, nunca esconder.
   const [modulesOpen, setModulesOpen] = useState(false);
@@ -360,6 +383,7 @@ export default function NineFitHub() {
               key={athleteId}
               athleteId={athleteId}
               userId={user.id}
+              initialFocus={pushFocus}
             />
           )}
           {scoreStatus === "available" && (
