@@ -90,7 +90,7 @@ it("agrupa variantes de SmartTreino sem mesclar o periodizador", () => {
 describe("Hub nome → estado → ação, sem duplicado (3.8/4.7)", () => {
   it("estado honesto dos duplicados, sem inventar benefício do Prime Pass", () => {
     assert.match(moduleStateCopy("prime_pass", "native", false), /sem benefício extra/);
-    assert.match(moduleStateCopy("store", "native", false), /Planos dentro do app/);
+    assert.match(moduleStateCopy("store", "native", false), /Loja oficial dentro do app/);
     assert.match(moduleStateCopy("nexus", "native", false), /Mesmo Sync do Início e do Hub/);
     assert.match(moduleStateCopy("events", "configured", false), /Agenda oficial fora do app/);
     assert.equal(moduleStateCopy("habitflow", undefined, true), "Leitura do módulo não confirmada");

@@ -1,6 +1,6 @@
 import { EMBEDDED_APPS } from '../data/ecosystemApps';
 import { COMMUNITY_URL } from './communityUrl';
-import { EVENTS_URL, ACADEMY_URL } from './moduleUrls';
+import { EVENTS_URL, ACADEMY_URL, STORE_URL, STORE_CLOTHING_URL } from './moduleUrls';
 
 /**
  * Fio único dos módulos externos do ecossistema.
@@ -20,6 +20,7 @@ const approvedHosts = new Set([
   // pode rejeitar a própria loja.
   'ninefit.lovable.app',
   new URL(COMMUNITY_URL).hostname, new URL(EVENTS_URL).hostname, new URL(ACADEMY_URL).hostname,
+  new URL(STORE_URL).hostname, new URL(STORE_CLOTHING_URL).hostname,
 ]);
 
 /** Política única do iframe externo (EcoEmbed e EcosystemOverlay). */

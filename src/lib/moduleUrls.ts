@@ -3,6 +3,9 @@ import { COMMUNITY_URL } from "./communityUrl";
 /** Destinos oficiais dos módulos externos. Nunca anexe tokens nem credenciais. */
 export const EVENTS_URL = "https://eventosnine.lovable.app";
 export const ACADEMY_URL = "https://ninetyfit-academy-forge.lovable.app";
+/** Loja oficial viva (9FIT STORE) e loja de roupas — destinos da Store. */
+export const STORE_URL = "https://ninefit.lovable.app";
+export const STORE_CLOTHING_URL = "https://ninetracker.lovable.app";
 export { COMMUNITY_URL };
 
 export type ExternalModuleKey = "events" | "academy";

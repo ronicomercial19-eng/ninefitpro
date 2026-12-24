@@ -8,11 +8,18 @@ export const DIAGNOSTICO_WHATSAPP_TEXT =
  * Sem número, placeholder (ex.: 99999-9999) ou formato inválido → null,
  * e a tela mostra o suporte em vez de um botão morto.
  */
-export function diagnosticoWhatsappUrl(raw: string | undefined | null): string | null {
+export function whatsappUrlWithText(
+  raw: string | undefined | null,
+  text: string,
+): string | null {
   const digits = (raw ?? "").replace(/\D/g, "");
   if (digits.length < 12 || digits.length > 13) return null; // 55 + DDD + 8/9 dígitos
   if (!digits.startsWith("55")) return null;
   const subscriber = digits.slice(4);
   if (/^(\d)\1+$/.test(subscriber)) return null; // placeholder repetido
-  return `https://wa.me/${digits}?text=${encodeURIComponent(DIAGNOSTICO_WHATSAPP_TEXT)}`;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
+export function diagnosticoWhatsappUrl(raw: string | undefined | null): string | null {
+  return whatsappUrlWithText(raw, DIAGNOSTICO_WHATSAPP_TEXT);
 }

@@ -1,5 +1,5 @@
 import { COMMUNITY_URL } from "../lib/communityUrl";
-import { EVENTS_URL, ACADEMY_URL } from "../lib/moduleUrls";
+import { EVENTS_URL, ACADEMY_URL, STORE_URL } from "../lib/moduleUrls";
 // Mapeamento canônico de apps externos integrados de forma nativa (iframe embed)
 // usado por /9fit/native-system?app=<key>
 
@@ -18,8 +18,8 @@ export const EMBEDDED_APPS: Record<string, EmbeddedApp> = {
   store: {
     key: "store",
     label: "Store",
-    url: "",
-    description: "Catálogo e ofertas da 9FIT Store",
+    url: STORE_URL,
+    description: "Loja oficial 9FIT dentro do app",
     allow: "clipboard-write; fullscreen; payment",
   },
   "fitness-place": {
@@ -90,9 +90,10 @@ export const EMBEDDED_APPS: Record<string, EmbeddedApp> = {
     "9zap": {
     key: "9zap",
     label: "9Zap",
-    // Página de "em integração" com fallback WhatsApp — sem URL externa válida ainda
+    // Conversa interna vive em /9fit/mensagens; aqui é o fallback WhatsApp
+    // da equipe, com número vindo de VITE_WHATSAPP_NUMBER (nunca fixo no código).
     url: "",
-    description: "Mensageria e ofertas (em integração)",
+    description: "Conversa com a equipe 9FIT",
     fallback: {
       type: "whatsapp",
       phone: "",
