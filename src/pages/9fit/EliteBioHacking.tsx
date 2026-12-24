@@ -34,20 +34,23 @@ function fileToDataUrl(file: File): Promise<string> {
 }
 
 export default function EliteBioHackingPage() {
+  const [available, setAvailable] = useState<boolean | null>(null);
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [readings, setReadings] = useState<Reading[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
-    const { data } = await (supabase.from("exam_readings" as any) as any)
+    const { data, error } = await (supabase.from("exam_readings" as any) as any)
       .select("*").order("created_at", { ascending: false }).limit(10);
+    setAvailable(!error);
+    if (error) return;
     setReadings((data as Reading[]) ?? []);
   }, []);
   useEffect(() => { void load(); }, [load]);
 
   async function onFile(file: File | undefined) {
-    if (!file || busy) return;
+    if (!file || busy || !available) return;
     if (!consent) { toast.error("Marque o consentimento para enviar o exame."); return; }
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { toast.error("Envie foto ou print JPEG, PNG ou WebP do exame."); return; }
     if (file.size > 6 * 1024 * 1024) { toast.error("Arquivo acima de 6 MB."); return; }
@@ -72,8 +75,10 @@ export default function EliteBioHackingPage() {
   }
 
   async function remove(reading: Reading) {
-    await supabase.storage.from("exam-files").remove([reading.file_path]);
-    await (supabase.from("exam_readings" as any) as any).delete().eq("id", reading.id);
+    const { error: fileError } = await supabase.storage.from("exam-files").remove([reading.file_path]);
+    if (fileError) { toast.error("Não foi possível apagar o arquivo."); return; }
+    const { data, error } = await (supabase.from("exam_readings" as any) as any).delete().eq("id", reading.id).select("id").single();
+    if (error || !data) { toast.error("Não foi possível confirmar a exclusão da leitura. Tente novamente."); return; }
     toast.success("Exame apagado.");
     await load();
   }
@@ -89,13 +94,14 @@ export default function EliteBioHackingPage() {
       <div className="px-4">
         <Card className="border-primary/30">
           <CardContent className="p-4 space-y-3">
+            {available === false && <p role="status">Leitura de exames indisponível. <button type="button" className="underline" onClick={() => void load()}>Tentar novamente</button></p>}
             <label className="flex gap-2 text-xs text-muted-foreground">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
               <span>Autorizo o tratamento do meu exame (dado sensível de saúde, LGPD) só para esta leitura, guardado em área privada da minha conta. Posso apagar quando quiser.</span>
             </label>
             <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
               onChange={(e) => void onFile(e.target.files?.[0])} />
-            <Button className="w-full" disabled={!consent || busy} onClick={() => inputRef.current?.click()}>
+            <Button className="w-full" disabled={!available || !consent || busy} onClick={() => inputRef.current?.click()}>
               <FileUp className="w-4 h-4 mr-2" /> {busy ? "Lendo exame…" : "Enviar exame"}
             </Button>
             <p className="flex gap-1.5 text-[11px] text-muted-foreground">
