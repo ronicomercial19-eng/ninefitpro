@@ -19,6 +19,9 @@ import {
   LayoutGrid,
   UserCheck,
   Waypoints,
+  Trophy,
+  Layers,
+  ClipboardCheck,
   LucideIcon,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -161,6 +164,24 @@ const MODULE_META: Record<
     category: "EVENTOS",
     color: "hsl(var(--nine-pro-purple))",
     defaultRoute: "/9fit/events",
+  },
+  social: {
+    icon: Trophy,
+    category: "COMUNIDADE",
+    color: "hsl(var(--primary))",
+    defaultRoute: "/9fit/social",
+  },
+  collections: {
+    icon: Layers,
+    category: "PERFORMANCE",
+    color: "hsl(var(--primary))",
+    defaultRoute: "/9fit/collections",
+  },
+  pos_treino: {
+    icon: ClipboardCheck,
+    category: "PERFORMANCE",
+    color: "hsl(var(--primary))",
+    defaultRoute: "/9fit/pos-treino",
   },
 };
 
@@ -334,6 +355,42 @@ const CANONICAL_MODULES: PhysioModule[] = [
     display_order: 140,
     connector_key: null,
   },
+  {
+    id: "mod-social",
+    key: "social",
+    name: "Ranking",
+    description: "Posição dos alunos por XP e nível dentro do app",
+    hero_image: null,
+    cta_label: "Ver ranking",
+    cta_route: "/9fit/social",
+    category: "COMUNIDADE",
+    display_order: 150,
+    connector_key: null,
+  },
+  {
+    id: "mod-collections",
+    key: "collections",
+    name: "Coleções",
+    description: "Coleções e programas disponíveis no app",
+    hero_image: null,
+    cta_label: "Ver coleções",
+    cta_route: "/9fit/collections",
+    category: "PERFORMANCE",
+    display_order: 160,
+    connector_key: null,
+  },
+  {
+    id: "mod-pos-treino",
+    key: "pos_treino",
+    name: "Pós-treino",
+    description: "Registro de como foi o treino: execução e esforço percebido",
+    hero_image: null,
+    cta_label: "Registrar",
+    cta_route: "/9fit/pos-treino",
+    category: "PERFORMANCE",
+    display_order: 170,
+    connector_key: null,
+  },
 ];
 
 /**
@@ -497,6 +554,9 @@ export function EcosystemGrid({ category, variant = "grid", showHeader = true, s
     foods: "/9fit/foods",
     healthflix: "/9fit/healthflix",
     habitflow: "/9fit/habitflow",
+    social: "/9fit/social",
+    collections: "/9fit/collections",
+    pos_treino: "/9fit/pos-treino",
   };
 
   if (loading && items.length === 0 && variant === "hologram")
