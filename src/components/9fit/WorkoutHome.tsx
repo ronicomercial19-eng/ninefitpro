@@ -154,6 +154,9 @@ export function WorkoutHome({
                 {activeWorkout ? "Consultar meu protocolo" : "Encontrar orientação profissional"}
               </button>
             )}
+            <button type="button" onClick={onStartQuick} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-white/25 px-5 text-sm font-semibold text-white">
+              <Zap size={16} className="text-primary" aria-hidden="true" /> Gerar treino rápido
+            </button>
             {!activeWorkout && (
               <button
                 type="button"
@@ -237,12 +240,6 @@ export function WorkoutHome({
         description="Ajuste o apoio ou veja alternativas sem substituir sua prescrição automaticamente."
       >
         <div className="grid gap-3 sm:grid-cols-2">
-          <StudentActionCard
-            icon={Zap}
-            title="Gerar treino rápido"
-            description="Abra o treino rápido e confira a proposta antes de começar."
-            onClick={onStartQuick}
-          />
           <StudentActionCard
             icon={Brain}
             title="Tenho uma dúvida"
