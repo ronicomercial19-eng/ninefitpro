@@ -19,7 +19,7 @@ import { HeroSyncSection } from "@/components/9fit/HeroSyncSection";
 import { HubRonCard } from "@/components/9fit/HubRonCard";
 import { useUserState } from "@/hooks/useUserState";
 import { Link } from "react-router-dom";
-import { ChevronDown, LayoutGrid } from "lucide-react";
+import { ChevronDown, ClipboardCheck, Layers, LayoutGrid, Trophy } from "lucide-react";
 import { useRealtimeTable } from "@/hooks/useRealtimeTable";
 import { useAthleteScores } from "@/hooks/useAthleteScores";
 import { useOnboardingCheck } from "@/hooks/useOnboardingCheck";
@@ -296,6 +296,29 @@ export default function NineFitHub() {
               Ver em grade
             </Link>
           </div>
+          {/* Entradas do aluno em 1 toque, sem abrir o painel: o painel
+              continua recolhido como pedido em 23/dez; a faixa só expõe
+              as 3 rotas vivas que não apareciam para o aluno. */}
+          <nav aria-label="Entradas rápidas do aluno" className="grid grid-cols-3 gap-2">
+            {[
+              { to: "/9fit/social", name: "Ranking", state: "XP e nível dos alunos", action: "Ver ranking", Icon: Trophy },
+              { to: "/9fit/collections", name: "Coleções", state: "Programas no app", action: "Ver coleções", Icon: Layers },
+              { to: "/9fit/pos-treino", name: "Pós-treino", state: "Resposta ao treino", action: "Registrar pós-treino", Icon: ClipboardCheck },
+            ].map(({ to, name, state, action, Icon }) => (
+              <Link
+                key={to}
+                to={to}
+                aria-label={action}
+                className="flex min-h-20 flex-col justify-between gap-2 rounded-2xl border border-white/10 bg-white/[0.02] px-3 py-3 text-left transition-colors hover:border-primary/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                <span className="flex items-center gap-1.5 text-sm font-semibold">
+                  <Icon size={16} aria-hidden="true" className="shrink-0 text-primary" />
+                  {name}
+                </span>
+                <span className="block text-[11px] leading-tight text-muted-foreground">{state}</span>
+              </Link>
+            ))}
+          </nav>
           <button
             type="button"
             aria-expanded={modulesOpen}
