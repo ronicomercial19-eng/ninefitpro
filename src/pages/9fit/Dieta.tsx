@@ -610,7 +610,7 @@ export default function NineFitDieta() {
                       <p className="text-sm">{meal.meal_name}</p>
                       <p className="text-[10px] text-muted-foreground">{meal.calories} kcal • P:{meal.protein}g C:{meal.carbs}g G:{meal.fat}g</p>
                     </div>
-                    <button aria-label="Excluir refeição" onClick={() => deleteMeal(meal.id)} className="min-h-11 shrink-0 px-2 text-[#F2F0EC]/50 hover:text-[#F2F0EC] transition-colors">
+                    <button aria-label="Excluir refeição" onClick={() => deleteMeal(meal.id)} className="min-h-11 shrink-0 px-2 text-muted-foreground hover:text-foreground transition-colors">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
