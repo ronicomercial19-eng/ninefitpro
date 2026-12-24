@@ -12,6 +12,7 @@ import { PaywallPlans } from "@/components/9fit/PaywallPlans";
 import { COMMERCIAL_PLANS, OFFER_SCOPE, CHECKOUT_READY, commercialPlanHref } from "@/config/commercialOffer";
 import { AppSupport } from "@/components/9fit/AppSupport";
 import { useAuth } from "@/contexts/AuthContext";
+import { usePaidAccess } from "@/hooks/usePaidAccess";
 import { BillingCard } from '@/components/9fit/BillingShell';
 
 const PLANS = COMMERCIAL_PLANS;
@@ -34,9 +35,12 @@ export default function NineFitPrimePass() {
     if (anchor) document.getElementById(anchor)?.scrollIntoView({ block: 'start' });
   }, [location.hash]);
   const {data:prime,isLoading,error,refetch}=usePrimeState();
+  const paidAccess = usePaidAccess();
   const { athleteId } = useAthleteId();
   const sync = useSyncScore(athleteId);
-  if (!user) return null;
+  // Deslogado vê a oferta; assinante ativo não recebe upsell de planos.
+  const isGuest = !user;
+  const hasActiveAccess = paidAccess.allowed || prime?.entitlement === "active" || prime?.entitlement === "trial";
 
   return (
     <div className="min-h-screen bg-background pb-40 text-foreground">
@@ -58,17 +62,25 @@ export default function NineFitPrimePass() {
       <div className="px-4 space-y-6">
         {!CHECKOUT_READY && <p role="status" className="rounded-2xl border border-primary/30 bg-primary/[0.06] p-4 text-sm text-muted-foreground"><span className="font-semibold text-primary">Atenção · </span>Contratação online em configuração. Não faça pagamentos para liberar acesso sem confirmação da equipe.</p>}
 
-        <PaywallPlans plans={PLANS} initialPlanId={selectedPlan} hrefFor={commercialPlanHref} stickyCta />
+        {hasActiveAccess ? (
+          <section className="rounded-2xl border border-primary/30 bg-primary/[0.06] p-4 space-y-3">
+            <p className="text-sm"><span className="font-semibold text-primary">Seu acesso está ativo.</span> Você não precisa contratar outro plano para continuar treinando.</p>
+            <Link to="/9fit/hub" className="inline-block min-h-11 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">Ir para o meu treino</Link>
+          </section>
+        ) : (
+          <PaywallPlans plans={PLANS} initialPlanId={selectedPlan} hrefFor={commercialPlanHref} stickyCta />
+        )}
+        {isGuest && <p className="text-sm text-muted-foreground">Já tem acesso? <Link to="/9fit/login" className="font-semibold text-primary underline">Entrar na minha conta</Link></p>}
 
         <p className="border-l-2 border-primary/60 pl-3 text-sm leading-relaxed text-muted-foreground">{prime?.entitlement === "active" || prime?.entitlement === "trial" ? "Você já tem acesso. Consulte as condições de alteração antes de contratar outro plano." : "Ofertas disponíveis. O acesso só é confirmado após o registro da contratação."} Valores, renovação e cobrança são confirmados pelo provedor de pagamento.</p>
 
-        <AssinaturaStatus />
-        <BillingCard><div className="mb-4 flex items-center justify-between gap-3"><div><p className="text-label text-primary">Leitura do sistema</p><h2 className="mt-1 font-display text-xl">Sua performance</h2></div><span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_14px_hsl(var(--primary))]" /></div>{isLoading ? <p className="text-sm text-muted-foreground">Carregando…</p> : error ? <button className="text-sm text-primary underline" onClick={()=>void refetch()}>Não foi possível atualizar. Tentar novamente</button> : <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[['SYNC', sync.value == null ? '—' : `${sync.value}/100`], ['PROTOCOLO', prime?.activeProtocol || 'Sem protocolo'], ['PRÓXIMO', prime?.nextWorkout ? friendlyDates(prime.nextWorkout) : 'Sem prescrição'], ['RECUPERAÇÃO', prime?.recovery == null ? '—' : `${prime.recovery}%`]].map(([label, value]) => <div key={label} className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3"><p className="text-[9px] font-bold tracking-[0.16em] text-muted-foreground">{label}</p><p className="mt-2 truncate font-data text-sm font-semibold text-foreground">{value}</p></div>)}</div>}</BillingCard>
+        {!isGuest && <AssinaturaStatus />}
+        {!isGuest && <BillingCard><div className="mb-4 flex items-center justify-between gap-3"><div><p className="text-label text-primary">Leitura do sistema</p><h2 className="mt-1 font-display text-xl">Sua performance</h2></div><span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_14px_hsl(var(--primary))]" /></div>{isLoading ? <p className="text-sm text-muted-foreground">Carregando…</p> : error ? <button className="text-sm text-primary underline" onClick={()=>void refetch()}>Não foi possível atualizar. Tentar novamente</button> : <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[['SYNC', sync.value == null ? '—' : `${sync.value}/100`], ['PROTOCOLO', prime?.activeProtocol || 'Sem protocolo'], ['PRÓXIMO', prime?.nextWorkout ? friendlyDates(prime.nextWorkout) : 'Sem prescrição'], ['RECUPERAÇÃO', prime?.recovery == null ? '—' : `${prime.recovery}%`]].map(([label, value]) => <div key={label} className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3"><p className="text-[9px] font-bold tracking-[0.16em] text-muted-foreground">{label}</p><p className="mt-2 truncate font-data text-sm font-semibold text-foreground">{value}</p></div>)}</div>}</BillingCard>}
       </div>
 
       <section className="m-4 rounded-xl border border-border p-4 space-y-3"><h2 className="font-bold">O que está incluído — e o que é contratado à parte</h2><p className="text-sm text-muted-foreground">{OFFER_SCOPE}</p><p className="text-sm text-muted-foreground">Autoavaliações e estimativas são identificadas. Não prometemos resultados físicos nem substituímos acompanhamento profissional.</p><Link to={STAFF_FLOW_ROUTE} className="text-primary underline">Conhecer profissionais via Staff</Link></section>
       <div className="px-4"><AppSupport /></div>
-      <BottomNavigation />
+      {!isGuest && <BottomNavigation />}
     </div>
   );
 }

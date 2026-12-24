@@ -6,6 +6,7 @@ import { BookOpen, Loader2, ExternalLink, Lock, Play, CheckCircle2 } from "lucid
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { normalizeLibraryItems, type LibraryCard } from "@/lib/libraryCatalog";
+import { usePaidAccess } from "@/hooks/usePaidAccess";
 
 type LibItem = LibraryCard & { locked?: boolean; assigned?: boolean };
 
@@ -14,6 +15,9 @@ const labels: Record<string, string> = { videos: "Vídeos", infoproducts: "Infop
 
 export default function NineFitBiblioteca() {
   const { error: athleteError } = useAthleteId();
+  const paidAccess = usePaidAccess();
+  // Catálogo visível para todos; conteúdo só abre com acesso pago confirmado.
+  const contentLocked = !paidAccess.allowed;
   const [items, setItems] = useState<LibItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -121,7 +125,7 @@ export default function NineFitBiblioteca() {
           const title = it.title;
           const thumb = it.thumbnail && !brokenThumbs.has(it.id) ? it.thumbnail : null;
           const url = it.playerUrl;
-          const locked = Boolean(it.locked);
+          const locked = contentLocked || Boolean(it.locked);
           return (
             <motion.a
               key={it.id}

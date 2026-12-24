@@ -58,6 +58,8 @@ export function UpsellBanner({
     setVisible(false);
   };
 
+  // Quem já paga não recebe upsell.
+  if (paidAccess.allowed) return null;
   if (!visible) return <ContextualPaywall open={paywallOpen} onClose={() => setPaywallOpen(false)} context={context} />;
 
   return (
