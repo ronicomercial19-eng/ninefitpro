@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
 import { Link } from 'react-router-dom';
-import { safeExternalAppUrl } from '@/lib/externalApps';
+import { EXTERNAL_IFRAME_ALLOW, EXTERNAL_IFRAME_SANDBOX, safeExternalAppUrl } from '@/lib/externalApps';
 
 export function EcoEmbed({ title, url, backTo = "/9fit/profile" }: { title: string; url: string; backTo?: string }) {
   const navigate = useNavigate();
@@ -42,8 +42,8 @@ export function EcoEmbed({ title, url, backTo = "/9fit/profile" }: { title: stri
         src={safeUrl}
         title={title}
         className="flex-1 w-full bg-black"
-        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation"
-        allow="autoplay; fullscreen; clipboard-write"
+        sandbox={EXTERNAL_IFRAME_SANDBOX}
+        allow={EXTERNAL_IFRAME_ALLOW}
       />}
     </div>
   );

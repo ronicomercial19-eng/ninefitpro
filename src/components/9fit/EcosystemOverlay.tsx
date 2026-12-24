@@ -4,6 +4,12 @@ import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { moduleRoute } from "@/lib/moduleRoute";
+import {
+  EXTERNAL_IFRAME_ALLOW,
+  EXTERNAL_IFRAME_SANDBOX,
+  safeExternalAppUrl,
+} from "@/lib/externalApps";
+import { canonicalCatalogKey } from "./ecosystemCatalogRead";
 import { ModuleExperience } from "./ModuleExperience";
 
 interface PhysioModule {
@@ -24,9 +30,11 @@ interface EcosystemOverlayProps {
   open: boolean;
   onClose: () => void;
   initialModuleKey?: string | null;
+  /** URL externa já lida do banco pelo EcosystemGrid (api_connectors.iframe_url). */
+  iframeUrlByKey?: Record<string, string | null>;
 }
 
-export function EcosystemOverlay({ open, onClose, initialModuleKey }: EcosystemOverlayProps) {
+export function EcosystemOverlay({ open, onClose, initialModuleKey, iframeUrlByKey }: EcosystemOverlayProps) {
   const navigate = useNavigate();
   const dialogRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(false);
@@ -81,6 +89,18 @@ export function EcosystemOverlay({ open, onClose, initialModuleKey }: EcosystemO
   };
 
   const selectedModule = modules[currentIndex];
+  const [frameLoadedUrl, setFrameLoadedUrl] = useState<string | null>(null);
+  // Destino nativo vence; sem rota nativa, a URL do banco abre aqui dentro
+  // só se passar na allowlist de novo (defesa em profundidade). Sem URL
+  // aprovada, fallback honesto — nunca iframe arbitrário nem botão morto.
+  const nativeRoute = selectedModule ? moduleRoute(selectedModule) : null;
+  const externalUrl =
+    !nativeRoute && selectedModule
+      ? safeExternalAppUrl(
+          iframeUrlByKey?.[selectedModule.key] ??
+            iframeUrlByKey?.[canonicalCatalogKey(selectedModule.key)],
+        )
+      : null;
 
   const variants = {
     enter: (direction: number) => ({
@@ -146,7 +166,43 @@ export function EcosystemOverlay({ open, onClose, initialModuleKey }: EcosystemO
                   <h3 className="text-3xl font-bold text-white mb-4">{selectedModule.name}</h3>
                   <p className="text-neutral-400 mb-6">{selectedModule.description}</p>
                   <ModuleExperience moduleKey={selectedModule.key} name={selectedModule.name} />
-                  {moduleRoute(selectedModule) && <button type="button" className="w-full rounded-xl bg-primary text-primary-foreground p-3 mt-4" onClick={() => { onClose(); navigate(moduleRoute(selectedModule)!); }}>Acessar {selectedModule.name} completo →</button>}
+                  {nativeRoute ? (
+                    <button type="button" className="w-full rounded-xl bg-primary text-primary-foreground p-3 mt-4" onClick={() => { onClose(); navigate(nativeRoute); }}>Acessar {selectedModule.name} completo →</button>
+                  ) : externalUrl ? (
+                    <div className="mt-4 space-y-2">
+                      <p className="text-xs text-neutral-400">
+                        Aplicativo externo: pode solicitar acesso próprio. Seus registros aqui não
+                        comprovam sincronização com o 9FIT.{" "}
+                        <a href={externalUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline">
+                          Abrir em nova aba
+                        </a>
+                      </p>
+                      {frameLoadedUrl !== externalUrl && (
+                        <p role="status" className="text-xs text-neutral-400">Carregando {selectedModule.name}…</p>
+                      )}
+                      <iframe
+                        key={externalUrl}
+                        src={externalUrl}
+                        title={selectedModule.name}
+                        className="h-[60dvh] w-full rounded-2xl border border-white/10 bg-black"
+                        sandbox={EXTERNAL_IFRAME_SANDBOX}
+                        allow={EXTERNAL_IFRAME_ALLOW}
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        loading="lazy"
+                        onLoad={() => setFrameLoadedUrl(externalUrl)}
+                      />
+                    </div>
+                  ) : (
+                    <div className="mt-4 space-y-3" role="status">
+                      <p className="text-sm text-neutral-400">
+                        Destino externo ainda não liberado para este módulo. Ele continua visível no
+                        ecossistema; assim que o endereço for configurado e aprovado, abre aqui dentro.
+                      </p>
+                      <button type="button" className="w-full rounded-xl border border-white/15 p-3 text-white" onClick={() => { onClose(); navigate("/9fit/mensagens"); }}>
+                        Falar com a equipe
+                      </button>
+                    </div>
+                  )}
 
                   <div className="flex justify-between items-center mt-auto">
                     <button aria-label="Módulo anterior" onClick={() => paginate(-1)} className="p-3 rounded-full bg-white/5 hover:bg-white/10 text-white">

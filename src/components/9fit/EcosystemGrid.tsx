@@ -27,6 +27,7 @@ import { useTiltCard } from "@/hooks/useTiltCard";
 import { ModuleHologram } from "./ModuleHologram";
 import { EcosystemOverlay } from "./EcosystemOverlay";
 import { moduleRoute, SMART_TREINO_ROUTE, STAFF_FLOW_ROUTE } from "@/lib/moduleRoute";
+import { safeExternalAppUrl } from "@/lib/externalApps";
 import {
   cardStatusCopy,
   catalogAfterRead,
@@ -413,16 +414,21 @@ export function EcosystemGrid({ category, variant = "grid", showHeader = true, s
         list.forEach((m) => {
           const fallback = MODULE_META[m.key]?.defaultRoute;
           const target = m.cta_route || fallback;
-          if (m.connector_key) {
-            const c = connectorByKey.get(m.connector_key);
-            const hasTarget = Boolean(target || c?.iframe_url);
-            const isInternal = target?.startsWith("/");
-            map[m.key] = isInternal ? "native" : hasTarget && c?.status === "active" ? "configured" : "not_configured";
-            iframeMap[m.key] = c?.status === "active" ? c?.iframe_url || null : null;
-          } else {
-            map[m.key] = target?.startsWith("/") ? "native" : target ? "configured" : "not_configured";
-            iframeMap[m.key] = null;
-          }
+          const isInternal = target?.startsWith("/");
+          // Fio único: a URL do banco só vira destino se passar na
+          // allowlist (https + host conhecido/configurado). Conector
+          // inativo não libera destino externo; sem URL aprovada o
+          // módulo fica "not_configured" e a tela diz isso, sem fingir.
+          const connector = m.connector_key ? connectorByKey.get(m.connector_key) : undefined;
+          const candidates = m.connector_key
+            ? connector?.status === "active"
+              ? [connector.iframe_url, m.iframe_url, !isInternal ? target : null]
+              : []
+            : [m.iframe_url, !isInternal ? target : null];
+          const externalUrl =
+            candidates.map((candidate) => safeExternalAppUrl(candidate)).find(Boolean) ?? null;
+          iframeMap[m.key] = externalUrl;
+          map[m.key] = isInternal ? "native" : externalUrl ? "configured" : "not_configured";
         });
 
         if (cancelled) return;
@@ -569,7 +575,7 @@ export function EcosystemGrid({ category, variant = "grid", showHeader = true, s
         status: hologramStatusCopy(m.key, status, catalogUnread),
         onOpen: () => openModule(m) };
     })} />
-    <EcosystemOverlay open={showOverlay} initialModuleKey={previewModuleKey} onClose={() => setShowOverlay(false)} />
+    <EcosystemOverlay open={showOverlay} initialModuleKey={previewModuleKey} iframeUrlByKey={iframeByKey} onClose={() => setShowOverlay(false)} />
   </>;
 
   const teaserItems = showHeader && !showAll ? items.slice(0, 2) : [];
@@ -628,7 +634,7 @@ export function EcosystemGrid({ category, variant = "grid", showHeader = true, s
         </div>
       )}
 
-      <EcosystemOverlay open={showOverlay} initialModuleKey={previewModuleKey} onClose={() => setShowOverlay(false)} />
+      <EcosystemOverlay open={showOverlay} initialModuleKey={previewModuleKey} iframeUrlByKey={iframeByKey} onClose={() => setShowOverlay(false)} />
 
       {listItems.length > 0 && (
         <div className={gridClass}>
