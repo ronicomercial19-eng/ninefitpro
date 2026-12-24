@@ -16,7 +16,6 @@ export async function getGoogleMapsApiKey(): Promise<string> {
   const envKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
   if (envKey && typeof envKey === "string" && envKey.trim().length > 10) {
     cachedApiKey = envKey.trim();
-    console.log("[GoogleMapsLoader] Usando chave do ambiente (VITE_GOOGLE_MAPS_API_KEY).");
     return cachedApiKey;
   }
 
@@ -24,19 +23,21 @@ export async function getGoogleMapsApiKey(): Promise<string> {
     const res = await fetch("/api/config/maps");
     if (res.ok) {
       const data = await res.json();
-      if (data?.apiKey) {
-        cachedApiKey = data.apiKey;
-        console.log("[GoogleMapsLoader] Usando chave via API interna.");
-        return cachedApiKey!;
+      if (typeof data?.apiKey === "string" && data.apiKey.trim().length > 10) {
+        cachedApiKey = data.apiKey.trim();
+        return cachedApiKey;
       }
     }
   } catch (e) {
-    console.warn("[GoogleMapsLoader] Falha ao buscar chave via API:", e);
+    if (import.meta.env.DEV) console.warn("[GoogleMapsLoader] Falha ao buscar chave via API:", e);
   }
 
-  console.log("[GoogleMapsLoader] Usando chave hardcoded (fallback).");
-  cachedApiKey = "AIzaSyDdsMhbF8C6KTht4vbqPcBvxHNAdM3doh4";
-  return cachedApiKey;
+  // Sem chave no ambiente e sem chave do servidor: estado honesto.
+  // Quem chama trata a rejeição (Move mostra o mapa alternativo
+  // OpenStreetMap e o GPS continua; geocodificação cai nas coordenadas).
+  throw new Error(
+    "Google Maps não configurado: defina VITE_GOOGLE_MAPS_API_KEY ou GOOGLE_MAPS_API_KEY no servidor.",
+  );
 }
 
 /**
@@ -210,7 +211,7 @@ export async function getStreetNameFromCoords(lat: number, lng: number): Promise
       };
     }
   } catch (error) {
-    console.warn("[GoogleMapsLoader] Erro na geocodificação reversa:", error);
+    if (import.meta.env.DEV) console.warn("[GoogleMapsLoader] Erro na geocodificação reversa:", error);
   }
 
   return {
