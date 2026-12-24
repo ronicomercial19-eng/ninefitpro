@@ -97,3 +97,7 @@ verify_jwt = false
 
 [functions.core-os-dispatch]
 verify_jwt = false
+
+# Cron-only (pg_cron + x-job-token checked inside, same as infinitepay-reconcile).
+[functions.billing-notices]
+verify_jwt = false
