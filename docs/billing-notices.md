@@ -1,8 +1,6 @@
 # Recibo/boas-vindas + aviso de vencimento
 
-Porta: hoje a compra não gera recibo e o vencimento expira em silêncio
-(pagamento único, sem renovação automática). Este fluxo avisa antes,
-no dia e depois — e confirma a compra na hora.
+A migração cria o trigger e o agendador desativados. Antes de ativar, validar o remetente, a janela retroativa e o envio com x-dry-run definido como 1. Os avisos não alteram o plano nem fazem débitos.
 
 ## Fluxo
 

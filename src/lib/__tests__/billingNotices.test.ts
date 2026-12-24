@@ -21,12 +21,12 @@ test('receipt email carries amount, period and expiry from the real order',()=>{
  const {subject,text}=billingNoticeEmail(receiptRow);
  assert.match(subject,/Pagamento confirmado/);
  assert.match(text,/R\$\s?97,00/);assert.match(text,/1 mês de acesso/);
- assert.match(text,/24\/01\/2027/);assert.match(text,/sem renovação automática/i);
+ assert.match(text,/24\/01\/2027/);assert.doesNotMatch(text,/sem renovação automática/i);
 });
 
 test('expiry emails warn before and after, without inventing a price',()=>{
  const soon=billingNoticeEmail({...receiptRow,kind:'expiry_1d',amount_cents:null,period:null,paid_at:null});
- assert.match(soon.subject,/vence amanhã/);assert.doesNotMatch(soon.text,/R\$/);
+ assert.match(soon.subject,/vence em até 24 horas/);assert.doesNotMatch(soon.text,/R\$/);
  const gone=billingNoticeEmail({...receiptRow,kind:'expired',amount_cents:null,period:null,paid_at:null});
  assert.match(gone.subject,/venceu/);assert.match(gone.text,/24\/01\/2027/);
 });
@@ -60,4 +60,16 @@ test('Resend failure is recorded as failed for retry, never as sent',async()=>{
  const body=await (await handler(jobReq())).json();
  assert.equal(body.sent,0);assert.equal(body.failed,1);
  assert.deepEqual(finishes,[{p_id:receiptRow.id,p_status:'failed',p_error:'resend_http_500'}]);
+});
+
+test("authenticated dry run never enqueues or sends",async()=>{
+ const req=jobReq();
+ req.headers.set("x-dry-run","1");
+ const handler=createBillingNoticesHandler({
+   db:{rpc:async(name:string)=>{assert.equal(name,"fn_fitpro_check_job_token");return {data:true}}},
+   fetcher:async()=>{throw Error("unexpected delivery")}
+ });
+ const result=await (await handler(req)).json();
+ assert.equal(result.dry_run,true);
+ assert.equal(result.email_configured,false);
 });

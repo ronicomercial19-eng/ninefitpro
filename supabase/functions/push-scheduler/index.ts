@@ -23,12 +23,7 @@ const json = (status: number, body: Record<string, unknown>) =>
     status, headers: { "Content-Type": "application/json" },
   });
 
-const secretMatches = (given: string | null, expected: string | undefined) => {
-  if (!given || !expected || given.length !== expected.length) return false;
-  let diff = 0;
-  for (let i = 0; i < given.length; i++) diff |= given.charCodeAt(i) ^ expected.charCodeAt(i);
-  return diff === 0;
-};
+import { verifyPushDispatch } from "../_shared/verifyPushDispatch.ts";
 
 const dayMs = 24 * 60 * 60_000;
 const datePlus = (date: string, days: number) => {
@@ -41,14 +36,12 @@ const daysBetween = (from: string, to: string) =>
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
-  if (!secretMatches(req.headers.get("x-push-dispatch-secret"),
-      Deno.env.get("PUSH_DISPATCH_SECRET"))) {
-    return json(401, { error: "unauthorized" });
-  }
+
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceRoleKey) return json(503, { error: "not_configured" });
   const admin = createClient(supabaseUrl, serviceRoleKey);
+  if (!await verifyPushDispatch(admin, req)) return json(401, { error: "unauthorized" });
   const now = new Date();
   // Business dates are America/Sao_Paulo (businessDate in the app); fetch a
   // window around it and filter per student timezone in memory.
@@ -108,6 +101,8 @@ Deno.serve(async (req) => {
     const prefsByUser = new Map((profiles.data ?? [])
       .map((p) => [p.user_id, normalizePushPreferences(p.notification_preferences)]));
 
+    const dryRun = req.headers.get("x-dry-run") === "1";
+    let eligible = 0;
     let sent = 0;
     const skipped: Record<string, number> = {};
     for (const userId of userIds) {
@@ -172,6 +167,8 @@ Deno.serve(async (req) => {
       for (const r of reasons) skipped[r.reason] = (skipped[r.reason] ?? 0) + 1;
       if (!push) continue;
 
+      eligible++;
+      if (dryRun) continue;
       // Claim the slot first: unique(user_id, slot_key) makes concurrent
       // cron runs and retries send at most once.
       const { data: claim, error: claimError } = await admin
@@ -202,7 +199,7 @@ Deno.serve(async (req) => {
       sent += 1;
     }
 
-    return json(200, { success: true, students: userIds.length, sent, skipped });
+    return json(200, { success: true, students: userIds.length, dryRun, eligible, sent, skipped });
   } catch (error) {
     console.error("push-scheduler failed", error);
     return json(500, { error: "push_scheduler_failed" });

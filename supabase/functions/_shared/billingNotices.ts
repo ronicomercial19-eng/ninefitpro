@@ -74,7 +74,7 @@ export function billingNoticeEmail(row: BillingNoticeRow): { subject: string; te
     if (expires) lines.push(`Acesso até: ${expires}`);
     lines.push(
       "",
-      "Pagamento único, sem renovação automática. Antes de vencer, a gente te avisa por aqui e no app.",
+      "Consulte os detalhes da sua assinatura no app.",
       "",
       "— NINE",
     );
@@ -87,19 +87,19 @@ export function billingNoticeEmail(row: BillingNoticeRow): { subject: string; te
         `Seu acesso venceu${expires ? ` em ${expires}` : ""}.`,
         "",
         "Renove quando quiser, direto no app, para continuar de onde parou.",
-        "Pagamento único, sem renovação automática.",
+        "Confira as condições do seu plano no app.",
         "",
         "— NINE",
       ].join("\n"),
     };
   }
-  const when = row.kind === "expiry_1d" ? "vence amanhã" : "vence em breve";
+  const when = row.kind === "expiry_1d" ? "vence em até 24 horas" : "vence em breve";
   return {
     subject: `Seu acesso ${when}${expires ? ` (${expires})` : ""}`,
     text: [
       `Seu acesso ${when}${expires ? `, em ${expires}` : ""}.`,
       "",
-      "Sem renovação automática: renove no app para não parar.",
+      "Confira a data e as condições da sua assinatura no app.",
       "",
       "— NINE",
     ].join("\n"),
@@ -114,6 +114,10 @@ export function createBillingNoticesHandler({ db, fetcher, resendApiKey, fromEma
     const auth = await db.rpc("fn_fitpro_check_job_token", { p_token: token });
     if (auth.error) return reply({ error: "job_auth_unavailable" }, 503);
     if (auth.data !== true) return reply({ error: "unauthorized" }, 401);
+
+    if (req.headers.get("x-dry-run") === "1") {
+      return reply({ dry_run: true, has_sender: !!fromEmail, has_provider: !!resendApiKey, email_configured: Boolean(resendApiKey && fromEmail) });
+    }
 
     // Enqueue sempre: inbox + push não dependem do e-mail estar configurado.
     const enqueued = await db.rpc("fn_billing_notices_enqueue");

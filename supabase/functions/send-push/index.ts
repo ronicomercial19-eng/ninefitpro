@@ -20,12 +20,7 @@ const json = (status: number, body: Record<string, unknown>) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-const secretMatches = (given: string | null, expected: string | undefined) => {
-  if (!given || !expected || given.length !== expected.length) return false;
-  let diff = 0;
-  for (let i = 0; i < given.length; i++) diff |= given.charCodeAt(i) ^ expected.charCodeAt(i);
-  return diff === 0;
-};
+import { verifyPushDispatch } from "../_shared/verifyPushDispatch.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -43,10 +38,9 @@ Deno.serve(async (req) => {
 
   // Internal dispatch (DB trigger / jobs) authenticates with the dispatch
   // secret alone; a browser call must carry the recipient's own JWT.
-  const internalDispatch = secretMatches(
-    req.headers.get("x-push-dispatch-secret"),
-    Deno.env.get("PUSH_DISPATCH_SECRET"),
-  );
+  const admin = createClient(supabaseUrl, serviceRoleKey);
+  const internalDispatch = await verifyPushDispatch(admin, req);
+  if (internalDispatch && req.headers.get("x-dry-run") === "1") return json(200, { dry_run: true });
 
   let callerId: string | undefined;
   if (!internalDispatch) {
@@ -64,7 +58,7 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json().catch(() => null);
-    const admin = createClient(supabaseUrl, serviceRoleKey);
+
 
     // Explicit self-test: JWT caller, only their own devices, bypasses
     // category/quiet filters. This is the app-closed proof on one phone

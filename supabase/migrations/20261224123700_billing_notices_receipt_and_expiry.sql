@@ -96,10 +96,11 @@ RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE v_expires timestamptz;
 BEGIN
-  IF NEW.status <> 'paid' THEN RETURN NEW; END IF;
+  IF NEW.status IS DISTINCT FROM 'paid' OR NEW.verification_state IS DISTINCT FROM 'confirmed' OR NEW.subscription_id IS NULL THEN RETURN NEW; END IF;
   IF TG_OP = 'UPDATE' AND OLD.status = 'paid' THEN RETURN NEW; END IF;
   BEGIN
-    SELECT expires_at INTO v_expires FROM public.user_subscriptions WHERE id = NEW.subscription_id;
+    SELECT expires_at INTO v_expires FROM public.user_subscriptions WHERE id = NEW.subscription_id AND user_id = NEW.user_id;
+    IF NOT FOUND THEN RETURN NEW; END IF;
     PERFORM private.fn_billing_notice_enqueue(
       NEW.user_id, 'receipt_welcome', 'receipt:' || NEW.id::text,
       NEW.id, NEW.subscription_id, 'success',
@@ -108,7 +109,7 @@ BEGIN
         || CASE WHEN v_expires IS NOT NULL
              THEN ' até ' || to_char(v_expires AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY') || '.'
              ELSE '.' END
-        || ' Sem renovação automática: antes de vencer, a gente te avisa.',
+        || ' Consulte os detalhes da assinatura no app.',
       '/9fit/notificacoes');
   EXCEPTION WHEN OTHERS THEN
     -- Aviso nunca derruba pagamento confirmado; o cron tenta de novo.
@@ -122,6 +123,7 @@ DROP TRIGGER IF EXISTS trg_billing_receipt_on_paid ON public.infinitepay_orders;
 CREATE TRIGGER trg_billing_receipt_on_paid
 AFTER INSERT OR UPDATE OF status ON public.infinitepay_orders
 FOR EACH ROW EXECUTE FUNCTION private.fn_billing_receipt_on_paid();
+ALTER TABLE public.infinitepay_orders DISABLE TRIGGER trg_billing_receipt_on_paid;
 
 -- Scan idempotente: recibos recentes sem aviso (backstop do trigger)
 -- + vencimento próximo/expirado. Rodar de novo não duplica nada.
@@ -140,7 +142,7 @@ BEGIN
     SELECT o.id AS order_id, o.user_id, o.subscription_id, s.expires_at
     FROM public.infinitepay_orders o
     LEFT JOIN public.user_subscriptions s ON s.id = o.subscription_id
-    WHERE o.status = 'paid' AND o.paid_at >= now() - interval '7 days'
+    WHERE o.status = 'paid' AND o.verification_state = 'confirmed' AND s.user_id = o.user_id AND o.paid_at >= now() - interval '7 days'
   LOOP
     v_id := private.fn_billing_notice_enqueue(
       r.user_id, 'receipt_welcome', 'receipt:' || r.order_id::text,
@@ -150,7 +152,7 @@ BEGIN
         || CASE WHEN r.expires_at IS NOT NULL
              THEN ' até ' || to_char(r.expires_at AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY') || '.'
              ELSE '.' END
-        || ' Sem renovação automática: antes de vencer, a gente te avisa.',
+        || ' Consulte os detalhes da assinatura no app.',
       '/9fit/notificacoes');
     IF v_id IS NOT NULL THEN v_receipts := v_receipts + 1; END IF;
   END LOOP;
@@ -183,10 +185,10 @@ BEGIN
       v_id := private.fn_billing_notice_enqueue(
         r.user_id, 'expiry_1d', 'expiry_1d:' || r.subscription_id::text,
         NULL, r.subscription_id, 'warning',
-        'Seu acesso vence amanhã',
+        'Seu acesso vence em até 24 horas',
         'Seu acesso vence em '
           || to_char(r.expires_at AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY')
-          || '. Sem renovação automática: renove para não parar.',
+          || '. Confira as condições da assinatura no app.',
         '/9fit/planos');
       IF v_id IS NOT NULL THEN v_expiry_1d := v_expiry_1d + 1; END IF;
     ELSE
@@ -196,7 +198,7 @@ BEGIN
         'Seu acesso vence em breve',
         'Seu acesso vence em '
           || to_char(r.expires_at AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY')
-          || '. Sem renovação automática: renove para não parar.',
+          || '. Confira as condições da assinatura no app.',
         '/9fit/planos');
       IF v_id IS NOT NULL THEN v_expiry_7d := v_expiry_7d + 1; END IF;
     END IF;
@@ -231,15 +233,12 @@ BEGIN
     RETURNING n.id, n.user_id, n.kind, n.dedupe_key, n.order_id, n.subscription_id)
   SELECT coalesce(jsonb_agg(jsonb_build_object(
       'id', c.id, 'kind', c.kind, 'dedupe_key', c.dedupe_key,
-      'email', coalesce(nullif(u.email, ''), p.email),
+      'email', nullif(u.email, ''),
       'amount_cents', o.amount_cents, 'period', o.period, 'paid_at', o.paid_at,
       'expires_at', s.expires_at) ORDER BY c.id), '[]'::jsonb)
   INTO v_rows
   FROM claimed c
   LEFT JOIN auth.users u ON u.id = c.user_id
-  LEFT JOIN LATERAL (
-    SELECT email FROM public.profiles WHERE user_id = c.user_id
-    ORDER BY created_at LIMIT 1) p ON true
   LEFT JOIN public.infinitepay_orders o ON o.id = c.order_id
   LEFT JOIN public.user_subscriptions s ON s.id = c.subscription_id;
   RETURN v_rows;
