@@ -19,6 +19,10 @@ import {
   Brain,
   Share2,
   Settings2,
+  HeartPulse,
+  CalendarCheck,
+  WifiOff,
+  BadgeCheck,
   Bell,
   Shield,
   type LucideIcon,
@@ -208,6 +212,12 @@ export default function NineFitProfile() {
           route: "/9fit/planos",
         },
         {
+          icon: BadgeCheck,
+          label: "Verificar acesso após pagamento",
+          sub: "Já pagou? Confirme no servidor se o plano liberou",
+          route: "/9fit/checkout/success",
+        },
+        {
           icon: Bell,
           label: "Notificações",
           sub: "Avisos e atualizações",
@@ -271,6 +281,29 @@ export default function NineFitProfile() {
           label: "Compartilhar conquistas",
           sub: "Cards dos seus registros",
           route: "/9fit/compartilhar",
+        },
+      ],
+    },
+    {
+      title: "Saúde e rotina",
+      items: [
+        {
+          icon: HeartPulse,
+          label: "Elite Bio",
+          sub: "Saúde e longevidade: protocolos e leitura de exame",
+          route: "/9fit/elite-bio",
+        },
+        {
+          icon: CalendarCheck,
+          label: "Habit Flow",
+          sub: "Hábitos do dia: criar ou marcar o de hoje",
+          route: "/9fit/habit-flow",
+        },
+        {
+          icon: WifiOff,
+          label: "Treino sem sinal",
+          sub: "Sessão salva neste aparelho: retome sem internet",
+          route: "/9fit/treino-offline",
         },
       ],
     },
@@ -439,7 +472,9 @@ export default function NineFitProfile() {
                 description={
                   index === 0
                     ? "Acesso, privacidade e preferências sob seu controle."
-                    : "Encontre sua programação, seus registros e sua equipe."
+                    : index === 1
+                    ? "Encontre sua programação, seus registros e sua equipe."
+                    : "Longevidade, hábitos e treino mesmo sem sinal."
                 }
               />
               <div className="grid gap-3 sm:grid-cols-2">
@@ -452,7 +487,7 @@ export default function NineFitProfile() {
                     to={it.route}
                     onClick={() => openItem(it)}
                     index={itemIndex + index * 7}
-                    kicker={index === 0 ? "NINE / CONTA" : "NINE / TREINO"}
+                    kicker={index === 0 ? "NINE / CONTA" : index === 1 ? "NINE / TREINO" : "NINE / ROTINA"}
                   />
                 ))}
               </div>

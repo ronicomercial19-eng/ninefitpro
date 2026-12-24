@@ -131,6 +131,23 @@ const modules = [
     "admin",
   ],
   [
+    "Academy",
+    "/app/academy",
+    "Formações, cursos e certificados do professor, dentro do painel.",
+  ],
+  [
+    "Assinaturas dos alunos",
+    "/app/alunos-assinaturas",
+    "Estado das assinaturas dos alunos; liberação só com confirmação do provedor.",
+    "admin",
+  ],
+  [
+    "Webhook InfinitePay",
+    "/app/configuracao-webhook",
+    "Configuração do webhook de pagamento; segredos nunca exibidos aqui.",
+    "admin",
+  ],
+  [
     "Modelos 9FIT",
     "/app/modelos-ninefit",
     "Revisar estado do modelo com confirmação do registro atualizado.",
