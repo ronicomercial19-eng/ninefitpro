@@ -209,7 +209,6 @@ export default function Auth() {
             </Tabs>}
 
             <div className="mt-8 border-t border-white/10 pt-5 text-center text-xs text-zinc-400">Ainda não conhece o FitPro? <Link to="/treinar" className="font-semibold text-primary hover:underline">Quero treinar</Link><span className="mx-2 text-zinc-600">·</span><Link to="/sales" className="font-semibold text-primary hover:underline">Sou profissional</Link></div>
-            <a href="https://ninelogin.lovable.app" target="_blank" rel="noopener noreferrer" className="mt-5 flex items-center justify-center gap-2 text-xs text-zinc-500 hover:text-primary">Acesso pelo Portal 9FIT <ArrowRight className="h-3 w-3" /></a>
           </div>
         </section>
       </div>
