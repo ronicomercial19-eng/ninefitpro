@@ -5,6 +5,8 @@ import { Link } from "react-router-dom";
 import { safeExternalAppUrl } from "@/lib/externalApps";
 import { getEmbeddedApp } from "@/data/ecosystemApps";
 import { COMMERCIAL_PLANS, commercialPlanHref } from "@/config/commercialOffer";
+import { STORE_CLOTHING_URL } from "@/lib/moduleUrls";
+import { whatsappUrlWithText } from "@/lib/diagnosticoCta";
 import { useEffect, useState } from "react";
 
 export default function NineFitNativeSystem() {
@@ -12,11 +14,13 @@ export default function NineFitNativeSystem() {
   const [params] = useSearchParams();
   const appKey = params.get("app") ?? "fitness-place";
   const app = getEmbeddedApp(appKey);
-  if (appKey === "staff") return <Navigate to="/9fit/staff" replace />;
-  if (!app) return <div className="p-6"><p>Módulo não encontrado.</p><Link to="/9fit/hub">Voltar ao início</Link></div>;
-
-  // Sem URL nativa ainda → mostra fallback operacional + WhatsApp
-  const externalUrl = safeExternalAppUrl(app.url);
+  // Store tem duas vitrines vivas: loja oficial e roupas, no mesmo iframe.
+  const [storeTab, setStoreTab] = useState<"oficial" | "roupas">("oficial");
+  const externalUrl = app
+    ? safeExternalAppUrl(
+        appKey === "store" && storeTab === "roupas" ? STORE_CLOTHING_URL : app.url,
+      )
+    : null;
   const showFallback = !externalUrl;
   // Loja/iframe externo: carregamento e falha visíveis, nunca tela muda.
   const [frameAttempt, setFrameAttempt] = useState(0);
@@ -28,6 +32,16 @@ export default function NineFitNativeSystem() {
     const timer = window.setTimeout(() => setFrameSlow(true), 12000);
     return () => window.clearTimeout(timer);
   }, [externalUrl, frameAttempt]);
+  // 9Zap: número só da configuração (VITE_WHATSAPP_NUMBER) ou do fallback
+  // cadastrado — sem número válido, nenhum botão de WhatsApp é renderizado.
+  const whatsappUrl = app?.fallback?.type === "whatsapp"
+    ? whatsappUrlWithText(
+        (import.meta.env.VITE_WHATSAPP_NUMBER as string | undefined) || app.fallback.phone,
+        app.fallback.message,
+      )
+    : null;
+  if (appKey === "staff") return <Navigate to="/9fit/staff" replace />;
+  if (!app) return <div className="p-6"><p>Módulo não encontrado.</p><Link to="/9fit/hub">Voltar ao início</Link></div>;
 
   return (
     <div className="fixed inset-0 bg-background flex flex-col z-50">
@@ -52,7 +66,7 @@ export default function NineFitNativeSystem() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="font-display text-xl font-bold">Loja 9FIT</h1>
-              <p className="text-sm text-muted-foreground">Planos e checkout dentro do app, com preço confirmado antes do pagamento. Drops de produtos aparecem aqui quando abrirem.</p>
+              <p className="text-sm text-muted-foreground">Loja oficial aberta abaixo, dentro do app. Plano do app é comprado aqui dentro, com preço confirmado antes do pagamento — confira produto e total na tela de pagamento antes de pagar.</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -61,15 +75,16 @@ export default function NineFitNativeSystem() {
                 {plan.name} · {plan.price}{plan.period}
               </Link>
             ))}
-            <span className="self-center text-xs text-muted-foreground">Plano do app é comprado aqui dentro, com preço confirmado antes do pagamento.</span>
+          </div>
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Vitrines da loja">
+            <button type="button" role="tab" aria-selected={storeTab === "oficial"} onClick={() => setStoreTab("oficial")} className={`min-h-11 rounded-xl border px-4 py-2 text-sm font-semibold ${storeTab === "oficial" ? "border-primary bg-primary text-primary-foreground" : "border-white/15 text-foreground"}`}>Loja oficial</button>
+            <button type="button" role="tab" aria-selected={storeTab === "roupas"} onClick={() => setStoreTab("roupas")} className={`min-h-11 rounded-xl border px-4 py-2 text-sm font-semibold ${storeTab === "roupas" ? "border-primary bg-primary text-primary-foreground" : "border-white/15 text-foreground"}`}>Roupas</button>
           </div>
         </section>
       )}
 
       <p className="px-4 py-2 text-xs text-muted-foreground">Você está na interface oficial deste serviço. Use Voltar para retomar sua rotina no 9FIT. O parceiro pode pedir um acesso próprio; os registros feitos aqui não confirmam atualização no 9FIT.</p>
-      {appKey === "store" ? (
-        <div className="flex-1 px-4 py-6 text-sm text-muted-foreground">Escolha um plano acima para comprar sem sair do app.</div>
-      ) : showFallback ? (
+      {showFallback ? (
         <div className="flex-1 flex flex-col items-center justify-center gap-6 px-8 text-center">
           <div className="w-20 h-20 rounded-full border border-primary/40 grid place-items-center">
             <Sparkles className="w-8 h-8 text-primary" />
@@ -81,15 +96,20 @@ export default function NineFitNativeSystem() {
             </p>
           </div>
           <Link to="/9fit/mensagens" className="text-primary underline">Falar com a equipe no app</Link>
-          {app.fallback?.type === "whatsapp" && !!app.fallback.phone && (
+          {whatsappUrl ? (
             <a
-              href={`https://wa.me/${app.fallback.phone}?text=${encodeURIComponent(app.fallback.message)}`}
+              href={whatsappUrl}
               target="_blank" rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground font-semibold px-5 py-3"
             >
               <MessageCircle className="w-4 h-4" /> Falar no WhatsApp
             </a>
-          )}
+          ) : app.fallback?.type === "whatsapp" ? (
+            <p className="text-sm text-muted-foreground max-w-sm">
+              O WhatsApp da equipe ainda não está ligado neste app. Use a conversa
+              interna acima — é o próximo passo que já responde.
+            </p>
+          ) : null}
         </div>
       ) : (
         <>
@@ -109,7 +129,7 @@ export default function NineFitNativeSystem() {
             key={externalUrl + ":" + frameAttempt}
             src={externalUrl!}
             title={app.label}
-            className="flex-1 w-full border-0 bg-black"
+            className="flex-1 min-h-[50dvh] w-full border-0 bg-black"
             allow={app.allow ?? "clipboard-write; fullscreen"}
             onLoad={() => { setFrameLoaded(true); setFrameSlow(false); }}
             onError={() => setFrameSlow(true)}
