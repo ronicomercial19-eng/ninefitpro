@@ -29,6 +29,11 @@ import {
   Film,
   Activity,
   Atom,
+  GraduationCap,
+  BrainCircuit,
+  SlidersHorizontal,
+  Wallet,
+  Webhook,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -37,6 +42,7 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -79,6 +85,11 @@ const menuItems = [
   { title: "Estatísticas", url: "/app/estatisticas", icon: BarChart3 },
   { title: "Relatórios", url: "/app/relatorios", icon: FileText },
   { title: "Mapa do painel", url: "/app/roadmap", icon: Map },
+  { title: "Academy", url: "/app/academy", icon: GraduationCap },
+  { title: "Análise IA", url: "/app/analise-ia", icon: BrainCircuit },
+  { title: "Ajustes de treino", url: "/app/ajustes-treino", icon: SlidersHorizontal },
+  { title: "Assinaturas dos alunos", url: "/app/alunos-assinaturas", icon: Wallet },
+  { title: "Webhook InfinitePay", url: "/app/configuracao-webhook", icon: Webhook },
   { title: "Configurações", url: "/app/configuracoes", icon: Settings },
   { title: "Assinatura", url: "/app/assinatura", icon: CreditCard },
 ];
@@ -111,7 +122,7 @@ export function AppSidebar() {
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const renderItem = (path: string) => {
     const item = menuItems.find(candidate => candidate.url === path);
-    if (!item || (!isAdmin && ["/app/monetizacao", "/app/anuncios"].includes(path))) return null;
+    if (!item || (!isAdmin && ["/app/monetizacao", "/app/anuncios", "/app/alunos-assinaturas", "/app/configuracao-webhook"].includes(path))) return null;
     return <SidebarMenuItem key={path}><SidebarMenuButton asChild>
       <NavLink end={path !== "/app/avaliacoes"} to={workspace.link(path)} onClick={() => setOpenMobile(false)} aria-label={item.title} title={item.title} data-nine-core-transition="module" className="nine-core-nav-link min-h-10">
         <item.icon aria-hidden="true" />{!collapsed && <span>{item.title}</span>}
@@ -181,6 +192,17 @@ export function AppSidebar() {
             </SidebarGroup>
           );
         })}
+
+        {/* Acesso direto: rotas que existiam sem entrada no menu.
+            Sempre visível (sem grupo recolhido); itens admin só para admin. */}
+        <SidebarGroup>
+          {!collapsed && <SidebarGroupLabel>Acesso direto</SidebarGroupLabel>}
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {["/app/academy", "/app/analise-ia", "/app/ajustes-treino", "/app/alunos-assinaturas", "/app/configuracao-webhook"].map(renderItem)}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="border-t border-border bg-card pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         <SidebarMenu>{renderItem("/app/assinatura")}{renderItem("/app/configuracoes")}</SidebarMenu>
