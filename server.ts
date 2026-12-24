@@ -77,11 +77,16 @@ app.get('/api/health', (req, res) => {
 
 // Google Maps client config endpoint
 app.get('/api/config/maps', (req, res) => {
+  // Sem fallback hardcoded: sem env, responde não-configurado e o cliente
+  // cai no estado honesto (mapa alternativo), sem inventar chave.
   const apiKey =
     process.env.VITE_GOOGLE_MAPS_API_KEY ||
     process.env.GOOGLE_MAPS_API_KEY ||
-    'AIzaSyDdsMhbF8C6KTht4vbqPcBvxHNAdM3doh4';
-  res.json({ apiKey });
+    '';
+  if (!apiKey.trim()) {
+    return res.status(503).json({ apiKey: '', configured: false });
+  }
+  res.json({ apiKey: apiKey.trim(), configured: true });
 });
 
 // Food Scanner Multimodal Endpoint via Gemini 3.8 Flash

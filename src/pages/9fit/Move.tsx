@@ -219,9 +219,6 @@ export default function NineFitMove() {
   };
 
 
-  useEffect(() => {
-    console.log("[NineFitMove] Verificando VITE_GOOGLE_MAPS_API_KEY:", import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? "Definida" : "VAZIA ou INDEFINIDA");
-  }, []);
 
   const mapElementRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<google.maps.Map | null>(null);
@@ -259,7 +256,7 @@ export default function NineFitMove() {
       const pathStr = `path=color:0xff6b2c|weight:5|${sampled.map(p => `${p.lat},${p.lng}`).join('|')}`;
       return `https://maps.googleapis.com/maps/api/staticmap?size=600x300&${pathStr}&key=${apiKey}`;
     } catch (e) {
-      console.error("[NineFitMove] Erro ao gerar mapa estático:", e);
+      if (import.meta.env.DEV) console.error("[NineFitMove] Erro ao gerar mapa estático:", e);
       return null;
     }
   };
@@ -283,19 +280,15 @@ export default function NineFitMove() {
     async function initMap() {
       setMapStatus("loading");
       try {
-        console.log("[NineFitMove] Iniciando carregamento do mapa...");
         
         const g = await loadGoogleMaps();
-        console.log("[NineFitMove] Bibliotecas do Google Maps carregadas.");
 
         if (!mounted || !mapElementRef.current) {
-          console.log("[NineFitMove] Componente desmontado ou ref nulo.");
           return;
         }
 
         const defaultCenter = { lat: -23.56149, lng: -46.65588 };
         
-        console.log("[NineFitMove] Criando instância de g.maps.Map...");
         const map = new g.maps.Map(mapElementRef.current, {
           center: defaultCenter,
           zoom: 17,
@@ -308,7 +301,6 @@ export default function NineFitMove() {
         } as any);
 
         mapInstanceRef.current = map;
-        console.log("[NineFitMove] Instância do mapa criada com sucesso.");
         setMapStatus("ready");
         
         polylineRef.current = new g.maps.Polyline({
@@ -331,7 +323,7 @@ export default function NineFitMove() {
               updateStreetName(posLatLng.lat, posLatLng.lng, true);
             },
             (err) => {
-              console.error("[NineFitMove] Erro ao obter posição inicial:", err);
+              if (import.meta.env.DEV) console.error("[NineFitMove] Erro ao obter posição inicial:", err);
             },
             { enableHighAccuracy: true, timeout: 5000 }
           );
@@ -339,7 +331,7 @@ export default function NineFitMove() {
       } catch (err) {
         if (!mounted) return;
         setMapStatus("error");
-        console.error("[NineFitMove] Falha crítica ao inicializar mapa:", err);
+        if (import.meta.env.DEV) console.error("[NineFitMove] Falha crítica ao inicializar mapa:", err);
         toast.error("Não foi possível carregar o Google Maps. Verifique sua conexão.");
       }
     }
@@ -593,13 +585,6 @@ export default function NineFitMove() {
 
     watchIdRef.current = navigator.geolocation.watchPosition(
       (pos) => {
-        console.log("[NineFitMove] GPS Success:", {
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          accuracy: pos.coords.accuracy,
-          speed: pos.coords.speed,
-          timestamp: pos.timestamp
-        });
         handleNewCoordinate(
           pos.coords.latitude,
           pos.coords.longitude,
@@ -609,7 +594,7 @@ export default function NineFitMove() {
         );
       },
       (err) => {
-        console.error("[NineFitMove] GPS Error:", {
+        if (import.meta.env.DEV) console.error("[NineFitMove] GPS Error:", {
           code: err.code,
           message: err.message,
           timestamp: Date.now()
