@@ -79,7 +79,7 @@ const MODULES: ModuleDef[] = [
   { id: "habit",  label: "Daily Protocol", display: "HABIT",  style: "solid-white",    route: "/9fit/os",            Front: HabitFront },
   { id: "tribos", label: "Comunidade",     display: "TRIBOS", style: "outline-white",  route: "/9fit/community",     Front: TribosFront },
   { id: "play",   label: "HealthFlix",     display: "PLAY",   style: "outline-orange", route: "/9fit/healthflix",    Front: PlayFront },
-  { id: "elite",  label: "Saúde e longevidade",    display: "ELITE",  style: "solid-orange",   route: "/9fit/elite-bio",     Front: IntelFront },
+  { id: "elite",  label: "Biohacking · exame",    display: "ELITE",  style: "solid-orange",   route: "/9fit/elite-bio",     Front: IntelFront },
   { id: "habits", label: "Habit Flow",     display: "FLOW",   style: "outline-white",  route: "/9fit/habit-flow",    Front: HabitFront },
 ];
 
