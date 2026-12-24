@@ -108,16 +108,36 @@ export function createPaymentHandler(deps: Dependencies, webhook = false) {
         if (order.checkout_url) return json({ status: 'ready', order_id: order.id, url: checkoutUrl(order.checkout_url) });
         if (!order.claimed) return json({ error: 'Seu checkout está sendo preparado. Aguarde alguns segundos e tente novamente.' }, 409);
         const ads = input.attribution;
-        if (deps.measurement && product.product === 'ninefitpro' && typeof ads?.campaign === 'string'
-          && /^[a-z0-9_-]{1,80}$/.test(ads.campaign)) {
+        const slugOrNull = (value: unknown) =>
+          typeof value === 'string' && /^[a-z0-9_-]{1,80}$/.test(value) ? value : null;
+        const attribution = ads && typeof ads === 'object' ? {
+          utm_source: slugOrNull(ads.utm_source), utm_medium: slugOrNull(ads.utm_medium),
+          campaign: slugOrNull(ads.campaign), creative: slugOrNull(ads.creative),
+          utm_term: slugOrNull(ads.utm_term),
+          fbc: typeof ads.fbc === 'string' && /^fb\.1\.\d{13}\.[A-Za-z0-9_-]{1,250}$/.test(ads.fbc) ? ads.fbc : null,
+          fbp: typeof ads.fbp === 'string' && /^fb\.1\.\d{13}\.[A-Za-z0-9_-]{1,64}$/.test(ads.fbp) ? ads.fbp : null,
+        } : null;
+        if (deps.measurement && product.product === 'ninefitpro' && attribution
+          && Object.values(attribution).some(value => value !== null)) {
           // Attribution failure must never prevent a legitimate purchase.
+          // The RPC re-checks recorded consent server-side; a refusal
+          // (data === false) is final and never falls back.
           try {
-            const result = await deps.db.rpc('fn_attach_ads_context', {
-              p_order: order.id, p_owner: user.id, p_campaign: ads.campaign,
-              p_creative: typeof ads.creative === 'string' ? ads.creative : null,
-              p_fbc: typeof ads.fbc === 'string' ? ads.fbc : null,
+            const result = await deps.db.rpc('fn_attach_ads_context_v2', {
+              p_order: order.id, p_owner: user.id,
+              p_utm_source: attribution.utm_source, p_utm_medium: attribution.utm_medium,
+              p_campaign: attribution.campaign, p_creative: attribution.creative,
+              p_utm_term: attribution.utm_term, p_fbc: attribution.fbc, p_fbp: attribution.fbp,
             });
-            if (result.error) console.warn('ads_attribution_unavailable');
+            if (result.error && attribution.campaign) {
+              // Rollout only: v2 migration not applied yet, keep the
+              // previous campaign/creative/fbc attach working.
+              const legacy = await deps.db.rpc('fn_attach_ads_context', {
+                p_order: order.id, p_owner: user.id, p_campaign: attribution.campaign,
+                p_creative: attribution.creative, p_fbc: attribution.fbc,
+              });
+              if (legacy.error) console.warn('ads_attribution_unavailable');
+            } else if (result.error) console.warn('ads_attribution_unavailable');
           } catch { console.warn('ads_attribution_unavailable'); }
         }
         const generated = await providerRequest('/links', {
