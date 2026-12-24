@@ -34,17 +34,22 @@ Todas as opções abaixo começam desligadas. Validar aviso, política de privac
 | Configuração | Local | Efeito |
 |---|---|---|
 | VITE_ADS_MEASUREMENT=true | Web | Exibe escolha na tela autenticada de planos e no checkout. |
-| VITE_META_PIXEL_ENABLED=true e VITE_META_PIXEL_ID | Web | Autoriza imagens de medição após aceite em ninefitpro.lovable.app. Conferir eventos no teste da Meta. |
+| VITE_META_PIXEL_ENABLED=true e VITE_META_PIXEL_ID | Web | Autoriza imagens de medição após aceite, só nos hostnames configurados. Conferir eventos no teste da Meta. |
+| VITE_META_PIXEL_HOSTNAMES | Web | Hostnames exatos separados por vírgula que podem medir. Vazio mantém só o host legado ninefitpro.lovable.app; domínio próprio fora da lista mede zero até ser listado e a web recompilada. |
 | ADS_MEASUREMENT=true | Servidor de checkout e envio | Permite associação do pedido e processamento da fila. |
-| ADS_DISPATCH=true | Função ads-dispatch | Habilita envio quando invocada por agendador privado. |
+| ADS_DISPATCH=true | Função ads-dispatch | Habilita envio quando invocada pelo agendador privado. |
 | META_DATASET_ID, META_GRAPH_VERSION, META_CAPI_TOKEN | Servidor | Conjunto, versão aprovada e token da Meta. |
+| META_EVENT_SOURCE_ORIGIN | Servidor | Origem HTTPS exata do evento CAPI (domínio próprio quando existir). Vazia mantém o host legado; valor inválido responde 503 sem consumir a fila. |
 | META_TEST_EVENT_CODE | Servidor de teste | Roteia eventos de teste. Não usar dados reais para validar. |
-| ADS_DISPATCH_SECRET | Servidor e agendador | Segredo aleatório de pelo menos 32 caracteres no cabeçalho x-dispatch-secret. Manter a autenticação do gateway. |
+| ADS_DISPATCH_SECRET | Edge ads-dispatch e Vault | Segredo aleatório de pelo menos 32 caracteres no cabeçalho x-dispatch-secret. O valor no Vault (mesmo nome) precisa ser igual ao da Edge. Manter a autenticação do gateway. |
 
-O agendamento externo não está configurado pelo código. Cada chamada POST privada processa no máximo um item. Dimensionar a frequência antes da campanha. O primeiro teste deve usar um ambiente isolado e o modo de testes da Meta. Não apontar o teste para pedidos reais.
+Ordem desta entrega: aplicar a migration 20261224140000_ads_attribution_fbp_utm_cron, implantar infinitepay-checkout e ads-dispatch, depois publicar a web com as VITE acima. O aviso de consentimento vira ads-v2 (UTM persistido e _fbp): aceite antigo não cobre a captura nova e a pessoa reaceita no banner. Sem a migration, o checkout cai no attach anterior (campanha/criativo/_fbc) e a compra nunca é bloqueada por medição.
 
-- Sem escolha ou com recusa, verificar que não sai requisição para a Meta. Testar retirada em outra aba. A retirada elimina a atribuição pendente, mas não consegue desfazer eventos já enviados ou em trânsito.
-- Usar a URL de teste /9fit/checkout/basic?utm_source=meta&utm_medium=paid_social&utm_campaign=fitpro_teste&utm_content=feed com sessão autenticada. O clique da Meta precisa fornecer fbclid válido para entrar na fila. Atribuição anterior ao login ou após fechar o navegador não está garantida.
+O cron fitpro-ads-dispatch (pg_cron + pg_net, 1 evento por chamada, a cada minuto) é criado **inativo** pela migration. Sem relógio, evento pendente apodrece: o claim marca failed após 6 dias ou 8 tentativas. Ativar só depois de Vault/Edge conferidos e evento de teste aprovado: `select cron.alter_job((select jobid from cron.job where jobname='fitpro-ads-dispatch'), active:=true);` Dimensionar a frequência antes da campanha. O primeiro teste deve usar um ambiente isolado e o modo de testes da Meta. Não apontar o teste para pedidos reais.
+
+- Sem escolha ou com recusa, verificar que não sai requisição para a Meta e nenhum cookie _fbp é criado. Testar retirada em outra aba. A retirada apaga a atribuição guardada no aparelho, o cookie _fbp e a atribuição pendente no servidor, mas não consegue desfazer eventos já enviados ou em trânsito.
+- Com aceite, UTM completo (source/medium/campaign/content/term), _fbc (fbclid ou cookie) e _fbp first-party persistem por conta por até 30 dias e são anexados ao pedido no checkout; origem orgânica com UTM ou só _fbp também anexa. A fila CAPI entra com _fbc ou _fbp. Captura anterior ao consentimento/login não acontece de propósito.
+- Usar a URL de teste /9fit/checkout/basic?utm_source=meta&utm_medium=paid_social&utm_campaign=fitpro_teste&utm_content=feed com sessão autenticada.
 - Conferir PageView e ViewContent apenas nas superfícies comerciais previstas. InitiateCheckout requer pedido identificado. Purchase requer confirmação do servidor. Comparar purchase- seguido do mesmo UUID no navegador e no servidor. Verificar deduplicação no Events Manager antes de usar os números.
 - O transporte do navegador usa imagem sem referenciador. Verificar aceitação desse formato pela conta. Não carregar o SDK publicitário nas páginas de saúde.
 - Revisar a fila por status e atraso usando somente totais. O trabalho de limpeza no consumo da fila remove atribuições de mais de 30 dias. Se o envio estiver desligado, configurar limpeza independente. O prazo do registro de escolhas ainda depende de decisão.
