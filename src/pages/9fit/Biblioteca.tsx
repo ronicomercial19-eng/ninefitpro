@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
 import { normalizeLibraryItems, type LibraryCard } from "@/lib/libraryCatalog";
+import { usePaidAccess } from "@/hooks/usePaidAccess";
 
 type LibItem = LibraryCard & { locked?: boolean; assigned?: boolean };
 
@@ -15,6 +16,9 @@ const labels: Record<string, string> = { videos: "Vídeos", infoproducts: "Infop
 
 export default function NineFitBiblioteca() {
   const { error: athleteError } = useAthleteId();
+  const paidAccess = usePaidAccess();
+  // Catálogo visível para todos; conteúdo só abre com acesso pago confirmado.
+  const contentLocked = !paidAccess.allowed;
   const [items, setItems] = useState<LibItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -87,6 +91,15 @@ export default function NineFitBiblioteca() {
         </div>
       )}
 
+      {contentLocked && !paidAccess.isPending && (
+        <div className="px-4 mb-4">
+          <div className="glass-mission rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-muted-foreground">Você está vendo o acervo. O conteúdo abre com acesso ativo ao 9FIT PRO.</p>
+            <a href="/9fit/planos" className="min-h-11 rounded-lg bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground">Ver planos</a>
+          </div>
+        </div>
+      )}
+
       <div className="px-4 grid grid-cols-2 gap-3">
         {loading && (
           <div className="col-span-2 flex justify-center py-10">
@@ -119,7 +132,7 @@ export default function NineFitBiblioteca() {
           const title = it.title;
           const thumb = it.thumbnail && !brokenThumbs.has(it.id) ? it.thumbnail : null;
           const url = it.playerUrl;
-          const locked = Boolean(it.locked);
+          const locked = contentLocked || Boolean(it.locked);
           return (
             <motion.a
               key={it.id}
@@ -145,7 +158,7 @@ export default function NineFitBiblioteca() {
               <div className="px-2 py-2">
                 <p className="text-xs text-foreground break-words">{title}</p>
                 <p className="text-[9px] text-muted-foreground mt-0.5 uppercase tracking-widest flex items-center gap-1">
-                  {locked ? "Disponível com acesso ativo ao plano" : it.assigned ? <><CheckCircle2 className="w-2.5 h-2.5 text-primary" /> Atribuído</> : url ? (it.category || it.type || "conteúdo") : "Link do treino indisponível · abrir acervo interno"} {!locked && it.external && <ExternalLink className="w-2.5 h-2.5" />}
+                  {locked ? (paidAccess.isPending ? "Conferindo seu acesso…" : "Disponível com acesso ativo — ver planos") : it.assigned ? <><CheckCircle2 className="w-2.5 h-2.5 text-primary" /> Atribuído</> : url ? (it.category || it.type || "conteúdo") : "Link do treino indisponível · abrir acervo interno"} {!locked && it.external && <ExternalLink className="w-2.5 h-2.5" />}
                 </p>
               </div>
             </motion.a>

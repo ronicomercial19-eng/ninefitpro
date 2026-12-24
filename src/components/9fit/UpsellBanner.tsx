@@ -5,6 +5,7 @@ import { ContextualPaywall } from './ContextualPaywall';
 import type { MonetizationContext } from '@/services/monetization';
 import { trackMonetizationEvent } from '@/services/monetization';
 import { cn } from '@/lib/utils';
+import { usePaidAccess } from '@/hooks/usePaidAccess';
 
 interface Props {
   context: MonetizationContext;
@@ -34,6 +35,7 @@ export function UpsellBanner({
   variant = 'primary',
   className,
 }: Props) {
+  const paidAccess = usePaidAccess();
   const [visible, setVisible] = useState(false);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const style = VARIANT_STYLE[variant];
@@ -52,6 +54,8 @@ export function UpsellBanner({
     setVisible(false);
   };
 
+  // Quem já paga não recebe upsell.
+  if (paidAccess.allowed) return null;
   if (!visible) return <ContextualPaywall open={paywallOpen} onClose={() => setPaywallOpen(false)} context={context} />;
 
   return (
