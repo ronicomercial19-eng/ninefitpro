@@ -239,7 +239,7 @@ export function WorkoutHome({
         <div className="grid gap-3 sm:grid-cols-2">
           <StudentActionCard
             icon={Zap}
-            title="Tenho pouco tempo"
+            title="Gerar treino rápido"
             description="Abra o treino rápido e confira a proposta antes de começar."
             onClick={onStartQuick}
           />
