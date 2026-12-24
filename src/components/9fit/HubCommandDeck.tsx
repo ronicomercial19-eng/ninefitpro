@@ -176,10 +176,10 @@ export function HubCommandDeck({
           {/* Grid Principal: Chamada + Dial Compacto */}
           <div className="mt-6 grid grid-cols-[minmax(0,1fr)_72px] sm:grid-cols-[minmax(0,1fr)_104px] items-center gap-3 sm:gap-6">
             <div>
-              <h2 className="text-xl sm:text-3xl font-semibold tracking-tight text-white leading-tight font-display">
+              <h2 className="min-h-[3.2rem] sm:min-h-[4.8rem] text-xl sm:text-3xl font-semibold tracking-tight text-white leading-tight font-display">
                 {headline}
               </h2>
-              <p className="mt-3 max-w-lg text-sm text-white/65 leading-relaxed">
+              <p className="mt-3 min-h-[4.5rem] sm:min-h-[3rem] max-w-lg text-sm text-white/65 leading-relaxed">
                 {failure?.message ||
                   command?.description ||
                   "A próxima ação depende dos seus registros confirmados."}
@@ -201,11 +201,15 @@ export function HubCommandDeck({
             </span>
             <ArrowUpRight strokeWidth={1.75} className="h-3.5 w-3.5" />
           </button>
-          {progress && (
-            <p className="mt-2 text-xs text-white/65" aria-live="polite">
-              {progress.completed}/{progress.total} registros da jornada
-              disponíveis ·{" "}
-              {current?.today.rest_day ? "Descanso registrado" : "No seu ritmo"}
+          {!context.isError && (
+            <p className="mt-2 min-h-4 text-xs text-white/65" aria-live="polite">
+              {progress && (
+                <>
+                  {progress.completed}/{progress.total} registros da jornada
+                  disponíveis ·{" "}
+                  {current?.today.rest_day ? "Descanso registrado" : "No seu ritmo"}
+                </>
+              )}
             </p>
           )}
           {(command?.key === "training" || command?.key === "safety") && (
@@ -231,24 +235,24 @@ export function HubCommandDeck({
           )}
 
           {/* Métricas Semanais */}
-          {!context.isError && weeklyKnown && (
+          {!context.isError && (
             <div
               className="mt-5 grid grid-cols-3 gap-2"
               aria-label="Registros confirmados nesta semana"
             >
               <CommandMetric
                 label="Treinos"
-                value={weekly.treinos}
+                value={weeklyKnown ? weekly.treinos : "—"}
                 suffix="na semana"
               />
               <CommandMetric
                 label="Minutos"
-                value={weekly.minutos}
+                value={weeklyKnown ? weekly.minutos : "—"}
                 suffix="na semana"
               />
               <CommandMetric
                 label="Nutrição"
-                value={weekly.nutri}
+                value={weeklyKnown ? weekly.nutri : "—"}
                 suffix="registros"
               />
             </div>
@@ -376,7 +380,7 @@ function CommandMetric({
   suffix,
 }: {
   label: string;
-  value: number;
+  value: number | string;
   suffix: string;
 }) {
   return (
