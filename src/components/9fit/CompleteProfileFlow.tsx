@@ -131,14 +131,6 @@ export function CompleteProfileFlow({ open, onClose, editOnly = false }: Props) 
         p_metadata: { reward: "consistency_7d" },
       });
       if(rewardError) throw rewardError;
-      await supabase.from("user_achievements").insert({
-        athlete_id: athleteId,
-        user_email: user?.email ?? "",
-        achievement_type: "consistency_7d",
-        achievement_name: "7 dias de consistência",
-        description: "Conquista de 7 dias de consistência",
-        points: 500,
-      });
       window.dispatchEvent(new Event("9fit:xp_awarded"));
       toast.success("Conquista registrada");
       onClose();
