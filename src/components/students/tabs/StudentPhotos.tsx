@@ -1,3 +1,4 @@
+import { PrivateStudentPhoto } from "@/components/PrivateStudentPhoto";
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Camera, Upload, Eye, Trash2, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { PRIVATE_PHOTO_BUCKET, privatePhotoPath, signedPhotoUrl } from '@/lib/privateMedia';
+import { PRIVATE_PHOTO_BUCKET, privatePhotoPath } from '@/lib/privateMedia';
 import {Dialog,DialogContent,DialogDescription,DialogHeader,DialogTitle} from '@/components/ui/dialog';
 
 interface StudentPhoto {
@@ -18,7 +19,6 @@ interface StudentPhoto {
   description?: string;
   taken_date: string;
   created_at: string;
-  display_url?: string | null;
 }
 
 interface StudentPhotosProps {
@@ -26,17 +26,13 @@ interface StudentPhotosProps {
 }
 
 export function StudentPhotos({ studentId }: StudentPhotosProps) {
+  return <StudentPhotoGallery key={studentId} studentId={studentId} />;
+}
+
+function StudentPhotoGallery({ studentId }: StudentPhotosProps) {
   const [photos, setPhotos] = useState<StudentPhoto[]>([]);
   const [loading, setLoading] = useState(true);
   const [preview,setPreview]=useState<StudentPhoto|null>(null);
-  const [previewUrl,setPreviewUrl]=useState<string|null>(null);
-  const [previewError,setPreviewError]=useState(false);
-  const [previewAttempt,setPreviewAttempt]=useState(0);
-  useEffect(()=>{setPreview(null);},[studentId]);
-  useEffect(()=>{let active=true;setPreviewUrl(null);setPreviewError(false);if(!preview)return;
-    void signedPhotoUrl(preview.photo_url).then(url=>{if(active){setPreviewUrl(url);setPreviewError(!url);}}).catch(()=>{if(active)setPreviewError(true);});
-    return()=>{active=false;};
-  },[preview,previewAttempt]);
   const [showUploadForm, setShowUploadForm] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadData, setUploadData] = useState({
@@ -63,11 +59,7 @@ export function StudentPhotos({ studentId }: StudentPhotosProps) {
 
       if (error) throw error;
 
-      const visible = await Promise.all(((data || []) as unknown as StudentPhoto[]).map(async photo => ({
-        ...photo,
-        display_url: await signedPhotoUrl(photo.photo_url),
-      })));
-      setPhotos(visible);
+      setPhotos((data ?? []) as unknown as StudentPhoto[]);
     } catch (error) {
       console.error('Erro ao buscar fotos:', error);
       toast.error('Erro ao carregar fotos');
@@ -113,7 +105,7 @@ export function StudentPhotos({ studentId }: StudentPhotosProps) {
         throw error;
       }
 
-      setPhotos([{ ...(data as unknown as StudentPhoto), display_url: await signedPhotoUrl(fileName) }, ...photos]);
+      setPhotos([data as unknown as StudentPhoto, ...photos]);
       setSelectedFile(null);
       setUploadData({
         photo_type: 'frente',
@@ -309,8 +301,7 @@ export function StudentPhotos({ studentId }: StudentPhotosProps) {
               {photos.map((photo) => (
                 <div key={photo.id} className="relative group">
                   <div className="aspect-square bg-gray-200 rounded-lg overflow-hidden">
-                    <img
-                      src={photo.display_url ?? undefined}
+                    <PrivateStudentPhoto path={photo.photo_url}
                       alt={photo.description || `Foto ${photo.photo_type}`}
                       className="w-full h-full object-cover"
                     />
@@ -359,7 +350,7 @@ export function StudentPhotos({ studentId }: StudentPhotosProps) {
         </CardContent>
       </Card>
 
-      <Dialog open={!!preview} onOpenChange={open=>{if(!open)setPreview(null);}}><DialogContent className="max-h-[90dvh] max-w-4xl overflow-auto"><DialogHeader><DialogTitle>{preview?getPhotoTypeLabel(preview.photo_type):'Foto do aluno'}</DialogTitle><DialogDescription>{preview?.description||'Foto registrada na ficha deste aluno.'}</DialogDescription></DialogHeader>{previewError?<div role="alert"><p>Não foi possível abrir a foto.</p><Button onClick={()=>setPreviewAttempt(value=>value+1)}>Tentar novamente</Button></div>:previewUrl?<img src={previewUrl} alt={preview?.description||'Foto do aluno ampliada'} className="max-h-[70dvh] w-full object-contain" onError={()=>setPreviewError(true)}/>:<p role="status">Abrindo foto…</p>}</DialogContent></Dialog>
+      <Dialog open={!!preview} onOpenChange={open=>{if(!open)setPreview(null);}}><DialogContent className="max-h-[90dvh] max-w-4xl overflow-auto"><DialogHeader><DialogTitle>{preview?getPhotoTypeLabel(preview.photo_type):'Foto do aluno'}</DialogTitle><DialogDescription>{preview?.description||'Foto registrada na ficha deste aluno.'}</DialogDescription></DialogHeader>{preview && <PrivateStudentPhoto path={preview.photo_url} alt={preview.description || "Foto ampliada"} className="max-h-[70dvh] w-full object-contain" />}</DialogContent></Dialog>
       {/* Organização por Tipo */}
       {photos.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -376,8 +367,7 @@ export function StudentPhotos({ studentId }: StudentPhotosProps) {
                 <CardContent>
                   {typePhotos.length > 0 ? (
                     <div className="aspect-square bg-gray-200 rounded-lg overflow-hidden">
-                      <img
-                        src={typePhotos[0].display_url ?? undefined}
+                      <PrivateStudentPhoto path={typePhotos[0].photo_url}
                         alt={`Última foto ${type}`}
                         className="w-full h-full object-cover"
                       />

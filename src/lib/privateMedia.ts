@@ -36,12 +36,17 @@ async function signedMediaUrl(
   if (!path) return null;
   const { data, error } = await supabase.storage
     .from(bucket)
-    .createSignedUrl(path, bucket === PRIVATE_PHOTO_BUCKET ? 60 : 3600);
+    .createSignedUrl(path, 3600);
   return error ? null : (data?.signedUrl ?? null);
 }
 
-export async function signedPhotoUrl(value: string): Promise<string | null> {
-  return signedMediaUrl(value, PRIVATE_PHOTO_BUCKET);
+export async function downloadStudentPhoto(value: string, signal: AbortSignal): Promise<Blob | null> {
+  const path = privatePhotoPath(value);
+  if (!path || /[?#\\%]/.test(path)) return null;
+  const { data, error } = await supabase.storage.from(PRIVATE_PHOTO_BUCKET)
+    .download(path, { cacheNonce: crypto.randomUUID() }, { signal, cache: "no-store" });
+  if (error || !data || !["image/jpeg", "image/png", "image/webp"].includes(data.type)) return null;
+  return data;
 }
 
 export async function signedAssessmentUrl(

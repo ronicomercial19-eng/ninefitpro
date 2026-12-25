@@ -5,7 +5,7 @@
 
 import { supabase } from '@/integrations/supabase/client';
 import type { ApiResponse, DateRange } from '@/types/domains';
-import { PRIVATE_PHOTO_BUCKET, signedPhotoUrl } from '@/lib/privateMedia';
+import { PRIVATE_PHOTO_BUCKET } from '@/lib/privateMedia';
 
 // ==================== ASSESSMENTS ====================
 
@@ -252,7 +252,7 @@ export async function getPhotosByStudent(
 
     return {
       success: true,
-      data: await Promise.all((data ?? []).map(async photo => ({ ...photo, display_url: await signedPhotoUrl(photo.photo_url) }))),
+      data: data ?? [],
       metadata: { timestamp: new Date().toISOString(), version: 'v1', count: data?.length ?? 0 }
     };
   } catch (err: any) {
@@ -308,7 +308,7 @@ export async function uploadPhoto(
 
     return {
       success: true,
-      data: { ...data, display_url: await signedPhotoUrl(fileName) },
+      data,
       metadata: { timestamp: new Date().toISOString(), version: 'v1' }
     };
   } catch (err: any) {
