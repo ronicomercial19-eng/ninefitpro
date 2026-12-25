@@ -84,6 +84,8 @@ export const PrivateRoute: React.FC<PrivateRouteProps> = ({
     );
   }
 
+  if (user?.is_anonymous || profile.is_active === false) return <Navigate to='/login' replace />;
+
   if (allowedRoles && (!userRole || !allowedRoles.includes(userRole))) {
     return (
       <Navigate

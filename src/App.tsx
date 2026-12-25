@@ -186,7 +186,7 @@ const App = () => (
             <Route path="/whatsapp-redirect" element={<WhatsAppRedirect />} />
             <Route path="/sales" element={<Sales />} />
             <Route path="/app/pagamento/retorno" element={<ProfessorPaymentReturn />} />
-            <Route path="/assessment" element={<Assessment />} />
+            <Route path="/assessment" element={<PrivateRoute><Assessment /></PrivateRoute>} />
 
             {/* App Routes - All under /app */}
             <Route path="/app" element={
@@ -343,7 +343,7 @@ const App = () => (
             <Route path="/9fit" element={<NineFitLogin />} />
             <Route path="/9fit/login" element={<NineFitLogin />} />
             <Route path="/9fit/onboarding" element={<NineFitOnboarding />} />
-            <Route path="/9fit/first-access" element={<NineFitFirstAccess />} />
+            <Route path="/9fit/first-access" element={<PrivateRoute><NineFitFirstAccess /></PrivateRoute>} />
             
             <Route path="/api/zap/health" element={<PrivateRoute allowedRoles={["admin"]}><CoreIntegrationHealth /></PrivateRoute>} />
             {/* 9FIT Routes - Protected */}

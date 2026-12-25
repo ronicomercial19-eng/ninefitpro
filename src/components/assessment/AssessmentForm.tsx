@@ -52,7 +52,6 @@ export const AssessmentForm = () => {
 
   const completeAssessment = () => {
     // Salvar dados da avaliação (implementar com Supabase depois)
-    console.log('Assessment completed:', data);
     
     // Redirecionar para dashboard
     navigate('/app');

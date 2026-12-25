@@ -101,6 +101,7 @@ export function createCoreIntegration({ db, env, fetcher = fetch, currentUser }:
       const action = new URL(req.url).searchParams.get("action") || "run";
       if (!["health", "run", "backfill", "pilot"].includes(action)) return reply(400, { error: "unknown_action" });
       if (action !== "health" && req.method !== "POST") return reply(405, { error: "method_not_allowed" });
+      if (action === "pilot" && !internal) return reply(403, { error: "internal_worker_required" });
       const core = makeCoreClient(coreConfig(env), fetcher);
       // Every operation first proves the shared secret against a read-only signed call.
       const types = await core("core-events", "/api/public/events/types");

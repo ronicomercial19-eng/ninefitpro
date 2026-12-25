@@ -8,6 +8,7 @@ extra_search_path = ["public", "extensions"]
 max_rows = 1000
 
 [auth]
+enable_anonymous_sign_ins = false
 enabled = true
 port = 54324
 site_url = "http://localhost:3000"

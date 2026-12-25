@@ -19,24 +19,9 @@ export async function getGoogleMapsApiKey(): Promise<string> {
     return cachedApiKey;
   }
 
-  try {
-    const res = await fetch("/api/config/maps");
-    if (res.ok) {
-      const data = await res.json();
-      if (typeof data?.apiKey === "string" && data.apiKey.trim().length > 10) {
-        cachedApiKey = data.apiKey.trim();
-        return cachedApiKey;
-      }
-    }
-  } catch (e) {
-    if (import.meta.env.DEV) console.warn("[GoogleMapsLoader] Falha ao buscar chave via API:", e);
-  }
-
-  // Sem chave no ambiente e sem chave do servidor: estado honesto.
-  // Quem chama trata a rejeição (Move mostra o mapa alternativo
-  // OpenStreetMap e o GPS continua; geocodificação cai nas coordenadas).
+  // Move falls back to OpenStreetMap when the browser key is unavailable.
   throw new Error(
-    "Google Maps não configurado: defina VITE_GOOGLE_MAPS_API_KEY ou GOOGLE_MAPS_API_KEY no servidor.",
+    "Google Maps não configurado: defina VITE_GOOGLE_MAPS_API_KEY no build.",
   );
 }
 

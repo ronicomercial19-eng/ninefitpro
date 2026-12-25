@@ -75,20 +75,7 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Google Maps client config endpoint
-app.get('/api/config/maps', (req, res) => {
-  // Sem fallback hardcoded: sem env, responde não-configurado e o cliente
-  // cai no estado honesto (mapa alternativo), sem inventar chave.
-  const apiKey =
-    process.env.VITE_GOOGLE_MAPS_API_KEY ||
-    process.env.GOOGLE_MAPS_API_KEY ||
-    '';
-  if (!apiKey.trim()) {
-    return res.status(503).json({ apiKey: '', configured: false });
-  }
-  res.json({ apiKey: apiKey.trim(), configured: true });
-});
-
+// Browser maps use a restricted browser key only. Never return a server credential.
 // Food Scanner Multimodal Endpoint via Gemini 3.8 Flash
 app.post('/api/gemini/scan-food', async (req, res) => {
   try {

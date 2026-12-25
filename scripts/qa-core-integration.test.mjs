@@ -127,3 +127,9 @@ test("offline outbox retries transient errors and stops permanent failures", asy
   assert.equal(nextZapAttempt(message, 422, 100).state, "failed");
   assert.equal(nextZapAttempt({...message,attempts:4}, 503, 100).state, "failed");
 });
+test("pilot requires internal worker even for an app administrator",async()=>{
+  const db={rpc:async()=>({data:true,error:null})};
+  const handler=createCoreIntegration({db,env,currentUser:async()=>"admin",fetcher:()=>{throw Error("unexpected request")}});
+  const response=await handler(new Request("https://example.test?action=pilot",{method:"POST",headers:{authorization:"Bearer session"}}));
+  assert.equal(response.status,403);
+});

@@ -89,7 +89,7 @@ Deno.serve(withPaidAccess(async (req) => {
     claimsData.claims.is_anonymous ||
     profileError ||
     !profile ||
-    profile.is_active === false
+    profile.is_active !== true
   )
     return json(403, { error: "active_profile_required" });
   const role = String(profile.role || "");
@@ -132,7 +132,7 @@ Deno.serve(withPaidAccess(async (req) => {
         return json(403, { error: "student identity mismatch" });
       const studentId = isStaff ? requestedId : athleteId;
       if (!studentId) return json(400, { error: "fitpro_student_id required" });
-      if (isStaff && !isAdmin) {
+      if (isStaff) {
         const { data: target, error } = await sb.rpc(
           "fn_coach_student_context",
           { p_athlete_id: studentId },
@@ -178,8 +178,11 @@ Deno.serve(withPaidAccess(async (req) => {
       });
       if (error || !target?.athlete)
         return json(403, { error: "student is not assigned to this coach" });
+      if (typeof body.content_id !== "string" || !body.content_id.trim() || body.content_id.length > 180)
+        return json(400, { error: "content_id required" });
       const safeBody = {
-        ...body,
+        fitpro_student_id: studentId,
+        content_id: body.content_id.trim(),
         fitpro_professor_id: userId,
         role: "professor",
       };

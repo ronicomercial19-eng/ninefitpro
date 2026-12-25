@@ -58,7 +58,7 @@ export function NineFitLayout({ children }: NineFitLayoutProps) {
       const session = await getSessionWithBootRetry();
       if (!active) return;
 
-      if (!session) {
+      if (!session || session.user.is_anonymous) {
         // Deslogado vê a oferta/planos; só a área do aluno exige login.
         if (isPublicOfferRoute(location.pathname)) {
           setIsGuestOffer(true);
