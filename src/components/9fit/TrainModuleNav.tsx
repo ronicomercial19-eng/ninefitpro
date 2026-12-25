@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAthleteModalities } from '@/hooks/useAthleteModalities';
 
 const modules = [
   { key: 'train', label: 'Hoje', to: '/9fit/train' },
@@ -17,6 +18,9 @@ const modules = [
  */
 export function TrainModuleNav({ active, onQuick }: { active: string; onQuick?: () => void }) {
   const navigate = useNavigate();
+  const extras = useAthleteModalities().map(m => ({ key: m.key, label: m.name, to: m.route }));
+  // Modalidades do aluno entram depois de Hoje e Semana.
+  const items = [...modules.slice(0, 2), ...extras, ...modules.slice(2)];
   const listRef = useRef<HTMLDivElement | null>(null);
   const activeRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
@@ -24,12 +28,12 @@ export function TrainModuleNav({ active, onQuick }: { active: string; onQuick?: 
     const list = listRef.current, chip = activeRef.current;
     if (list && chip) list.scrollLeft = chip.offsetLeft - (list.clientWidth - chip.clientWidth) / 2;
   }, [active]);
-  function select(module: (typeof modules)[number]) {
+  function select(module: (typeof items)[number]) {
     if (module.key === 'quick' && onQuick) onQuick(); else navigate(module.to);
   }
   return <nav aria-label="Módulos do Treino" className="mb-5">
     <div ref={listRef} className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      {modules.map(item => {
+      {items.map(item => {
         const isActive = item.key === active;
         return <button
           type="button"
