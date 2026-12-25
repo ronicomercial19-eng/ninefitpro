@@ -10,6 +10,7 @@ import { useDailyContext } from '@/hooks/useDailyContext';
 import { withTimeout } from "@/lib/withTimeout";
 import { clearLocalSupabaseSession, getSessionWithBootRetry, isInvalidSessionError } from "@/lib/authRecovery";
 import {PaidAccessGate} from './PaidAccessGate';
+import { FirstClickOnboardingVideo } from './FirstClickOnboardingVideo';
 import {isPublicOfferRoute} from '@/lib/publicEntryRoutes';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
@@ -215,6 +216,9 @@ export function NineFitLayout({ children }: NineFitLayoutProps) {
       {!isOnboardingFlow && location.pathname !== "/9fit/modules" && <BackButton />}
       {!isOnboardingFlow && <CareReturnBanner />}
       <PaidAccessGate>{children}</PaidAccessGate>
+      {/* Primeiro clique em cada função: vídeo curto 1x, pulável.
+          Só logado, pós first-access e fora do fluxo de onboarding. */}
+      {!isOnboardingFlow && !pendingFirstAccess && <FirstClickOnboardingVideo />}
       {!isOnboardingFlow && <RonBubble />}
     </>
   );
