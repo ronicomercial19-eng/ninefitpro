@@ -77,6 +77,12 @@ serve(async (req) => {
   }
 
   const userId = userData.user.id;
+  const { data: allowed, error: permissionError } = await authClient.rpc("is_admin", { check_user_id: userId });
+  if (userData.user.is_anonymous || permissionError || allowed !== true) {
+    return new Response(JSON.stringify({ success: false, error: "Catalog administrator required" }), {
+      status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
   const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
 
   try {

@@ -57,6 +57,11 @@ export async function signedAssessmentUrl(
 
 export const privatePlanPath = (value: string) =>
   privateMediaPath(value, "plans-pdfs");
-export async function signedPlanUrl(value: string) {
-  return signedMediaUrl(value, "plans-pdfs");
+export async function downloadPlan(value: string, signal: AbortSignal) {
+  const path = privatePlanPath(value);
+  if (!path || /[?#\\%]/.test(path)) return null;
+  const { data, error } = await supabase.storage.from("plans-pdfs")
+    .download(path, { cacheNonce: crypto.randomUUID() }, { signal, cache: "no-store" });
+  if (error || !data || data.type !== "application/pdf") return null;
+  return data;
 }

@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 import { PrescriptionPhaseDetails } from './PrescriptionPhaseDetails';
-import { privatePlanPath, signedPlanUrl } from "@/lib/privateMedia";
+import { privatePlanPath, downloadPlan } from "@/lib/privateMedia";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ export function AssignedTrainingViewer({
   } | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    let objectUrl: string | null = null;
     const controller = new AbortController();
     setHtml(media.html);
     setError(false);
@@ -36,10 +37,11 @@ export function AssignedTrainingViewer({
     if (media.kind === "pdf" && raw && privatePlanPath(raw)) {
       setResolvedUrl(null);
       setLoading(true);
-      void signedPlanUrl(raw).then((url) => {
+      void downloadPlan(raw, controller.signal).catch(() => null).then((blob) => {
         if (!controller.signal.aborted) {
-          setResolvedUrl(url);
-          setError(!url);
+          objectUrl = blob ? URL.createObjectURL(blob) : null;
+          setResolvedUrl(objectUrl);
+          setError(!objectUrl);
           setLoading(false);
         }
       });
@@ -75,9 +77,14 @@ export function AssignedTrainingViewer({
           if (!controller.signal.aborted) setLoading(false);
         });
     }
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
   }, [
     training.id,
+    training.periodization_file_url,
+    training.training_data?.file_path,
     media.html,
     media.url,
     media.kind,

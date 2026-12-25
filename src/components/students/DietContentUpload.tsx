@@ -1,3 +1,14 @@
+import DOMPurify from 'dompurify';
+
+function cleanDietDocument(input: string) {
+  return DOMPurify.sanitize(input, {
+    USE_PROFILES: { html: true },
+    FORBID_TAGS: ['style', 'iframe', 'form', 'input', 'button', 'object', 'embed', 'base', 'meta', 'link'],
+    FORBID_ATTR: ['style', 'srcset', 'target', 'action', 'formaction'],
+    SANITIZE_NAMED_PROPS: true,
+  });
+}
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -209,7 +220,7 @@ export function DietContentUpload({
         const filePath = `${studentId}/${fileName}`;
         
         // Create blob from HTML code
-        const htmlBlob = new Blob([htmlCode], { type: 'text/html' });
+        const htmlBlob = new Blob([cleanDietDocument(htmlCode)], { type: 'text/html' });
         
         const { error: uploadError } = await supabase.storage
           .from('diet-html-files')
@@ -241,7 +252,7 @@ export function DietContentUpload({
 
         const { error: uploadError } = await supabase.storage
           .from('diet-html-files')
-          .upload(filePath, file, {
+          .upload(filePath, new Blob([cleanDietDocument(await file.text())], { type: 'text/html' }), {
             contentType: 'text/html',
             upsert: false
           });
@@ -606,7 +617,7 @@ export function DietContentUpload({
                 </div>
               ) : (
                 <iframe
-                  srcDoc={getPreviewContent()}
+                  srcDoc={cleanDietDocument(getPreviewContent())}
                   className="w-full h-[60vh] border rounded"
                   sandbox="" referrerPolicy="no-referrer"
                   title="Preview da Dieta"
