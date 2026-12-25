@@ -1,7 +1,7 @@
 # Handoff final — NineFitPro
 
 A main contém os blocos 1–6 executados.
-Última correção de consistência: cache do snapshot do Hub, 23/12/2026. A Fase 1 está em [HANDOFF_FASE1_HUB.md](HANDOFF_FASE1_HUB.md). A Fase 2 permanece em [HANDOFF_FASE2_TRAIN.md](HANDOFF_FASE2_TRAIN.md). A Fase 3 está em [HANDOFF_FASE3_INICIO.md](HANDOFF_FASE3_INICIO.md). A Fase 4 está em [HANDOFF_FASE4_PERFIL.md](HANDOFF_FASE4_PERFIL.md). A Fase 5 está em [HANDOFF_FASE5_RON.md](HANDOFF_FASE5_RON.md). A Fase 6 está em [HANDOFF_FASE6_ECOSSISTEMA.md](HANDOFF_FASE6_ECOSSISTEMA.md). A Fase 7 está em [HANDOFF_FASE7_PROFESSOR.md](HANDOFF_FASE7_PROFESSOR.md): Nexus, HealthFlix, SmartTreino e SmartPeriodizer do professor não mentem mais o zero. O restante do painel ainda não fecha.
+Última correção de consistência: Hub com um único bloco de módulos, 25/12/2026. A Fase 1 está em [HANDOFF_FASE1_HUB.md](HANDOFF_FASE1_HUB.md). A Fase 2 permanece em [HANDOFF_FASE2_TRAIN.md](HANDOFF_FASE2_TRAIN.md). A Fase 3 está em [HANDOFF_FASE3_INICIO.md](HANDOFF_FASE3_INICIO.md). A Fase 4 está em [HANDOFF_FASE4_PERFIL.md](HANDOFF_FASE4_PERFIL.md). A Fase 5 está em [HANDOFF_FASE5_RON.md](HANDOFF_FASE5_RON.md). A Fase 6 está em [HANDOFF_FASE6_ECOSSISTEMA.md](HANDOFF_FASE6_ECOSSISTEMA.md). A Fase 7 está em [HANDOFF_FASE7_PROFESSOR.md](HANDOFF_FASE7_PROFESSOR.md): Nexus, HealthFlix, SmartTreino e SmartPeriodizer do professor não mentem mais o zero. O restante do painel ainda não fecha.
 
 ## Publicação Lovable
 1. Sincronizar a branch main.
@@ -28,6 +28,10 @@ A main contém os blocos 1–6 executados.
 21. No SmartPeriodizer, antes da leitura e na primeira falha, não pode aparecer "Nenhum planejamento ativo", "Nenhum plano anual ativo", "Nenhuma periodização atribuída", "Nenhum ciclo nativo publicado" nem "Nenhum modelo cadastrado." Com leitura já confirmada, uma atualização que falha não esconde o plano, a lista nem os modelos.
 
 22. No Hub, no Início, em Compartilhar e no Ajuste, voltar para a tela não pode apagar o snapshot já confirmado nem mostrar zero no lugar dele. Sem cache, a primeira leitura continua loading. Trocar de atleta não pode mostrar o snapshot de outra pessoa.
+23. No Hub, o bloco de módulos aparece uma vez. Ranking, Coleções e Pós-treino seguem fora do painel. "Abrir módulos" não pode montar duas grades.
+
+## O que entrou em 25/12/2026 no Hub
+- A segunda cópia de "Módulos" saiu de `src/pages/9fit/Hub.tsx`. Os ids `ecosystem-grid` e `hub-modules-panel` ficaram únicos. As entradas de 1 toque e o painel recolhido continuam.
 
 ## O que entrou em 23/12/2026 no Hub
 - `resolveHubScoreStatus` e a query `hub-snapshot` separam a primeira leitura de um retorno com cache.

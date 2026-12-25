@@ -412,54 +412,6 @@ export default function NineFitHub() {
             <RecordMeaning context={syncContext} />
           )}
         </OpticStage>
-        <div id="ecosystem-grid" className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">NINE / MÓDULOS</p>
-              <h2 className="mt-1 text-lg font-semibold tracking-tight">Módulos</h2>
-            </div>
-            <a href="#hub-sync" className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-muted-foreground">
-              Ir ao Sync
-            </a>
-            <Link to="/9fit/modules?view=grid" className="inline-flex min-h-11 items-center text-sm font-semibold uppercase tracking-[0.08em] text-primary">
-              Ver em grade ↗
-            </Link>
-          </div>
-          <button
-            type="button"
-            aria-expanded={modulesOpen}
-            aria-controls="hub-modules-panel"
-            onClick={() => {
-              setModulesOpened(true);
-              setModulesOpen((value) => !value);
-            }}
-            className="flex min-h-14 w-full items-center gap-3 rounded-3xl border border-foreground/[0.08] border-t-[hsl(var(--champagne))]/50 bg-card px-5 py-4 text-left transition-colors hover:border-foreground/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-foreground/15 text-foreground/70">
-              <LayoutGrid size={19} aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold">
-                {modulesOpen ? "Recolher módulos" : "Abrir módulos"}
-              </span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                Staff, Planejamento, Prime Pass, RON e os demais.
-              </span>
-            </span>
-            <ChevronDown
-              size={19}
-              aria-hidden="true"
-              className={`shrink-0 text-muted-foreground transition-transform ${modulesOpen ? "rotate-180" : ""}`}
-            />
-          </button>
-          <div id="hub-modules-panel" hidden={!modulesOpen}>
-            {modulesOpened && (
-              <Suspense fallback={<div role="status" className="min-h-[38rem] rounded-3xl bg-card p-5">Carregando módulos…</div>}>
-                <HubModules showHeader={false} showAll variant="hologram" />
-              </Suspense>
-            )}
-          </div>
-        </div>
         {showDiagnosis && <Suspense fallback={null}><SyncScoreDiagnosisModal
           context={syncContext}
           open={showDiagnosis}

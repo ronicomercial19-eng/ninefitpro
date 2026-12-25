@@ -1,7 +1,7 @@
 # Handoff — Fase 1 · Hub
 
 Data: 2026-10-27
-Revisão: 2026-12-23
+Revisão: 2026-12-25
 Repositório: ronicomercial19-eng/ninefitpro
 Branch: main
 
@@ -56,6 +56,7 @@ Branch: main
 - Dentro de 30 segundos a mesma chave não dispara outra RPC só porque a tela montou de novo. Depois disso, a atualização acontece em segundo plano e a última leitura confirmada continua na tela, inclusive zero real.
 - Primeira leitura, sem cache: status "loading". Erro sem cache: "error". Erro com cache: "stale", sem apagar o snapshot. Offline e sem ficha continuam com status próprios. A API do hook não mudou.
 - Realtime, eventos `9fit:*`, visibilidade e o refresh manual continuam invalidando essa query. O anel SYNC, o card do RON e o check-in continuam em `useSyncScore`.
+- Em 25/12/2026 o Hub deixou de pintar o bloco de módulos duas vezes. As duas cópias usavam o mesmo `id` (`ecosystem-grid` e `hub-modules-panel`) e o mesmo estado, então "Abrir módulos" abria a grade em dois lugares e o `aria-controls` apontava para ids duplicados. Ficou a primeira seção, antes do Sync: Ranking, Coleções e Pós-treino em 1 toque, um botão "Abrir módulos" e um painel. "Ver em grade" continua em `/9fit/modules?view=grid`. O painel segue recolhido até o clique. Selo, brief, resumo semanal e cache do snapshot não foram reabertos.
 
 ## O que não foi mexido
 
@@ -83,6 +84,7 @@ Branch: main
 - Teste do resumo: `node --import tsx --test src/lib/__tests__/weeklyRecap.test.ts`.
 - Sair do Hub e voltar, com a semana já lida, não pode trocar sessões confirmadas por "Lendo a semana…" nem por zero. O mesmo vale para Início, Compartilhar e Ajuste: os quatro usam a mesma query.
 - Sem cache anterior, a primeira abertura continua "loading", sem desenhar 0 sessões.
+- No Hub, "Módulos" aparece uma vez. Ranking, Coleções e Pós-treino continuam visíveis sem abrir o painel. "Abrir módulos" mostra uma grade só.
 - Teste do cache: `node --import tsx --test src/lib/__tests__/hubSnapshotRead.test.ts`.
 
 ## Próximo passo
