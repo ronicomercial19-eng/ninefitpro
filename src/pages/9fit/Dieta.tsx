@@ -130,8 +130,11 @@ function ExternalNutritionApps() {
       document.getElementById('apps-alimentacao')?.scrollIntoView({ block: 'start' });
     }
   }, []);
-  if (external) return <EcoEmbed title={external.title} url={external.url} backTo="/9fit/dieta#apps-alimentacao" />;
-  const kitchenUrl = (import.meta as any).env?.VITE_KITCHEN_EMBED_URL || "https://9foods.lovable.app";
+  if (external) return <EcoEmbed title={external.title} url={external.url} onClose={() => setExternal(null)} />;
+  // Sem fallback: o endereço antigo do 9Kitchen (9foods.lovable.app) não
+  // responde mais. Sem VITE_KITCHEN_EMBED_URL configurada, nada de iframe
+  // morto — o módulo fica visível com o estado honesto abaixo.
+  const kitchenUrl = ((import.meta as any).env?.VITE_KITCHEN_EMBED_URL as string | undefined)?.trim() || null;
   return (
     <section id="apps-alimentacao" className="px-4 mb-4 scroll-mt-4" aria-label="Aplicativos externos de alimentação">
       <div className="rounded-xl border border-white/10 p-4 space-y-3">
@@ -146,11 +149,19 @@ function ExternalNutritionApps() {
             className="min-h-11 rounded-lg border border-primary/30 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
             Abrir 9Foods mesmo assim
           </button>
-          <button type="button" onClick={() => setExternal({ title: "9KITCHEN — 9Foods", url: kitchenUrl })}
-            className="min-h-11 rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold">
-            Abrir 9Kitchen mesmo assim
-          </button>
+          {kitchenUrl && (
+            <button type="button" onClick={() => setExternal({ title: "9KITCHEN — 9Foods", url: kitchenUrl })}
+              className="min-h-11 rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold">
+              Abrir 9Kitchen mesmo assim
+            </button>
+          )}
         </div>
+        {!kitchenUrl && (
+          <p className="text-sm text-muted-foreground" role="status">
+            9Kitchen indisponível no momento — o aplicativo externo da cozinha
+            não está configurado. Sua alimentação continua na Dieta nativa acima.
+          </p>
+        )}
       </div>
     </section>
   );
