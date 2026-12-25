@@ -86,7 +86,7 @@ Deno.serve(async (req) => {
 
   const token = authHeader.replace('Bearer ', '');
   const { data: claims, error: authError } = await supabase.auth.getUser(token);
-  if (authError || !claims?.user) {
+  if (authError || !claims?.user || claims.user.is_anonymous) {
     return errorResponse(401, 'UNAUTHORIZED', 'Invalid or expired token');
   }
 
@@ -147,15 +147,16 @@ Deno.serve(async (req) => {
       const assessmentId = url.searchParams.get('id');
       if (!assessmentId) return errorResponse(400, 'MISSING_PARAM', 'Provide id query parameter');
 
-      const updates = await req.json();
-      // Remove protected fields
-      delete updates.id;
-      delete updates.aluno_id;
-      delete updates.created_at;
+      const patch = CreateAssessmentSchema.omit({
+        aluno_id: true, origem: true, avaliador_nome: true, avaliador_cref: true,
+      }).partial().strict().safeParse(await req.json().catch(() => null));
+      if (!z.string().uuid().safeParse(assessmentId).success || !patch.success || !Object.keys(patch.data).length) {
+        return errorResponse(400, 'INVALID_PATCH', 'Provide valid assessment measurements');
+      }
 
       const { error } = await supabase
         .from('avaliacoes_unificadas')
-        .update(updates)
+        .update(patch.data)
         .eq('id', assessmentId);
 
       if (error) return errorResponse(500, 'UPDATE_ERROR', error.message);

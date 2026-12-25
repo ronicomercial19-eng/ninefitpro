@@ -58,19 +58,20 @@ export async function getBookingsByUser(
 
 export async function createBooking(classId: string, userEmail: string, userId?: string): Promise<ApiResponse<any>> {
   try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user || user.is_anonymous || (userId && userId !== user.id)) return { success: false, error: { code: "UNAUTHORIZED", message: "Entre na sua conta para reservar." } };
     const { data: gymClass, error: classError } = await supabase.from('gym_classes').select('available_slots, credits_required').eq('id', classId).single();
     if (classError || !gymClass) return { success: false, error: { code: 'NOT_FOUND', message: 'Class not found' } };
     if (gymClass.available_slots <= 0) return { success: false, error: { code: 'NO_SLOTS', message: 'No available slots' } };
 
     const { data, error } = await supabase.from('class_bookings').insert({
-      class_id: classId, user_id: userId, user_email: userEmail,
+      class_id: classId, user_id: user.id, user_email: user.email ?? userEmail,
       status: 'confirmed', booking_time: new Date().toISOString(),
       credits_used: gymClass.credits_required ?? 1
     }).select().single();
 
     if (error) return { success: false, error: { code: 'CREATE_ERROR', message: error.message } };
 
-    await supabase.from('gym_classes').update({ available_slots: gymClass.available_slots - 1 }).eq('id', classId);
     return { success: true, data, metadata: { timestamp: new Date().toISOString(), version: 'v1' } };
   } catch (err: any) {
     return { success: false, error: { code: 'UNEXPECTED_ERROR', message: err.message } };
@@ -89,10 +90,7 @@ export async function cancelBooking(bookingId: string, reason?: string): Promise
 
     if (error) return { success: false, error: { code: 'UPDATE_ERROR', message: error.message } };
 
-    if (booking.class_id) {
-      const { data: currentClass } = await supabase.from('gym_classes').select('available_slots').eq('id', booking.class_id).single();
-      if (currentClass) await supabase.from('gym_classes').update({ available_slots: currentClass.available_slots + 1 }).eq('id', booking.class_id);
-    }
+
 
     return { success: true, data, metadata: { timestamp: new Date().toISOString(), version: 'v1' } };
   } catch (err: any) {

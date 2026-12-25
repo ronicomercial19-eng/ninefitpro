@@ -32,14 +32,12 @@ serve(async (req) => {
     Deno.env.get('SUPABASE_ANON_KEY')!,
     { global: { headers: { Authorization: authHeader } } }
   );
-  const { data: claimsData, error: claimsError } = await authClient.auth.getClaims(authHeader.replace('Bearer ', ''));
-  if (claimsError || !claimsData?.claims) return apiError('INVALID_TOKEN', 'Invalid token', 401);
+  const { data: { user }, error } = await authClient.auth.getUser();
+  if (error || !user?.email_confirmed_at || user.is_anonymous || !user.email?.trim())
+    return apiError('UNAUTHORIZED', 'Conta verificada necessária', 403);
+  const email = user.email.trim().toLowerCase();
 
   try {
-    const { userEmail } = await req.json();
-    
-    console.log(`Fetching nutrition plans for user: ${userEmail || 'all users'}`);
-    
     const response = await fetch(`https://app.base44.com/api/apps/689f4841c22f3258293f0457/entities/NutritionPlan`, {
       headers: { 'api_key': BASE44_API_KEY!, 'Content-Type': 'application/json' }
     });
@@ -47,10 +45,12 @@ serve(async (req) => {
     if (!response.ok) throw new Error(`Base44 API error: ${response.status}`);
 
     const nutritionPlans = await response.json();
-    const activePlans = nutritionPlans.filter((plan: any) => plan.is_active === true);
+    const activePlans = nutritionPlans.filter((plan: any) =>
+      plan?.is_active === true && typeof plan?.athlete_email === 'string' && plan.athlete_email.trim().toLowerCase() === email
+    );
 
     return apiResponse({ plans: activePlans, count: activePlans.length });
   } catch (error) {
-    return apiError('FETCH_ERROR', error instanceof Error ? error.message : 'Unknown error', 500);
+    return apiError('FETCH_ERROR', 'Consulta indisponível', 500);
   }
 });

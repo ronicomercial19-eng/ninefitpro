@@ -28,7 +28,7 @@ export function QuickCheckIn() {
     const { data } = await supabase
       .from("class_bookings")
       .select("id, class_id, check_in_at, gym_classes(class_name, class_datetime, location)")
-      .or(`user_id.eq.${user.id},user_email.eq.${user.email}`)
+      .eq("user_id", user.id)
       .eq("status", "confirmed")
       .is("check_in_at", null)
       .order("booking_time", { ascending: true })

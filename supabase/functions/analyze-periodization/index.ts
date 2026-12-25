@@ -1,3 +1,4 @@
+import { withPaidAccess } from "../_shared/paidAccess.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
@@ -5,7 +6,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-serve(async (req) => {
+serve(withPaidAccess(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -13,7 +14,7 @@ serve(async (req) => {
 
   try {
     const { prompt, userProfile } = await req.json();
-    console.log('Analyzing periodization for profile:', userProfile?.name || 'Unknown');
+
 
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     
@@ -73,7 +74,7 @@ IMPORTANTE: Responda APENAS com JSON válido no seguinte formato:
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('Lovable AI error:', response.status, errorText);
+      console.error('Lovable AI error:', response.status);
       
       if (response.status === 429) {
         return new Response(JSON.stringify({ 
@@ -123,12 +124,12 @@ IMPORTANTE: Responda APENAS com JSON válido no seguinte formato:
       }
       analysis = JSON.parse(cleanContent.trim());
     } catch (parseError) {
-      console.error('Failed to parse AI response:', parseError);
-      console.log('Raw content:', content);
+      console.error('Failed to parse AI response:');
+
       analysis = createFallbackAnalysis(userProfile);
     }
 
-    console.log('Analysis completed successfully');
+
     return new Response(JSON.stringify({ 
       analysis,
       source: 'ai'
@@ -137,9 +138,9 @@ IMPORTANTE: Responda APENAS com JSON válido no seguinte formato:
     });
 
   } catch (error) {
-    console.error('Error in analyze-periodization:', error);
+    console.error('Error in analyze-periodization:');
     return new Response(JSON.stringify({ 
-      error: error instanceof Error ? error.message : 'Não foi possível analisar a periodização.',
+      error: 'Não foi possível analisar a periodização.',
       analysis: createFallbackAnalysis(null),
       source: 'fallback'
     }), {
@@ -147,7 +148,7 @@ IMPORTANTE: Responda APENAS com JSON válido no seguinte formato:
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}, { bucket: "ai" }));
 
 function createFallbackAnalysis(userProfile: any) {
   const goal = userProfile?.goal || 'hipertrofia';

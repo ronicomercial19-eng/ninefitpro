@@ -1,3 +1,4 @@
+import { trustedPushEndpoint } from "../_shared/deliverySafety.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import * as webpush from "npm:web-push";
@@ -126,6 +127,7 @@ Deno.serve(async (req) => {
     let sent = 0;
     let removed = 0;
     for (const subscription of subscriptions ?? []) {
+      if (!trustedPushEndpoint(subscription.endpoint)) continue;
       try {
         await webpush.sendNotification({
           endpoint: subscription.endpoint,

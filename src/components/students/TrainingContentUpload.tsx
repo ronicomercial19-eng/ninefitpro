@@ -65,8 +65,8 @@ export function TrainingContentUpload({
 
   const validateUrl = (url: string): boolean => {
     try {
-      new URL(url);
-      return true;
+      const target = new URL(url);
+      return target.protocol === "https:" && !target.username && !target.password;
     } catch {
       return false;
     }
@@ -586,17 +586,17 @@ export function TrainingContentUpload({
           <div className="overflow-auto max-h-[70vh] border rounded-lg bg-white">
             {contentType === 'link' && externalLink ? (
               <iframe
-                src={externalLink}
+                src={validateUrl(externalLink) ? externalLink : undefined}
                 className="w-full h-[600px] border-0"
                 title="Preview Link"
-                sandbox="allow-scripts allow-popups"
+                sandbox="" referrerPolicy="no-referrer"
               />
             ) : (
               <iframe
                 srcDoc={getPreviewContent()}
                 className="w-full h-[600px] border-0"
                 title="Preview HTML"
-                sandbox="allow-scripts"
+                sandbox="" referrerPolicy="no-referrer"
               />
             )}
           </div>

@@ -59,8 +59,8 @@ export function DietContentUpload({
 
   const validateUrl = (url: string): boolean => {
     try {
-      new URL(url);
-      return true;
+      const target = new URL(url);
+      return target.protocol === "https:" && !target.username && !target.password;
     } catch {
       return false;
     }
@@ -596,7 +596,7 @@ export function DietContentUpload({
                     Este é um link externo. Clique abaixo para visualizar:
                   </p>
                   <a 
-                    href={externalLink} 
+                    href={validateUrl(externalLink) ? externalLink : undefined}
                     target="_blank" 
                     rel="noopener noreferrer"
                     className="text-primary hover:underline"
@@ -608,7 +608,7 @@ export function DietContentUpload({
                 <iframe
                   srcDoc={getPreviewContent()}
                   className="w-full h-[60vh] border rounded"
-                  sandbox="allow-same-origin"
+                  sandbox="" referrerPolicy="no-referrer"
                   title="Preview da Dieta"
                 />
               )}
@@ -619,4 +619,3 @@ export function DietContentUpload({
     </div>
   );
 }
-

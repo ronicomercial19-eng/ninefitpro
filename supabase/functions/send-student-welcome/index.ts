@@ -42,13 +42,13 @@ serve(async (req) => {
   if (claimsError || !claimsData?.claims) return apiError('INVALID_TOKEN', 'Invalid token', 401);
 
   const callerId = claimsData.claims.sub;
-  const { data: roleCheck } = await authClient.from("user_roles").select("role").eq("user_id", callerId).single();
-  if (!roleCheck || !["admin", "super_admin", "trainer"].includes(roleCheck.role)) {
+  const { data: roleCheck } = await authClient.from("profiles").select("role,is_active").eq("user_id", callerId).single();
+  if (roleCheck?.is_active !== true || !["admin", "super_admin", "trainer", "professor"].includes(roleCheck.role)) {
     return apiError('INSUFFICIENT_PERMISSIONS', 'Trainer role required', 403);
   }
 
   try {
-    const { studentName, studentEmail, password, coachName, objetivo, appUrl } = await req.json();
+    const { studentName, studentEmail, password, coachName, objetivo } = await req.json();
 
     if (!studentEmail || !studentName || !password) {
       return apiError('MISSING_FIELDS', 'Nome, email e senha são obrigatórios', 400);
@@ -59,6 +59,13 @@ serve(async (req) => {
     const trimmedEmail = String(studentEmail).trim().toLowerCase();
     if (!emailRegex.test(trimmedEmail) || trimmedEmail.length > 255) {
       return apiError('INVALID_EMAIL', 'Formato de email inválido', 400);
+    }
+
+    const { data: recipient, error: lookupError } = await authClient.from("athletes")
+      .select("coach_id,email").eq("email", trimmedEmail).single();
+    if (lookupError || !recipient || recipient.email !== trimmedEmail ||
+        (recipient.coach_id !== callerId && !["admin", "super_admin"].includes(roleCheck.role))) {
+      return apiError("UNAUTHORIZED_RECIPIENT", "Aluno sem vínculo confirmado", 403);
     }
 
     // Validate name
@@ -74,15 +81,7 @@ serve(async (req) => {
     const safeObjetivo = escapeHtml(String(objetivo || 'A definir').slice(0, 200));
     const safePassword = escapeHtml(String(password).slice(0, 72));
 
-    // Validate appUrl - only allow known domains
-    const allowedUrlPatterns = [
-      /^https:\/\/ninefitpro\.lovable\.app/,
-      /^https:\/\/[a-z0-9-]+\.lovable\.app/,
-      /^http:\/\/localhost:\d+/,
-    ];
-    const safeAppUrl = appUrl && allowedUrlPatterns.some(p => p.test(String(appUrl)))
-      ? String(appUrl)
-      : 'https://ninefitpro.lovable.app/9fit/login';
+    const safeAppUrl = 'https://ninefitpro.lovable.app/9fit/login';
 
     const email = {
       from: "9FIT PRO <onboarding@resend.dev>",

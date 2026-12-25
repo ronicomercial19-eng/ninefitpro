@@ -4,10 +4,10 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
 
-function welcome({role='trainer',key='qa-key',status=200,result={id:'qa-email'}}: {role?:string;key?:string;status?:number;result?:unknown}={}) {
+function welcome({role='trainer',coach='qa-professional',key='qa-key',status=200,result={id:'qa-email'}}: {role?:string;coach?:string;key?:string;status?:number;result?:unknown}={}) {
  const sent: Array<{url:string;body:Record<string,unknown>}> = [];
  let handler: (req:Request)=>Promise<Response>;
- const chain={select(){return this;},eq(){return this;},async single(){return {data:{role}};}};
+ const chain={select(){return this;},eq(){return this;},async single(){return {data:{role,is_active:true,email:'qa@example.invalid',coach_id:coach}};}};
  const context={Request,Response,AbortSignal,Date,console:{log(){},error(){}},Deno:{env:{get:(name:string)=>name==='RESEND_API_KEY'?key:'qa'}},
   serve:(fn:typeof handler)=>{handler=fn;},createClient:()=>({auth:{async getClaims(){return {data:{claims:{sub:'qa-professional'}}};}},from:()=>chain}),
   fetch:async(url:string,init:RequestInit)=>{sent.push({url,body:JSON.parse(init.body as string)});return new Response(JSON.stringify(result),{status});}};
@@ -18,7 +18,7 @@ function welcome({role='trainer',key='qa-key',status=200,result={id:'qa-email'}}
  return {request,sent};
 }
 test('welcome email requires authorization and a provider key before any external request',async()=>{
- for(const [config,authorized,status] of [[{},false,401],[{role:'student'},true,403],[{key:''},true,503]] as const){const flow=welcome(config);const response=await flow.request(authorized);assert.equal(response.status,status);assert.equal(flow.sent.length,0);}
+ for(const [config,authorized,status] of [[{},false,401],[{role:'student'},true,403],[{coach:'another'},true,403],[{key:''},true,503]] as const){const flow=welcome(config);const response=await flow.request(authorized);assert.equal(response.status,status);assert.equal(flow.sent.length,0);}
 });
 test('a provider rejection cannot be presented as email sent',async()=>{
  for(const result of [{message:'rejected'},null,{}]){const flow=welcome({status:422,result});const response=await flow.request();assert.equal(response.status,502);assert.equal((await response.json()).success,false);}

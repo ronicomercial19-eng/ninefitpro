@@ -1,3 +1,4 @@
+import { trainingText } from "../_shared/deliverySafety.ts";
 import {withPaidAccess} from "../_shared/paidAccess.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -14,9 +15,8 @@ function substituteThis(block: string, item: any): string {
   return block.replace(/\{\{this\.([\w.]+)\}\}/g, (_, p) => {
     const val = resolvePath(item, p);
     if (val === undefined || val === null) return "";
-    if (typeof val === "object") return JSON.stringify(val);
-    return String(val);
-  }).replace(/\{\{this\}\}/g, () => String(item ?? ""));
+    return trainingText(val);
+  }).replace(/\{\{this\}\}/g, () => trainingText(item));
 }
 
 // Busca balanceada do {{/each}} que fecha o {{#each}} correspondente, suportando aninhamento
@@ -84,11 +84,10 @@ function render(template: string, data: Record<string, any>): string {
   out = out.replace(/\{\{([\w.]+)\}\}/g, (_, path) => {
     const val = resolvePath(data, path);
     if (val === undefined || val === null) return "";
-    if (typeof val === "object") return JSON.stringify(val);
-    return String(val);
+    return trainingText(val);
   });
 
-  return out;
+  return `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">${out}`;
 }
 
 function buildVariables(prescricao: any, alunoNome: string, professorNome: string): Record<string, any> {

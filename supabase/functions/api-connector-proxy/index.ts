@@ -15,13 +15,15 @@ Deno.serve(withPaidAccess(async (req) => {
     const { data: identity } = await caller.auth.getUser();
     const { data: profile } = await caller
       .from("profiles")
-      .select("role")
+      .select("role,is_active")
       .eq("user_id", identity.user!.id)
       .single();
-    if (!["admin", "super_admin"].includes(profile?.role))
+    if (profile?.is_active !== true || !["admin", "super_admin"].includes(profile?.role))
       return json({ error: "admin_required" }, 403);
     const { connector, path, init } = await req.json();
+    const probes = new Map([["community","/community/groups"], ["healthflix","/fitpro-health"], ["postura_pro","/health"]]);
     if (
+      probes.get(connector) !== path ||
       typeof connector !== "string" ||
       typeof path !== "string" ||
       !path.startsWith("/") ||
@@ -91,7 +93,7 @@ Deno.serve(withPaidAccess(async (req) => {
       body?.error
     )
       return json({ error: "upstream_rejected", status: upstream.status }, 502);
-    return json({ success: true, verified: true, data: body });
+    return json({ success: true, verified: true });
   } catch (e) {
     return fail(e);
   }
