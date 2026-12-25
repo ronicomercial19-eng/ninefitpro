@@ -114,8 +114,8 @@ Seja ESPECÍFICO e PERSONALIZADO. Ajuste volume, intensidade e exercícios basea
     });
 
     if (!aiResponse.ok) {
-      const errorText = await aiResponse.text();
-      console.error('AI API Error:', aiResponse.status, errorText);
+      await aiResponse.body?.cancel().catch(() => {});
+      console.error('AI API Error:');
       throw new Error(`AI API error: ${aiResponse.status}`);
     }
 
@@ -164,9 +164,9 @@ Seja ESPECÍFICO e PERSONALIZADO. Ajuste volume, intensidade e exercícios basea
     );
 
   } catch (error: any) {
-    console.error('Error generating workouts:', error);
+    console.error('Error generating workouts:');
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: "Erro interno" }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         status: 500,

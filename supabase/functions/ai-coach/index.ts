@@ -699,11 +699,7 @@ Toda ação tem type,title,payload e autoExecute:false. Sem solicitação clara,
         });
         if (!response.ok) {
           await response.body?.cancel().catch(() => {});
-          console.error(
-            `AI provider error (${provider.name}):`,
-            response.status,
-
-          );
+          console.error("AI provider error", response.status);
           lastStatus = response.status;
           continue;
         }
@@ -713,10 +709,10 @@ Toda ação tem type,title,payload e autoExecute:false. Sem solicitação clara,
           content = candidate;
           break;
         }
-        console.error(`AI provider returned empty content (${provider.name})`);
+        console.error("AI provider returned empty content");
         lastStatus = 502;
       } catch (e: any) {
-        console.error(`AI provider exception (${provider.name}):`, e?.message);
+        console.error("AI provider exception");
         lastStatus = 503;
       }
     }
@@ -816,8 +812,8 @@ Toda ação tem type,title,payload e autoExecute:false. Sem solicitação clara,
         : { content },
     );
   } catch (e: any) {
-    console.error("ai-coach error:", e?.message, e?.stack);
-    return apiError("INTERNAL_ERROR", e?.message || "Erro interno", 500);
+    console.error("ai-coach error:");
+    return apiError("INTERNAL_ERROR", "Erro interno", 500);
   }
 }, {bucket:'ai',ronBonus:true}));
 

@@ -160,8 +160,8 @@ Gere somente reduções conservadoras dos parâmetros conhecidos e uma recomenda
     if (resp.status === 429) return fail("RATE_LIMIT", "Limite de requisições, tente novamente.", 429);
     if (resp.status === 402) return fail("CREDITS", "Sem créditos no Lovable AI.", 402);
     if (!resp.ok) {
-      const txt = await resp.text();
-      console.error("ai gateway error", resp.status, txt);
+      await resp.body?.cancel().catch(() => {});
+      console.error("ai gateway error");
       return fail("AI_ERROR", "Falha no FitCopilot", 500);
     }
 
@@ -184,7 +184,7 @@ Gere somente reduções conservadoras dos parâmetros conhecidos e uma recomenda
     args.intensity = 'leve';
     return ok(args);
   } catch (e) {
-    console.error("training-ai-adjust", e);
-    return fail("UNKNOWN", (e as Error).message, 500);
+    console.error("training-ai-adjust");
+    return fail("UNKNOWN", "Erro interno", 500);
   }
 }, {bucket:'ai'}));

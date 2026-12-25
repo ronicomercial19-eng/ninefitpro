@@ -256,8 +256,8 @@ IMPORTANTE: Gere TODAS as semanas completas com TODOS os dias e exercícios. Nã
     });
 
     if (!aiResponse.ok) {
-      const errText = await aiResponse.text();
-      console.error('AI API error:', aiResponse.status, errText);
+      await aiResponse.body?.cancel().catch(() => {});
+      console.error('AI API error:');
       if (aiResponse.status === 429) {
         return new Response(JSON.stringify({ success: false, error: 'Rate limit excedido. Tente novamente em alguns minutos.' }), {
           status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -283,13 +283,12 @@ IMPORTANTE: Gere TODAS as semanas completas com TODOS os dias e exercícios. Nã
         throw new Error('No JSON found');
       }
     } catch (parseError) {
-      console.error('Failed to parse AI response:', parseError);
-      console.error('Raw content:', content.substring(0, 500));
+      console.error('Failed to parse AI response:');
       throw new Error('Falha ao processar resposta da IA');
     }
 
     if (!fullPlan.macrociclo || !fullPlan.mesociclos || !fullPlan.semanas) {
-      console.error('Invalid plan structure:', Object.keys(fullPlan));
+      console.error('Invalid plan structure:');
       throw new Error('Estrutura do plano inválida');
     }
 
@@ -320,7 +319,7 @@ IMPORTANTE: Gere TODAS as semanas completas com TODOS os dias e exercícios. Nã
       .single();
 
     if (saveError) {
-      console.error('Error saving plan:', saveError);
+      console.error('Error saving plan:');
       throw new Error('Erro ao salvar plano');
     }
 
@@ -345,7 +344,7 @@ IMPORTANTE: Gere TODAS as semanas completas com TODOS os dias e exercícios. Nã
           treino: { plano_id: savedPlan.id, macrociclo: fullPlan.macrociclo?.nome },
         }),
       });
-    } catch (e) { console.warn('auto-deliver full-plan warn:', e); }
+    } catch (e) { console.warn('auto-deliver full-plan warn:'); }
 
 
     return new Response(JSON.stringify({
@@ -363,10 +362,10 @@ IMPORTANTE: Gere TODAS as semanas completas com TODOS os dias e exercícios. Nã
     });
 
   } catch (error) {
-    console.error('Error in generate-full-plan:', error);
+    console.error('Error in generate-full-plan:');
     return new Response(JSON.stringify({
       success: false,
-      error: error instanceof Error ? error.message : 'Erro desconhecido'
+      error: "Erro interno"
     }), {
       status: 400,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

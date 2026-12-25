@@ -73,7 +73,7 @@ IMPORTANTE: Responda APENAS com JSON válido no seguinte formato:
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
+      await response.body?.cancel().catch(() => {});
       console.error('Lovable AI error:', response.status);
       
       if (response.status === 429) {

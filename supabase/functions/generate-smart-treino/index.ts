@@ -404,15 +404,15 @@ ${protocolData ? "Use os 4 blocos (neural, integration, block_9, reset) conforme
 
     if (!aiResponse.ok) {
       const status = aiResponse.status;
-      const text = await aiResponse.text();
-      console.error("AI Gateway error:", status, text);
+      await aiResponse.body?.cancel().catch(() => {});
+      console.error("AI Gateway error:");
       if (status === 429) {
         return new Response(JSON.stringify({ error: "Rate limit exceeded. Try again later." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       if (status === 402) {
         return new Response(JSON.stringify({ error: "AI credits exhausted." }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
-      throw new Error(`AI error ${status}: ${text}`);
+      throw new Error(`AI error ${status}`);
     }
 
     const aiData = await aiResponse.json();
@@ -486,7 +486,7 @@ ${protocolData ? "Use os 4 blocos (neural, integration, block_9, reset) conforme
           workout_type: resolvedWorkoutType,
         }).select("id").single();
         if (insertErr || !inserted) {
-          warnings.push(`Sessão ${session.session_label ?? i + 1}: falha ao criar daily_workout — ${insertErr?.message}`);
+          warnings.push(`Sessão ${session.session_label ?? i + 1}: falha ao criar daily_workout`);
           continue;
         }
         dailyWorkoutId = inserted.id;
@@ -530,7 +530,7 @@ ${protocolData ? "Use os 4 blocos (neural, integration, block_9, reset) conforme
       if (rows.length > 0) {
         const { error: wErr } = await admin.from("workout_exercises").insert(rows);
         if (wErr) {
-          warnings.push(`Sessão ${session.session_label ?? i + 1}: falha ao gravar exercícios — ${wErr.message}`);
+          warnings.push(`Sessão ${session.session_label ?? i + 1}: falha ao gravar exercícios`);
           continue;
         }
         diasGravados++;
@@ -551,8 +551,8 @@ ${protocolData ? "Use os 4 blocos (neural, integration, block_9, reset) conforme
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
-    console.error("generate-smart-treino error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
+    console.error("generate-smart-treino error:");
+    return new Response(JSON.stringify({ error: "Erro interno" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

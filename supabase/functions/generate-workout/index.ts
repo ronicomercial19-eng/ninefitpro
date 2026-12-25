@@ -88,10 +88,10 @@ serve(withPaidAccess(async (req) => {
           },
         };
         planSource = 'catalog';
-        console.log(`✅ Plano montado do catálogo (${picked.length} modelos)`);
+        console.log("Plan built from catalog");
       }
     } catch (e) {
-      console.warn('Catalog lookup failed, falling back to AI:', e);
+      console.warn('Catalog lookup failed, falling back to AI:');
     }
 
 
@@ -196,8 +196,8 @@ FORMATO DE RESPOSTA JSON (OBRIGATÓRIO):
       });
 
       if (!aiResponse.ok) {
-        const errText = await aiResponse.text();
-        console.error('AI API error:', aiResponse.status, errText);
+        await aiResponse.body?.cancel().catch(() => {});
+        console.error('AI API error:');
         throw new Error(`Erro na API de IA: ${aiResponse.status}`);
       }
 
@@ -212,8 +212,7 @@ FORMATO DE RESPOSTA JSON (OBRIGATÓRIO):
           throw new Error('No JSON found in response');
         }
       } catch (parseError) {
-        console.error('Failed to parse AI response:', parseError);
-        console.error('Raw content:', content);
+        console.error('Failed to parse AI response:');
         throw new Error('Falha ao processar resposta da IA');
       }
       planSource = 'ai';
@@ -241,7 +240,7 @@ FORMATO DE RESPOSTA JSON (OBRIGATÓRIO):
       .single();
 
     if (saveError) {
-      console.error('Error saving plan to planos_treino_aluno:', saveError);
+      console.error('Error saving plan to planos_treino_aluno:');
       throw new Error('Erro ao salvar plano de treino');
     }
 
@@ -276,7 +275,7 @@ FORMATO DE RESPOSTA JSON (OBRIGATÓRIO):
           treino: { plano_id: savedPlan.id, estrutura: workoutPlan.estrutura_semanal ?? [] },
         }),
       });
-    } catch (e) { console.warn('auto-deliver generate-workout warn:', e); }
+    } catch (e) { console.warn('auto-deliver generate-workout warn:'); }
 
     return new Response(JSON.stringify({
       success: true,
@@ -289,10 +288,10 @@ FORMATO DE RESPOSTA JSON (OBRIGATÓRIO):
 
 
   } catch (error) {
-    console.error('Error in generate-workout function:', error);
+    console.error('Error in generate-workout function:');
     return new Response(JSON.stringify({
       success: false,
-      error: error instanceof Error ? error.message : 'Erro desconhecido'
+      error: "Erro interno"
     }), {
       status: 400,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
