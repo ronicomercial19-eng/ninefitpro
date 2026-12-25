@@ -170,6 +170,11 @@ Deno.serve(withPaidAccess(async (req) => {
       return new Response(JSON.stringify({ error: "athlete_id and template_slug required" }), { status: 400, headers: corsHeaders });
     }
 
+    const permission = await supabase.rpc("fn_fitpro_can_prescribe", { p_target: athlete_id });
+    if (userData.user.is_anonymous || permission.error || permission.data !== true) {
+      return new Response(JSON.stringify({ error: "coach_access_denied" }), { status: 403, headers: corsHeaders });
+    }
+
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
     const { data: tpl, error: tplErr } = await admin
