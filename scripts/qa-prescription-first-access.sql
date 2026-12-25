@@ -1,0 +1,20 @@
+begin;
+set local role authenticated;set local request.jwt.claim.sub='00000000-0000-4000-a000-000000000011';
+do $$begin begin perform public.deliver_periodization_to_athlete('00000000-0000-4000-a000-000000000012',auth.uid(),null,'qa');raise exception 'missing guard';exception when insufficient_privilege then null;end;end$$;
+select true passed;rollback;
+begin;
+insert into auth.users(id,email,email_confirmed_at) values('00000000-0000-4000-a000-000000000011','qa-password@example.invalid',now());
+set local request.jwt.claims='{"sub":"00000000-0000-4000-a000-000000000011","is_anonymous":false,"role":"authenticated"}';
+set local role authenticated;
+do $$begin
+ begin perform public.complete_first_access();raise exception 'no proof';exception when insufficient_privilege then null;end;
+ begin perform public.fn_generate_waves_from_periodization(gen_random_uuid());raise exception 'unscoped waves';exception when insufficient_privilege then null;end;
+ begin perform public.fn_publicar_treino_smartreino(gen_random_uuid(),current_date,1,'QA',null,'regular',30,'[]');raise exception 'unscoped write';exception when insufficient_privilege then null;end;
+end$$;
+reset role;
+update auth.users set encrypted_password='fixture-not-a-credential' where id='00000000-0000-4000-a000-000000000011';
+set local role authenticated;
+select public.complete_first_access();
+select public.complete_first_access();
+select first_access_completed from public.profiles where user_id=auth.uid();
+rollback;

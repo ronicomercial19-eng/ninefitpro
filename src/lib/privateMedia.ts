@@ -36,7 +36,7 @@ async function signedMediaUrl(
   if (!path) return null;
   const { data, error } = await supabase.storage
     .from(bucket)
-    .createSignedUrl(path, 3600);
+    .createSignedUrl(path, bucket === PRIVATE_PHOTO_BUCKET ? 60 : 3600);
   return error ? null : (data?.signedUrl ?? null);
 }
 

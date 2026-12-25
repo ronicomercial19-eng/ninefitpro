@@ -184,6 +184,10 @@ serve(withPaidAccess(async (req) => {
       return new Response(JSON.stringify({ error: "aluno_id and macro_rules_id required" }), { status: 400, headers: corsHeaders });
     }
 
+    if (!isSchedulerCall) {
+      const permission = await supabase.rpc("fn_fitpro_can_prescribe", { p_target: aluno_id });
+      if (permission.error || permission.data !== true) return new Response("Forbidden", { status: 403, headers: corsHeaders });
+    }
     const [profileRes, rulesRes, volumeRes, athleteRes] = await Promise.all([
       supabase.from("smart_treino_profiles").select("*").eq("aluno_id", aluno_id).maybeSingle(),
       supabase.from("smart_treino_macro_rules").select("*").eq("id", macro_rules_id).single(),

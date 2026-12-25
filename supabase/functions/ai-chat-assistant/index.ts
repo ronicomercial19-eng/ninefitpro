@@ -45,7 +45,8 @@ Diretrizes:
         model: 'google/gemini-2.5-flash',
         messages: [
           { role: 'system', content: systemPrompt },
-          ...messages
+          ...messages.filter((m: any) => m?.role === "user" && typeof m.content === "string")
+            .slice(-20).map((m: any) => ({ role: "user", content: m.content.slice(0,4000) }))
         ],
         stream: true,
       }),

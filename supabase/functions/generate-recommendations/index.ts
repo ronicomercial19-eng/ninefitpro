@@ -41,17 +41,10 @@ serve(withPaidAccess(async (req) => {
       });
     }
 
-    const userId = claimsData.claims.sub;
-    console.log(`[generate-recommendations] Authenticated user: ${userId}`);
-
     const { studentId, studentData } = await req.json();
-
-    // Use service role for data queries
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(SUPABASE_URL, supabaseServiceKey);
-
-    console.log(`[generate-recommendations] Gerando recomendações para aluno ${studentId}`);
-
+    const permission = await authSupabase.rpc("fn_fitpro_can_prescribe", { p_target: studentId });
+    if (permission.error || permission.data !== true) return new Response("Forbidden", { status: 403, headers: corsHeaders });
+    const supabase = authSupabase;
     const { data: workoutHistory } = await supabase
       .from("historico_treinos_realizados")
       .select("*")

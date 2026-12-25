@@ -89,7 +89,7 @@ export function NineFitLayout({ children }: NineFitLayoutProps) {
                 .select('first_access_completed,athlete_id')
                 .eq('user_id', session.user.id)
                 .maybeSingle());
-              if (profileError) throw profileError;
+              if (profileError || !profile) throw profileError ?? new Error("identity_missing");
               if ((profile as { first_access_completed?: boolean } | null)?.first_access_completed === true) return true;
 
               const { data: athlete, error: athleteError } = await withTimeout(supabase
@@ -99,14 +99,12 @@ export function NineFitLayout({ children }: NineFitLayoutProps) {
                 .maybeSingle());
               if (athleteError) throw athleteError;
               // Sem registro de athlete (coach/admin), ou senha já trocada: liberado.
+              if ((profile as { athlete_id?: string } | null)?.athlete_id && !athlete) throw new Error("athlete_missing");
               return !athlete || athlete.password_changed === true;
             },
           });
-        } catch (e) {
-          // Compatibilidade: alunos já cadastrados não podem perder acesso
-          // por indisponibilidade transitória de RLS/API durante o gate.
-          console.error("[NineFitLayout] first-access gate failed; preserving session", e);
-          firstAccessDone = true;
+        } catch {
+          throw new Error("first_access_unavailable");
         }
       }
 
@@ -199,6 +197,13 @@ export function NineFitLayout({ children }: NineFitLayoutProps) {
   // Oferta pública: sem TopBar/RON/gate de assinatura para quem não logou.
   if (isGuestOffer) return <>{children}</>;
 
+  if (pendingFirstAccess && location.pathname === '/9fit/hub') {
+    return <section className="mx-auto max-w-3xl p-4" role="status">
+      <p>Bem-vindo! Conclua seu primeiro acesso para preparar seus treinos.</p>
+      <button className="mt-2 underline" onClick={() => navigate('/9fit/first-access')}>Continuar configuração</button>
+    </section>;
+  }
+
   // Não monta TopBar/RonBubble nas telas isoladas (onboarding/first-access)
   const isOnboardingFlow =
     location.pathname.includes('onboarding') ||
@@ -208,14 +213,9 @@ export function NineFitLayout({ children }: NineFitLayoutProps) {
     <>
       {!isOnboardingFlow && <NineFitTopBar />}
       {!isOnboardingFlow && location.pathname !== "/9fit/modules" && <BackButton />}
-      {location.pathname === '/9fit/hub' && pendingFirstAccess && <section className="mx-auto max-w-3xl p-4" role="status">
-        <p>Bem-vindo! Conclua seu primeiro acesso para preparar seus treinos.</p>
-        <button className="mt-2 underline" onClick={() => navigate('/9fit/first-access')}>Continuar configuração</button>
-      </section>}
       {!isOnboardingFlow && <CareReturnBanner />}
       <PaidAccessGate>{children}</PaidAccessGate>
       {!isOnboardingFlow && <RonBubble />}
     </>
   );
 }
-

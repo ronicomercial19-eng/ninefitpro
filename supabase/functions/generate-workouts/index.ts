@@ -19,6 +19,12 @@ serve(withPaidAccess(async (req) => {
       throw new Error('athleteId and periodizationId are required');
     }
 
+    const caller = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } }
+    });
+    const permission = await caller.rpc("fn_fitpro_can_prescribe", { p_target: athleteId });
+    if (permission.error || permission.data !== true) return new Response("Forbidden", { status: 403, headers: corsHeaders });
+
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
@@ -143,7 +149,7 @@ Seja ESPECÍFICO e PERSONALIZADO. Ajuste volume, intensidade e exercícios basea
 
     if (insertError) throw insertError;
 
-    console.log(`Generated ${insertedWorkouts.length} workouts for athlete ${athleteId}`);
+
 
     return new Response(
       JSON.stringify({

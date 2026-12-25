@@ -234,7 +234,7 @@ IMPORTANTE: Gere TODAS as semanas completas com TODOS os dias e exercícios. Nã
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     if (!LOVABLE_API_KEY) throw new Error('LOVABLE_API_KEY não configurada');
 
-    console.log('🏋️ Gerando plano completo para:', student.nome, '| Semanas:', (student.meta_tempo_meses || 3) * 4, smartTreinoContext ? `| Protocolo 9FIT: ${smartTreinoContext.protocol_code}` : '');
+
 
     const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
@@ -293,7 +293,7 @@ IMPORTANTE: Gere TODAS as semanas completas com TODOS os dias e exercícios. Nã
       throw new Error('Estrutura do plano inválida');
     }
 
-    console.log('✅ Plano gerado:', fullPlan.macrociclo.nome, '|', fullPlan.semanas.length, 'semanas |', fullPlan.mesociclos.length, 'mesociclos');
+
 
     // 5. Save to planos_treino_aluno
     const tipoPeriodizacao = smartTreinoContext
