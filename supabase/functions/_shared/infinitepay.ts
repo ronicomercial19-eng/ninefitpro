@@ -90,7 +90,7 @@ export function createPaymentHandler(deps: Dependencies, webhook = false) {
       if (webhook) {
         // Payload fields never grant access. A server-to-server provider check is mandatory.
         const reference = paymentReference(input);
-        const result = await reconcilePayment(deps.db, reference, deps.fetcher, deps.apiKey);
+        const result = await reconcilePayment(deps.db, reference, deps.fetcher, deps.apiKey, undefined, false);
         return result.saved || result.manual_review || result.suspended ? json({ received: true, ...result }) : json({ error: 'Pagamento ainda não confirmado.' }, 400);
       }
       if (input.action === 'create') {

@@ -95,9 +95,12 @@ test('provider outage preserves pending state and permits a later retry', async 
   const f = fixture(); f.offline();
   assert.equal((await f.invoke(reference,true)).status,400);
   assert.equal(f.order.status,'pending'); assert.equal(f.counts().saves,0);
-  const staging=f.calls.findIndex(c=>c.name==='fn_fitpro_stage_payment_candidate');
-  const provider=f.calls.findIndex(c=>c.url?.endsWith('/payment_check'));
-  assert.ok(staging>=0 && staging<provider, 'candidate is durably staged before provider request');
+  assert.equal(f.calls.some(c=>c.name==='fn_fitpro_stage_payment_candidate'),false);
+  const owner=fixture(); owner.offline();
+  await owner.invoke({action:'verify',...reference});
+  const staging=owner.calls.findIndex(c=>c.name==='fn_fitpro_stage_payment_candidate');
+  const provider=owner.calls.findIndex(c=>c.url?.endsWith('/payment_check'));
+  assert.ok(staging>=0 && staging<provider, 'owner retry is durably staged before provider request');
 });
 
 test('API-key checkout subscribes to documented events and limits invoice reuse', async () => {
