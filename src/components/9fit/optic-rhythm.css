@@ -96,7 +96,7 @@
   color: hsl(var(--card));
   box-shadow: none;
 }
-.optic-page .optic-stage .hub-card-interactive {
+.optic-page .optic-stage .hub-card-interactive:not(.sync-original-card) {
   background: hsl(var(--card));
   border-color: hsl(var(--foreground)/0.106);
   box-shadow: none;
