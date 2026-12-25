@@ -33,7 +33,7 @@ serve(withPaidAccess(async (req) => {
         status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
-    const callerId = userData.user.id;
+
 
     const { athleteId } = await req.json();
     if (!athleteId) {
@@ -42,28 +42,19 @@ serve(withPaidAccess(async (req) => {
       });
     }
 
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
-    const { data: link } = await supabase
-      .from('athlete_auth_link')
-      .select('athlete_id')
-      .eq('user_id', callerId)
-      .eq('athlete_id', athleteId)
-      .maybeSingle();
-
-    const isOwner = !!link;
-    if (!isOwner) {
-      const { data: roleData } = await supabase.rpc('get_user_role', { p_user_id: callerId }).catch(() => ({ data: null }));
-      const role = roleData as string | null;
-      const isStaff = role === 'trainer' || role === 'admin' || role === 'super_admin';
-      if (!isStaff) {
+    const { data: ownId, error: ownerError } = await authClient.rpc('fn_current_athlete_id');
+    const isOwner = !ownerError && ownId === athleteId;
+    if (userData.user.is_anonymous || !isOwner) {
+      const permission = await authClient.rpc('fn_fitpro_can_prescribe', { p_target: athleteId });
+      if (userData.user.is_anonymous || permission.error || permission.data !== true) {
         return new Response(JSON.stringify({ success: false, error: 'Not authorized for this athlete' }), {
           status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
     }
 
+    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
+    const supabase = createClient(supabaseUrl, supabaseKey);
     const { data: athlete, error: athleteErr } = await supabase
       .from('athletes')
       .select('*')
@@ -161,10 +152,10 @@ ${workoutHistory?.map(w => `- ${w.data_treino}: ${w.volume_total_kg}kg volume, i
     });
 
   } catch (error) {
-    console.error('Error in ai-dynamic-recommendations:', error);
+    console.error('Recommendation generation failed');
     return new Response(JSON.stringify({
       success: false,
-      error: error instanceof Error ? error.message : 'Unknown error'
+      error: 'Recommendation generation failed'
     }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
