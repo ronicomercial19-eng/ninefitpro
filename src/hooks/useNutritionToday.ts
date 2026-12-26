@@ -1,3 +1,4 @@
+import { withTimeout } from "@/lib/withTimeout";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { dietGoals } from '@/services/athleteCardRules';
@@ -17,11 +18,11 @@ export function useNutritionToday(athleteId: string | null, selectedDate?: strin
     const today=selectedDate || businessDate();
     const key=`${athleteId}:${today}`;
     try {
-      const [m,w,d]=await Promise.all([
+      const [m,w,d]=await withTimeout(Promise.all([
         supabase.from('nutrition_logs').select('*').eq('athlete_id',athleteId).eq('date',today).order('created_at'),
         supabase.from('hydration_logs').select('*').eq('athlete_id',athleteId).eq('log_date',today).order('created_at'),
         supabase.from('student_diet_assignments').select('*').eq('student_id',athleteId).eq('is_active',true).lte('start_date',today).or(`end_date.is.null,end_date.gte.${today}`).order('created_at',{ascending:false}).limit(1).maybeSingle(),
-      ]);
+      ]));
       if(id!==request.current)return;
       if(m.error || w.error || d.error){setError(true);setLoading(false);return;}
       confirmedKey.current=key;setMeals(m.data ?? []);setWater(w.data ?? []);setDiet(d.data);setUpdatedAt(new Date());setError(false);setLoading(false);
@@ -41,7 +42,9 @@ export function useNutritionToday(athleteId: string | null, selectedDate?: strin
     const channel=athleteId ? supabase.channel(`nutrition-panel-${athleteId}-${Math.random()}`).on('postgres_changes',{event:'*',schema:'public',table:'nutrition_logs',filter:`athlete_id=eq.${athleteId}`},refresh).on('postgres_changes',{event:'*',schema:'public',table:'hydration_logs',filter:`athlete_id=eq.${athleteId}`},refresh).on('postgres_changes',{event:'*',schema:'public',table:'student_diet_assignments',filter:`student_id=eq.${athleteId}`},refresh).subscribe():null;
     return()=>{request.current++;events.forEach(e=>window.removeEventListener(e,refresh));window.removeEventListener('focus',focus);if(channel)void supabase.removeChannel(channel);};
   },[athleteId,selectedDate,refresh]);
-  const totals=meals.reduce((sum,m)=>({calories:sum.calories+Number(m.calories ?? 0),protein:sum.protein+Number(m.protein ?? 0),carbs:sum.carbs+Number(m.carbs ?? 0)}),{calories:0,protein:0,carbs:0});
+  const confirmed = !!athleteId && confirmedKey.current === `${athleteId}:${selectedDate || businessDate()}`;
+  const currentMeals = confirmed ? meals : [];
+  const totals=currentMeals.reduce((sum,m)=>({calories:sum.calories+Number(m.calories ?? 0),protein:sum.protein+Number(m.protein ?? 0),carbs:sum.carbs+Number(m.carbs ?? 0)}),{calories:0,protein:0,carbs:0});
   const goals=dietGoals((diet?.diet_data ?? {}) as Record<string,unknown>);
-  return {meals,water,diet,totals,goals,waterMl:water.reduce((sum,w)=>sum+w.amount_ml,0),loading,error,updatedAt,refresh};
+  return {meals:currentMeals,water:confirmed?water:[],diet:confirmed?diet:null,totals,goals:confirmed?goals:dietGoals({}),waterMl:confirmed?water.reduce((sum,w)=>sum+w.amount_ml,0):0,loading:!!athleteId&&!confirmed&&!error?true:loading,error,updatedAt:confirmed?updatedAt:null,refresh};
 }

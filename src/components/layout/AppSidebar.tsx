@@ -1,6 +1,6 @@
 import { NineCoreTools } from "./NineCoreTools";
 import { useProfessorWorkspace } from "@/contexts/ProfessorWorkspace";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -70,7 +70,7 @@ const menuItems = [
     url: "/app/smart-periodizer",
     icon: CalendarClock,
   },
-  { title: "Copiloto de treino", url: "/app/fit-copilot", icon: Cpu },
+  { title: "RON · análise do treino", url: "/app/fit-copilot", icon: Cpu },
   { title: "Prescrever treino", url: "/app/assistente-ia", icon: Sparkles },
   { title: "HealthFlix", url: "/app/healthflix", icon: Film },
   { title: "Comunidade", url: "/app/community", icon: Globe },
@@ -119,6 +119,8 @@ export function AppSidebar() {
     .slice(0, 2)
     .toUpperCase();
 
+  const [moreOpen, setMoreOpen] = useState(() => !dailyPaths.includes(currentPath));
+  useEffect(() => { if (!dailyPaths.includes(currentPath)) setMoreOpen(true); }, [currentPath]);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const renderItem = (path: string) => {
     const item = menuItems.find(candidate => candidate.url === path);
@@ -159,6 +161,8 @@ export function AppSidebar() {
           <SidebarMenu>{dailyPaths.map(renderItem)}</SidebarMenu>
         </SidebarGroup>
 
+        <details open={moreOpen} onToggle={event => setMoreOpen(event.currentTarget.open)} className="px-2">
+          <summary className="min-h-11 cursor-pointer px-2 py-3 text-sm text-sidebar-foreground">Mais ferramentas</summary>
         {groups.map((group) => {
           const active = group.paths.includes(currentPath) ||
             (group.id === "training" && currentPath === "/app/treino-ia") ||
@@ -203,6 +207,7 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+        </details>
       </SidebarContent>
       <SidebarFooter className="border-t border-border bg-card pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         <SidebarMenu>{renderItem("/app/assinatura")}{renderItem("/app/configuracoes")}</SidebarMenu>

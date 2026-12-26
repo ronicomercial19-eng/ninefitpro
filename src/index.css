@@ -607,3 +607,18 @@ html[data-reduced-motion="true"] *, html[data-reduced-motion="true"] *::before, 
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(0 0% 100% / 0.16);
 }
+
+/* Preserve the original Sync card palette through named tokens. */
+:root {
+  --sync-original-00e5ff: 186.1176 100.0000% 50.0000%;
+  --sync-original-08080a: 240.0000 11.1111% 3.5294%;
+  --sync-original-0a0a0c: 240.0000 9.0909% 4.3137%;
+  --sync-original-0d0e12: 228.0000 16.1290% 6.0784%;
+  --sync-original-121318: 230.0000 14.2857% 8.2353%;
+  --sync-original-13141a: 231.4286 15.5556% 8.8235%;
+  --sync-original-27ae60: 145.3333 63.3803% 41.7647%;
+  --sync-original-3b82f6: 217.2193 91.2195% 59.8039%;
+  --sync-original-8a2be2: 271.1475 75.9336% 52.7451%;
+  --sync-original-ff3b30: 3.1884 100.0000% 59.4118%;
+  --sync-original-ff6600: 24.0000 100.0000% 50.0000%;
+}

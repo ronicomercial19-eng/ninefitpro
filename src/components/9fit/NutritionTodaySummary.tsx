@@ -12,7 +12,7 @@ import { businessDate } from '@/services/dailyContextRules';
 import { MISSING_GOAL_LINE, nutritionHeadline, nutritionRead, nutritionReviewFacts } from './nutritionTodayCopy';
 
 export function NutritionTodaySummary({ interactive = false, date }: {interactive?:boolean; date?:string}) {
-  const {athleteId}=useAthleteId();const navigate=useNavigate();
+  const {athleteId,loading:athleteLoading,error:athleteError,retry:retryAthlete}=useAthleteId();const navigate=useNavigate();
   const openPlan = () => {
     const target = document.getElementById(DIET_PLAN_ANCHOR_ID);
     const action = dietPlanAction(!!target);
@@ -56,19 +56,21 @@ export function NutritionTodaySummary({ interactive = false, date }: {interactiv
   const primary='min-h-11 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground';
   const read = nutritionRead(data.loading, data.error, data.updatedAt != null);
   const showNumbers = read === 'ready' || read === 'stale';
+  if(athleteLoading)return <p role="status" className="text-sm text-muted-foreground">Carregando seu perfil de alimentação…</p>;
+  if(athleteError)return <div role="alert"><p className="text-sm">Não foi possível confirmar seu perfil de alimentação.</p><button className={button} onClick={()=>void retryAthlete()}>Tentar novamente</button></div>;
   if(!athleteId)return <p className="text-sm text-muted-foreground">Conecte seu perfil para acessar os registros nutricionais.</p>;
   return <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-background p-5 space-y-4" aria-label="Sua alimentação hoje"><div aria-hidden="true" className="absolute inset-x-5 top-0 h-px" style={{background:"hsl(var(--champagne) / 0.6)"}} />
     <div><p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">Dieta</p><h3 className="mt-1 font-serif italic text-3xl text-foreground">Alimentação de hoje</h3><p className="text-xs text-muted-foreground mt-1">{nutritionHeadline(read, data.diet?.diet_name)}{read==='ready'&&data.updatedAt?` · atualizado às ${format(data.updatedAt,'HH:mm')}`:''}</p>{showNumbers&&<p className="text-xs text-muted-foreground mt-0.5">{dietPlanSourceLine(data.diet?.diet_name)}</p>}</div>
     {(read === 'unread' || read === 'stale') && <div role="alert"><p className="text-sm">{read === 'stale' ? 'A atualização não voltou. Os números abaixo são a última leitura confirmada.' : 'Não foi possível confirmar a alimentação de hoje.'}</p><button className={button} onClick={()=>void data.refresh()}>Tentar novamente</button></div>}
     {showNumbers && <>
       <div>
-        <p className="font-serif italic text-7xl leading-none text-foreground">{Math.round(data.totals.calories)}<span className="ml-2 text-xl text-champagne">kcal</span></p>
+        <p className="font-serif italic text-7xl leading-none text-foreground">{data.meals.length ? Math.round(data.totals.calories) : "—"}<span className="ml-2 text-xl text-champagne">kcal registradas</span></p>
         <p className="mt-2 text-xs text-muted-foreground">{data.meals.length} {data.meals.length===1?'refeição':'refeições'}{data.goals.calories?` · meta ${data.goals.calories} kcal`:''}</p>
       </div>
       <div className="border-t border-white/10">
-        <div className="flex items-baseline justify-between border-b border-white/[0.06] py-2"><span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">Proteína</span><span className="font-serif italic text-2xl text-foreground">{Math.round(data.totals.protein)} g{data.goals.protein?<span className="ml-2 text-xs not-italic font-sans text-champagne">de {data.goals.protein} g</span>:null}</span></div>
+        <div className="flex items-baseline justify-between border-b border-white/[0.06] py-2"><span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">Proteína</span><span className="font-serif italic text-2xl text-foreground">{data.meals.length ? `${Math.round(data.totals.protein)} g` : "—"}{data.goals.protein?<span className="ml-2 text-xs not-italic font-sans text-champagne">de {data.goals.protein} g</span>:null}</span></div>
         <div className="flex items-baseline justify-between border-b border-white/[0.06] py-2"><span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">Água</span><span className="font-serif italic text-2xl text-foreground">{data.waterMl} ml{data.goals.water?<span className="ml-2 text-xs not-italic font-sans text-champagne">de {data.goals.water} ml</span>:null}</span></div>
-        <div className="flex items-baseline justify-between py-2"><span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">Carboidratos</span><span className="font-serif italic text-2xl text-foreground/80">{Math.round(data.totals.carbs)} g</span></div>
+        <div className="flex items-baseline justify-between py-2"><span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">Carboidratos</span><span className="font-serif italic text-2xl text-foreground/80">{data.meals.length ? `${Math.round(data.totals.carbs)} g` : "—"}</span></div>
       </div>
       {(!data.goals.calories || !data.goals.protein || !data.goals.water) && <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">{MISSING_GOAL_LINE}</p>}
     </>}

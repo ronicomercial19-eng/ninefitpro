@@ -50,11 +50,15 @@ export function funnelDedupeKey(stage: FunnelStage, source: FunnelSource): strin
 
 export type FunnelRow = { stage: string; source: string; hits: number };
 
-/** Soma as origens e devolve as etapas na ordem do funil, com conversão. */
+/** Ratios require a valid denominator and a numerator within that denominator. */
+export function funnelRate(numerator: number, denominator: number): number | null {
+  return Number.isFinite(numerator) && Number.isFinite(denominator) && numerator >= 0 && denominator > 0 && numerator <= denominator ? Math.round(numerator / denominator * 1000) / 10 : null;
+}
+/** Independent stage counts are not a matched cohort; incompatible totals have no conversion rate. */
 export function funnelSummary(rows: FunnelRow[]) {
   const totals = new Map<FunnelStage, number>(FUNNEL_STAGES.map((s) => [s, 0]));
   for (const row of rows) {
-    if (isFunnelStage(row.stage)) totals.set(row.stage, (totals.get(row.stage) ?? 0) + row.hits);
+    if (isFunnelStage(row.stage)) totals.set(row.stage, (totals.get(row.stage) ?? 0) + (Number.isFinite(row.hits) && row.hits >= 0 ? row.hits : 0));
   }
   const landing = totals.get("landing_view") ?? 0;
   return FUNNEL_STAGES.map((stage, i) => {
@@ -65,9 +69,9 @@ export function funnelSummary(rows: FunnelRow[]) {
       label: FUNNEL_STAGE_LABELS[stage],
       hits,
       /** % da etapa anterior; null sem denominador (nunca inventa taxa). */
-      fromPreviousPct: previous ? Math.round((hits / previous) * 1000) / 10 : null,
+      fromPreviousPct: previous === null ? null : funnelRate(hits, previous),
       /** % das visitas à landing; null sem denominador. */
-      fromLandingPct: landing ? Math.round((hits / landing) * 1000) / 10 : null,
+      fromLandingPct: funnelRate(hits, landing),
     };
   });
 }

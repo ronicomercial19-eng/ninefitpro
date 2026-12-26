@@ -11,7 +11,7 @@ import { checkoutUrl } from '@/lib/infinitepayUrl';
 import { rememberPayment } from '@/lib/paymentReturn';
 
 export default function ProfessorBillingPage() {
-  const { user } = useAuth();
+  const { user, userRole } = useAuth();
   const identity = useRef(user?.id);
   const inFlight = useRef(false);
   const [busy, setBusy] = useState<CheckoutPeriod | null>(null);
@@ -39,6 +39,7 @@ export default function ProfessorBillingPage() {
   }
   return <div className="space-y-6 max-w-4xl">
     <header><p className="font-mono text-xs uppercase text-primary">NINE CORE · Profissional</p><h1 className="text-3xl font-bold italic">Pagamento e assinatura</h1></header>
+    {["admin", "super_admin"].includes(userRole || "") && <p role="status" className="rounded-xl border p-4 text-sm">Esta conta tem acesso administrativo ao Core. Esse acesso operacional não comprova uma assinatura paga e não depende da assinatura pessoal abaixo.</p>}
     {subscriptions.isPending ? <p role="status">Conferindo sua assinatura…</p> : subscriptions.isError ? (
       <div role="alert" className="space-y-2">
         <p>Não foi possível carregar sua assinatura. Seu acesso atual não muda por causa desta falha de leitura.</p>

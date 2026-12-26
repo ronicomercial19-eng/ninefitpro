@@ -1,9 +1,15 @@
+import { execFileSync } from "node:child_process";
 import { defineConfig, type Plugin } from "vite";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from 'vite-plugin-pwa';
 
-const release = process.env.GITHUB_SHA || process.env.VERCEL_GIT_COMMIT_SHA || new Date().toISOString();
+const commitSha = (() => {
+  const configured = process.env.GITHUB_SHA || process.env.VERCEL_GIT_COMMIT_SHA || process.env.COMMIT_REF;
+  if (configured && /^[a-f0-9]{40}$/i.test(configured)) return configured;
+  try { return execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return null; }
+})();
+const release = commitSha || new Date().toISOString();
 
 export default defineConfig(async ({ mode, command }) => ({
   define: {
@@ -18,7 +24,7 @@ export default defineConfig(async ({ mode, command }) => ({
       name: "app-release",
       apply: "build",
       generateBundle() {
-        this.emitFile({ type: "asset", fileName: "release.json", source: JSON.stringify({ release }) });
+        this.emitFile({ type: "asset", fileName: "release.json", source: JSON.stringify({ release, commit: commitSha, builtAt: new Date().toISOString() }) });
       },
     } satisfies Plugin,
     // SWC provides fast refresh in development. Production TSX is transformed

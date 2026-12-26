@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
-  funnelDedupeKey, funnelSummary, isFunnelSource, isFunnelStage,
+  funnelDedupeKey, funnelSummary, funnelRate, isFunnelSource, isFunnelStage,
 } from "../funnelAnalytics";
 
 describe("funil com denominador (Bloco 7)", () => {
@@ -38,3 +38,5 @@ describe("funil com denominador (Bloco 7)", () => {
     assert.ok(summary.every((s) => s.hits === 0 && s.fromPreviousPct === null && s.fromLandingPct === null));
   });
 });
+
+it("independent totals never report 200% conversion or clamp invalid data to 100%",()=>{assert.equal(funnelRate(2,1),null);assert.equal(funnelRate(1,0),null);assert.equal(funnelRate(-1,10),null);assert.equal(funnelRate(5,10),50);assert.equal(funnelRate(Infinity,10),null);const rows=funnelSummary([{stage:"landing_view",source:"landing",hits:1},{stage:"buy_click",source:"landing",hits:2}]);assert.equal(rows.find(r=>r.stage==="buy_click")?.fromLandingPct,null);assert.equal(rows.find(r=>r.stage==="buy_click")?.hits,2);});

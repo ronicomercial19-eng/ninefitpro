@@ -484,7 +484,7 @@ export default function NineFitDieta() {
                 </Button>
               </div>
             </div>
-            {logsKnown ? <p className="font-serif italic text-7xl leading-none text-foreground mt-3">{consumed.calories}<span className="ml-2 text-xl text-champagne">kcal</span></p>
+            {logsKnown ? <p className="font-serif italic text-7xl leading-none text-foreground mt-3">{todayMeals.length ? consumed.calories : "—"}<span className="ml-2 text-xl text-champagne">kcal registradas</span></p>
               : logsRead === 'loading' ? <div aria-label="Lendo o diário alimentar" className="h-8 w-32 mt-2 bg-muted rounded-sm animate-shimmer" />
               : <p className="text-sm text-muted-foreground mt-2">Diário não confirmado. <button className="text-primary font-semibold underline" onClick={() => athleteId && void fetchNutritionLogs(athleteId)}>Tentar novamente</button></p>}
             {caloriesGoal ? <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-champagne">Meta {caloriesGoal} kcal</p> : null}
@@ -584,8 +584,8 @@ export default function NineFitDieta() {
 
             {/* Calorie Progress Bar */}
             <div className="rounded-3xl border border-white/10 bg-background p-5 mb-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">Calorias</p>
-              <p className="mt-2 font-serif italic text-7xl leading-none text-foreground">{logsKnown ? consumed.calories : '—'}<span className="ml-2 text-xl text-champagne">kcal{caloriesGoal?` de ${caloriesGoal}`:''}</span></p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">Consumo registrado hoje</p>
+              <p className="mt-2 font-serif italic text-7xl leading-none text-foreground">{logsKnown && todayMeals.length ? consumed.calories : '—'}<span className="ml-2 text-xl text-champagne">kcal{caloriesGoal?` de ${caloriesGoal}`:''}</span></p>
               <div className="mt-4 h-px w-full bg-white/15">
                 <div
                   className="h-px transition-all duration-500"
@@ -595,15 +595,15 @@ export default function NineFitDieta() {
               <div className="grid grid-cols-3 gap-2 mt-3">
                 <div className="text-center">
                   <p className="text-xs text-muted-foreground">Proteína</p>
-                  <p className="font-serif italic text-2xl text-foreground">{logsKnown ? `${consumed.protein}g` : '—'}</p>
+                  <p className="font-serif italic text-2xl text-foreground">{logsKnown && todayMeals.length ? `${consumed.protein}g` : '—'}</p>
                 </div>
                 <div className="text-center">
                   <p className="text-xs text-muted-foreground">Carbs</p>
-                  <p className="font-serif italic text-2xl text-foreground">{logsKnown ? `${consumed.carbs}g` : '—'}</p>
+                  <p className="font-serif italic text-2xl text-foreground">{logsKnown && todayMeals.length ? `${consumed.carbs}g` : '—'}</p>
                 </div>
                 <div className="text-center">
                   <p className="text-xs text-muted-foreground">Gordura</p>
-                  <p className="font-serif italic text-2xl text-foreground">{logsKnown ? `${consumed.fat}g` : '—'}</p>
+                  <p className="font-serif italic text-2xl text-foreground">{logsKnown && todayMeals.length ? `${consumed.fat}g` : '—'}</p>
                 </div>
               </div>
             </div>

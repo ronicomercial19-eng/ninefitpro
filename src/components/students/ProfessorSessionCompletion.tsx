@@ -19,12 +19,12 @@ const LABEL: Record<SessionState, string> = {
 
 /**
  * Sessões prescritas recentes com botão de conclusão do professor.
- * Causa dos 289 prescritas / 0 concluídas: sessão presencial nunca voltava
- * pelo Train e não existia como o professor registrar a conclusão.
+ * Permite registrar a conclusão presencial com confirmação explícita,
+ * separada do estado de um compromisso na agenda.
  * Marcar aqui grava proveniência (professor_confirmed_*), sem inventar
  * duração/séries e sem enviar mensagem ao aluno.
  */
-export function ProfessorSessionCompletion({ studentId, studentName }: { studentId: string; studentName: string }) {
+export function ProfessorSessionCompletion({ studentId, studentName, focusDate }: { studentId: string; studentName: string; focusDate?: string }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const today = businessDate();
@@ -79,6 +79,8 @@ export function ProfessorSessionCompletion({ studentId, studentName }: { student
       toast.success(result.already_completed ? "Esta sessão já estava concluída." : "Sessão marcada como concluída.");
       await sessions.refetch();
       void qc.invalidateQueries({ queryKey: ["coach-student-context"] });
+      void qc.invalidateQueries({ queryKey: ["coach-overview"] });
+      void qc.invalidateQueries({ queryKey: ["professor-week"] });
       window.dispatchEvent(new Event("9fit:workout-updated"));
     } catch (error) {
       const message = (error as { message?: string })?.message ?? "";
@@ -93,7 +95,7 @@ export function ProfessorSessionCompletion({ studentId, studentName }: { student
   const rows = (sessions.data?.prescribed ?? []).map(session => ({
     session,
     state: sessionState(session, sessions.data?.executions ?? [], today),
-  })).filter(row => row.state !== "descanso");
+  })).filter(row => row.state !== "descanso" && (!focusDate || row.session.workout_date === focusDate));
 
   return (
     <Card>
@@ -111,7 +113,7 @@ export function ProfessorSessionCompletion({ studentId, studentName }: { student
               Não foi possível confirmar as sessões deste aluno.{" "}
               <button className="underline" onClick={() => void sessions.refetch()}>Tentar novamente</button>
             </p>
-          ) : !rows.length ? <p className="text-sm text-muted-foreground">Nenhuma sessão prescrita nos últimos 30 dias.</p>
+          ) : !rows.length ? <p className="text-sm text-muted-foreground">{focusDate ? "Nenhuma sessão prescrita para esta data. O compromisso foi registrado, sem criar uma execução de treino." : "Nenhuma sessão prescrita nos últimos 30 dias."}</p>
           : rows.map(({ session, state }) => (
             <div key={session.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
               <div className="min-w-0">

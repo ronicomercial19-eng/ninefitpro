@@ -14,7 +14,7 @@ import { StudentSectionHeader } from "@/components/9fit/StudentSectionHeader";
 export default function NineFitFoods() {
   const [external, setExternal] = useState(false);
   if (external)
-    return <EcoEmbed title="9Foods" url="https://ninefoodss.lovable.app" backTo="/9fit/foods" />;
+    return <EcoEmbed title="9Foods" url="https://ninefoodss.lovable.app" backTo="/9fit/foods" onClose={() => setExternal(false)} />;
   return (
     <div className="min-h-screen bg-background pb-28">
       <StudentSectionHeader

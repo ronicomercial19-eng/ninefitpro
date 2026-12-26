@@ -1,0 +1,2 @@
+export const useAuth = () => ({user:{id:'00000000-0000-4000-8000-000000000002',email:'qa@example.test'},profile:{full_name:'QA',is_active:true},loading:false,isTrainer:['professor','admin'].includes(new URLSearchParams(location.search).get('role')||''),isAdmin:new URLSearchParams(location.search).get('role')==='admin',userRole:new URLSearchParams(location.search).get('role')||'student',roleStatus:'ready',retryIdentity:async()=>{},logout:async()=>{}});
+export const AuthProvider=({children})=>children;

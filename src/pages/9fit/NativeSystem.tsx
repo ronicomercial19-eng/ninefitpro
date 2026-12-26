@@ -17,6 +17,7 @@ export default function NineFitNativeSystem() {
   const [storeTab, setStoreTab] = useState<"oficial" | "roupas">("oficial");
   // Sem URL nativa ainda → mostra fallback operacional + WhatsApp
   const externalUrl = app ? safeExternalAppUrl(appKey === "store" && storeTab === "roupas" ? STORE_CLOTHING_URL : app.url) : null;
+  const storeUnderReview = appKey === "store" && storeTab === "oficial";
   const showFallback = !externalUrl;
   // Loja/iframe externo: carregamento e falha visíveis, nunca tela muda.
   // Hooks sempre no topo, antes de qualquer return condicional.
@@ -63,7 +64,7 @@ export default function NineFitNativeSystem() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="font-display text-xl font-bold">Loja 9FIT</h1>
-              <p className="text-sm text-muted-foreground">Loja oficial aberta abaixo, dentro do app. Plano do app é comprado aqui dentro, com preço confirmado antes do pagamento — confira produto e total na tela de pagamento antes de pagar.</p>
+              <p className="text-sm text-muted-foreground">O acesso ao 9FIT PRO é vendido exclusivamente pelos planos abaixo. A vitrine externa está em revisão comercial.</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -80,8 +81,8 @@ export default function NineFitNativeSystem() {
         </section>
       )}
 
-      <p className="px-4 py-2 text-xs text-muted-foreground">Você está na interface oficial deste serviço. Use Voltar para retomar sua rotina no 9FIT. O parceiro pode pedir um acesso próprio; os registros feitos aqui não confirmam atualização no 9FIT.</p>
-      {showFallback ? (
+      {!storeUnderReview && <p className="px-4 py-2 text-xs text-muted-foreground">Você está na interface oficial deste serviço. Use Voltar para retomar sua rotina no 9FIT. O parceiro pode pedir um acesso próprio; os registros feitos aqui não confirmam atualização no 9FIT.</p>}
+      {storeUnderReview ? <section className="mx-4 mt-5 rounded-xl border border-white/15 p-5" role="status"><h2 className="font-semibold">Vitrine em revisão</h2><p className="mt-2 text-sm text-muted-foreground">Os dados do vendedor e as ofertas externas precisam ser confirmados. Para comprar o acesso ao app, use os planos oficiais acima.</p><Link className="mt-3 inline-flex min-h-11 items-center text-primary underline" to="/9fit/mensagens">Falar com a equipe</Link></section> : showFallback ? (
         <div className="flex-1 flex flex-col items-center justify-center gap-6 px-8 text-center">
           <div className="w-20 h-20 rounded-full border border-primary/40 grid place-items-center">
             <Sparkles className="w-8 h-8 text-primary" />

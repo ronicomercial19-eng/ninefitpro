@@ -1,3 +1,4 @@
+import { withTimeout } from "@/lib/withTimeout";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -8,11 +9,13 @@ import { COMMUNITY_URL } from "@/lib/communityUrl";
 export default function CommunityAdminPage() {
   const feed = useQuery({
     queryKey: ["professor-community-feed"],
+    retry: false,
     queryFn: async () => {
-      const { data, error } = await supabase.functions.invoke("community-proxy?action=feed&limit=20", { method: "GET" });
+      const { data, error } = await withTimeout(supabase.functions.invoke("community-proxy?action=feed&limit=20", { method: "GET" }));
       if (error) {
         const details = await error.context?.json?.().catch(() => null);
-        throw new Error(functionErrorMessage(details, "Não foi possível carregar a comunidade."));
+        const message = functionErrorMessage(details, "Não foi possível carregar a comunidade.");
+        throw new Error(/configur|credential|connector|api.key/i.test(message) ? "A integração da Comunidade ainda precisa ser configurada por um administrador. Não há feed confirmado nesta leitura." : message);
       }
       if (!Array.isArray(data?.items)) throw new Error("Resposta da comunidade inválida.");
       return data.items as Array<{id: string; content: string; created_at: string}>;

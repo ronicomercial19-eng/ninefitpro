@@ -1,3 +1,4 @@
+import { ProfessorSessionCompletion } from "@/components/students/ProfessorSessionCompletion";
 import { appointmentDay, appointmentTime, isOpenAppointment } from "@/lib/agendaDisplay";
 import { businessDate } from "@/services/dailyContextRules";
 import { useProfessorWorkspace } from "@/contexts/ProfessorWorkspace";
@@ -123,6 +124,7 @@ export default function AgendaPage() {
   const [bookings, setBookings] = useState<ClassBooking[]>([]);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [completionAppointment, setCompletionAppointment] = useState<Appointment | null>(null);
   const [showNewAppointment, setShowNewAppointment] = useState(false);
   const [athletes, setAthletes] = useState<Athlete[]>([]);
   const [athleteSearch,setAthleteSearch]=useState("");
@@ -384,6 +386,11 @@ export default function AgendaPage() {
     id: string,
     status: "scheduled" | "completed" | "cancelled" | "no_show",
   ) => {
+    const appointment = appointments.find(item => item.id === id);
+    if (status === "completed" && appointment && businessDate(new Date(appointment.scheduled_at)) > businessDate()) {
+      toast.error("Um compromisso futuro não pode ser concluído. Revise a data antes de confirmar.");
+      return;
+    }
     try {
       const { error } = await supabase
         .from("appointments")
@@ -393,7 +400,8 @@ export default function AgendaPage() {
         .select("id")
         .single();
       if (error) throw error;
-      toast.success(`Status: ${getStatusLabel(status)}`);
+      toast.success(`Compromisso: ${getStatusLabel(status)}`);
+      if (status === "completed" && appointment?.student_id) setCompletionAppointment(appointment);
       fetchData();
     } catch {
       toast.error("Erro ao atualizar");
@@ -1083,7 +1091,7 @@ export default function AgendaPage() {
                                   }
                                 >
                                   <Check className="w-3 h-3 mr-1" />
-                                  Marcar sessão concluída
+                                  Concluir compromisso
                                 </Button>
                                 <Button
                                   size="sm"
@@ -1241,10 +1249,10 @@ export default function AgendaPage() {
                             </div>
                           </button>
                           <Button type="button" size="sm" variant="outline"
-                            aria-label={`Marcar sessão concluída — ${apt.title}`}
+                            aria-label={`Concluir compromisso — ${apt.title}`}
                             onClick={() => handleUpdateStatus(apt.id, "completed")}>
                             <Check className="w-4 h-4 mr-2" />
-                            Marcar sessão concluída
+                            Concluir compromisso
                           </Button>
                         </div>
                         ))}
@@ -1256,6 +1264,13 @@ export default function AgendaPage() {
           )}
         </CardContent>
       </Card>
+      <Dialog open={!!completionAppointment} onOpenChange={open => { if (!open) setCompletionAppointment(null); }}>
+        <DialogContent className="max-w-2xl max-h-[85dvh] overflow-y-auto">
+          <DialogHeader><DialogTitle>Compromisso concluído</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">A Agenda registra o compromisso. Se houve treino, confirme abaixo a sessão prescrita para atualizar os indicadores, sem inventar cargas ou séries.</p>
+          {completionAppointment && <ProfessorSessionCompletion studentId={completionAppointment.student_id} studentName={completionAppointment.student_name || "Aluno"} focusDate={businessDate(new Date(completionAppointment.scheduled_at))} />}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

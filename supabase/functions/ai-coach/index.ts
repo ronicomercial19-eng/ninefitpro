@@ -1,3 +1,4 @@
+import { ronCurrentProfile } from "../_shared/ronCurrentProfile.ts";
 import {compileProfessionalSkills, type RuntimeSkill} from '../_shared/professionalSkills.ts';
 import { baseWorkoutRef, assertBaseWorkoutDose, compactBaseWorkoutSource, type BaseWorkoutSource } from "../_shared/baseWorkoutContract.ts";
 import { selectedTechniqueIds, confirmTechniqueReferences, type TrainingTechnique } from "../_shared/trainingTechniqueContract.ts";
@@ -498,7 +499,7 @@ Diferencie ficha declarada, percepção diária e execução observada. Registro
                     : "balanced";
             const summary = {
               date: day.date,
-              profile: day.profile,
+              profile: ronCurrentProfile(day.profile, currentSnapshot),
               calibration: signals,
               safety: day.safety,
               today: day.today,
@@ -551,6 +552,7 @@ NUNCA invente dados que não estão no contexto.
 
 
 <INSTRUÇÕES_RON>
+- Peso atual: use exclusivamente ESTADO_ATUAL_CONFIRMADO.weight.value quando o status for available, com fonte e data. Peso do onboarding, preferências, avaliações antigas, memórias e mensagens é histórico; nunca o apresente como peso atual. Se não houver peso atual confirmado, diga que não foi possível confirmar.
 - ESTADO_ATUAL_CONFIRMADO é a fonte atual para SYNC e sinais; sua data, fonte e status devem acompanhar a interpretação.
 - Mensagens anteriores e memórias são históricas, nunca substituem números atuais. Não reutilize XP, nível, recorde, objetivo ou estado de respostas antigas.
 - Cite XP apenas de athletes.total_xp e nível de athletes.level; nunca xp_total nem números exemplificativos.

@@ -45,13 +45,13 @@ function FunnelOverview() {
           className={`rounded-lg border px-3 py-1.5 ${days === d ? "bg-primary text-primary-foreground" : "border-border"}`}>{d} dias</button>)}
       </div>
     </div>
-    <p className="mt-1 text-sm text-muted-foreground">Sessões por etapa (1× por sessão), contagem agregada sem identificar ninguém. Pago = pedidos confirmados de todas as origens no período.</p>
+    <p className="mt-1 text-sm text-muted-foreground">Sessões por etapa (1× por sessão), contagem agregada sem identificar ninguém. Pago = pedidos confirmados de todas as origens no período. As etapas são contagens independentes; quando o numerador excede a base, a taxa não é comparável e aparece como —.</p>
     {report.isError ? <p role="alert" className="mt-3">{report.error.message}</p>
     : !report.data ? <p role="status" className="mt-3">Consultando funil…</p>
     : <div className="mt-4 overflow-x-auto"><table className="w-full text-left text-sm">
         <thead><tr className="border-b border-border text-muted-foreground">
           <th className="py-2 pr-3 font-medium">Etapa</th><th className="py-2 pr-3 font-medium">Sessões</th>
-          <th className="py-2 pr-3 font-medium">% da etapa anterior</th><th className="py-2 font-medium">% das visitas</th></tr></thead>
+          <th className="py-2 pr-3 font-medium">Razão com etapa anterior</th><th className="py-2 font-medium">Razão com visitas</th></tr></thead>
         <tbody>
           {summary.map((row) => <tr key={row.stage} className="border-b border-border/50">
             <td className="py-2 pr-3">{row.label}</td>
@@ -60,7 +60,7 @@ function FunnelOverview() {
             <td className="py-2 tabular-nums">{row.fromLandingPct === null ? "—" : `${row.fromLandingPct}%`}</td></tr>)}
           <tr><td className="py-2 pr-3 font-medium">Pago confirmado</td>
             <td className="py-2 pr-3 tabular-nums">{paid}</td><td className="py-2 pr-3">—</td>
-            <td className="py-2 tabular-nums">{landing ? `${Math.round((paid / landing) * 1000) / 10}%` : "—"}</td></tr>
+            <td className="py-2 tabular-nums">{"—"}</td></tr>
         </tbody></table></div>}
   </section>;
 }

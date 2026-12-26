@@ -130,7 +130,7 @@ function Editor({ athleteId, name, initialDate, initialRecommendation, embedded,
   const annualPhaseLabel = (index: number) => phases.find(phase => phase.index === index)?.label ?? null;
   const validPhaseIndex = resolvePhaseIndex(phases, phaseIndex);
   useEffect(() => {
-    setPhaseIndex(initialAnnualSelection?.planId === annual.data?.id && initialAnnualSelection?.revision === annual.data?.updated_at
+    setPhaseIndex(initialAnnualSelection && annual.data && initialAnnualSelection.planId === annual.data.id && initialAnnualSelection.revision === annual.data.updated_at
       ? resolvePhaseIndex(periodizationPhases(annual.data?.mesocycles), initialAnnualSelection.phaseIndex) : "");
   }, [annual.data?.id, annual.data?.updated_at, annual.data?.mesocycles, initialAnnualSelection?.planId, initialAnnualSelection?.revision, initialAnnualSelection?.phaseIndex]);
   useEffect(() => { setAnnualSource(""); }, [date]);

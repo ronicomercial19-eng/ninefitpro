@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { requiredRouteRoles } from "@/lib/routeRoles";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface PrivateRouteProps {
@@ -20,6 +21,8 @@ export const PrivateRoute: React.FC<PrivateRouteProps> = ({
     retryIdentity,
     logout,
   } = useAuth();
+  const location = useLocation();
+  const requiredRoles = requiredRouteRoles(location.pathname, allowedRoles);
   const [profileTimedOut, setProfileTimedOut] = useState(false);
 
   useEffect(() => {
@@ -86,7 +89,7 @@ export const PrivateRoute: React.FC<PrivateRouteProps> = ({
 
   if (user?.is_anonymous || profile.is_active === false) return <Navigate to='/login' replace />;
 
-  if (allowedRoles && (!userRole || !allowedRoles.includes(userRole))) {
+  if (requiredRoles && (!userRole || !requiredRoles.includes(userRole))) {
     return (
       <Navigate
         to={

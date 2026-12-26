@@ -1,3 +1,4 @@
+import { businessDate } from "@/services/dailyContextRules";
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -61,11 +62,12 @@ interface StudentMeasurementsProps {
 export function StudentMeasurements({ studentId }: StudentMeasurementsProps) {
   const [measurements, setMeasurements] = useState<Measurement[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [selectedRecord,setSelectedRecord]=useState<Measurement|null>(null);
   const [showNewForm, setShowNewForm] = useState(false);
   const [selectedMetric, setSelectedMetric] = useState('peso_kg');
   const [newMeasurement, setNewMeasurement] = useState<Partial<Measurement>>({
-    measurement_date: new Date().toISOString().split('T')[0]
+    measurement_date: businessDate()
   });
 
   useEffect(() => {
@@ -114,7 +116,7 @@ export function StudentMeasurements({ studentId }: StudentMeasurementsProps) {
       if (error) throw error;
 
       setMeasurements([...measurements, data as unknown as Measurement]);
-      setNewMeasurement({ measurement_date: new Date().toISOString().split('T')[0] });
+      setNewMeasurement({ measurement_date: businessDate() });
       setShowNewForm(false);
       toast.success('Medida adicionada com sucesso!');
     } catch (error) {
@@ -123,9 +125,26 @@ export function StudentMeasurements({ studentId }: StudentMeasurementsProps) {
     }
   };
 
+  const handleDeleteMeasurement = async (measurement: Measurement) => {
+    if (deletingId || !window.confirm('Excluir esta medida? Esta ação não pode ser desfeita.')) return;
+    setDeletingId(measurement.id);
+    try {
+      const { data, error } = await supabase.from('student_measurements' as any)
+        .delete().eq('id', measurement.id).eq('athlete_id', studentId).select('id').single();
+      if (error || !data) throw error || new Error('Exclusão não confirmada');
+      setMeasurements(current => current.filter(item => item.id !== measurement.id));
+      setSelectedRecord(current => current?.id === measurement.id ? null : current);
+      toast.success('Medida excluída');
+    } catch {
+      toast.error('Não foi possível excluir a medida. Confira sua permissão e tente novamente.');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const getChartData = () => {
     const labels = measurements.map(m => 
-      new Date(m.measurement_date).toLocaleDateString('pt-BR')
+      new Date(m.measurement_date.length === 10 ? m.measurement_date + 'T12:00:00' : m.measurement_date).toLocaleDateString('pt-BR')
     );
     
     const data = measurements.map(m => m[selectedMetric as keyof Measurement] as number);
@@ -444,7 +463,7 @@ export function StudentMeasurements({ studentId }: StudentMeasurementsProps) {
               {measurements.map((measurement) => (
                 <div
                   key={measurement.id}
-                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                  className="flex flex-wrap items-center justify-between gap-3 p-3 bg-muted rounded-lg"
                 >
                   <div className="flex items-center gap-3">
                     <Calendar className="w-4 h-4 text-gray-400" />
@@ -467,6 +486,9 @@ export function StudentMeasurements({ studentId }: StudentMeasurementsProps) {
                   
                   <Button size="sm" variant="outline" aria-label={`Ver detalhes das medidas de ${measurement.measurement_date}`} onClick={()=>setSelectedRecord(measurement)}>
                     Ver Detalhes
+                  </Button>
+                  <Button size="sm" variant="ghost" disabled={deletingId !== null} aria-label={`Excluir medida de ${measurement.measurement_date}`} onClick={() => handleDeleteMeasurement(measurement)}>
+                    {deletingId === measurement.id ? 'Excluindo…' : 'Excluir'}
                   </Button>
                 </div>
               ))}

@@ -1,3 +1,4 @@
+import { withTimeout } from "@/lib/withTimeout";
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -35,11 +36,13 @@ export default function TrainingAdjustmentsPage({
   const q = useQuery({
     queryKey: ["professor-adjustments", user?.id, w.athleteId],
     refetchInterval: 30000,
+    enabled: !!user,
+    retry: false,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc(
+      const { data, error } = await withTimeout(supabase.rpc(
         "fn_professor_adjustment_analytics" as any,
         { p_athlete_id: w.athleteId },
-      );
+      ));
       if (error) throw error;
       if (!(data as any)?.success) throw new Error("Consulta não confirmada");
       return data as any;
@@ -73,6 +76,10 @@ export default function TrainingAdjustmentsPage({
         return;
       }
       setPreview(null);
+      if (kind === "accept") {
+        const proposal = await withTimeout(supabase.rpc("fn_professor_adjustment_preview" as any, { p_recommendation_id: id })).catch(() => null);
+        if (proposal && !proposal.error && (proposal.data as any)?.success) setPreview(proposal.data);
+      }
       toast.success(
         kind === "apply"
           ? "Exercícios revisados e publicados no Train."
@@ -80,6 +87,8 @@ export default function TrainingAdjustmentsPage({
       );
       await qc.invalidateQueries({ queryKey: ["professor-adjustments"] });
       await qc.invalidateQueries({ queryKey: ["coach-student-context"] });
+      await qc.invalidateQueries({ queryKey: ["coach-overview"] });
+      if (kind === "apply") window.dispatchEvent(new Event("9fit:workout-updated"));
     } catch (e) {
       toast.error((e as any)?.message || "Não foi possível concluir a ação.");
     } finally {
@@ -108,10 +117,11 @@ export default function TrainingAdjustmentsPage({
         </p>
       ) : q.isLoading ? (
         <p>Carregando…</p>
-      ) : !q.data.recommendations?.length ? (
+      ) : !q.data?.recommendations?.length ? (
         <p>Nenhuma recomendação neste escopo.</p>
       ) : (
         <>
+          <p className="text-xs text-muted-foreground">Sugestões individuais de todo o histórico neste escopo. As filas da Visão geral contam alunos e relatos de hoje, não sugestões.</p>
           <div className="flex flex-wrap gap-4 text-sm">
             {[
               ["Pendentes", q.data.summary?.pending],

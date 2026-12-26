@@ -1,3 +1,4 @@
+import { withTimeout } from "@/lib/withTimeout";
 import { CoreWorkdayView } from "./CoreWorkdayView";
 import type { ReactNode } from "react";
 import { useState } from "react";
@@ -43,12 +44,14 @@ export function CoachOverview({
     queryKey: ["coach-overview", user?.id, start, end],
     enabled: !!user,
     refetchInterval: 30000,
+    retry: false,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("fn_coach_overview" as any, {
+      const { data, error } = await withTimeout(supabase.rpc("fn_coach_overview" as any, {
         p_start: start,
         p_end: end,
-      });
+      }));
       if (error) throw error;
+      if (!data || typeof data !== "object" || !Array.isArray((data as { students?: unknown }).students)) throw new Error("Indicadores indisponíveis");
       return data as unknown as {
         start: string;
         end: string;
