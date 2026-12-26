@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAthleteId } from '@/hooks/useAthleteId';
 
-export interface AthleteModality { key: string; name: string; route: string }
+export interface AthleteModality { key: string; name: string }
 
 /** Modalidades extras do aluno. Sem a migração ou em erro, devolve lista vazia. */
 export function useAthleteModalities(): AthleteModality[] {
@@ -15,14 +15,14 @@ export function useAthleteModalities(): AthleteModality[] {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('athlete_modalities' as any)
-        .select('modality_key, modalities(name, status, config, sort_order)')
+        .select('modality_key, modalities(name, status, sort_order)')
         .eq('athlete_id', athleteId!);
       if (error) return [];
       return ((data ?? []) as any[])
-        // Só aparece quem já está ativa e tem tela: nada de botão sem destino.
-        .filter(row => row.modalities?.status === 'active' && row.modalities?.config?.route)
+        // Só modalidades ativas aparecem.
+        .filter(row => row.modalities?.status === 'active')
         .sort((a, b) => a.modalities.sort_order - b.modalities.sort_order)
-        .map(row => ({ key: row.modality_key, name: row.modalities.name, route: row.modalities.config.route }));
+        .map(row => ({ key: row.modality_key, name: row.modalities.name }));
     },
   });
   return data ?? [];

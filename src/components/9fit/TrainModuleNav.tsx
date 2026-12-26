@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAthleteModalities } from '@/hooks/useAthleteModalities';
+import { MODALITIES, ModalityStage } from '@/components/9fit/ModalityStage';
 
 const modules = [
   { key: 'train', label: 'Hoje', to: '/9fit/train' },
@@ -12,29 +13,38 @@ const modules = [
 ];
 
 /**
- * Chips roláveis com os 6 módulos visíveis: nenhum fica escondido atrás
- * de dropdown/setas. O ativo vem destacado e rola para a vista; tocar
- * num chip navega em 1 toque (Treino rápido preserva o onQuick).
+ * Chips roláveis: nenhum módulo fica escondido atrás de dropdown/setas.
+ * Módulos navegam; modalidades trocam o conteúdo na mesma tela.
  */
 export function TrainModuleNav({ active, onQuick }: { active: string; onQuick?: () => void }) {
   const navigate = useNavigate();
-  const extras = useAthleteModalities().map(m => ({ key: m.key, label: m.name, to: m.route }));
-  // Modalidades do aluno entram depois de Hoje e Semana.
+  const assigned = useAthleteModalities();
+  // ?modalidades=preview mostra todas com dados de exemplo, para revisar o visual.
+  const preview = new URLSearchParams(window.location.search).get('modalidades') === 'preview';
+  // Só a aba Treino troca de conteúdo no lugar (lá existe o #train-session).
+  const inline = active === 'train' || active === 'semana';
+  const keys = !inline ? [] : preview ? Object.keys(MODALITIES) : assigned.map(m => m.key).filter(k => k in MODALITIES);
+  const [selected, setSelected] = useState<string | null>(null);
+  const extras = keys.map(key => ({ key, label: MODALITIES[key].name, to: '' }));
+  // Modalidades entram depois de Hoje e Semana.
   const items = [...modules.slice(0, 2), ...extras, ...modules.slice(2)];
+  const current = selected ?? active;
   const listRef = useRef<HTMLDivElement | null>(null);
   const activeRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     // Rola só a faixa de chips (nunca a página) até o módulo ativo.
     const list = listRef.current, chip = activeRef.current;
     if (list && chip) list.scrollLeft = chip.offsetLeft - (list.clientWidth - chip.clientWidth) / 2;
-  }, [active]);
+  }, [current]);
   function select(module: (typeof items)[number]) {
-    if (module.key === 'quick' && onQuick) onQuick(); else navigate(module.to);
+    if (module.key in MODALITIES) { setSelected(module.key); return; }
+    setSelected(null);
+    if (module.key === 'quick' && onQuick) onQuick(); else if (module.key !== active) navigate(module.to);
   }
   return <nav aria-label="Módulos do Treino" className="mb-5">
     <div ref={listRef} className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {items.map(item => {
-        const isActive = item.key === active;
+        const isActive = item.key === current;
         return <button
           type="button"
           key={item.key}
@@ -47,5 +57,10 @@ export function TrainModuleNav({ active, onQuick }: { active: string; onQuick?: 
         >{item.label}</button>;
       })}
     </div>
+    {selected && <>
+      {/* Esconde o conteúdo de musculação enquanto outra modalidade está aberta. */}
+      <style>{'#train-session ~ * { display: none !important; }'}</style>
+      <ModalityStage modality={selected} session={preview ? MODALITIES[selected].sample : undefined} />
+    </>}
   </nav>;
 }
