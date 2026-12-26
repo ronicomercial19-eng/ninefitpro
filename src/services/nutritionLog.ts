@@ -2,8 +2,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { businessDate } from '@/services/dailyContextRules';
 import { isNetworkFailure, queueNutritionLog } from '@/lib/offlineQueue';
 
-export async function saveNutritionLog(meal: { athlete_id: string; meal_name: string; calories: number; protein: number; carbs: number; fat: number; date?: string; adherence_status?: 'on_plan' | 'off_plan' | null }) {
-  if (!meal.athlete_id || !meal.meal_name.trim() || [meal.calories, meal.protein, meal.carbs, meal.fat].some(v => !Number.isFinite(v) || v < 0)) throw new Error("Revise o nome e os valores da refeição.");
+export async function saveNutritionLog(meal: { athlete_id: string; meal_name: string; calories: number | null; protein: number | null; carbs: number | null; fat: number | null; date?: string; adherence_status?: 'on_plan' | 'off_plan' | null }) {
+  if (!meal.athlete_id || !meal.meal_name.trim() || [meal.calories, meal.protein, meal.carbs, meal.fat].some(v => v !== null && (!Number.isFinite(v) || v < 0))) throw new Error("Revise o nome e os valores da refeição.");
   const payload = { ...meal, date: meal.date || businessDate() };
   const { data, error } = await supabase.from("nutrition_logs").insert(payload).select().single();
   if (error) {

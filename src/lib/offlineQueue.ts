@@ -5,10 +5,10 @@
 export type NutritionLogPayload = {
   athlete_id: string;
   meal_name: string;
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
+  calories: number | null;
+  protein: number | null;
+  carbs: number | null;
+  fat: number | null;
   date: string;
   adherence_status?: 'on_plan' | 'off_plan' | null;
 };

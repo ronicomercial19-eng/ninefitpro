@@ -484,7 +484,7 @@ export default function NineFitDieta() {
                 </Button>
               </div>
             </div>
-            {logsKnown ? <p className="font-serif italic text-7xl leading-none text-foreground mt-3">{todayMeals.length ? consumed.calories : "—"}<span className="ml-2 text-xl text-champagne">kcal registradas</span></p>
+            {logsKnown ? <p className="font-serif italic text-7xl leading-none text-foreground mt-3">{todayMeals.some(m=>m.calories!=null) ? consumed.calories : "—"}<span className="ml-2 text-xl text-champagne">kcal registradas</span></p>
               : logsRead === 'loading' ? <div aria-label="Lendo o diário alimentar" className="h-8 w-32 mt-2 bg-muted rounded-sm animate-shimmer" />
               : <p className="text-sm text-muted-foreground mt-2">Diário não confirmado. <button className="text-primary font-semibold underline" onClick={() => athleteId && void fetchNutritionLogs(athleteId)}>Tentar novamente</button></p>}
             {caloriesGoal ? <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-champagne">Meta {caloriesGoal} kcal</p> : null}
@@ -585,7 +585,7 @@ export default function NineFitDieta() {
             {/* Calorie Progress Bar */}
             <div className="rounded-3xl border border-white/10 bg-background p-5 mb-3">
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">Consumo registrado hoje</p>
-              <p className="mt-2 font-serif italic text-7xl leading-none text-foreground">{logsKnown && todayMeals.length ? consumed.calories : '—'}<span className="ml-2 text-xl text-champagne">kcal{caloriesGoal?` de ${caloriesGoal}`:''}</span></p>
+              <p className="mt-2 font-serif italic text-7xl leading-none text-foreground">{logsKnown && todayMeals.some(m=>m.calories!=null) ? consumed.calories : '—'}<span className="ml-2 text-xl text-champagne">kcal{caloriesGoal?` de ${caloriesGoal}`:''}</span></p>
               <div className="mt-4 h-px w-full bg-white/15">
                 <div
                   className="h-px transition-all duration-500"
@@ -595,15 +595,15 @@ export default function NineFitDieta() {
               <div className="grid grid-cols-3 gap-2 mt-3">
                 <div className="text-center">
                   <p className="text-xs text-muted-foreground">Proteína</p>
-                  <p className="font-serif italic text-2xl text-foreground">{logsKnown && todayMeals.length ? `${consumed.protein}g` : '—'}</p>
+                  <p className="font-serif italic text-2xl text-foreground">{logsKnown && todayMeals.some(m=>m.protein!=null) ? `${consumed.protein}g` : '—'}</p>
                 </div>
                 <div className="text-center">
                   <p className="text-xs text-muted-foreground">Carbs</p>
-                  <p className="font-serif italic text-2xl text-foreground">{logsKnown && todayMeals.length ? `${consumed.carbs}g` : '—'}</p>
+                  <p className="font-serif italic text-2xl text-foreground">{logsKnown && todayMeals.some(m=>m.carbs!=null) ? `${consumed.carbs}g` : '—'}</p>
                 </div>
                 <div className="text-center">
                   <p className="text-xs text-muted-foreground">Gordura</p>
-                  <p className="font-serif italic text-2xl text-foreground">{logsKnown && todayMeals.length ? `${consumed.fat}g` : '—'}</p>
+                  <p className="font-serif italic text-2xl text-foreground">{logsKnown && todayMeals.some(m=>m.fat!=null) ? `${consumed.fat}g` : '—'}</p>
                 </div>
               </div>
             </div>
@@ -621,7 +621,7 @@ export default function NineFitDieta() {
                   <div key={meal.id} className="flex items-center justify-between gap-3 border-t border-white/[0.06] py-3 pr-20">
                     <div>
                       <p className="text-sm">{meal.meal_name}</p>
-                      <p className="text-[10px] text-muted-foreground">{meal.calories} kcal • P:{meal.protein}g C:{meal.carbs}g G:{meal.fat}g</p>
+                      <p className="text-[10px] text-muted-foreground">{meal.calories==null?"Sem kcal informadas":meal.calories+" kcal"}</p>
                     </div>
                     <button aria-label="Excluir refeição" onClick={() => deleteMeal(meal.id)} className="min-h-11 shrink-0 px-2 text-muted-foreground hover:text-foreground transition-colors">
                       <Trash2 className="w-4 h-4" />
