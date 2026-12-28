@@ -101,15 +101,33 @@ interface SheetProps {
   recordedAt?: string | Date | null;
 }
 
+type PickedRun = { distanceKm: number; seconds: number; recordedAt: string };
+
 /** Pré-visualização + ações de compartilhar/salvar o card da corrida. */
-export function RunShareSheet({ path, distanceKm, seconds, recordedAt }: SheetProps) {
+export function RunShareSheet(props: SheetProps) {
   const [mode, setMode] = useState<'route' | 'photo'>('route');
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState<PickedRun | null>(null);
   const captureRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => () => { if (photoUrl) URL.revokeObjectURL(photoUrl); }, [photoUrl]);
+
+  // Corrida tocada no gráfico de histórico substitui a atual no card.
+  useEffect(() => {
+    const onPick = (event: Event) => setPicked((event as CustomEvent<PickedRun>).detail);
+    window.addEventListener('9fit:run-selected', onPick);
+    return () => window.removeEventListener('9fit:run-selected', onPick);
+  }, []);
+
+  // Só a corrida recém-terminada tem trajeto em memória; o histórico não grava o caminho.
+  const isCurrent = !picked || (!!props.recordedAt && new Date(picked.recordedAt).getTime() === new Date(props.recordedAt).getTime());
+  const distanceKm = isCurrent ? props.distanceKm : picked.distanceKm;
+  const seconds = isCurrent ? props.seconds : picked.seconds;
+  const recordedAt = isCurrent ? props.recordedAt : picked.recordedAt;
+  const noPath = useMemo<ShareLatLng[]>(() => [], []);
+  const path = isCurrent ? props.path : noPath;
 
   const timeLabel = clock(seconds);
   const paceSeconds = distanceKm > 0 && seconds > 0 ? seconds / distanceKm : null;
