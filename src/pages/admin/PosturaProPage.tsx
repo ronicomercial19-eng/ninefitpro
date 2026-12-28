@@ -18,6 +18,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { analyzePostureLocally, persistLocalPostureResult } from "@/lib/posturaLocalAnalysis";
+import { posturaHistoryView } from "@/lib/posturaAdminRead";
 
 interface Scan {
   id: string;
@@ -127,12 +128,16 @@ export default function PosturaProPage({ studentId }: { studentId?: string } = {
   const [files, setFiles] = useState<Partial<Record<Side, File>>>({});
   const [uploading, setUploading] = useState(false);
   const [scanHistory, setScanHistory] = useState<{ athleteId: string; scans: Scan[] } | null>(null);
-  const scans = scanHistory?.athleteId === athleteId ? scanHistory?.scans ?? [] : [];
+  const historyView = posturaHistoryView({
+    athleteId,
+    confirmed: scanHistory,
+    loading,
+    failed: loadError,
+  });
   const [running, setRunning] = useState<string | null>(null);
 
   async function load() {
     const request = ++revision.current;
-    setScanHistory(null);
     setLoadError(false);
     if (!athleteId) { setLoading(false); return; }
     setLoading(true);
@@ -356,23 +361,33 @@ export default function PosturaProPage({ studentId }: { studentId?: string } = {
         </CardContent>
       </Card>
 
-      <PostureComparison key={athleteId} scans={scans.filter((scan) => scan.status === "done")} />
+      <PostureComparison key={athleteId} scans={historyView.state === "ready" || historyView.state === "stale" ? historyView.scans.filter((scan) => scan.status === "done") : []} />
 
       <div className="space-y-3">
         <h3 className="text-sm uppercase tracking-widest text-primary font-bold">
           Histórico
         </h3>
-        {loadError ? (
+        {historyView.state === "needs-student" ? (
+          <p>Selecione um aluno para ler o histórico postural.</p>
+        ) : historyView.state === "loading" ? (
+          <p>Carregando análises…</p>
+        ) : historyView.state === "unread" ? (
           <div role="alert" className="space-y-2 rounded-xl border bg-card p-4">
-            <p>Não foi possível carregar o histórico de análises deste aluno. O envio de novas fotos continua disponível acima.</p>
+            <p>Leitura do histórico não confirmada. Isso não significa que o aluno não tem avaliações. O envio de novas fotos continua disponível acima.</p>
             <Button variant="outline" onClick={() => void load()}>Tentar carregar o histórico novamente</Button>
           </div>
-        ) : loading ? (
-          <p>Carregando análises…</p>
-        ) : scans.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nenhuma avaliação ainda. Envie as 4 fotos acima para gerar a primeira análise deste aluno.</p>
         ) : (
-          scans.map((s) => (
+          <>
+            {historyView.state === "stale" && (
+              <div role="alert" className="space-y-2">
+                <p>Não foi possível atualizar. A última leitura confirmada continua na tela.</p>
+                <Button variant="outline" onClick={() => void load()}>Tentar carregar o histórico novamente</Button>
+              </div>
+            )}
+            {historyView.scans.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Nenhuma avaliação ainda. Envie as 4 fotos acima para gerar a primeira análise deste aluno.</p>
+            ) : (
+              historyView.scans.map((s) => (
             <Card key={s.id}>
               <CardContent className="p-4 flex items-start gap-4">
                 {s.front_url && (
@@ -435,7 +450,9 @@ export default function PosturaProPage({ studentId }: { studentId?: string } = {
                 </div>
               </CardContent>
             </Card>
-          ))
+              ))
+            )}
+          </>
         )}
       </div>
     </div>

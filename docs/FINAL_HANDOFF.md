@@ -1,7 +1,7 @@
 # Handoff final — NineFitPro
 
 A main contém os blocos 1–6 executados.
-Última correção de consistência: Hub com um único bloco de módulos, 25/12/2026. A Fase 1 está em [HANDOFF_FASE1_HUB.md](HANDOFF_FASE1_HUB.md). A Fase 2 permanece em [HANDOFF_FASE2_TRAIN.md](HANDOFF_FASE2_TRAIN.md). A Fase 3 está em [HANDOFF_FASE3_INICIO.md](HANDOFF_FASE3_INICIO.md). A Fase 4 está em [HANDOFF_FASE4_PERFIL.md](HANDOFF_FASE4_PERFIL.md). A Fase 5 está em [HANDOFF_FASE5_RON.md](HANDOFF_FASE5_RON.md). A Fase 6 está em [HANDOFF_FASE6_ECOSSISTEMA.md](HANDOFF_FASE6_ECOSSISTEMA.md). A Fase 7 está em [HANDOFF_FASE7_PROFESSOR.md](HANDOFF_FASE7_PROFESSOR.md): Nexus, HealthFlix, SmartTreino e SmartPeriodizer do professor não mentem mais o zero. O restante do painel ainda não fecha.
+Última correção de consistência: Comunidade e Postura Pro do professor não mentem mais o vazio, 28/12/2026. A Fase 1 está em [HANDOFF_FASE1_HUB.md](HANDOFF_FASE1_HUB.md). A Fase 2 permanece em [HANDOFF_FASE2_TRAIN.md](HANDOFF_FASE2_TRAIN.md). A Fase 3 está em [HANDOFF_FASE3_INICIO.md](HANDOFF_FASE3_INICIO.md). A Fase 4 está em [HANDOFF_FASE4_PERFIL.md](HANDOFF_FASE4_PERFIL.md). A Fase 5 está em [HANDOFF_FASE5_RON.md](HANDOFF_FASE5_RON.md). A Fase 6 está em [HANDOFF_FASE6_ECOSSISTEMA.md](HANDOFF_FASE6_ECOSSISTEMA.md). A Fase 7 está em [HANDOFF_FASE7_PROFESSOR.md](HANDOFF_FASE7_PROFESSOR.md): Nexus, HealthFlix, SmartTreino, SmartPeriodizer, Comunidade e Postura Pro do professor não mentem mais o zero. Progress e FitCopilot ainda não fecham.
 
 ## Publicação Lovable
 1. Sincronizar a branch main.
@@ -29,6 +29,13 @@ A main contém os blocos 1–6 executados.
 
 22. No Hub, no Início, em Compartilhar e no Ajuste, voltar para a tela não pode apagar o snapshot já confirmado nem mostrar zero no lugar dele. Sem cache, a primeira leitura continua loading. Trocar de atleta não pode mostrar o snapshot de outra pessoa.
 23. No Hub, o bloco de módulos aparece uma vez. Ranking, Coleções e Pós-treino seguem fora do painel. "Abrir módulos" não pode montar duas grades.
+24. Em `/app/community`, antes da leitura e na primeira falha, o feed não pode dizer "Nenhuma publicação disponível." Integração não configurada continua pedindo um administrador. Com publicações já lidas, uma atualização que falha não esconde o feed.
+25. Em `/app/postura-pro`, sem aluno e antes da leitura, o histórico não pode dizer "Nenhuma avaliação ainda." A primeira falha diz "Leitura do histórico não confirmada". Com avaliações já lidas, uma atualização que falha não esconde o histórico do mesmo aluno nem mostra o de outro.
+
+## O que entrou em 28/12/2026 no painel do professor
+- `communityFeedAfterRead` separa a primeira falha de uma atualização que falha no feed da Comunidade.
+- `posturaHistoryView` separa aluno ausente, primeira falha e histórico já confirmado no Postura Pro. A consulta deixa de apagar a lista antes da resposta.
+- Abrir a gestão externa, o proxy, o upload das 4 fotos e a análise postural não mudaram.
 
 ## O que entrou em 25/12/2026 no Hub
 - A segunda cópia de "Módulos" saiu de `src/pages/9fit/Hub.tsx`. Os ids `ecosystem-grid` e `hub-modules-panel` ficaram únicos. As entradas de 1 toque e o painel recolhido continuam.
@@ -87,7 +94,7 @@ A main contém os blocos 1–6 executados.
 - `coverageReadState` mantém o ritmo de 7 dias já lido durante um refresh que falha.
 
 ## Pendências conhecidas
-- Fase 7 segue aberta depois do Nexus (14/12/2026), do HealthFlix do professor (18/12/2026), do SmartTreino (20/12/2026) e do SmartPeriodizer (21/12/2026). Comunidade, Postura Pro, Progress e FitCopilot ainda não podem tratar provedor indisponível como catálogo vazio. A Fase 8 desta rodada também continua aberta.
+- Fase 7 segue aberta depois do Nexus (14/12/2026), do HealthFlix do professor (18/12/2026), do SmartTreino (20/12/2026), do SmartPeriodizer (21/12/2026), da Comunidade e do Postura Pro (28/12/2026). Progress e FitCopilot ainda não podem tratar provedor indisponível como lista vazia. A Fase 8 desta rodada também continua aberta.
 - O redesign Nine Core do painel do professor (05/11/2026) não foi reaberto aqui.
 - 5 módulos em atenção/configuração.
 - 5 tabelas RLS sem política.

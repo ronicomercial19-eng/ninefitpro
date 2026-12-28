@@ -1,7 +1,7 @@
 # Handoff — Fase 7 · Painel do professor
 
 Data: 2026-12-14
-Revisão: 2026-12-21
+Revisão: 2026-12-28
 Repositório: ronicomercial19-eng/ninefitpro
 Branch: main
 
@@ -17,6 +17,8 @@ Branch: main
 - No SmartTreino, a primeira falha da janela de 7, 30 ou 365 dias e do histórico de cargas trocava a lista por um botão seco. Um refresh que falhava escondia rascunhos e o gráfico já lidos. O checkbox ainda podia dizer "0 rascunhos" antes da confirmação.
 - No editor usado pelo SmartTreino, a falha da nova busca de exercícios escondia o acervo já confirmado. A primeira falha dizia só "Catálogo indisponível", no mesmo lugar em que uma busca vazia confirmada diz "Nenhum exercício encontrado."
 - No SmartPeriodizer, a primeira falha de periodizações, plano anual, plano em uso, ciclos publicados ou modelos caía no mesmo lugar do vazio confirmado, ou só num botão seco. Um refresh que falhava escondia a lista e o plano já lidos. A consulta de modelos ignorava o erro e gravava lista vazia, então a aba dizia "Nenhum modelo cadastrado."
+- Em `/app/community`, a primeira falha e um refresh que falhava escondiam o feed. "Nenhuma publicação disponível." aparecia no mesmo lugar de uma leitura ainda não confirmada. Provedor indisponível e feed vazio eram a mesma frase.
+- Em `/app/postura-pro`, a consulta apagava o histórico antes de a nova leitura voltar. Sem aluno, antes da resposta e na primeira falha, a tela dizia "Nenhuma avaliação ainda." Um refresh que falhava escondia as avaliações já lidas.
 
 ## O que foi feito
 
@@ -41,12 +43,15 @@ Branch: main
 - Em 21/12/2026 a mesma separação entrou no SmartPeriodizer. A regra está em `src/lib/periodizerRead.ts`.
 - Plano em uso, plano anual, periodizações atribuídas e ciclos publicados: antes da primeira resposta, o texto continua de carga. Primeira falha diz que a leitura não foi confirmada e que isso não significa ausência. Vazio confirmado continua "Nenhum planejamento ativo", "Nenhum plano anual ativo", "Nenhuma periodização atribuída" e "Nenhum ciclo nativo publicado". Refresh que falha mantém a última leitura. Sincronizar, atribuir PDF/HTML e publicar o ciclo não mudaram. O botão de revisar o ciclo só aparece com um plano já lido.
 - Modelos da atribuição: erro da consulta não grava lista vazia. "Nenhum modelo cadastrado." só depois de uma leitura confirmada vazia. Modelos já lidos permanecem se a consulta seguinte falha. A frase de ciclo vazio no planejamento do aluno não mudou; o que mudou é a falha não esconder um ciclo já mostrado.
+- Em 28/12/2026 a mesma separação entrou na Comunidade e no Postura Pro do professor. As regras estão em `src/lib/communityAdminRead.ts` e `src/lib/posturaAdminRead.ts`.
+- Feed da Comunidade: antes da primeira resposta, "Lendo o feed da comunidade…". Primeira falha: "Leitura do feed não confirmada." Isso não significa que não há publicações. Integração ainda não configurada continua dizendo que precisa de um administrador, sem "Nenhuma publicação disponível." Feed confirmado vazio continua com essa frase. Refresh que falha mantém as publicações já lidas. Abrir a gestão em outra aba, o conector e o proxy `community-proxy` não mudaram. O host externo da Comunidade continua dependência de DNS documentada na auditoria de 01/11/2026.
+- Histórico do Postura Pro: a consulta não apaga mais a lista antes de a nova leitura voltar. Sem aluno selecionado: "Selecione um aluno para ler o histórico postural." Antes da resposta: "Carregando análises…". Primeira falha: "Leitura do histórico não confirmada." Isso não significa que o aluno não tem avaliações. Vazio confirmado continua "Nenhuma avaliação ainda." Refresh que falha mantém as avaliações do mesmo aluno. Trocar de aluno não mostra a avaliação de outra pessoa. Envio das 4 fotos, análise externa, fallback local e gravação do resultado não mudaram.
 
 ## O que não foi mexido
 
-- Hub, Train do aluno, Início, Perfil, RON e o catálogo do aluno (fases 1 a 6). A página `/9fit/healthflix` não foi reaberta. O player e a publicação de sessão do Train não mudaram. O Hub foi revisto em 21/12/2026 e o selo, o brief e o resumo semanal continuam fechados.
-- Agenda, alunos, prescrição além da leitura do acervo, Comunidade, Postura Pro, FitCopilot, Skills, monetização e migrações. O editor de semana do ciclo (`ProfessorCycleBuilder`) não foi reaberto: publicar e aprovar o dia continuam como estavam.
-- Proxies, Vault, RLS e os repositórios externos. `smartreino-proxy` continua igual. Eles continuam sendo a fonte de cada módulo.
+- Hub, Train do aluno, Início, Perfil, RON e o catálogo do aluno (fases 1 a 6). A página `/9fit/healthflix` não foi reaberta. O player e a publicação de sessão do Train não mudaram. O Hub foi revisto em 21/12/2026 e o selo, o brief e o resumo semanal continuam fechados. A Comunidade do aluno (`/9fit/community`) não foi reaberta.
+- Agenda, alunos, prescrição além da leitura do acervo, Progress, FitCopilot, Skills, monetização e migrações. O editor de semana do ciclo (`ProfessorCycleBuilder`) não foi reaberto: publicar e aprovar o dia continuam como estavam. O upload e a análise do Postura Pro não foram reabertos.
+- Proxies, Vault, RLS e os repositórios externos. `community-proxy`, `postura-pro-scan` e `smartreino-proxy` continuam iguais. Eles continuam sendo a fonte de cada módulo. O adapter externo do Postura Pro segue sem publicação nesta entrega.
 
 ## Como conferir
 
@@ -71,11 +76,21 @@ Branch: main
 - Com plano, lista ou ciclo já na tela, falhar a atualização não esconde o que já foi lido. Sincronizar continua disponível depois da primeira carga.
 - Na aba de modelos, antes da resposta: "Carregando modelos...". Primeira falha não diz "Nenhum modelo cadastrado." Com modelos já lidos, a falha da atualização não esconde a lista.
 - Teste: `node --import tsx --test src/lib/__tests__/periodizerRead.test.ts`.
+- Em `/app/community`, antes da resposta: "Lendo o feed da comunidade…", sem "Nenhuma publicação disponível."
+- Falha na primeira consulta do feed: "Leitura do feed não confirmada", não "Nenhuma publicação disponível." Integração não configurada continua pedindo um administrador.
+- Consulta vazia confirmada: "Nenhuma publicação disponível."
+- Com publicações já na tela, falhar a atualização não esconde o feed.
+- Teste: `node --import tsx --test src/lib/__tests__/communityAdminRead.test.ts`.
+- No Postura Pro, sem aluno: "Selecione um aluno…", sem "Nenhuma avaliação ainda."
+- Antes da resposta: "Carregando análises…". Primeira falha: "Leitura do histórico não confirmada", não "Nenhuma avaliação ainda."
+- Consulta vazia confirmada continua "Nenhuma avaliação ainda."
+- Com avaliações já na tela, falhar a atualização não esconde o histórico do mesmo aluno. Outro aluno não herda essa lista.
+- Teste: `node --import tsx --test src/lib/__tests__/posturaAdminRead.test.ts`.
 
 ## O que a Fase 7 ainda não fecha
 
-O painel do professor não está completo nesta entrega. Continuam abertos, sem reabrir o Nexus, o HealthFlix do professor, o SmartTreino, o SmartPeriodizer nem as fases 1 a 6:
+O painel do professor não está completo nesta entrega. Continuam abertos, sem reabrir o Nexus, o HealthFlix do professor, o SmartTreino, o SmartPeriodizer, a leitura da Comunidade, a leitura do Postura Pro nem as fases 1 a 6:
 
-- Operar os módulos restantes com a API do repositório correspondente (Comunidade, Postura Pro, Progress, FitCopilot), sem tratar provedor indisponível como catálogo vazio.
-- Comunidade e Postura Pro seguem com a dependência externa de [auditoria-integracoes-professor-2026-11-01.md](auditoria-integracoes-professor-2026-11-01.md).
-- Fase 8, o passo final aluno/professor, continua depois que o restante do painel estiver funcional.
+- Progress e FitCopilot ainda não separam provedor indisponível de lista vazia, e ainda não fecham a operação com a API do repositório correspondente.
+- Comunidade e Postura Pro seguem com a dependência externa de [auditoria-integracoes-professor-2026-11-01.md](auditoria-integracoes-professor-2026-11-01.md). A leitura do painel não mente mais o vazio, mas o host da Comunidade e o adapter externo do Postura Pro não foram publicados aqui.
+- Fase 8, o passo final aluno/professor, continua depois que Progress e FitCopilot estiverem funcionais.
