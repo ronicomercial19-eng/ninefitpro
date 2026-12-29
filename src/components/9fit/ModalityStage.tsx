@@ -1,3 +1,5 @@
+import { ModalityArt } from '@/components/9fit/ModalityArt';
+
 /** Palco de cada modalidade dentro da aba Treino. O back-end entra pelo contrato ModalitySession. */
 export interface ModalitySession { title: string; big: string; unit: string; steps: [string, string][] }
 type Layout = 'anel' | 'placar' | 'trilha' | 'lista';
@@ -28,6 +30,7 @@ export function ModalityStage({ modality, session }: { modality: string; session
   return (
     <section aria-label={m.name} className="mt-4 p-5" style={{ background: m.bg, color: m.ink, borderRadius: Math.min(m.radius, 24) }}>
       <p className="text-xs uppercase tracking-widest" style={{ color: m.accent }}>{m.name}</p>
+      <ModalityArt modality={modality} />
       {!session ? <p className="py-10 text-center">Seu professor ainda não publicou um treino aqui.</p> : <>
         <h2 className="text-3xl font-bold">{session.title}</h2>
         <p className="font-semibold" style={{ color: m.accent }}>{m.voice}</p>
