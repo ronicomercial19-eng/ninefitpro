@@ -21,6 +21,10 @@ export const MODALITIES: Record<string, Theme> = {
   corrida: t('Corrida', '#06110E', '#EFFDF6', '#4DF0A0', 6, 'placar', 'Segura o pace.', s('Tiro 4 de 6', '4:38', 'min/km', ['Distância', '5,2 km'], ['Frequência', '162 bpm'])),
   caminhada: t('Caminhada', '#F1F3E8', '#1F2A1F', '#2F6B3A', 26, 'anel', 'Passo firme.', s('Trilha leve', '3.482', 'passos', ['Semana', '96 de 150 min'])),
   hibrido: t('Híbrido', '#0C1014', '#F1F5F9', '#F5C451', 14, 'trilha', 'Força primeiro. Depois, gira.', s('Força + Z2', '2', 'blocos', ['Força', '40 min'], ['Transição', '5 min'], ['Bike Z2', '25 min'])),
+  funcional: t('Funcional', '#101010', '#FFFFFF', '#FF8A4C', 14, 'placar', 'Troca rápido, sem perder a forma.', s('Circuito 2 de 4', '0:40', 'trabalho', ['Pausa', '0:20'], ['Estações', '6'])),
+  hyrox: t('Hyrox', '#111111', '#FFFFFF', '#E8FF47', 0, 'trilha', 'Ritmo constante até a estação.', s('Estação 2 de 8', '1 km', 'corrida', ['SkiErg', 'feito'], ['Trenó empurrar', 'agora'], ['Trenó puxar', 'depois'])),
+  ciclismo: t('Ciclismo', '#07101C', '#EEF4FF', '#6EA8FF', 26, 'anel', 'Cadência firme.', s('Zona 2', '88', 'rpm', ['Tempo', '45 min'], ['Distância', '20 km'])),
+  natacao: t('Natação', '#EAF7FA', '#0A2E3D', '#0B6E8A', 26, 'lista', 'Alonga a braçada.', s('Série principal', '8×100', 'metros', ['Aquecimento', '300 m'], ['Pausa', '20 s'], ['Soltura', '200 m'])),
 };
 
 export function ModalityStage({ modality, session }: { modality: string; session?: ModalitySession }) {
