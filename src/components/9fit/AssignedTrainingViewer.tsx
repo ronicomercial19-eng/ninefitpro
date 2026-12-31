@@ -120,7 +120,7 @@ export function AssignedTrainingViewer({
       {html && (
         <iframe
           srcDoc={html}
-          sandbox="" referrerPolicy="no-referrer"
+          sandbox="allow-scripts" referrerPolicy="no-referrer"
           title={training.training_name}
           className="w-full h-[75vh] rounded-xl border bg-white"
         />
