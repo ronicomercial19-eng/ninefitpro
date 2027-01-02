@@ -76,6 +76,7 @@ export default function NineFitTrain() {
   const [prescriptionIssue, setPrescriptionIssue] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [templateWarning, setTemplateWarning] = useState(false);
+  const [precisaSyncOnboarding, setPrecisaSyncOnboarding] = useState(false);
   const requests = useRef<{
     training: AbortController | null;
     count: AbortController | null;
@@ -305,6 +306,7 @@ export default function NineFitTrain() {
     setWeeklyCompleted(0);
     setPrescriptionIssue(false);
     setTemplateWarning(false);
+    setPrecisaSyncOnboarding(false);
     setCountWarning(false);
   }, [athleteId]);
 
@@ -380,6 +382,21 @@ export default function NineFitTrain() {
     try {
       setLoadError(false);
       const today = businessDate();
+      // Garante o treino do dia: gera na hora se o cron semanal não rodou.
+      // Idempotente: se já existe treino de hoje, só devolve o existente.
+      let precisaDados = false;
+      try {
+        const { data, error } = await withTimeout(
+          supabase.rpc("fn_garantir_treino_do_dia" as never, {
+            p_athlete_id: aid, p_data: today,
+          } as never).abortSignal(controller.signal)
+        );
+        precisaDados = !error && (data as { status?: string } | null)?.status === "precisa_onboarding_e_sync";
+      } catch {
+        // A geração é opcional para consultar prescrições existentes.
+      }
+      if (!alive()) return;
+      setPrecisaSyncOnboarding(precisaDados);
       const sources = await withTimeout(
         resolveTrainingSources<any, any, any>(
           supabase
@@ -689,6 +706,16 @@ export default function NineFitTrain() {
             <p className="rounded-xl border border-orange-500 p-4 text-sm">
               O treino automático foi suspenso por uma inconsistência na
               prescrição. Abra a aba Protocolo para ver o que seu coach enviou.
+            </p>
+          </div>
+        )}
+
+        {precisaSyncOnboarding && flow === "HOME" && !loadError && (
+          <div role="status" className="px-4 mb-4">
+            <p className="rounded-xl border border-primary/30 p-4 text-sm">
+              Ainda não dá para montar o treino de hoje: faltam o sync diário
+              e/ou o onboarding. Seus treinos já prescritos continuam
+              disponíveis.
             </p>
           </div>
         )}
