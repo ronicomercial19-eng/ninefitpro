@@ -1,3 +1,4 @@
+import { RequireOnboarding } from '@/components/9fit/TrainingSetup';
 import { CareReturnBanner } from "@/components/students/CareReturnBanner";
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -215,7 +216,11 @@ export function NineFitLayout({ children }: NineFitLayoutProps) {
       {!isOnboardingFlow && <NineFitTopBar />}
       {!isOnboardingFlow && location.pathname !== "/9fit/modules" && <BackButton />}
       {!isOnboardingFlow && <CareReturnBanner />}
-      <PaidAccessGate>{children}</PaidAccessGate>
+      <PaidAccessGate>
+        {['/9fit/os', '/9fit/hub', '/9fit/train'].includes(location.pathname.toLowerCase().replace(/\/+$/, ''))
+          ? <RequireOnboarding>{children}</RequireOnboarding>
+          : children}
+      </PaidAccessGate>
       {/* Primeiro clique em cada função: vídeo curto 1x, pulável.
           Só logado, pós first-access e fora do fluxo de onboarding. */}
       {!isOnboardingFlow && !pendingFirstAccess && <FirstClickOnboardingVideo />}

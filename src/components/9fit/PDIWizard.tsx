@@ -1,3 +1,4 @@
+import { Modality } from '@/components/9fit/TrainingSetup';
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowRight, Check } from "lucide-react";
@@ -103,6 +104,7 @@ export function PDIWizard({ open, onClose, onComplete }: Props) {
             <div className="h-full bg-primary transition-all" style={{ width: `${((i + 1) / STEPS.length) * 100}%` }} />
           </div>
 
+          {i === 0 && <Modality />}
           <p className="font-display text-lg mb-1">{step.label}</p>
           {loading && <p role="status" className="text-xs text-muted-foreground">Lendo sua ficha…</p>}
           {loadError && <button className="text-xs text-destructive" onClick={() => void reload()}>{loadError}</button>}
