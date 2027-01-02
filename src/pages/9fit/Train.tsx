@@ -1,3 +1,5 @@
+import { GymSetup } from '@/components/9fit/GymSetup';
+import { TrainingSync } from '@/components/9fit/TrainingSetup';
 import { TrainModuleNav } from '@/components/9fit/TrainModuleNav';
 import { exerciseSessionPhase } from '@/lib/workoutPhases';
 import { OpticStage } from "@/components/9fit/OpticStage";
@@ -363,9 +365,11 @@ export default function NineFitTrain() {
   );
 
   useEffect(() => {
-    const refresh = () => {
+    const refresh = (event: Event) => {
+      const detail = (event as CustomEvent).detail;
+      if (detail?.syncedAthlete && detail.syncedAthlete !== athleteId) return;
       if (athleteId) {
-        void fetchTrainings(athleteId);
+        void fetchTrainings(athleteId, detail?.syncedAthlete ? detail.status : undefined);
         void fetchCompletedCount(athleteId);
       }
     };
@@ -373,7 +377,7 @@ export default function NineFitTrain() {
     return () => window.removeEventListener("9fit:workout-updated", refresh);
   }, [athleteId]);
 
-  const fetchTrainings = async (aid: string) => {
+  const fetchTrainings = async (aid: string, syncStatus?: string) => {
     requests.current.training?.abort();
     const controller = new AbortController();
     requests.current.training = controller;
@@ -384,8 +388,8 @@ export default function NineFitTrain() {
       const today = businessDate();
       // Garante o treino do dia: gera na hora se o cron semanal não rodou.
       // Idempotente: se já existe treino de hoje, só devolve o existente.
-      let precisaDados = false;
-      try {
+      let precisaDados = syncStatus === "precisa_onboarding_e_sync";
+      if (!syncStatus) try {
         const { data, error } = await withTimeout(
           supabase.rpc("fn_garantir_treino_do_dia" as never, {
             p_athlete_id: aid, p_data: today,
@@ -673,6 +677,9 @@ export default function NineFitTrain() {
           }
         />
 
+        {athleteId && flow === "HOME" && subTab === "train" && (
+          <GymSetup key={athleteId} athleteId={athleteId} />
+        )}
         {directStart && (
           <div className="px-4 mb-4 space-y-2">
             <button type="button"
@@ -717,6 +724,7 @@ export default function NineFitTrain() {
               e/ou o onboarding. Seus treinos já prescritos continuam
               disponíveis.
             </p>
+            <TrainingSync />
           </div>
         )}
 

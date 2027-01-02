@@ -1,3 +1,4 @@
+import { TrainingSync } from '@/components/9fit/TrainingSetup';
 import { studentFirstName } from "@/lib/studentGreeting";
 import { OpticStage } from "@/components/9fit/OpticStage";
 import { useSyncScore } from "@/hooks/useSyncScore";
@@ -394,6 +395,7 @@ export default function NineFitHub() {
                 void refreshScores();
               }}
             />
+            <TrainingSync />
           </div>
         </OpticStage>
         <OpticStage
